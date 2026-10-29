@@ -5,7 +5,7 @@
 | **Status** | Implemented, in review (2026-11-23): items 2-10 in open PRs, owner test pending |
 | **Milestone** | M3 · Gameplay foundations (client polish; no gameplay dependency) |
 | **Repos** | Arffornia_Mods (early-window jar, title screen, test hooks), Arffornia_Launcher (splash and handoff), Arffornia_Provisioning (`fml.toml`, mod list) |
-| **Related** | [002](002-machine-framework.md) (machines), [003](003-machine-tier-plan.md) (tiers, palette), research specs in [docs#1](https://github.com/Arffornia/docs/pull/1): [004 in-game testing](https://github.com/Arffornia/docs/blob/docs/tooling-research/docs/specs/004-in-game-e2e-testing.md), [005 3D models](https://github.com/Arffornia/docs/blob/docs/tooling-research/docs/specs/005-3d-model-pipeline.md), [006 GUI design system](https://github.com/Arffornia/docs/blob/docs/tooling-research/docs/specs/006-gui-design-system.md) |
+| **Related** | [002](002-machine-framework.md) (machines), [003](003-machine-tier-plan.md) (tiers, palette), research specs in [docs#1](https://github.com/Arffornia/docs/pull/1): [004 in-game testing](https://github.com/Arffornia/docs/blob/docs/tooling-research/docs/specs/004-in-game-e2e-testing.md), [005 3D models](https://github.com/Arffornia/docs/blob/docs/tooling-research/docs/specs/005-3d-model-pipeline.md), [018 UI framework](018-ui-framework.md) |
 
 ## Summary
 
@@ -58,7 +58,7 @@ ingots, then plates, then reinforced plates, then packages that ride the elevato
 
 **Non-goals**
 
-- A web (Chromium) title screen. Deferred with the web layer of [006](https://github.com/Arffornia/docs/blob/docs/tooling-research/docs/specs/006-gui-design-system.md).
+- A web (Chromium) title screen. Deferred with the web layer of [018](018-ui-framework.md).
 - Replacing later resource reloads (F3+T, resource-pack switch). They keep the vanilla overlay in v1.
 - Showing a real world as the menu background (vanilla panorama or a loaded level).
 
@@ -109,7 +109,7 @@ sequenceDiagram
 | [Simple Custom Early Loading](https://modrinth.com/mod/simple-custom-early-loading) ([source](https://github.com/lukaskabc/SimpleCustomEarlyLoading)) | Provider jar (`earlyWindowProvider = "SimpleCustomEarlyLoading"`), `extends DisplayWindow`, positioned images, APNG animation, progress bar toggles; 2.2 for NeoForge 1.21.1 (2026-03-19) | LGPL-2.1+ | Proof that our approach works in production (68k downloads). Too static for a living factory and no i18n of our own. Reference implementation. |
 | [Drippy Loading Screen](https://modrinth.com/mod/drippy-loading-screen) + [Early Loading Module](https://www.curseforge.com/minecraft/mc-mods/drippy-early-loading-module) | FancyMenu-based overlay customisation; the module customises the NeoForge early screen (described as "very barebones"); 3.1.5 for 1.21.1 (2026-08-01) | DSMSL (custom) | **Already in the pack**, configured with another modpack's logo and background art (DireWolf20). No live scene, no dynamic status. Replace. |
 | [FancyMenu](https://modrinth.com/mod/fancymenu) | In-game editor for menus incl. title screen; 3.9.14 for 1.21.1 | DSMSL (custom) | No-code but cannot render our live machine models or server data well. Replace for the title screen. |
-| Paladium ("Modded" network) | Replaced native menus with web UI through MCEF ([former lead web developer](https://mathislebonniec.fr/projects/paladium)); launcher in Vue + Electron ([launcher developer](https://gaetan.dezeiraud.com/softwares/paladium/)) | — | Same idea as the deferred web layer of 006; no public source for their loading screen. |
+| Paladium ("Modded" network) | Replaced native menus with web UI through MCEF ([former lead web developer](https://mathislebonniec.fr/projects/paladium)); launcher in Vue + Electron ([launcher developer](https://gaetan.dezeiraud.com/softwares/paladium/)) | — | Same idea as the deferred web layer of spec 018; no public source for their loading screen. |
 
 ### Options and trade-offs
 
@@ -148,7 +148,7 @@ flowchart LR
 | `scene.json` | Arffornia_Mods `screens/scene.json` (exported to the launcher at build) | One layout for all three renderers: iso camera, layers, machine anchors, conveyor paths, item kinds, power thresholds. Keeps the handoffs seamless. |
 | Baker | Arffornia_Mods `tools/screens-bake/` (Node + three.js, headless Chromium, same runner as 005 turntables) | Renders each `.bbmodel` at the scene's iso camera into trimmed sprites and clip sheets, 1× and 2×. CI fails if outputs are stale. |
 | `arffornia-earlywindow` | Gradle subproject of Arffornia_Mods, own jar, no Minecraft deps | `ArffEarlyWindow extends DisplayWindow`, `name() = "arffornia"`. Replaces the stock elements with ours, keeps handoff and overlay. Any exception → log + fall back to the stock elements. Licence note: subclassing LGPL-2.1 code from a separate jar is fine; keep its source public. |
-| Title screen | Arffornia_Mods `client/screen/title/` | `ArfTitleScreen` opened through `ScreenEvent.Opening` when the target is `TitleScreen`. Diorama renders the real block models (`BlockRenderDispatcher` in an orthographic iso `PoseStack`), items with `ItemRenderer`, moving parts through the machines' BER/GeckoLib animations. Widgets from the 006 kit. Keeps "Copyright Mojang AB. Do not distribute!" and the NeoForge Mods button. |
+| Title screen | Arffornia_Mods `client/screen/title/` | `ArfTitleScreen` opened through `ScreenEvent.Opening` when the target is `TitleScreen`. Diorama renders the real block models (`BlockRenderDispatcher` in an orthographic iso `PoseStack`), items with `ItemRenderer`, moving parts through the machines' BER/GeckoLib animations. Widgets from the 018 UI framework. Keeps "Copyright Mojang AB. Do not distribute!" and the NeoForge Mods button. |
 | Launcher splash | Arffornia_Launcher `src/renderer/splash/` | Canvas engine from these previews, frameless window centred like FML's (854×480 × scale by default). Hides on the `[arffornia-earlywindow] FIRST_FRAME` stdout line (MCLC `data` event), on exit, or after 60 s. Its own steps fill the first 4 % of the bar. |
 | Pack config | Arffornia_Provisioning `config/launcher/storage/config/fml.toml` | `earlyWindowProvider = "arffornia"`, `earlyWindowFBScale = 2`. Ship the provider jar in the launcher mod list. Remove FancyMenu/Drippy configs once T1 ships. |
 
