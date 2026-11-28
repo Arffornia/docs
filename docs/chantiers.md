@@ -13,7 +13,7 @@ that one is a batch of PRs that Brian approves at once. An initiative holds many
 | [Progression graph tooling](https://github.com/Arffornia/docs/issues/28) | Extract every recipe, generate the graph, prove each milestone is reachable, AI skill on top of static checks | in progress: recipe dump merged, [completability check](specs/017-progression-model/completability.md), [fix batch for Brian](specs/017-progression-model/fix-batch-2026-11.md) |
 | [Gating engine](https://github.com/Arffornia/docs/issues/29) | Synced stages, machines bound to a progression, recipes as a datapack with hot reload | decisions taken |
 | [Machines and multiblocks](https://github.com/Arffornia/docs/issues/30) | Machine framework, fixed and variable multiblocks with hologram, 3D pipeline, first Smelter | 3D pipeline running |
-| [Unified guide and wiki](https://github.com/Arffornia/docs/issues/31) | One source for the in-game book and the website wiki, multiblocks layer by layer | not started |
+| [Unified guide and wiki](https://github.com/Arffornia/docs/issues/31) | One source for the in-game book and the website wiki, multiblocks layer by layer | spec 021 written, prototype in review |
 | [UI framework and shared identity](https://github.com/Arffornia/docs/issues/32) | Premium-grade in-game UIs, graph editor and viewer rework with tests, same look on site and launcher | tokens shipped, D2 decided (web for content screens) |
 | [Rewards and engagement](https://github.com/Arffornia/docs/issues/33) | Typed rewards over an API, kits, ranks, lucky boxes, daily streaks | decisions taken |
 | [Cosmetics and pets](https://github.com/Arffornia/docs/issues/34) | Own hats, clothes and pets from a 3D pipeline | not started |
