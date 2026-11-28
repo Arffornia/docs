@@ -289,7 +289,9 @@ class CompactTest(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         directory = pathlib.Path(temporary.name)
         (directory / "tags.json").write_text(json.dumps({"c:ingots/iron": ["minecraft:iron_ingot"]}))
-        (directory / "items.jsonl").write_text("\n".join(json.dumps({"id": i, "mod": i.split(":")[0]}) for i in items))
+        (directory / "items.jsonl").write_text("\n".join(
+            json.dumps({"id": i, "mod": i.split(":")[0], "name_key": ("block." if "chamber" in i else "item.") + i})
+            for i in items))
         (directory / "recipes.jsonl").write_text("\n".join(json.dumps(r) for r in recipes))
         return directory
 
@@ -322,6 +324,18 @@ class CompactTest(unittest.TestCase):
 
         # Assert
         self.assertEqual([rg.INVENTORY, []], g["types"][0][:2])
+
+    def test_lists_the_items_that_are_blocks(self):
+        # Arrange
+        recipe = {"id": "mod:x", "type": "minecraft:crafting", "serializer": "minecraft:crafting_shapeless",
+                  "ingredients": [["mod:dust"]], "result": {"item": "mekanism:enrichment_chamber", "count": 1}}
+        directory = self.dump([recipe], ["mod:dust", "mekanism:enrichment_chamber"])
+
+        # Act
+        g = rg.compact(directory)
+
+        # Assert
+        self.assertEqual(["mekanism:enrichment_chamber"], g["blocks"])
 
 
 if __name__ == "__main__":

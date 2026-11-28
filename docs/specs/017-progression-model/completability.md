@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | First pass of initiative [#28](https://github.com/Arffornia/docs/issues/28), for Brian's review |
 | **Input** | Recipe dump of the pack (Provisioning `main`, 328 mods, [Mods#59](https://github.com/Arffornia/Arffornia_Mods/pull/59)) and [`current-tree-2026-07-31.json`](current-tree-2026-07-31.json) |
-| **Tool** | [`scripts/recipe_graph.py`](https://github.com/Arffornia/docs/blob/main/scripts/recipe_graph.py), `make progression-check DUMP=<dir>` (about 2 minutes) |
+| **Tool** | [`scripts/recipe_graph.py`](https://github.com/Arffornia/docs/blob/main/scripts/recipe_graph.py), `make progression-check DUMP=<dir>` (under 10 seconds) |
 
 The lint of [spec 017](spec.md) checks the shape of the tree. This check replays the tree on the
 real recipes of the pack: for every milestone, can a player make the items it asks to deliver to
@@ -136,9 +136,10 @@ validations, which are retired and ignored.
 Every stage is below its threshold until the 166 milestones get items to deliver. The fixes for Brian are in the
 [fix batch of Nov 2026](fix-batch-2026-11.md). The summary
 and results below are the 9 Nov run, when a milestone without deliveries counted as completed by
-making its unlocks; they stay as the record of the unlock analysis. The full check takes about 2.5
-minutes, too slow for "re-run on save" (spec 019 asks for a few seconds); speeding it up is a
-follow-up.
+making its unlocks; they stay as the record of the unlock analysis. Since 28 Nov 2026 the check
+starts every milestone from the closure with no milestone done instead of from scratch: the editor
+checks of the 31 Jul tree take about 3 seconds instead of 18, with the same output, which fits the
+"re-run on save" of spec 019.
 
 ## Decisions for Brian
 
