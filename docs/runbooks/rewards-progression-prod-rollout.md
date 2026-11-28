@@ -29,7 +29,7 @@ The Arcane pod could not be inspected for the loaded mod version (exec is not al
 
 ## Migrations between v0.2.0 and main
 
-Eight migrations, run in this order by `php artisan migrate --force`.
+Ten migrations, run in this order by `php artisan migrate --force`.
 
 | # | Migration | What it does | Destructive | Rollback (`down`) |
 |---|---|---|---|---|
@@ -41,6 +41,8 @@ Eight migrations, run in this order by `php artisan migrate --force`.
 | 6 | `2026_11_22_000001_add_best_streak_to_users_table` | adds `users.best_streak` | no | drops the column |
 | 7 | `2026_11_22_000001_create_progression_drafts_table` | creates `progression_drafts` | no | drops the table |
 | 8 | `2026_11_22_000002_create_progression_draft_entries_table` | creates `progression_draft_entries` | no | drops the table |
+| 9 | `2026_11_28_000001_add_announce_and_label_to_pending_rewards` | adds `pending_rewards.announce` (default false) and `label` (JSON) for shop announcements (Website#188) | no | drops the columns |
+| 10 | `2026_11_28_000002_add_idempotency_key_to_votes_table` | adds nullable unique `votes.idempotency_key`, so proxy vote retries (Proxy#28) never double a reward (Website#195) | no | drops the column |
 
 Destructive in practice: 2 and 3. Both only touch reward rows. The dump in step 3 is the only way back for them.
 
