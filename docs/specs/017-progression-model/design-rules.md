@@ -206,7 +206,7 @@ contains `throughput` or `automation`, and its milestones are shorter. `[O]`
 | # | Rule | Lint code | Metric and threshold | Sev | Why |
 |---|---|---|---|---|---|
 | D1 | Module load grows about 2.3 times per stage | `cost_ratio` | `L(n) / L(n-1)` outside **1.6 to 3.2** (warning), outside **1.2 to 4** (error); `L(1)` about 3,000 | warning, error | Brian, F7, F8 |
-| D2 | Never absurd: the module is buildable at the reference factory in an evening plus a night | `module_too_slow` | `max over lines of prod(line, n)` above **10 h**; or module production above **60 %** of `T(n)` (the module would be all the stage) | error, warning | F18, F24, Brian |
+| D2 | Never absurd: real work is fine, aberrant values are not (Brian: a huge factory running two weeks AFK is aberrant). Team size and chunk loaders make AFK time vary, so the cap is loose | `module_too_slow` | `max over lines of prod(line, n)` above **72 h**; or module production above **60 %** of `T(n)` (the module would be all the stage) | error, warning | F18, F24, Brian |
 | D3 | A milestone line is producible at the mod's realistic rate | `throughput_infeasible` | `prod(line, n) > max(60, 2 × E(m))` minutes | warning | F20, F22 |
 | D4 | Low-rate sources only in small counts | `low_rate_bulk` | item whose register rate is below **1 per minute per machine**, or that only a `ritual`, `combat` or `exploration` route makes, asked above **16** per line (64 for the module, as a catalyst) | error | F21, M2 |
 | D5 | Milestones ask about half the module load of their stage (personas calibration) | `milestone_load_ratio` | sum of raw inputs of the expected path's milestones outside **0.3 to 0.8 ×** `L(n)` | info | F8 |
@@ -353,13 +353,13 @@ worldgen and structures (Terralith, Tectonic, YUNG's, Repurposed Structures...),
 Essentials, WorldEdit, spark), storage quality of life (Sophisticated Backpacks and Storage,
 Functional Storage, Pocket Storage) and travel (Waystones). They stay listed in the full register.
 
-## Questions for Brian
+## Decisions (Brian, 2026-11-28)
 
-1. Accept the curve with dips (1.5, 4, 7, 5, 8, 10, 7, 10, 12, 8, 14 h for the reference player) as the target of C1?
-2. Cap any graph at `1 - threshold` of a stage (P1), so a player can always skip one mod per stage?
-3. Hand work: free at stage 1, then at most 50 %, 30 %, 15 % and 5 % of play (H1)?
-4. Never absurd = any module producible in at most 10 h of AFK at the reference factory (D2)?
-5. Rituals, bosses and colonies only as small-count catalysts (at most 16 per milestone line, 1 per 64 components), never bulk (D4)?
+1. Curve with dips accepted as the C1 target (about 86 h in total).
+2. Accepted: no graph above `1 - threshold` of a stage (P1), so one mod per stage can always be skipped.
+3. Accepted: hand work free at stage 1, then at most 50 %, 30 %, 15 % and 5 % of play (H1).
+4. D2 changed: the AFK cap is 72 h at the reference factory, not 10 h. AFK time depends on team size, chunk loaders and factory size; the rule only rejects aberrant values, such as a huge factory running two weeks.
+5. Accepted: rituals, bosses and colonies only as small-count catalysts (D4).
 
 ## Sources
 
