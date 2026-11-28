@@ -7,7 +7,7 @@ INFRA   ?= ../infra
 DRAWIO  ?= $(shell command -v drawio 2>/dev/null || echo /Applications/draw.io.app/Contents/MacOS/draw.io)
 ICONS   := -icons .noodle/icons
 
-.PHONY: check build serve lint-diagrams diagrams discover test-scripts stack clean progression-lint progression-check
+.PHONY: check build serve lint-diagrams diagrams discover test-scripts stack clean progression-lint progression-check progression-generate
 
 check: test-scripts lint-diagrams build
 
@@ -53,3 +53,9 @@ progression-check: ## completability against a recipe dump (DUMP=dir of /arfforn
 	python3 -B scripts/recipe_graph.py compact $(DUMP) -o /tmp/arffornia-recipe-graph.json
 	python3 -B scripts/recipe_graph.py check /tmp/arffornia-recipe-graph.json $(MODEL) --json /tmp/arffornia-completability.json --markdown /tmp/arffornia-completability.md || true
 	python3 -B scripts/progression_check.py $(MODEL) --graph /tmp/arffornia-recipe-graph.json -o /tmp/arffornia-checks.json --markdown /tmp/arffornia-checks.md
+
+progression-generate: ## propose milestones for every mod from a recipe dump (DUMP=dir); draft snapshot in /tmp/arffornia-proposal.json, checked
+	@test -n "$(DUMP)" || { echo "usage: make progression-generate DUMP=<dump dir>"; exit 2; }
+	python3 -B scripts/progression.py convert docs/specs/017-progression-model/current-tree-2026-07-31.json -o /tmp/arffornia-model-v1.json
+	python3 -B scripts/recipe_graph.py compact $(DUMP) -o /tmp/arffornia-recipe-graph.json
+	python3 -B scripts/progression_gen.py /tmp/arffornia-recipe-graph.json -o /tmp/arffornia-proposal.json --checks /tmp/arffornia-proposal-checks.json --report /tmp/arffornia-proposal.md --register /tmp/arffornia-excluded-mods.md --design /tmp/arffornia-proposal-design.json --throughput /tmp/progression-throughput.json --compare /tmp/arffornia-model-v1.json

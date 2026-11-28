@@ -6,10 +6,11 @@
 
 `compact` reads the output of `/arffornia dump recipes` (recipes.jsonl, items.jsonl, tags.json)
 and keeps, per recipe, its input slots (item, fluid or chemical alternatives), its outputs and the
-machine that runs it. `check` replays a progression model (progression.py convert) on that graph:
-for every milestone it checks that a player can make the items it asks to deliver with the
-milestones done before it (ADR 0017: delivery is the only way to complete one), and reports what
-blocks it, plus unlocks the player cannot make right after. The rules are in
+machine that runs it, plus the items that are blocks and the processing time of the recipes that
+state one. `check` replays a progression model (progression.py convert) on that graph: for every
+milestone it checks that a player can make the items it asks to deliver with the milestones done
+before it (ADR 0017: delivery is the only way to complete one), and reports what blocks it, plus
+unlocks the player cannot make right after. The rules are in
 docs/specs/017-progression-model/completability.md.
 Exit code 1 when a milestone is unreachable.
 """
@@ -128,6 +129,8 @@ EXTRA_SOURCES = (
     (("pneumaticcraft:empty_pcb", "pneumaticcraft:uv_light_box", "pneumaticcraft:etching_acid_bucket"),
      "pneumaticcraft:unassembled_pcb"),
 )
+# Recipe JSON keys that hold a processing time in ticks, by mod: Create, vanilla, Oritech, IE, ID, XyCraft...
+DURATION_KEYS = ("processing_time", "processingTime", "cookingtime", "cooking_time", "time", "duration", "ticks")
 NEVER_WORLD = re.compile(r"creative|spawn_egg|command_block|barrier|structure_block|structure_void|jigsaw"
                          r"|debug_stick|knowledge_book|^minecraft:light$")
 
@@ -263,6 +266,7 @@ def compact(dump: pathlib.Path) -> dict:
     types: list[str] = []
     type_idx: dict[str, int] = {}
     recipes, skipped = [], []
+    durations: dict[str, int] = {}
     for line in (dump / "recipes.jsonl").open(encoding="utf-8"):
         r = json.loads(line)
         if skip_type.search(r["serializer"]) or skip_type.search(r["type"]):
@@ -294,6 +298,9 @@ def compact(dump: pathlib.Path) -> dict:
             type_idx[rtype] = len(types)
             types.append(rtype)
         recipes.append([type_idx[rtype], in_e, out_e, r["id"]])
+        ticks = next((j[k] for k in DURATION_KEYS if isinstance(j.get(k), int) and j[k] > 0), None)
+        if ticks:
+            durations[r["id"]] = ticks
 
     type_rows = []
     sorted_items = sorted(item_ids)
@@ -309,8 +316,9 @@ def compact(dump: pathlib.Path) -> dict:
         if machine and not machines:
             source = "missing"
         type_rows.append([t, [index[(ITEM, m)] for m in machines], source])
+    blocks = sorted(i["id"] for i in items if str(i.get("name_key", "")).startswith("block.") and i["id"] in item_ids)
     return {"entries": entries, "alts": alts_tab, "types": type_rows, "recipes": recipes, "tags": tags,
-            "skipped_recipes": sorted(skipped)}
+            "blocks": blocks, "durations": durations, "skipped_recipes": sorted(skipped)}
 
 
 def _fits_inventory(recipe: dict) -> bool:
@@ -422,7 +430,12 @@ class Pack:
                 self.producers[x].append(r)
         self.n_slots = n
         self.banned_outputs = {x for x in range(len(self.ids)) if x in produced and not self.producers[x]}
+        self.owned: dict[str, list[int]] = collections.defaultdict(list)
+        for r, owner in enumerate(self.owner):
+            if owner is not None and self.slots[r]:
+                self.owned[owner].append(r)
         self._cache: dict[frozenset, bytearray] = {}
+        self._base: tuple[bytearray, list[int], bytearray] | None = None
 
     def _merge_fluids(self, entries: list[list]) -> list[int]:
         """Fluids and chemicals are one node per id; a fluid tag joins the fluid of the same name."""
@@ -466,25 +479,33 @@ class Pack:
         """Everything a player can hold when exactly the milestones in `done` are done."""
         if done in self._cache:
             return self._cache[done]
-        enabled = bytearray(1 if o is None or o in done else 0 for o in self.owner)
-        missing = [len(s) for s in self.slots]
-        satisfied = bytearray(self.n_slots)
-        avail = bytearray(len(self.ids))
-        queue = list(self.world)
+        if self._base is None:
+            self._base = self._close(bytearray(self.n_slots), [len(s) for s in self.slots], bytearray(len(self.ids)),
+                                     list(self.world), frozenset())
+        satisfied, missing, avail = bytearray(self._base[0]), list(self._base[1]), bytearray(self._base[2])
+        queue = [x for k in done for r in self.owned.get(k, ()) if missing[r] == 0 for x in self.outputs[r]]
+        avail = self._close(satisfied, missing, avail, queue, done)[2]
+        self._cache[done] = avail
+        return avail
+
+    def _close(self, satisfied: bytearray, missing: list[int], avail: bytearray, queue: list[int],
+               done: frozenset[str]) -> tuple[bytearray, list[int], bytearray]:
+        """Closes `avail` under the recipes enabled by `done`. Slots are counted for every recipe, enabled or
+        not, so that the closure with no milestone done can be reused as the start of every other one."""
+        owner = self.owner
         while queue:
             x = queue.pop()
             if avail[x]:
                 continue
             avail[x] = 1
             for r, s in self.uses[x]:
-                if satisfied[s] or not enabled[r]:
+                if satisfied[s]:
                     continue
                 satisfied[s] = 1
                 missing[r] -= 1
-                if missing[r] == 0:
+                if missing[r] == 0 and (owner[r] is None or owner[r] in done):
                     queue.extend(self.outputs[r])
-        self._cache[done] = avail
-        return avail
+        return satisfied, missing, avail
 
     def blockers(self, item: int, avail: bytearray, done: frozenset[str]) -> list[int]:
         """A small set of items whose absence explains why `item` is out of reach (greedy, depth-limited)."""
