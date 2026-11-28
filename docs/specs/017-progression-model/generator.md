@@ -4,26 +4,44 @@
 |---|---|
 | **Status** | Phase 3 of initiative [#28](https://github.com/Arffornia/docs/issues/28), first version, for Brian's review |
 | **Input** | The compact recipe graph of [`recipe_graph.py compact`](https://github.com/Arffornia/docs/blob/main/scripts/recipe_graph.py), built from the dump of [Mods#59](https://github.com/Arffornia/Arffornia_Mods/pull/59) |
-| **Output** | A draft snapshot that follows [`progression-model.schema.json`](progression-model.schema.json), plus its editor checks |
+| **Output** | A draft snapshot that follows [`progression-model.schema.json`](progression-model.schema.json), its editor checks, a report and the [excluded or partial mods](excluded-mods.md) register |
 | **Tool** | [`scripts/progression_gen.py`](https://github.com/Arffornia/docs/blob/main/scripts/progression_gen.py), `make progression-generate DUMP=<dir>` (under 10 seconds) |
 
 The generator proposes, for every mod of the pack, a graph of milestones placed on stages. It
 follows the game design rules of [spec 017](spec.md): a mod is never unlocked whole, its milestones
 spread over the stages by power, only keystones are gated, and each milestone is completed by a
 delivery to the Space Elevator ([ADR 0017](../../decisions/0017-milestones-complete-in-the-space-elevator.md)).
-It does not touch the live tree: it writes a file. Brian decides what goes into a draft.
+It does not touch the live tree: it writes files. Brian decides what goes into a draft.
 
 There is no AI in this part. Every step is a rule on the recipe graph, so the same dump and the same
 parameters give the same bytes. The AI layer of #28 comes later, on top of this output.
+
+## Decisions (Brian, 28 Nov 2026)
+
+Each one is a parameter with this default, so playtests can move it.
+
+| # | Rule | Parameter |
+|---|---|---|
+| 1 | Stage sizes follow a bell curve, 12/24/28/28/26/24/20/16/12/10/8. Brian is mixed (a flat wall gives freedom): playtests decide | `--stage-weights` |
+| 1 | A spine per stage: the milestones of a graph on one stage form a chain | `--no-spine` turns it off |
+| 1 | The beginning cards merge into a tutorial of about 6 milestones on stage 1 | `--tutorial` (0 turns it off) |
+| 2 | Noyau module counts are fixed, never scaled by team size | none |
+| 3 | Load: about 3,000 items at stage 1, ×2.3 per stage, about 12 million at stage 11 (replaces Q6 of the [fix batch](fix-batch-2026-11.md)). Counts follow what each mod can mass-produce: easy early, huge AFK factories late, never absurd | `--load-base`, `--load-growth`, `--module-share` |
+| 4 | Magic branch from stage 2: the magic mods of the pack are detected and proposed as graphs | `--magic-from` |
+| 5 | A milestone delivers 1 or 2 Arffornia basics of its stage plus 1 intermediate of its own mod | `--basics`, `--basics-per-milestone` |
+| | Never break a mod's own mechanics: altar, ritual and infusion recipes stay as they are | none |
+| | A mod that does not fit is listed with its reason in the [register](excluded-mods.md), not forced in | `--exclude` |
+| | Pacing is not linear: a design lint pass runs after the checks, with room for the rules of the pacing research | `--design-lint` |
 
 ## Algorithm
 
 1. **Assembled items.** An item is a candidate when every recipe that makes it is an assembly
    (crafting table, 2x2 grid, smithing, Create mechanical crafting, IE blueprint). An item that any
-   machine produces (ingot, plate, alloy, processor, essence) is never a candidate: gating the
-   machine gates its products. World resources, grown essences, block drops, creative items, vanilla,
-   the Arffornia hub and decorative or world-generation mods (Chipped, Rechiseled, Productive Trees,
-   Biomes O' Plenty...) are never candidates.
+   machine, altar or ritual produces (ingot, plate, processor, essence, infused item) is never a
+   candidate: gating the machine gates its products, and the mod's own mechanics stay untouched.
+   World resources, grown essences, block drops, creative items, material storage blocks, building
+   variants (stairs, slabs, bricks...), vanilla, the Arffornia hub and decorative or world-generation
+   mods (Chipped, Rechiseled, Productive Trees, Biomes O' Plenty...) are never candidates.
 2. **Keystones.** A candidate is a keystone when at least one of these holds:
 
    | Reason | Rule |
@@ -43,106 +61,135 @@ parameters give the same bytes. The AI layer of #28 comes later, on top of this 
    For each keystone: `needs` (keystones on its route), `reach` (items whose route goes through it),
    `tier` (from its name) and
    `power = depth + weight_tier × tier + weight_reach × log2(1 + reach)`.
-5. **Stages.** Keystones are ranked by power and cut into `stages` equal slices. Then a keystone is
-   moved later until it is never before a keystone it needs, and never before a lower tier of its
-   own family (`basic_energy_cube` ≤ `advanced_energy_cube` ≤ ...). This is the "a strong step never
-   moves earlier" rule of #28.
-6. **Milestones.** Keystones of one mod, one stage and one dependency layer form a milestone, at
-   most `max_unlocks` per milestone. A milestone requires the milestones that unlock what its
-   keystones need, in any graph, reduced to the direct links. Layers make the graph acyclic by
-   construction.
-7. **Deliveries.** A milestone asks for `deliver_count` of each of its `deliver_items` deepest
-   plain-item ingredients, among those its own prerequisites let the player make. `effort` is the
-   deepest unlock, `power` holds the score, depth, reach, tier and the reasons of each keystone.
+5. **Stages.** Keystones are ranked by power and cut along the stage weights. A keystone of a magic
+   mod is moved to `magic_from` at the earliest. Then a keystone is moved later until it is never
+   before a keystone it needs, and never before a lower tier of its own family
+   (`basic_energy_cube` ≤ `advanced_energy_cube` ≤ ...): a strong step never moves earlier.
+6. **Milestones.** The stage-1 keystones of every mod form the tutorial graph, cut into `tutorial`
+   milestones. Elsewhere, keystones of one mod, one stage and one dependency layer form a milestone,
+   at most `max_unlocks` per milestone. A milestone requires the milestones that unlock what its
+   keystones need, in any graph, plus the previous milestone of its graph on the same stage (the
+   spine), reduced to the direct links. Every link points to an earlier layer or an earlier spine
+   step, so the graph has no cycle by construction.
+7. **Deliveries.** A milestone asks for `basics_per_milestone` Arffornia basics of its stage, taken in
+   turn from the `--basics` list, plus one intermediate of its own mod: an ungated item its
+   prerequisites let the player make, an ingredient of its unlocks first. The stage load
+   `load_base × load_growth^(stage − 1)` is split between the Noyau module (`module_share`, only when
+   the stage has basics) and the deliveries, by weight: 1 for an item a machine can mass-produce,
+   0.25 for an assembled item, 0.02 for an item made only by a ritual, altar or other hand step.
+   Counts are rounded to two significant digits.
 8. **Checks.** The proposal goes through [`progression_check.py`](completability.md#editor-checks-spec-019):
    the lint of spec 017 (cycles, backward links, unknown links) and the completability check
    (every milestone deliverable with the stages open at that point, unlocks usable right after,
    leaks, never craftable items, stage thresholds). The tool exits 1 on any error, leak, missing
    link, unusable unlock, milestone without delivery or stage below its threshold.
+9. **Design lint.** Rules on the shape of the proposal, reported as warnings. Built in:
+   `flat_effort`, three stages in a row whose median effort moves less than 10 %. A Python file
+   passed with `--design-lint` adds its own `rules(model) -> list[finding]`; the pacing rules of the
+   design research plug in there.
 
 ## Parameters
 
 | Flag | Default | Meaning |
 |---|---|---|
-| `--stages` | 11 | Number of stages, as in the hand tree |
-| `--max-unlocks` | 4 | Keystones per milestone (the hand tree averages 3.6) |
+| `--stage-weights` | 12,24,28,28,26,24,20,16,12,10,8 | Relative share of keystones per stage; their count is the number of stages |
+| `--tutorial` | 6 | Milestones of the stage-1 tutorial; 0 keeps stage 1 per mod |
+| `--no-spine` | off | Do not chain the milestones of a graph within a stage |
+| `--magic-from` | 2 | First stage of a magic graph |
+| `--max-unlocks` | 4 | Keystones per milestone outside the tutorial (the hand tree averages 3.6) |
 | `--shared-min` | 3 | Own-mod blocks a part must build to count as `shared` |
 | `--max-per-mod` | 40 | Keystones kept per mod |
-| `--deliver-items`, `--deliver-count` | 3, 8 | Items to deliver per milestone, and how many of each |
 | `--weight-tier`, `--weight-reach` | 3.0, 0.5 | Weights of the power score |
+| `--load-base`, `--load-growth` | 3000, 2.3 | Items delivered on stage 1, growth per stage |
+| `--module-share` | 0.5 | Share of the stage load that goes to the Noyau module |
+| `--basics` | none | JSON `{"<stage>": ["arffornia:<item>", ...]}`: the Arffornia basics of each stage |
+| `--basics-per-milestone` | 2 | Basics in each milestone's delivery |
 | `--exclude` | none | Namespaces that get no graph, comma-separated |
-| `--compare` | none | A snapshot to compare with, e.g. the converted hand tree |
+| `--compare`, `--design-lint`, `--register` | none | Hand tree to compare with, extra design rules, register page to write |
 
 ## Sample run (28 Nov 2026)
 
 Dump of 22 Nov 2026 (Provisioning `main`, 35,619 recipes, 29,495 items, 179 namespaces), default
-parameters, `make progression-generate DUMP=<dir>`, 8 seconds.
+parameters, no `--basics` (the pack has no Arffornia basics yet, see the questions),
+`make progression-generate DUMP=<dir>`, 8 seconds.
 
 | | Count |
 |---|---|
-| Mods with a graph | 64 (all 11 mods of the hand tree's 12 graphs among them) |
-| Keystones gated | 648: 98 machines, 71 cross-mod parts, 167 shared parts, 343 tier steps (a keystone can have several reasons) |
-| Milestones proposed | 347: 190 with one unlock, 70 with two, 30 with three, 57 with four |
-| Links | 287, of which 52 cross-graph (on 43 milestones) |
-| Milestones per stage, 1 to 11 | 30, 26, 30, 28, 28, 36, 42, 35, 41, 30, 21 |
-| Badges | 347 ok, 0 warning, 0 error |
+| Mods with a graph | 60, 8 of them magic (Ars Nouveau, Ars Elemental, Occultism, Theurgy, Forbidden Arcanus, Iron's Spellbooks, Apothic Enchanting, Mystical Agriculture), plus the tutorial graph. The 11 mods of the hand tree's 12 graphs are all covered |
+| Register | 116 mods without a graph, 10 with a partial one ([list](excluded-mods.md)) |
+| Keystones gated | 615: 97 machines, 52 cross-mod parts, 149 shared parts, 348 tier steps (a keystone can have several reasons) |
+| Milestones proposed | 313: 168 with one unlock, 55 with two, 28 with three, 57 with four, 5 tutorial milestones with five |
+| Links | 302, of which 50 cross-graph (on 43 milestones) |
+| Badges | 313 ok, 0 warning, 0 error |
 | Not completable, missing links, unusable unlocks, leaks, never craftable, cycles, backward links | 0 each |
 | Stages below their 80 % threshold | 0 |
-| Hand tree unlocks of the same mods that are keystones here | 174 of 675 (26 %) |
+| Design lint | 1 `flat_effort`: stages 1 to 3 share a median effort of 6 |
+| Hand tree unlocks of the same mods that are keystones here | 176 of 675 (26 %) |
 
-Largest graphs: AE2 20 milestones, Mekanism 18, Railcraft 16, Extreme Reactors 15, Immersive
-Engineering 15, PneumaticCraft 13, Powah 13. What the ladders look like:
+| Stage | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Target share of 313 | 6 (tutorial) | 33 | 38 | 38 | 36 | 33 | 27 | 22 | 16 | 14 | 11 |
+| Milestones | 6 | 36 | 36 | 37 | 51 | 40 | 36 | 31 | 18 | 11 | 11 |
+| Items delivered | 2,950 | 6,892 | 15,880 | 37,061 | 85,195 | 192,160 | 444,200 | 1,027,000 | 2,355,000 | 5,370,000 | 12,380,000 |
 
-| Graph | Stage: milestone (unlocks) |
+The weights cut keystones, not milestones, and the "never before what it needs" rule pushes some
+later, so stage 5 is above its target and stage 9 below.
+
+Largest graphs: AE2 18 milestones, Mekanism 16, Railcraft 15, Extreme Reactors 14, Applied Flux 14,
+MEGA Cells 13. What the ladders look like:
+
+| Graph | Stage: unlocks |
 |---|---|
-| Mekanism | 6 metallurgic infuser, steel casing · 7 enrichment chamber, purification chamber (×3), chemical injection chamber (×4) · 8 chemical crystallizer, dissolution chamber, washer (×5), pressurized reaction chamber · 6 to 10 energy cubes, basic to ultimate |
-| AE2 | 1 energy acceptor · 4 charger · 5 inscriber · 6 crafting unit, dense energy cell · 7 formation and annihilation cores, pattern provider · 9 4k and 16k cells · 10 64k and 256k cells |
+| Mekanism | 5 metallurgic infuser, basic energy cube · 6 enrichment chamber, purification chamber, chemical injection chamber, chemical crystallizer, advanced energy cube · 8 elite and ultimate energy cubes |
+| AE2 | 2 energy acceptor · 3 charger · 4 inscriber · 6 formation core, pattern provider · 7 4k cells · 8 16k · 9 64k and 256k |
+| Ars Nouveau | 2 magebloom fiber, spell prism · 4 imbuement chamber, scribes table · 5 sourcestone · 6 enchanting apparatus |
 
-Why the recall against the hand tree is low: the hand tree also gates items that machines produce
-(100 Mystical Agriculture seeds made on the infusion altar), single parts that build nothing (AE2
-buses, armor pieces) and base tiers. The rules above leave them free on purpose; the cell ladder,
-the Mekanism machines and the energy tiers match.
+Why the recall against the hand tree is low: the hand tree also gates items that machines or altars
+produce (100 Mystical Agriculture seeds made on the infusion altar), single parts that build nothing
+(AE2 buses, armor pieces) and base tiers. The rules above leave them free on purpose; the cell
+ladder, the Mekanism machines and the energy tiers match.
 
 ## Limits
 
 - **Completable means consistent with the check's model of the pack.** Loot, mob drops, trades,
   rituals and multiblock formation are not recipes ([completability rules](completability.md#rules)).
+- **No Arffornia basics yet.** The pack has 8 Arffornia items (crafter, Space Elevator, smelter
+  parts), none of the spec 003 part families. Without `--basics`, a milestone delivers only its
+  mod intermediate and the Noyau modules stay empty.
 - **Power is a proxy.** Depth, reach and tier words stand for the FE/t, ore multiplier, throughput
-  and mobility of #28: the dump has no such numbers. Mods with no tier words in their names get no
-  ladder.
-- **Global quantiles start big mods late.** Small mods fill the first stages, so the Mekanism
-  infuser lands on stage 6 and the AE2 inscriber on stage 5. Raise `--weight-reach` or lower
-  `--stages` to pull them earlier; a per-mod entry stage is a question below.
+  and mobility of #28: the dump has no such numbers. The four Mekanism ore machines land on the same
+  stage; mods with no tier words get no ladder.
+- **The tutorial mixes small mods.** Stage 1 takes the lowest-power keystones of the whole pack
+  (Create pipes, IE coils, Railcraft circuits): a starting set, not yet a story.
 - **Shallowest route only.** Links follow one route per item. A route through another mod's machine
-  adds a cross-graph link (Mekanism teleportation core requires the Oritech centrifuge) that another
-  route would avoid. The check stays clean; Brian may drop such a link and rerun.
+  adds a cross-graph link (the Mekanism enrichment chamber requires the Oritech centrifuge) that
+  another route would avoid. The check stays clean; Brian may drop such a link and rerun.
+- **Delivery counts are a split of the load**, not a throughput model: an item at stage 11 can ask
+  for a million units of one intermediate. Producibility is known only from recipe types.
 - **Crafter recipes are shapeless counts** of the original ingredients (the compact graph keeps no
-  pattern), and a tag ingredient is kept only when a pack tag has exactly its members; otherwise the
-  shallowest member is used (e.g. `oritech:steel_ingot` for steel).
-- **No Noyau modules, no descriptions, no layout.** Stages are named `Stage N` with empty modules;
-  the module rule 8 check of spec 017 is not run. Titles come from item ids.
-- **Deliveries are ingredients**, 8 of each, with no effort balancing (the "waves" rule of #28).
+  pattern), and a tag ingredient is kept only when a pack tag has exactly its members.
+- **No descriptions or layout.** Stages are named `Stage N`; titles come from item ids.
 
 ## How Brian reviews a proposal
 
 1. Run `make progression-generate DUMP=<dir>` and read `/tmp/arffornia-proposal.md`: verdict,
-   counts per stage and per reason, comparison with the hand tree.
+   counts and load per stage, design lint, comparison with the hand tree. The register is in
+   `/tmp/arffornia-excluded-mods.md`; copy it over [excluded-mods.md](excluded-mods.md) when it changes.
 2. Open `/tmp/arffornia-proposal.json` in the website editor with **Import**, on a local or preview
    website only. Import writes the current draft, and until the mod and the launcher leave the old
    routes those tables are live for them (`DraftWriter`), so never import it on staging or prod
    before deciding. The editor shows the badges of `/tmp/arffornia-proposal-checks.json`.
 3. Per graph, check the stages of the machines and ladders, the cross-graph links and the items to
-   deliver. A wrong keystone: add its namespace to `--exclude`, or note it for the exclusion list.
+   deliver. A wrong keystone: add its namespace to `--exclude`, or note it for the exclusion lists.
 4. Rerun with other parameters until the shape is right; every run is checked again.
 5. Keep what you like by copying graphs into your own draft: the hand tree is not replaced. The AI
    layer of #28 will do this merge, keeping your graphs and extending them with the generated ones.
 
 ## Questions for Brian
 
-1. Keystones: are machines, cross-mod parts, shared casings and tier steps the right four reasons,
-   or should single parts like AE2 buses and armor also be gated?
-2. Stages: one global power ranking, or a per-mod entry stage (spec 003 entry tiers) that the
-   ranking cannot move earlier?
-3. Deliveries: 8 of the deepest ingredients, or a count that grows with the stage?
-4. Merge: should the generator keep the 12 hand-made graphs and only fill the other mods?
-5. Branch: tag graphs `tech` or `magic` from a list (Ars Nouveau, Occultism, Theurgy as magic)?
+1. Arffornia basics: which items are the basics of each stage, or should the generator use
+   placeholders until the spec 003 part families exist in the mod?
+2. Mystical Agriculture is detected as magic (infusion altar) but is your Green Thumb graph: magic or tech?
+3. Mekanism has 97 keystones and keeps 40: raise `--max-per-mod` for the big tech mods?
+4. Stage 1: keep a tutorial built from the weakest keystones of all mods, or pick its mods by hand?
+5. Merge: should the generator keep the 12 hand-made graphs and only fill the other mods?

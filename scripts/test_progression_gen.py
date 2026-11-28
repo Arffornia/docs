@@ -1,5 +1,7 @@
+import collections
 import json
 import pathlib
+import tempfile
 import unittest
 
 import progression_check
@@ -53,7 +55,7 @@ TWO_MODS = graph(
               "beta:mixing": "beta:mixer"},
     blocks={"alpha:press", "alpha:advanced_press", "beta:mixer", "beta:basic_tank", "beta:advanced_tank",
             "beta:elite_tank"})
-PARAMS = pg.Params(stages=4)
+PARAMS = pg.Params(stage_weights=(1, 1, 1, 1), tutorial=0)
 
 
 def unlocked(model):
@@ -63,7 +65,7 @@ def unlocked(model):
 class KeystoneTest(unittest.TestCase):
     def test_gates_machines_cross_mod_parts_and_tier_steps(self):
         # Act
-        model, _ = pg.generate(TWO_MODS, PARAMS)
+        model, _, _ = pg.generate(TWO_MODS, PARAMS)
 
         # Assert
         self.assertEqual({"alpha:press", "alpha:casing", "alpha:advanced_press", "beta:mixer", "beta:advanced_tank",
@@ -71,7 +73,7 @@ class KeystoneTest(unittest.TestCase):
 
     def test_never_gates_what_a_machine_produces(self):
         # Act
-        model, _ = pg.generate(TWO_MODS, PARAMS)
+        model, _, _ = pg.generate(TWO_MODS, PARAMS)
 
         # Assert
         self.assertFalse({"alpha:plate", "alpha:dense_plate", "beta:alloy"} & set(unlocked(model)))
@@ -85,7 +87,7 @@ class KeystoneTest(unittest.TestCase):
                   machines={"alpha:pressing": "alpha:press"})
 
         # Act
-        model, _ = pg.generate(g, PARAMS)
+        model, _, _ = pg.generate(g, PARAMS)
 
         # Assert
         self.assertEqual(["alpha:press", "alpha:press_from_gold"], unlocked(model)["alpha:press"]["unlocks"][0]["recipes_to_ban"])
@@ -98,7 +100,7 @@ class KeystoneTest(unittest.TestCase):
                   machines={"chipped:chiseling": "chipped:chisel_table"})
 
         # Act
-        model, stats = pg.generate(g, PARAMS)
+        model, stats, _ = pg.generate(g, PARAMS)
 
         # Assert
         self.assertEqual(0, stats["mods"])
@@ -115,7 +117,7 @@ class KeystoneTest(unittest.TestCase):
 class PlacementTest(unittest.TestCase):
     def test_a_milestone_never_sits_before_what_it_requires(self):
         # Act
-        model, _ = pg.generate(TWO_MODS, PARAMS)
+        model, _, _ = pg.generate(TWO_MODS, PARAMS)
 
         # Assert
         stage = {m["key"]: m["stage"] for m in model["milestones"]}
@@ -123,7 +125,7 @@ class PlacementTest(unittest.TestCase):
 
     def test_a_higher_tier_never_lands_earlier_than_a_lower_one(self):
         # Act
-        model, _ = pg.generate(TWO_MODS, pg.Params(stages=4, weight_tier=-10))
+        model, _, _ = pg.generate(TWO_MODS, pg.Params(stage_weights=(1, 1, 1, 1), tutorial=0, weight_tier=-10))
 
         # Assert
         items = unlocked(model)
@@ -131,7 +133,7 @@ class PlacementTest(unittest.TestCase):
 
     def test_a_milestone_requires_the_one_that_unlocks_its_cross_mod_part(self):
         # Act
-        model, _ = pg.generate(TWO_MODS, PARAMS)
+        model, _, _ = pg.generate(TWO_MODS, PARAMS)
 
         # Assert
         items = unlocked(model)
@@ -139,14 +141,14 @@ class PlacementTest(unittest.TestCase):
 
     def test_a_mod_is_split_into_several_milestones(self):
         # Act
-        model, _ = pg.generate(TWO_MODS, PARAMS)
+        model, _, _ = pg.generate(TWO_MODS, PARAMS)
 
         # Assert
         self.assertGreater(sum(m["graph"] == "alpha" for m in model["milestones"]), 1)
 
     def test_a_milestone_unlocks_at_most_the_configured_number_of_items(self):
         # Act
-        model, _ = pg.generate(TWO_MODS, pg.Params(stages=1, max_unlocks=1))
+        model, _, _ = pg.generate(TWO_MODS, pg.Params(stage_weights=(1,), tutorial=0, max_unlocks=1, spine=False))
 
         # Assert
         self.assertEqual({1}, {len(m["unlocks"]) for m in model["milestones"]})
@@ -155,7 +157,7 @@ class PlacementTest(unittest.TestCase):
 class ProposalTest(unittest.TestCase):
     def test_the_proposal_passes_every_check(self):
         # Arrange
-        model, _ = pg.generate(TWO_MODS, PARAMS)
+        model, _, _ = pg.generate(TWO_MODS, PARAMS)
 
         # Act
         checks = progression_check.build(model, TWO_MODS)
@@ -165,14 +167,14 @@ class ProposalTest(unittest.TestCase):
 
     def test_every_milestone_asks_for_items_to_deliver(self):
         # Act
-        model, _ = pg.generate(TWO_MODS, PARAMS)
+        model, _, _ = pg.generate(TWO_MODS, PARAMS)
 
         # Assert
         self.assertEqual([], [m["key"] for m in model["milestones"] if not m["validation"]])
 
     def test_the_same_pack_gives_the_same_bytes(self):
         # Act
-        first, second = (json.dumps(pg.generate(TWO_MODS, PARAMS)[0]) for _ in range(2))
+        first, second = (json.dumps(pg.generate(TWO_MODS, pg.Params())[0]) for _ in range(2))
 
         # Assert
         self.assertEqual(first, second)
@@ -183,7 +185,7 @@ class ProposalTest(unittest.TestCase):
             import jsonschema
         except ImportError:
             self.skipTest("jsonschema is not installed")
-        model, _ = pg.generate(TWO_MODS, PARAMS)
+        model, _, _ = pg.generate(TWO_MODS, PARAMS)
 
         # Act
         errors = list(jsonschema.Draft202012Validator(json.loads(SCHEMA.read_text())).iter_errors(model))
@@ -200,6 +202,121 @@ class ProposalTest(unittest.TestCase):
 
         # Assert
         self.assertEqual(["leak: 2"], problems)
+
+
+MAGIC = graph(
+    [(HAND, ["mod:plank"], [rg.CRAFTER], "crafter"),
+     (HAND, ["mod:stone", "mod:gold"], ["mage:altar"], "mage:altar"),
+     ("mage:ritual", ["mod:gold"], ["mage:essence"], "mage:essence"),
+     (HAND, ["mod:stone"], ["mage:basic_wand"], "mage:basic_wand"),
+     (HAND, ["mage:basic_wand", "mage:essence"], ["mage:advanced_wand"], "mage:advanced_wand")],
+    machines={"mage:ritual": "mage:altar"}, blocks={"mage:altar"})
+
+
+class RulesOf28NovTest(unittest.TestCase):
+    def test_stage_one_is_a_short_tutorial(self):
+        # Act
+        model, _, _ = pg.generate(TWO_MODS, pg.Params(stage_weights=(3, 1, 1), tutorial=2))
+
+        # Assert
+        first = [m for m in model["milestones"] if m["stage"] == 1]
+        self.assertEqual((2, {"tutorial"}), (len(first), {m["graph"] for m in first}))
+
+    def test_each_graph_has_one_spine_per_stage(self):
+        # Act
+        model, _, _ = pg.generate(TWO_MODS, pg.Params(stage_weights=(1,), tutorial=0))
+
+        # Assert
+        roots = collections.Counter(m["graph"] for m in model["milestones"]
+                                    if not any(p.split("/")[0] == m["graph"] for p in m["requires"]))
+        self.assertEqual({1}, set(roots.values()))
+
+    def test_a_magic_mod_gets_a_magic_graph_from_stage_two(self):
+        # Act
+        model, _, _ = pg.generate(MAGIC, pg.Params(stage_weights=(1, 1, 1), tutorial=0))
+
+        # Assert
+        branch = {g["key"]: g["branch"] for g in model["graphs"]}["mage"]
+        self.assertEqual(("magic", 2), (branch, min(m["stage"] for m in model["milestones"])))
+
+    def test_never_gates_what_a_ritual_makes(self):
+        # Act
+        model, _, _ = pg.generate(MAGIC, pg.Params(stage_weights=(1, 1, 1), tutorial=0))
+
+        # Assert
+        self.assertNotIn("mage:essence", unlocked(model))
+
+    def test_the_load_grows_from_3000_to_about_12_million(self):
+        # Act
+        loads = (pg.Params().load(1), pg.Params().load(11))
+
+        # Assert
+        self.assertEqual((3000, 12.4), (loads[0], round(loads[1] / 1e6, 1)))
+
+    def test_a_stage_delivers_its_load(self):
+        # Act
+        _, stats, _ = pg.generate(TWO_MODS, pg.Params(stage_weights=(1, 1), tutorial=0, load_base=1000))
+
+        # Assert
+        self.assertAlmostEqual(1000, stats["load"]["1"], delta=10)
+
+    def test_a_ritual_item_is_delivered_in_smaller_counts_than_a_machine_product(self):
+        # Arrange
+        gen = pg.Generator(MAGIC, pg.Params())
+
+        # Act
+        weights = gen._weight("mage:essence"), gen._weight("mod:gold")
+
+        # Assert
+        self.assertLess(weights[0], weights[1])
+
+    def test_deliveries_take_basics_of_the_stage_and_one_item_of_the_mod(self):
+        # Arrange
+        params = pg.Params(stage_weights=(1, 1, 1, 1), tutorial=0,
+                           basics={s: ["mod:iron", "mod:redstone"] for s in (1, 2, 3, 4)})
+
+        # Act
+        model, _, _ = pg.generate(TWO_MODS, params)
+
+        # Assert
+        mixer = unlocked(model)["beta:mixer"]
+        items = [i["item"] for i in mixer["validation"]["items"]]
+        self.assertEqual(({"mod:iron", "mod:redstone"}, "beta"), (set(items[:2]), pg.mod_of(items[2])))
+
+    def test_module_counts_are_fixed_by_stage(self):
+        # Arrange
+        params = pg.Params(stage_weights=(1, 1), basics={2: ["mod:iron"]}, load_base=100, load_growth=2, module_share=0.5)
+
+        # Act
+        model, _, _ = pg.generate(TWO_MODS, params)
+
+        # Assert
+        self.assertEqual([{"item": "mod:iron", "count": 100}], model["stages"][1]["module"])
+
+    def test_the_register_gives_the_reason_a_mod_has_no_graph(self):
+        # Arrange
+        g = graph([(HAND, ["mod:plank"], [rg.CRAFTER], "crafter"), (HAND, ["mod:stone"], ["chipped:fancy"], "fancy")])
+        model, _, gen = pg.generate(g, PARAMS)
+
+        # Act
+        rows = {r["mod"]: r for r in pg.register(gen, model)}
+
+        # Assert
+        self.assertEqual(["decoration or world generation"], rows["chipped"]["reasons"])
+
+    def test_extra_design_rules_run_after_the_checks(self):
+        # Arrange
+        model, _, _ = pg.generate(TWO_MODS, PARAMS)
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        rules = pathlib.Path(directory.name) / "rules.py"
+        rules.write_text("def rules(model):\n    return [{'severity': 'warning', 'code': 'dip', 'message': 'x'}]\n")
+
+        # Act
+        codes = [f["code"] for f in pg.design_lint(model, rules)]
+
+        # Assert
+        self.assertIn("dip", codes)
 
 
 if __name__ == "__main__":

@@ -119,6 +119,7 @@ nav:
       - 017 Personas and playthroughs: specs/017-progression-model/personas-and-playthroughs.md
       - 017 Design rules: specs/017-progression-model/design-rules.md
       - 017 Graph generator: specs/017-progression-model/generator.md
+      - 017 Excluded or partial mods: specs/017-progression-model/excluded-mods.md
       - 018 UI framework: specs/018-ui-framework.md
       - 018 Stage band prototype report: specs/018-ui-framework/prototype-report.md
       - 019 Progression editor and statistics: specs/019-progression-editor-and-stats.md

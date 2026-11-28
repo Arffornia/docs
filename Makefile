@@ -58,4 +58,4 @@ progression-generate: ## propose milestones for every mod from a recipe dump (DU
 	@test -n "$(DUMP)" || { echo "usage: make progression-generate DUMP=<dump dir>"; exit 2; }
 	python3 -B scripts/progression.py convert docs/specs/017-progression-model/current-tree-2026-07-31.json -o /tmp/arffornia-model-v1.json
 	python3 -B scripts/recipe_graph.py compact $(DUMP) -o /tmp/arffornia-recipe-graph.json
-	python3 -B scripts/progression_gen.py /tmp/arffornia-recipe-graph.json -o /tmp/arffornia-proposal.json --checks /tmp/arffornia-proposal-checks.json --report /tmp/arffornia-proposal.md --compare /tmp/arffornia-model-v1.json
+	python3 -B scripts/progression_gen.py /tmp/arffornia-recipe-graph.json -o /tmp/arffornia-proposal.json --checks /tmp/arffornia-proposal-checks.json --report /tmp/arffornia-proposal.md --register /tmp/arffornia-excluded-mods.md --compare /tmp/arffornia-model-v1.json
