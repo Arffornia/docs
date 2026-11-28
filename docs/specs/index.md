@@ -23,6 +23,7 @@ are answered, its tasks become `agent-ready` issues.
 | [018](018-ui-framework.md) | UI framework and one visual identity for game, website and launcher | M3 | Accepted | — |
 | [019](019-progression-editor-and-stats.md) | Progression editor, player view and statistics | M3 | Accepted | — |
 | [020](020-crates-and-keys.md) | Crates and keys: streak calendar, shop crates at spawn | M3 | Accepted | — |
+| [021](021-unified-guide.md) | Unified guide: one source for the in-game book and the website wiki | M3 | Draft: needs decisions | D1–D3 |
 
 Specs 004–006 are in an open PR ([#1](https://github.com/Arffornia/docs/pull/1)).
 
