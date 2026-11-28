@@ -395,18 +395,20 @@ class Generator:
                 "requires": sorted(requires[key]),
                 "validation": {"type": "deliver", "items": [{"item": x, "count": 1} for x in deliver]} if deliver else None,
                 "unlocks": [unlock(k) for k in chunk],
-                "effort": max(k.depth for k in chunk),
+                "effort": None,
                 "power": {"score": round(max(k.score for k in chunk), 2), "depth": max(k.depth for k in chunk),
                           "reach": sum(k.reach for k in chunk), "tier": max(k.tier for k in chunk),
                           "keystones": {k.item: k.reasons for k in chunk}},
                 "source": "tool",
             })
         self._counts(out)
+        self.graph_names: dict[str, str] = {}
         graph_rows = []
         for graph, (mod, icon) in sorted(graphs.items()):
             name = "Tutorial" if graph == TUTORIAL else mod.replace("_", " ").title()
             branch = "neutral" if graph == TUTORIAL else "magic" if mod in self.magic else "tech"
             graph_rows.append({"key": graph, "name": {"en": name}, "mod_id": mod, "branch": branch, "icon_item": icon})
+            self.graph_names[graph] = name
         return out, graph_rows
 
     def _intermediate(self, chunk: list[Keystone], allowed: set[int]) -> str:
@@ -524,18 +526,111 @@ def generate(graph: dict, params: Params, source: str = "") -> tuple[dict, dict,
     return model, stats, gen
 
 
+POWER_WORDS = re.compile(r"generator|reactor|turbine|solar|panel|dynamo|furnator|alternator|energizing_orb|battery")
+STORAGE_WORDS = re.compile(r"cell|disk|drive|storage|tank|chest|cube|bin|crate|barrel|backpack|pipe|cable|conduit"
+                           r"|bus|interface|controller|network|duct|belt")
+INTENSITY = ("normal", "normal", "peak", "relief", "normal", "peak", "relief", "normal", "peak", "relief", "peak")
+
+
+def design_fields(gen: "Generator", model: dict) -> dict:
+    """Inputs of the design lints (design-rules.md) that the generator can set today, null otherwise. They live
+    in a sidecar file until the snapshot schema gains them as optional fields: the website validates imports
+    against its vendored copy, which rejects unknown properties."""
+    keystones = gen.keystones
+    machine_types: dict[str, list[str]] = collections.defaultdict(list)
+    for row in gen.graph["types"]:
+        for i in row[1]:
+            machine_types[gen.ids[i]].append(row[0])
+    groups = collections.Counter((m["graph"], m["stage"]) for m in model["milestones"])
+    last = {(m["graph"], m["stage"]): m["key"] for m in model["milestones"]}
+    milestones = {}
+    for m in model["milestones"]:
+        items = [u["item"] for u in m["unlocks"]]
+        reasons = {r.split(":")[0] for x in items for r in keystones[x].reasons}
+        teaches = sorted({t for x in items for t in machine_types.get(x, [])})
+        names = " ".join(x.split(":", 1)[1] for x in items)
+        rituals = [t for t in teaches if MAGIC_TYPE.search(t.split(":", 1)[-1])]
+        if m["graph"] == TUTORIAL:
+            shape = "tutorial"
+        elif groups[(m["graph"], m["stage"])] >= 3 and last[(m["graph"], m["stage"])] == m["key"]:
+            shape = "capstone"
+        elif rituals:
+            shape = "ritual"
+        elif "machine" in reasons:
+            shape = "power" if POWER_WORDS.search(names) else "new_machine"
+        elif reasons == {"tier"}:
+            shape = "tier_up"
+        elif STORAGE_WORDS.search(names):
+            shape = "logistics"
+        else:
+            shape = "new_chain"
+        gives = set()
+        if "machine" in reasons:
+            gives.add("automation")
+        if POWER_WORDS.search(names):
+            gives.add("power")
+        if STORAGE_WORDS.search(names):
+            gives.add("storage")
+        if "tier" in reasons:
+            gives.add("throughput")
+        if reasons & {"builds", "shared"} or not gives:
+            gives.add("new_item")
+        lead = title(items[0])
+        built = sorted({r.split(":", 1)[1] for x in items for r in keystones[x].reasons if r.startswith("builds:")})
+        if teaches:
+            reason = f"First {lead}: new {', '.join(teaches)} recipes."
+        elif built:
+            reason = f"{lead}: the part that builds {', '.join(built)} machines."
+        elif reasons == {"tier"}:
+            reason = f"{lead}: the next tier."
+        else:
+            reason = f"{lead}: a shared part of {gen.graph_names.get(m['graph'], m['graph'])} machines."
+        milestones[m["key"]] = {"shape": shape, "teaches": teaches, "reason": {"en": reason}, "gives": sorted(gives),
+                                "effort_minutes": None}
+    stages = {str(s["number"]): {"intensity": INTENSITY[s["number"] - 1] if len(model["stages"]) == len(INTENSITY)
+                                 else None} for s in model["stages"]}
+    return {"format": "arffornia.progression-design/1", "reference": "median solo, effort in minutes",
+            "milestones": milestones, "stages": stages}
+
+
+def throughput(gen: "Generator") -> dict:
+    """Items per minute of one machine for each item a machine recipe makes (design rules, throughput register):
+    from the recipe's processing time when the dump states one, else 200 ticks. Crafting and hand steps: null."""
+    durations = gen.graph.get("durations", {})
+    items: dict[str, dict] = {}
+    for x, rows in sorted(gen.producers.items()):
+        best = None
+        for type_idx, _, outputs, recipe_id in rows:
+            rtype = gen.types[type_idx]
+            if rtype in ASSEMBLY_TYPES or HAND_TYPE.search(rtype.split(":", 1)[-1]):
+                continue
+            count = sum(out[1] for out in outputs if x in gen.alts[out[0]]) or 1
+            ticks = durations.get(recipe_id)
+            rate = round(count * 1200 / (ticks or DEFAULT_TICKS), 2)
+            row = {"rate": rate, "recipe": recipe_id, "type": rtype, "source": "dump" if ticks else "default"}
+            if best is None or rate > best["rate"]:
+                best = row
+        items[x] = best or {"rate": None, "recipe": None, "type": None, "source": "hand"}
+    return {"format": "arffornia.progression-throughput/1", "unit": "items per minute, one machine",
+            "default_ticks": DEFAULT_TICKS, "overrides": {}, "items": items}
+
+
+DEFAULT_TICKS = 200
+
+
 def flat_effort(model: dict) -> list[dict]:
-    """#28 pacing: flags three stages in a row whose median effort moves less than 10 %."""
+    """#28 pacing: flags three stages in a row whose median depth moves less than 10 %. Depth stands in for
+    effort until the generator estimates minutes (design rules C1)."""
     medians = []
     for stage in sorted({m["stage"] for m in model["milestones"]}):
-        efforts = sorted(m["effort"] or 0 for m in model["milestones"] if m["stage"] == stage)
+        efforts = sorted((m["power"] or {}).get("depth", 0) for m in model["milestones"] if m["stage"] == stage)
         medians.append((stage, efforts[len(efforts) // 2]))
     findings = []
     for window in zip(medians, medians[1:], medians[2:]):
         values = [v for _, v in window]
         if max(values) - min(values) <= 0.1 * max(values):
             findings.append({"severity": "warning", "code": "flat_effort",
-                             "message": f"stages {window[0][0]} to {window[-1][0]} have the same median effort {values[0]}"})
+                             "message": f"stages {window[0][0]} to {window[-1][0]} have the same median depth {values[0]}"})
     return findings
 
 
@@ -648,6 +743,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--checks", type=pathlib.Path, help="editor checks of the proposal (progression_check.py)")
     parser.add_argument("--report", type=pathlib.Path, help="Markdown summary")
     parser.add_argument("--register", type=pathlib.Path, help="Markdown page of excluded or partial mods")
+    parser.add_argument("--design", type=pathlib.Path, help="design lint inputs per milestone and stage (sidecar JSON)")
+    parser.add_argument("--throughput", type=pathlib.Path, help="throughput register: items per minute per item")
     parser.add_argument("--compare", type=pathlib.Path, help="a snapshot to compare with, e.g. the converted hand tree")
     parser.add_argument("--design-lint", type=pathlib.Path, help="Python file with extra design rules: rules(model)")
     parser.add_argument("--basics", type=pathlib.Path,
@@ -677,6 +774,10 @@ def main(argv: list[str]) -> int:
     checks = progression_check.build(model, graph)
     if args.checks:
         args.checks.write_text(json.dumps(checks, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    if args.design:
+        args.design.write_text(json.dumps(design_fields(gen, model), indent=1) + "\n", encoding="utf-8")
+    if args.throughput:
+        args.throughput.write_text(json.dumps(throughput(gen), indent=1) + "\n", encoding="utf-8")
     if args.register:
         args.register.write_text(register_markdown(register(gen, model)) + "\n", encoding="utf-8")
     comparison = compare(model, json.loads(args.compare.read_text(encoding="utf-8"))) if args.compare else None

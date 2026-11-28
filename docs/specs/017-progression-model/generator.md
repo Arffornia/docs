@@ -84,9 +84,32 @@ Each one is a parameter with this default, so playtests can move it.
    leaks, never craftable items, stage thresholds). The tool exits 1 on any error, leak, missing
    link, unusable unlock, milestone without delivery or stage below its threshold.
 9. **Design lint.** Rules on the shape of the proposal, reported as warnings. Built in:
-   `flat_effort`, three stages in a row whose median effort moves less than 10 %. A Python file
-   passed with `--design-lint` adds its own `rules(model) -> list[finding]`; the pacing rules of the
-   design research plug in there.
+   `flat_effort`, three stages in a row whose median depth moves less than 10 %. A Python file
+   passed with `--design-lint` adds its own `rules(model) -> list[finding]`; the lints of the
+   [design rules](design-rules.md) plug in there.
+
+## Inputs for the design rules
+
+The lints of [design-rules.md](design-rules.md) need fields the snapshot schema does not have yet.
+The website validates an import against its vendored copy of the schema, which rejects unknown
+properties, so the generator writes them to sidecar files until the schema gains them as optional
+fields (a docs PR, then a website vendor refresh). The snapshot's `effort` stays null: it means
+minutes, which the generator does not estimate yet; the recipe depth is in `power.depth`.
+
+| Field | File | Set by the generator |
+|---|---|---|
+| `shape` | `--design` (`arffornia.progression-design/1`), per milestone | `tutorial` for the tutorial graph, `capstone` for the last spine step of a graph with 3 or more milestones on a stage, `ritual` when a machine runs an altar, ritual or infusion type, `power` or `new_machine` for machines, `tier_up` for tier steps, `logistics` for storage and transport parts, else `new_chain` |
+| `teaches` | same | The recipe types of the machines it unlocks, e.g. `mekanism:enriching`; empty for parts |
+| `reason` | same | One templated sentence, e.g. "First Enrichment Chamber: new mekanism:enriching recipes." |
+| `gives` | same | `automation` for machines, `power` and `storage` from item names, `throughput` for tier steps, `new_item` for parts |
+| `effort` in minutes | same, `effort_minutes` | null |
+| `intensity` | same, per stage | The plan of design rules C1 for 11 stages (normal, normal, peak, relief, normal, peak, relief, normal, peak, relief, peak); null for another stage count |
+| Throughput register | `--throughput` (`arffornia.progression-throughput/1`) | Items per minute of one machine for every item a machine recipe makes: from the processing time the dump states (Create, vanilla, Oritech, IE, ID, XyCraft, Mekanism...), else 200 ticks; null for crafting and hand steps; `overrides` empty |
+
+On the sample run: 16,802 items in the register, 3,200 with a rate from the dump, 4,454 with the
+default, 9,148 crafted or hand-made. Shapes: 149 `tier_up`, 60 `new_chain`, 48 `new_machine`,
+27 `capstone`, 16 `logistics`, 6 `tutorial`, 5 `ritual`, 2 `power`. The `kind` the design pass names
+is this `shape`; the fit class of each mod is the [register](excluded-mods.md) for now.
 
 ## Parameters
 
@@ -106,6 +129,7 @@ Each one is a parameter with this default, so playtests can move it.
 | `--basics-per-milestone` | 2 | Basics in each milestone's delivery |
 | `--exclude` | none | Namespaces that get no graph, comma-separated |
 | `--compare`, `--design-lint`, `--register` | none | Hand tree to compare with, extra design rules, register page to write |
+| `--design`, `--throughput` | none | Sidecar files for the design rules (below) |
 
 ## Sample run (28 Nov 2026)
 
@@ -123,7 +147,7 @@ parameters, no `--basics` (the pack has no Arffornia basics yet, see the questio
 | Badges | 313 ok, 0 warning, 0 error |
 | Not completable, missing links, unusable unlocks, leaks, never craftable, cycles, backward links | 0 each |
 | Stages below their 80 % threshold | 0 |
-| Design lint | 1 `flat_effort`: stages 1 to 3 share a median effort of 6 |
+| Design lint | 1 `flat_effort`: stages 1 to 3 share a median depth of 6 |
 | Hand tree unlocks of the same mods that are keystones here | 176 of 675 (26 %) |
 
 | Stage | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |

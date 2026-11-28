@@ -337,6 +337,19 @@ class CompactTest(unittest.TestCase):
         # Assert
         self.assertEqual(["mekanism:enrichment_chamber"], g["blocks"])
 
+    def test_keeps_the_processing_time_a_recipe_states(self):
+        # Arrange
+        recipe = {"id": "mekanism:enriching/x", "type": "mekanism:enriching", "serializer": "mekanism:enriching",
+                  "ingredients": [], "json": {"input": {"tag": "c:ingots/iron", "count": 1}, "duration": 80,
+                                              "output": {"id": "mod:dust", "count": 2}}}
+        directory = self.dump([recipe], ["minecraft:iron_ingot", "mod:dust", "mekanism:enrichment_chamber"])
+
+        # Act
+        g = rg.compact(directory)
+
+        # Assert
+        self.assertEqual({"mekanism:enriching/x": 80}, g["durations"])
+
 
 if __name__ == "__main__":
     unittest.main()

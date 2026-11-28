@@ -6,11 +6,12 @@
 
 `compact` reads the output of `/arffornia dump recipes` (recipes.jsonl, items.jsonl, tags.json)
 and keeps, per recipe, its input slots (item, fluid or chemical alternatives), its outputs and the
-machine that runs it, plus the items that are blocks. `check` replays a progression model
-(progression.py convert) on that graph: for every milestone it checks that a player can make the
-items it asks to deliver with the milestones done before it (ADR 0017: delivery is the only way to
-complete one), and reports what blocks it, plus unlocks the player cannot make right after. The
-rules are in docs/specs/017-progression-model/completability.md.
+machine that runs it, plus the items that are blocks and the processing time of the recipes that
+state one. `check` replays a progression model (progression.py convert) on that graph: for every
+milestone it checks that a player can make the items it asks to deliver with the milestones done
+before it (ADR 0017: delivery is the only way to complete one), and reports what blocks it, plus
+unlocks the player cannot make right after. The rules are in
+docs/specs/017-progression-model/completability.md.
 Exit code 1 when a milestone is unreachable.
 """
 from __future__ import annotations
@@ -128,6 +129,8 @@ EXTRA_SOURCES = (
     (("pneumaticcraft:empty_pcb", "pneumaticcraft:uv_light_box", "pneumaticcraft:etching_acid_bucket"),
      "pneumaticcraft:unassembled_pcb"),
 )
+# Recipe JSON keys that hold a processing time in ticks, by mod: Create, vanilla, Oritech, IE, ID, XyCraft...
+DURATION_KEYS = ("processing_time", "processingTime", "cookingtime", "cooking_time", "time", "duration", "ticks")
 NEVER_WORLD = re.compile(r"creative|spawn_egg|command_block|barrier|structure_block|structure_void|jigsaw"
                          r"|debug_stick|knowledge_book|^minecraft:light$")
 
@@ -263,6 +266,7 @@ def compact(dump: pathlib.Path) -> dict:
     types: list[str] = []
     type_idx: dict[str, int] = {}
     recipes, skipped = [], []
+    durations: dict[str, int] = {}
     for line in (dump / "recipes.jsonl").open(encoding="utf-8"):
         r = json.loads(line)
         if skip_type.search(r["serializer"]) or skip_type.search(r["type"]):
@@ -294,6 +298,9 @@ def compact(dump: pathlib.Path) -> dict:
             type_idx[rtype] = len(types)
             types.append(rtype)
         recipes.append([type_idx[rtype], in_e, out_e, r["id"]])
+        ticks = next((j[k] for k in DURATION_KEYS if isinstance(j.get(k), int) and j[k] > 0), None)
+        if ticks:
+            durations[r["id"]] = ticks
 
     type_rows = []
     sorted_items = sorted(item_ids)
@@ -311,7 +318,7 @@ def compact(dump: pathlib.Path) -> dict:
         type_rows.append([t, [index[(ITEM, m)] for m in machines], source])
     blocks = sorted(i["id"] for i in items if str(i.get("name_key", "")).startswith("block.") and i["id"] in item_ids)
     return {"entries": entries, "alts": alts_tab, "types": type_rows, "recipes": recipes, "tags": tags,
-            "blocks": blocks, "skipped_recipes": sorted(skipped)}
+            "blocks": blocks, "durations": durations, "skipped_recipes": sorted(skipped)}
 
 
 def _fits_inventory(recipe: dict) -> bool:

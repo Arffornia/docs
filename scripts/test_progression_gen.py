@@ -319,5 +319,42 @@ class RulesOf28NovTest(unittest.TestCase):
         self.assertIn("dip", codes)
 
 
+class DesignInputsTest(unittest.TestCase):
+    def test_every_milestone_gets_a_shape_a_reason_and_what_it_gives(self):
+        # Arrange
+        model, _, gen = pg.generate(TWO_MODS, PARAMS)
+
+        # Act
+        design = pg.design_fields(gen, model)
+
+        # Assert
+        rows = design["milestones"].values()
+        self.assertEqual([], [r for r in rows if not (r["shape"] and r["reason"]["en"] and r["gives"])])
+
+    def test_a_machine_milestone_teaches_the_recipe_types_of_its_machine(self):
+        # Arrange
+        model, _, gen = pg.generate(TWO_MODS, PARAMS)
+
+        # Act
+        design = pg.design_fields(gen, model)
+
+        # Assert
+        key = unlocked(model)["beta:mixer"]["key"]
+        self.assertEqual(["beta:mixing"], design["milestones"][key]["teaches"])
+
+    def test_the_throughput_register_uses_the_recipe_time_when_the_dump_has_one(self):
+        # Arrange
+        g = json.loads(json.dumps(TWO_MODS))
+        g["durations"] = {"alpha:plate": 100}
+        _, _, gen = pg.generate(g, PARAMS)
+
+        # Act
+        rows = pg.throughput(gen)["items"]
+
+        # Assert
+        self.assertEqual(({"rate": 12.0, "source": "dump"}, None),
+                         ({k: rows["alpha:plate"][k] for k in ("rate", "source")}, rows["alpha:casing"]["rate"]))
+
+
 if __name__ == "__main__":
     unittest.main()
