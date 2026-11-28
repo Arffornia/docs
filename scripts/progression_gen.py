@@ -56,6 +56,16 @@ HAND_TYPE = MAGIC_TYPE
 BUILDING_SHAPE = re.compile(r"_(stairs|slab|wall|fence|fence_gate|pane|button|pressure_plate|door|trapdoor|carpet"
                             r"|bricks?|tiles?|pillar|planks|glass|lamp)$|:(chiseled|polished|cut|smooth|cracked|mossy)_")
 WEIGHT_MASS, WEIGHT_ASSEMBLED, WEIGHT_HAND = 1.0, 0.25, 0.02
+# Thresholds of design-rules.md answered by Brian (docs#81, 28 Nov 2026), defaults of the design lints.
+DESIGN_THRESHOLDS = {
+    "curve_hours": [1.5, 4, 7, 5, 8, 10, 7, 10, 12, 8, 14],
+    "graph_share_max": "1 - stage threshold",
+    "hand_share_max": {"1": None, "2": 0.5, "3": 0.3, "4-6": 0.15, "7+": 0.05},
+    "afk_cap_hours_per_module": 72,
+    "catalyst_max_per_line": 16,
+    "catalyst_per_components": 64,
+}
+CATALYST_MAX = DESIGN_THRESHOLDS["catalyst_max_per_line"]
 
 
 @dataclass
@@ -446,6 +456,8 @@ class Generator:
             total = sum(weights)
             for r, w in zip(rows, weights):
                 r["count"] = nice(self.params.load(stage) * share * w / total)
+                if w == WEIGHT_HAND:
+                    r["count"] = min(r["count"], CATALYST_MAX)
 
     def _weight(self, item: str) -> float:
         rows = self.producers.get(item, [])
@@ -590,7 +602,7 @@ def design_fields(gen: "Generator", model: dict) -> dict:
     stages = {str(s["number"]): {"intensity": INTENSITY[s["number"] - 1] if len(model["stages"]) == len(INTENSITY)
                                  else None} for s in model["stages"]}
     return {"format": "arffornia.progression-design/1", "reference": "median solo, effort in minutes",
-            "milestones": milestones, "stages": stages}
+            "thresholds": DESIGN_THRESHOLDS, "milestones": milestones, "stages": stages}
 
 
 def throughput(gen: "Generator") -> dict:
@@ -634,7 +646,19 @@ def flat_effort(model: dict) -> list[dict]:
     return findings
 
 
-DESIGN_RULES = [flat_effort]
+def graph_share(model: dict) -> list[dict]:
+    """Design rule P1: a player can skip any one mod, so no graph holds more than 1 - threshold of a stage."""
+    findings = []
+    for stage in model["stages"]:
+        rows = [m for m in model["milestones"] if m["stage"] == stage["number"]]
+        for graph, n in sorted(collections.Counter(m["graph"] for m in rows).items()):
+            if graph != TUTORIAL and n / len(rows) > 1 - stage["threshold"]:
+                findings.append({"severity": "warning", "code": "graph_share",
+                                 "message": f"stage {stage['number']}: {graph} holds {n} of {len(rows)} milestones"})
+    return findings
+
+
+DESIGN_RULES = [flat_effort, graph_share]
 
 
 def design_lint(model: dict, extra: pathlib.Path | None = None) -> list[dict]:

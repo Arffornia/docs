@@ -76,17 +76,31 @@ Each one is a parameter with this default, so playtests can move it.
    prerequisites let the player make, an ingredient of its unlocks first. The stage load
    `load_base × load_growth^(stage − 1)` is split between the Noyau module (`module_share`, only when
    the stage has basics) and the deliveries, by weight: 1 for an item a machine can mass-produce,
-   0.25 for an assembled item, 0.02 for an item made only by a ritual, altar or other hand step.
-   Counts are rounded to two significant digits.
+   0.25 for an assembled item, 0.02 for an item made only by a ritual, altar or other hand step,
+   which is also capped at 16 (catalyst). Counts are rounded to two significant digits.
 8. **Checks.** The proposal goes through [`progression_check.py`](completability.md#editor-checks-spec-019):
    the lint of spec 017 (cycles, backward links, unknown links) and the completability check
    (every milestone deliverable with the stages open at that point, unlocks usable right after,
    leaks, never craftable items, stage thresholds). The tool exits 1 on any error, leak, missing
    link, unusable unlock, milestone without delivery or stage below its threshold.
 9. **Design lint.** Rules on the shape of the proposal, reported as warnings. Built in:
-   `flat_effort`, three stages in a row whose median depth moves less than 10 %. A Python file
+   `flat_effort`, three stages in a row whose median depth moves less than 10 %, and `graph_share`
+   (design rule P1), one graph holding more than `1 - threshold` of a stage's milestones. A Python file
    passed with `--design-lint` adds its own `rules(model) -> list[finding]`; the lints of the
    [design rules](design-rules.md) plug in there.
+
+## Design thresholds (Brian, 28 Nov 2026, docs#81)
+
+Defaults of the design lints, written in the `thresholds` block of the `--design` file. Only the
+catalyst cap and `graph_share` act today; the others wait for effort in minutes and the lints.
+
+| Threshold | Default | Used by |
+|---|---|---|
+| Curve, hours per stage | 1.5, 4, 7, 5, 8, 10, 7, 10, 12, 8, 14 | C1 to C3 |
+| One graph per stage | at most `1 - threshold` of its milestones | P1, `graph_share` (built in) |
+| Hand work share | none at stage 1, 50 % at 2, 30 % at 3, 15 % at 4 to 6, 5 % from 7 | H1 |
+| AFK time per module | 72 h at the reference factory; only aberrant values (two weeks) are rejected, since team size and chunk loaders vary | D2 |
+| Rituals, bosses, colonies | small catalysts only: at most 16 per delivery line, 1 per 64 components | D4: the generator caps every item made only by a ritual, altar or other hand step at 16 |
 
 ## Inputs for the design rules
 
@@ -147,14 +161,14 @@ parameters, no `--basics` (the pack has no Arffornia basics yet, see the questio
 | Badges | 313 ok, 0 warning, 0 error |
 | Not completable, missing links, unusable unlocks, leaks, never craftable, cycles, backward links | 0 each |
 | Stages below their 80 % threshold | 0 |
-| Design lint | 1 `flat_effort`: stages 1 to 3 share a median depth of 6 |
+| Design lint | 1 `flat_effort` (stages 1 to 3 share a median depth of 6); 6 `graph_share` on stages 9 to 11, where storage addons (MEGA Cells, Extra Storage, Applied Flux) and AE2 hold 4 to 7 of 11 to 18 milestones |
 | Hand tree unlocks of the same mods that are keystones here | 176 of 675 (26 %) |
 
 | Stage | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Target share of 313 | 6 (tutorial) | 33 | 38 | 38 | 36 | 33 | 27 | 22 | 16 | 14 | 11 |
 | Milestones | 6 | 36 | 36 | 37 | 51 | 40 | 36 | 31 | 18 | 11 | 11 |
-| Items delivered | 2,950 | 6,892 | 15,880 | 37,061 | 85,195 | 192,160 | 444,200 | 1,027,000 | 2,355,000 | 5,370,000 | 12,380,000 |
+| Items delivered | 2,950 | 6,892 | 15,880 | 37,046 | 85,156 | 192,016 | 444,200 | 1,027,000 | 2,355,000 | 5,370,000 | 12,380,000 |
 
 The weights cut keystones, not milestones, and the "never before what it needs" rule pushes some
 later, so stage 5 is above its target and stage 9 below.

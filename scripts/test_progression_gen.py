@@ -356,5 +356,33 @@ class DesignInputsTest(unittest.TestCase):
                          ({k: rows["alpha:plate"][k] for k in ("rate", "source")}, rows["alpha:casing"]["rate"]))
 
 
+class ThresholdsOf28NovTest(unittest.TestCase):
+    def test_a_ritual_item_is_asked_16_at_most_per_line(self):
+        # Arrange
+        g = graph([(HAND, ["mod:plank"], [rg.CRAFTER], "crafter"),
+                   (HAND, ["mod:stone"], ["mage:altar"], "mage:altar"),
+                   ("mage:ritual", ["mod:gold"], ["mage:essence"], "mage:essence"),
+                   (HAND, ["mage:essence"], ["mage:advanced_wand"], "mage:advanced_wand")],
+                  machines={"mage:ritual": "mage:altar"}, blocks={"mage:altar"})
+
+        # Act
+        model, _, _ = pg.generate(g, pg.Params(stage_weights=(1, 1, 1), tutorial=0, load_base=1e6))
+
+        # Assert
+        counts = [i["count"] for m in model["milestones"] for i in m["validation"]["items"] if i["item"] == "mage:essence"]
+        self.assertEqual([16], counts)
+
+    def test_flags_a_graph_holding_more_than_its_share_of_a_stage(self):
+        # Arrange
+        model = {"stages": [{"number": 1, "threshold": 0.8}],
+                 "milestones": [{"stage": 1, "graph": "a"}, {"stage": 1, "graph": "a"}, {"stage": 1, "graph": "b"}]}
+
+        # Act
+        codes = [f["code"] for f in pg.graph_share(model)]
+
+        # Assert
+        self.assertEqual(["graph_share", "graph_share"], codes)
+
+
 if __name__ == "__main__":
     unittest.main()
