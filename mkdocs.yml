@@ -77,6 +77,7 @@ nav:
       - Translations: contributing/i18n.md
   - Runbooks:
       - Rewards and progression prod rollout: runbooks/rewards-progression-prod-rollout.md
+      - Closed beta observability: runbooks/beta-observability.md
   - Decisions:
       - decisions/index.md
       - 0001 Record decisions: decisions/0001-record-decisions.md
