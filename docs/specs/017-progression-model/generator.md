@@ -154,7 +154,9 @@ ladder, the Mekanism machines and the energy tiers match.
 - **Completable means consistent with the check's model of the pack.** Loot, mob drops, trades,
   rituals and multiblock formation are not recipes ([completability rules](completability.md#rules)).
 - **No Arffornia basics yet.** The pack has 8 Arffornia items (crafter, Space Elevator, smelter
-  parts), none of the spec 003 part families. Without `--basics`, a milestone delivers only its
+  parts), none of the spec 003 part families or the components of the
+  [Noyau draft](personas-and-playthroughs.md#noyau-modules-and-components-for-stages-1-to-3)
+  (Drive Core, Osmium Lattice, Charged Lens...). Without `--basics`, a milestone delivers only its
   mod intermediate and the Noyau modules stay empty.
 - **Power is a proxy.** Depth, reach and tier words stand for the FE/t, ore multiplier, throughput
   and mobility of #28: the dump has no such numbers. The four Mekanism ore machines land on the same
@@ -187,8 +189,8 @@ ladder, the Mekanism machines and the energy tiers match.
 
 ## Questions for Brian
 
-1. Arffornia basics: which items are the basics of each stage, or should the generator use
-   placeholders until the spec 003 part families exist in the mod?
+1. Arffornia basics: use the components of the Noyau draft (stage 1 Drive Core, Osmium Lattice,
+   Charged Lens) as `--basics` once the mod registers them, or placeholders before that?
 2. Mystical Agriculture is detected as magic (infusion altar) but is your Green Thumb graph: magic or tech?
 3. Mekanism has 97 keystones and keeps 40: raise `--max-per-mod` for the big tech mods?
 4. Stage 1: keep a tutorial built from the weakest keystones of all mods, or pick its mods by hand?
