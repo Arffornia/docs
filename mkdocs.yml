@@ -123,6 +123,9 @@ nav:
       - 020 Crates and keys: specs/020-crates-and-keys.md
       - 021 Unified guide: specs/021-unified-guide.md
   - Research:
+      - specs/research.md
+      - 004 In-game E2E testing: specs/004-in-game-e2e-testing.md
+      - 005 3D model pipeline: specs/005-3d-model-pipeline.md
       - Cosmetics and pets: research/cosmetics-and-pets.md
   - Chantiers: chantiers.md
   - Roadmap: roadmap.md
