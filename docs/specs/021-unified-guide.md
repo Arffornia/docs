@@ -52,7 +52,7 @@ Rules for pages:
 - Front matter carries `navigation` (title, parent, icon, position) and `item_ids` for the item the
   page documents, so `<ItemLink>` and "hold G" land on it.
 - Item names, icons and recipes are tags, never copied text: `<ItemLink id>`, `<ItemImage id>`,
-  `<RecipeFor id>`, `<Recipe id>`.
+  `<RecipeFor id>`.
 - A page uses only the **subset** below. A test fails on any other tag, so a page never works in game
   and breaks on the web.
 - A default page has a French twin with the same path; a test lists the missing ones.
@@ -65,7 +65,7 @@ Rules for pages:
 | Link to another page `[x](multiblocks/smelter.md)` | native | `/wiki/multiblocks/smelter` |
 | `<ItemLink id>` | name, tooltip, link to the page owning the item | icon, name, link to the page owning the item |
 | `<ItemImage id>` | item render | icon |
-| `<RecipeFor id>`, `<Recipe id>` | recipe view | crafting grid from the recipe JSON |
+| `<RecipeFor id>` | recipe view | crafting grid from the recipe JSON |
 | `<GameScene>` with `<Block id x y z>` | 3D scene | one grid of icons per `y` layer |
 | `<SubPages>` | list of child pages | the same list |
 | Front matter | navigation tree | sidebar and breadcrumb |
@@ -102,8 +102,8 @@ deploy, so the book and the wiki always show the same tree.
   parsing and expanded after, from a fixed allow-list. An unknown tag is a visible error block in
   development and a test failure in CI.
 - **Icons:** `https://<site>/icons/128/<namespace>/<path>.png`, the contract of
-  `scripts/icons/README.md`. An id missing from the manifest shows the site's
-  `_fallback.png`.
+  `scripts/icons/README.md`. The prototype links icons directly. Showing `_fallback.png` for an id missing from the
+  manifest needs the manifest cached server side (work item 7).
 - **Layers:** each `y` of a `<GameScene>` becomes a grid of icons with the block count of the layer.
   A reader without 3D still builds the structure.
 - **i18n:** the page language is the site locale (`fr` cookie, then `Accept-Language`), then English.
