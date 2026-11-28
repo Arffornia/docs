@@ -81,6 +81,10 @@ The recipe-level check goes further: it replays the tree on the full recipe dump
 says, per milestone, whether the stages open at that point can make what it unlocks. Results and
 rules: [Completability of the current tree](completability.md) (`make progression-check DUMP=<dir>`).
 
+The rules that make the graph fun, not only completable (variety, a stage curve with dips, hand
+versus automated work, throughput, mod fit), with a lint for each, are in
+[Design rules for the progression graph](design-rules.md).
+
 ## Player experience
 
 - The graph shows stages as bands. Each band shows `done / total` and a percentage, e.g.
