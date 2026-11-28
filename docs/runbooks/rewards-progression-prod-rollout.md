@@ -99,6 +99,15 @@ Provisioning needs no PR for the jar: `modList.json` already pins `tag: latest`.
 | 17 | Enable keys: infra PR setting `REWARDS_STREAK_AS_KEYS: "true"` in `config.yaml`, merge, then restart the website pod | `kubectl -n arffornia-website rollout restart deploy/arffornia-website-chart` | Brian |
 | 18 | Claim a streak reward with a test account and check a key arrives | in game | Brian |
 
+### Phase D: post-rollout cleanup
+
+Only after every prod server runs a mod release that no longer reads database settings (Arffornia_Mods#49), and Provisioning#35 is live. Prod still runs v1.0.25 until then, and it reads these keys.
+
+| # | Step | Command | Who |
+|---|---|---|---|
+| 19 | Check that no prod server runs v1.0.25 any more | server log line with the mod version, on every server | Brian |
+| 20 | Infra PR removing `CFG_DB_*` and `CFG_MIGRATE_ON_STARTUP` from `k8s/config/arffornia/server/base/config.yaml`, then merge and restart the servers | Argo syncs infra `main` to prod, so merge in the window | Brian |
+
 ## Rollback
 
 | After step | Problem | Rollback |
