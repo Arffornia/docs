@@ -3,8 +3,8 @@
  "about": "Curated milestone names (EN/FR) and one-line descriptions, keyed by milestone key (graph/slug of the lead unlock). progression_gen.py --names uses them over the mechanical names; the report lists unnamed, rekeyed and stale entries. Names at most 28 characters, descriptions at most 90. Tutorial milestones take their titles from stage1-tutorial.json.",
  "milestones": {
   "advanced_ae/quantum_unit": {
-   "name": "Quantum Leap",
-   "name_fr": "Le saut quantique",
+   "name": "Quantum of Crafting",
+   "name_fr": "Le craft quantique",
    "description": "The quantum unit: the core block of Advanced AE's quantum computer.",
    "description_fr": "L'unité quantique : le cœur de l'ordinateur quantique d'Advanced AE."
   },
@@ -39,20 +39,20 @@
    "description_fr": "Le composant de cellule 64k et le stockage de craft 64k."
   },
   "ae2/charger": {
-   "name": "Charged Up",
-   "name_fr": "Plein de jus",
+   "name": "It's Over 9000 FE",
+   "name_fr": "Plus de 9000 FE !",
    "description": "The charger, energy acceptor and sky stone tank: AE2 runs on power now.",
    "description_fr": "Le chargeur et l'accepteur d'énergie : AE2 passe à l'électricité."
   },
   "ae2/condenser": {
-   "name": "Matter Condensed",
-   "name_fr": "Matière condensée",
+   "name": "Honey, I Shrunk the Items",
+   "name_fr": "Chérie, j'ai tassé le stock",
    "description": "The matter condenser turns spare items into matter balls and singularities.",
    "description_fr": "Le condenseur transforme tes surplus en boules de matière et singularités."
   },
   "ae2/crafting_terminal": {
-   "name": "Craft From Storage",
-   "name_fr": "Crafter depuis le stock",
+   "name": "Craft From the Couch",
+   "name_fr": "Craft depuis le canapé",
    "description": "The crafting terminal: a crafting grid wired straight into your storage.",
    "description_fr": "Le terminal de craft : une grille reliée directement à ton stockage."
   },
@@ -75,8 +75,8 @@
    "description_fr": "Cellules fluides 1k, cellules portables et stockage de craft."
   },
   "ae2/fluid_storage_cell_256k": {
-   "name": "256k: The Big Drive",
-   "name_fr": "256k : le gros disque",
+   "name": "One Cell to Rule Them All",
+   "name_fr": "L'Anneau unique du stockage",
    "description": "Item and fluid cells of 256k, the top tier of base AE2.",
    "description_fr": "Cellules d'objets et de fluides 256k, le sommet d'AE2 de base."
   },
@@ -87,26 +87,26 @@
    "description_fr": "Cellules d'objets et de fluides 4k, versions portables comprises."
   },
   "ae2/fluid_storage_cell_64k": {
-   "name": "ME Storage 64k",
-   "name_fr": "Stockage ME 64k",
+   "name": "Sixty-Four Shades of Storage",
+   "name_fr": "64 nuances de stockage",
    "description": "Item and fluid cells of 64k, portable versions included.",
    "description_fr": "Cellules d'objets et de fluides 64k, versions portables comprises."
   },
   "ae2/fluix_smart_cable": {
-   "name": "Smart Cabling",
-   "name_fr": "Câblage malin",
+   "name": "Cable Guy",
+   "name_fr": "Le câbleur fou",
    "description": "Smart fluix cable: it shows the channels running through it.",
    "description_fr": "Le câble fluix intelligent affiche les canaux qui le traversent."
   },
   "ae2/pattern_provider": {
-   "name": "Autocrafting Online",
-   "name_fr": "L'autocraft démarre",
+   "name": "Pattern Recognition",
+   "name_fr": "Les patrons au boulot",
    "description": "Pattern provider, interface and crafting accelerator: AE2 crafts for you.",
    "description_fr": "Fournisseur de patrons, interface et accélérateur : AE2 crafte pour toi."
   },
   "ae2/vibration_chamber": {
-   "name": "Good Vibrations",
-   "name_fr": "Bonnes vibrations",
+   "name": "Good Vibrations Only",
+   "name_fr": "Que des bonnes vibes",
    "description": "The vibration chamber burns fuel to power your AE2 network.",
    "description_fr": "La chambre à vibrations brûle du combustible pour alimenter ton réseau AE2."
   },
@@ -117,8 +117,8 @@
    "description_fr": "Le DISK 16k pour un stockage qui grossit encore."
   },
   "ae2things/disk_drive_1k": {
-   "name": "DISK Drive 1k",
-   "name_fr": "Disque DISK 1k",
+   "name": "Floppy Disk Nostalgia",
+   "name_fr": "Nostalgie de la disquette",
    "description": "The 1k DISK: an AE2 Things drive that holds any number of item types.",
    "description_fr": "Le DISK 1k d'AE2 Things : autant de types d'objets que tu veux."
   },
@@ -141,8 +141,8 @@
    "description_fr": "Le DISK 64k pour les vrais collectionneurs."
   },
   "apothic_enchanting/sightshelf_t2": {
-   "name": "Second Sight",
-   "name_fr": "Double vue",
+   "name": "I Can See Clearly Now",
+   "name_fr": "Je vois clair maintenant",
    "description": "The tier 2 sightshelf: see further into your enchantments.",
    "description_fr": "L'étagère de vision niveau 2 : tu vois plus loin dans tes enchantements."
   },
@@ -165,8 +165,8 @@
    "description_fr": "Cellules FE 16M, version portable et cœur."
   },
   "appflux/fe_1k_cell": {
-   "name": "Power in a Cell",
-   "name_fr": "L'énergie en cellule",
+   "name": "Bottled Lightning",
+   "name_fr": "L'éclair en bouteille",
    "description": "1k FE cells: store energy inside your ME network.",
    "description_fr": "Cellules FE 1k : stocke de l'énergie dans ton réseau ME."
   },
@@ -183,8 +183,8 @@
    "description_fr": "Cellules FE 256k, version portable et cœur."
   },
   "appflux/fe_256m_cell": {
-   "name": "Bottomless Battery",
-   "name_fr": "La batterie sans fond",
+   "name": "Unlimited Power!",
+   "name_fr": "Puissance illimitée !",
    "description": "256M FE cells, the biggest energy storage of Applied Flux.",
    "description_fr": "Cellules FE 256M, le plus gros stockage d'énergie d'Applied Flux."
   },
@@ -219,8 +219,8 @@
    "description_fr": "Cellules chimiques 16k et leur version portable."
   },
   "appmek/chemical_storage_cell_1k": {
-   "name": "Bottled Chemistry",
-   "name_fr": "La chimie en boîte",
+   "name": "Gas in a Box",
+   "name_fr": "Du gaz en boîte",
    "description": "1k chemical cells: store Mekanism gases in your ME network.",
    "description_fr": "Cellules chimiques 1k : les gaz de Mekanism dans ton réseau ME."
   },
@@ -249,14 +249,14 @@
    "description_fr": "Le prisme avancé redirige tes sorts avec plus de précision."
   },
   "ars_nouveau/enchanting_apparatus": {
-   "name": "Enchanted Workshop",
-   "name_fr": "L'atelier enchanté",
+   "name": "Bibbidi-Bobbidi-Craft",
+   "name_fr": "Abracadacraft",
    "description": "The enchanting apparatus crafts magic items on its pedestals.",
    "description_fr": "L'appareil d'enchantement fabrique des objets magiques sur ses piédestaux."
   },
   "ars_nouveau/imbuement_chamber": {
-   "name": "Spellcraft 101",
-   "name_fr": "Initiation aux sorts",
+   "name": "You're a Wizard Now",
+   "name_fr": "T'es un sorcier, maintenant",
    "description": "Imbuement chamber, scribe's table and spell prism: your magic begins.",
    "description_fr": "Chambre d'imprégnation, table du scribe et prisme : la magie commence."
   },
@@ -285,20 +285,20 @@
    "description_fr": "Le boîtier de turbine de base, la charpente de ta première turbine."
   },
   "bigreactors/basic_turbinefluidport_forge_active": {
-   "name": "Steam In, Power Out",
-   "name_fr": "Vapeur en entrée",
+   "name": "Full Steam Ahead",
+   "name_fr": "En avant toute vapeur",
    "description": "The basic turbine fluid port: feed it steam, get power back.",
    "description_fr": "Le port fluide de turbine : de la vapeur entre, de l'énergie sort."
   },
   "bigreactors/cyanite_ingot": {
-   "name": "Fission Starter Kit",
-   "name_fr": "Kit de fission",
+   "name": "Glow in the Dark Starter",
+   "name_fr": "Ça brille dans le noir",
    "description": "Cyanite ingots and the basic reactor, fluidizer and energizer casings.",
    "description_fr": "Lingots de cyanite et boîtiers de base du réacteur, fluidiseur et énergiseur."
   },
   "bigreactors/reinforced_reactorcasing": {
-   "name": "Reinforced Reactor",
-   "name_fr": "Réacteur renforcé",
+   "name": "Bigger Reactor, Bigger Glow",
+   "name_fr": "Plus gros, plus brillant",
    "description": "Reinforced casing, controller, control rod and glass for a bigger reactor.",
    "description_fr": "Boîtier, contrôleur, barre de contrôle et vitre renforcés."
   },
@@ -339,8 +339,8 @@
    "description_fr": "Ports redstone et d'accès solide, pale et arbre de rotor."
   },
   "bigreactors/reinforced_turbinechargingportfe": {
-   "name": "Turbine Command",
-   "name_fr": "Turbine sous contrôle",
+   "name": "You Spin Me Right Round",
+   "name_fr": "Ça tourne rond",
    "description": "Turbine controller, glass, redstone port and charging port.",
    "description_fr": "Contrôleur, vitre, port redstone et port de charge de la turbine."
   },
@@ -351,38 +351,38 @@
    "description_fr": "Le port ordinateur de turbine, pour la piloter par programme."
   },
   "bigreactors/reprocessorcasing": {
-   "name": "Waste Not",
-   "name_fr": "Rien ne se perd",
+   "name": "Reduce, Reuse, Reactor",
+   "name_fr": "Le recyclage atomique",
    "description": "The reprocessor casing: turn reactor waste back into fuel.",
    "description_fr": "Le boîtier de retraitement : les déchets du réacteur redeviennent du combustible."
   },
   "computercraft/computer_advanced": {
-   "name": "Full Color Computing",
-   "name_fr": "L'informatique en couleur",
+   "name": "Now in Technicolor",
+   "name_fr": "Maintenant en couleurs",
    "description": "Advanced computer, monitor, pocket computer and wireless modem.",
    "description_fr": "Ordinateur, moniteur, ordinateur de poche et modem avancés."
   },
   "computercraft/turtle_advanced": {
-   "name": "Turtle Power",
-   "name_fr": "La tortue au boulot",
+   "name": "Teenage Mining Turtle",
+   "name_fr": "Tortue Ninja des mines",
    "description": "The advanced turtle: a robot that mines and builds from your code.",
    "description_fr": "La tortue avancée : un robot qui mine et construit selon ton code."
   },
   "computercraft/wired_modem": {
-   "name": "Hello, Network",
-   "name_fr": "Bonjour le réseau",
+   "name": "Hello, World",
+   "name_fr": "Hello, World",
    "description": "Wired and wireless modems: your computers start talking.",
    "description_fr": "Modems filaires et sans fil : tes ordinateurs se parlent."
   },
   "create/deployer": {
-   "name": "Robot Hands",
-   "name_fr": "Mains de robot",
+   "name": "Give Me a Hand",
+   "name_fr": "Un coup de main ?",
    "description": "The deployer: sequenced assembly lines come within reach.",
    "description_fr": "Le déployeur : les chaînes d'assemblage séquencé sont à portée."
   },
   "create/display_board": {
-   "name": "Crafting Big",
-   "name_fr": "Craft en grand",
+   "name": "Assemble the Crafters!",
+   "name_fr": "Crafteurs, rassemblement !",
    "description": "Mechanical crafter and display board.",
    "description_fr": "L'assembleur mécanique et le tableau d'affichage."
   },
@@ -393,8 +393,8 @@
    "description_fr": "Le tube électronique, pièce clé des machines de précision de Create."
   },
   "create/encased_fan": {
-   "name": "Blow, Wash, Haunt",
-   "name_fr": "Souffler, laver, hanter",
+   "name": "Big Fan of This",
+   "name_fr": "Fan de la première heure",
    "description": "The encased fan: bulk washing and haunting.",
    "description_fr": "Le ventilateur : lavage et hantise en vrac."
   },
@@ -405,14 +405,14 @@
    "description_fr": "Égouttoir, tuyau, scie mécanique et goulotte."
   },
   "create/millstone": {
-   "name": "Grind Time",
-   "name_fr": "À la meule",
+   "name": "Grind Never Stops",
+   "name_fr": "La meule ne dort jamais",
    "description": "The millstone grinds items with rotational power.",
    "description_fr": "La meule broie tes objets à la force de la rotation."
   },
   "create/sand_paper": {
-   "name": "Crush and Polish",
-   "name_fr": "Broyer et polir",
+   "name": "Smooth Operator",
+   "name_fr": "Lisse comme jamais",
    "description": "Crushing wheel, spout, sand paper and the transmitter part.",
    "description_fr": "Roue de broyage, bec verseur, papier de verre et transmetteur."
   },
@@ -459,8 +459,8 @@
    "description_fr": "Le châssis animé, base des machines à âme."
   },
   "enderio/painting_machine": {
-   "name": "Ender IO Awakens",
-   "name_fr": "Ender IO se réveille",
+   "name": "Ender IO Cheated",
+   "name_fr": "Ender IO, version triche",
    "description": "Alloy smelter, SAG mill and painting machine.",
    "description_fr": "Fondoir d'alliages, broyeur SAG et machine à peindre."
   },
@@ -471,14 +471,14 @@
    "description_fr": "Fondoir d'alliages primitif et obsidienne renforcée."
   },
   "enderio/slice_and_splice": {
-   "name": "Slice and Splice",
-   "name_fr": "Trancher et greffer",
+   "name": "Skull Surgery",
+   "name_fr": "Chirurgie du crâne",
    "description": "The slice'n'splice machine makes skull and soul parts.",
    "description_fr": "La machine à trancher et greffer fabrique les pièces à crânes."
   },
   "enderio/soul_binder": {
-   "name": "Soul Binder",
-   "name_fr": "Le lieur d'âmes",
+   "name": "Soul Bound",
+   "name_fr": "Liés à la vie, à la mort",
    "description": "The soul binder puts mob souls into items.",
    "description_fr": "Le lieur d'âmes enferme l'âme des mobs dans tes objets."
   },
@@ -489,8 +489,8 @@
    "description_fr": "Châssis du vide, cristal pulsant et réservoir."
   },
   "extendedae/crystal_assembler": {
-   "name": "Crystal Factory",
-   "name_fr": "L'usine à cristaux",
+   "name": "Crystal Clear Factory",
+   "name_fr": "Cristaux à la chaîne",
    "description": "The crystal assembler automates AE2 crystal crafts.",
    "description_fr": "L'assembleur de cristaux automatise les crafts de cristaux AE2."
   },
@@ -502,7 +502,7 @@
   },
   "extrastorage/block_1048576b_fluid": {
    "name": "A Sea in a Block",
-   "name_fr": "Une mer dans un bloc",
+   "name_fr": "La mer dans un bloc",
    "description": "1048576B fluid disk, part and block, plus the 16384k block.",
    "description_fr": "Disque, pièce et bloc fluide 1048576B, plus le bloc 16384k."
   },
@@ -531,8 +531,8 @@
    "description_fr": "Le disque de stockage 1024k et sa pièce."
   },
   "extrastorage/disk_16384k": {
-   "name": "Disk 16384k",
-   "name_fr": "Disque 16384k",
+   "name": "Hoarder Final Form",
+   "name_fr": "Collectionneur, forme finale",
    "description": "The 16384k storage disk and part, the largest of Extra Storage.",
    "description_fr": "Le disque 16384k et sa pièce, le plus grand d'Extra Storage."
   },
@@ -555,8 +555,8 @@
    "description_fr": "La base de talisman avancée, l'étape suivante de chaque talisman."
   },
   "fargostalismans/talisman_base_ultimate": {
-   "name": "Ultimate Charm",
-   "name_fr": "Le talisman ultime",
+   "name": "Charm Offensive",
+   "name_fr": "Le charme ultime",
    "description": "The ultimate talisman base, the top of the talisman line.",
    "description_fr": "La base de talisman ultime, le sommet de la gamme."
   },
@@ -567,20 +567,20 @@
    "description_fr": "La toile, tissée avec de la paille, pour les panneaux en toile."
   },
   "farmersdelight/cutting_board": {
-   "name": "Chef's Kitchen",
-   "name_fr": "La cuisine du chef",
+   "name": "Let Him Cook",
+   "name_fr": "Laissez-le cuisiner",
    "description": "Cutting board, cooking pot and pie crust: real cooking begins.",
    "description_fr": "Planche à découper, marmite et pâte à tarte : la vraie cuisine commence."
   },
   "farmersdelight/safety_net": {
-   "name": "Safety First",
-   "name_fr": "Sécurité d'abord",
+   "name": "Leap of Faith",
+   "name_fr": "Saut de la foi",
    "description": "The safety net: fall on it and take no damage.",
    "description_fr": "Le filet de sécurité : tombe dessus sans te faire mal."
   },
   "forbidden_arcanus/deorum_ingot": {
-   "name": "Forbidden Gold",
-   "name_fr": "L'or interdit",
+   "name": "All That Glitters",
+   "name_fr": "Tout ce qui brille",
    "description": "The clibano core and deorum ingots: the arcane furnace opens.",
    "description_fr": "Le cœur du clibano et les lingots de deorum : le four arcanique s'ouvre."
   },
@@ -609,14 +609,14 @@
    "description_fr": "Briques réfractaires renforcées pour le haut fourneau amélioré."
   },
   "immersiveengineering/blueprint": {
-   "name": "Engineer's Blueprint",
-   "name_fr": "Le plan de l'ingénieur",
+   "name": "Engineer Gaming",
+   "name_fr": "Ingénieur, à vos plans",
    "description": "Engineer's blueprint, iron components and treated sticks.",
    "description_fr": "Le plan d'ingénieur, les composants en fer et le bois traité."
   },
   "immersiveengineering/cloche": {
-   "name": "Garden Under Glass",
-   "name_fr": "Le jardin sous cloche",
+   "name": "Bloom Under Glass",
+   "name_fr": "Ça pousse sous cloche",
    "description": "The garden cloche, LV coil and advanced electronic parts.",
    "description_fr": "La cloche de jardin, la bobine BT et l'électronique avancée."
   },
@@ -627,8 +627,8 @@
    "description_fr": "Bobine MT, béton plombé et tôle d'aluminium."
   },
   "immersiveengineering/concrete_reinforced": {
-   "name": "Set in Concrete",
-   "name_fr": "Coulé dans le béton",
+   "name": "Concrete Jungle",
+   "name_fr": "Jungle de béton",
    "description": "Reinforced concrete, the toughest building block of IE.",
    "description_fr": "Le béton armé, le bloc le plus solide d'IE."
   },
@@ -639,8 +639,8 @@
    "description_fr": "Le tissu de chanvre, pour ballons, voiles et plus."
   },
   "immersiveengineering/light_bulb": {
-   "name": "Let There Be Light",
-   "name_fr": "Que la lumière soit",
+   "name": "Bright Idea",
+   "name_fr": "Une idée lumineuse",
    "description": "Light bulb, vacuum tube, copper wire coil and steel scaffolding.",
    "description_fr": "Ampoule, tube à vide, bobine de cuivre et échafaudage acier."
   },
@@ -657,8 +657,8 @@
    "description_fr": "La fenêtre renforcée : du verre qui tient le choc."
   },
   "immersiveengineering/sheetmetal_steel": {
-   "name": "Conveyor Era",
-   "name_fr": "L'ère du convoyeur",
+   "name": "Conveyor Belt Life",
+   "name_fr": "La vie en convoyeur",
    "description": "Steel sheet metal, redstone connector, conveyor belt and acid.",
    "description_fr": "Tôle d'acier, connecteur redstone, convoyeur et acide."
   },
@@ -675,14 +675,14 @@
    "description_fr": "Chambre de dissolution et extracteur : le latex coule des bûches."
   },
   "industrialforegoing/fluid_laser_base": {
-   "name": "Laser Drilling",
-   "name_fr": "Forage au laser",
+   "name": "Shoop Da Woop",
+   "name_fr": "Kamehamineur",
    "description": "The ore and fluid laser bases: mine without digging.",
    "description_fr": "Les bases laser à minerai et à fluide : miner sans creuser."
   },
   "industrialforegoing/machine_frame_pity": {
-   "name": "Pity Frame",
-   "name_fr": "Le cadre de pitié",
+   "name": "Pity Party",
+   "name_fr": "On a pitié de toi",
    "description": "The pity machine frame and the diamond gear.",
    "description_fr": "Le cadre de machine pity et l'engrenage en diamant."
   },
@@ -699,14 +699,14 @@
    "description_fr": "Pressoir et bassin de séchage mécaniques, alimentés et plus rapides."
   },
   "integrateddynamics/squeezer": {
-   "name": "Squeeze the Menril",
-   "name_fr": "On presse le menril",
+   "name": "Squeeze the Day",
+   "name_fr": "Pressé comme un citron",
    "description": "Squeezer and drying basin: the first Integrated Dynamics machines.",
    "description_fr": "Pressoir et bassin de séchage : les premières machines d'ID."
   },
   "integrateddynamics/variable": {
-   "name": "Logic Cards",
-   "name_fr": "Cartes logiques",
+   "name": "Solve for X",
+   "name_fr": "Trouver X",
    "description": "The variable card, the memory of every logic network.",
    "description_fr": "La carte variable, la mémoire de tout réseau logique."
   },
@@ -729,20 +729,20 @@
    "description_fr": "La bobine élite, pour les jetpacks haut de gamme."
   },
   "ironjetpacks/jetpack": {
-   "name": "Lift Off",
-   "name_fr": "Décollage",
+   "name": "Rocket Man",
+   "name_fr": "L'homme-fusée",
    "description": "The iron jetpack: you can fly.",
    "description_fr": "Le jetpack : tu voles."
   },
   "ironjetpacks/ultimate_coil": {
-   "name": "Ultimate Coil",
-   "name_fr": "Bobine ultime",
+   "name": "Coil of Duty",
+   "name_fr": "Bobine de compétition",
    "description": "The ultimate coil, for the best jetpacks.",
    "description_fr": "La bobine ultime, pour les meilleurs jetpacks."
   },
   "irons_spellbooks/magic_cloth": {
-   "name": "Bubble and Brew",
-   "name_fr": "Ça mijote",
+   "name": "Double Toil and Trouble",
+   "name_fr": "Potion magique",
    "description": "Alchemist cauldron and magic cloth: brew and weave magic.",
    "description_fr": "Le chaudron d'alchimiste et le tissu magique."
   },
@@ -765,14 +765,14 @@
    "description_fr": "Le bloc de charbon niveau 3."
   },
   "justdirethings/coalblock_t4": {
-   "name": "Peak Goo and Coal",
-   "name_fr": "Gelée et charbon au top",
+   "name": "Peak Goo, Peak Coal",
+   "name_fr": "Gelée et charbon au sommet",
    "description": "Tier 4 coal block and tier 4 goo, the top of both lines.",
    "description_fr": "Charbon et gelée niveau 4, le sommet des deux gammes."
   },
   "justdirethings/gooblock_tier1": {
-   "name": "Living Goo",
-   "name_fr": "La gelée vivante",
+   "name": "Goo Lagoon",
+   "name_fr": "La gelée qui grignote",
    "description": "Tier 1 goo, which turns blocks into new ones over time.",
    "description_fr": "La gelée niveau 1, qui transforme les blocs avec le temps."
   },
@@ -789,8 +789,8 @@
    "description_fr": "La gelée niveau 3, pour les transformations suivantes."
   },
   "laserio/laser_connector_advanced": {
-   "name": "Long-Range Lasers",
-   "name_fr": "Lasers longue portée",
+   "name": "Laser Tag",
+   "name_fr": "Laser game",
    "description": "The advanced laser connector links nodes over longer distances.",
    "description_fr": "Le connecteur laser avancé relie des nœuds plus éloignés."
   },
@@ -838,7 +838,7 @@
   },
   "megacells/chemical_storage_cell_256m": {
    "name": "Infinite Hoard",
-   "name_fr": "Le trésor sans fin",
+   "name_fr": "Le trésor sans fond",
    "description": "256M item, fluid and chemical cells, the biggest of MEGA Cells.",
    "description_fr": "Cellules 256M d'objets, fluides et chimie, les plus grandes de MEGA."
   },
@@ -855,8 +855,8 @@
    "description_fr": "Cellules 64M d'objets, fluides et chimie, versions portables comprises."
   },
   "megacells/mega_crafting_unit": {
-   "name": "Mega Brain",
-   "name_fr": "Le méga-cerveau",
+   "name": "Galaxy Brain",
+   "name_fr": "Cerveau galactique",
    "description": "The MEGA crafting unit, for huge crafting CPUs.",
    "description_fr": "L'unité de craft MEGA, pour des processeurs de craft énormes."
   },
@@ -891,8 +891,8 @@
    "description_fr": "Installateur, tuyau mécanique et tube pressurisé avancés."
   },
   "mekanism/atomic_disassembler": {
-   "name": "Atomic Pickaxe",
-   "name_fr": "La pioche atomique",
+   "name": "Atomic Pickaxe Go Brrr",
+   "name_fr": "La pioche atomique fait brrr",
    "description": "The atomic disassembler: one tool that mines, chops and digs.",
    "description_fr": "Le désassembleur atomique : un outil qui mine, coupe et creuse."
   },
@@ -909,8 +909,8 @@
    "description_fr": "Les réservoirs chimique et fluide de base."
   },
   "mekanism/basic_combining_factory": {
-   "name": "Factory Floor",
-   "name_fr": "L'usine démarre",
+   "name": "Factory Must Grow",
+   "name_fr": "L'usine doit grandir",
    "description": "Basic factories for all nine Mekanism processes: three jobs at once.",
    "description_fr": "Les usines de base des neuf procédés Mekanism : trois tâches à la fois."
   },
@@ -939,38 +939,38 @@
    "description_fr": "Câble universel, conducteur thermique, tuyau mécanique et installateur."
   },
   "mekanism/boiler_casing": {
-   "name": "Hot Water Works",
-   "name_fr": "Ça chauffe",
+   "name": "It's Getting Hot in Here",
+   "name_fr": "Ça chauffe là-dedans",
    "description": "The boiler casing: a thermoelectric boiler makes steam in bulk.",
    "description_fr": "Le boîtier de chaudière : de la vapeur en masse."
   },
   "mekanism/chemical_dissolution_chamber": {
-   "name": "Ore, Quintupled",
-   "name_fr": "Minerai quintuplé",
+   "name": "High Five Ores",
+   "name_fr": "Tope là, cinq lingots",
    "description": "Dissolution chamber, washer and isotopic centrifuge: five ingots per ore.",
    "description_fr": "Dissolution, laveur et centrifugeuse : cinq lingots par minerai."
   },
   "mekanism/chemical_injection_chamber": {
    "name": "Ore, Quadrupled",
-   "name_fr": "Minerai quadruplé",
+   "name_fr": "Quatre lingots, tranquille",
    "description": "Chemical injection chamber and laser amplifier: four ingots per ore.",
    "description_fr": "Chambre d'injection chimique et amplificateur laser : quatre lingots par minerai."
   },
   "mekanism/digital_miner": {
-   "name": "Do the Mining for Me",
-   "name_fr": "Mine à ma place",
+   "name": "Do the Mining for Me!",
+   "name_fr": "Mine à ma place !",
    "description": "The digital miner digs out the ores you pick, in a wide radius.",
    "description_fr": "Le mineur numérique extrait les minerais choisis sur une large zone."
   },
   "mekanism/dynamic_tank": {
-   "name": "Build a Big Tank",
-   "name_fr": "Un réservoir géant",
+   "name": "Tank You Very Much",
+   "name_fr": "Un réservoir, merci bien",
    "description": "The dynamic tank: a multiblock that holds huge amounts of fluid.",
    "description_fr": "Le réservoir dynamique : une multistructure pour des tonnes de fluide."
   },
   "mekanism/electrolytic_separator": {
-   "name": "Split the Water",
-   "name_fr": "L'eau en deux",
+   "name": "Splitting Up With Water",
+   "name_fr": "H2O, divorce à l'amiable",
    "description": "Electrolytic separator, rotary condensentrator, laser and electric bow.",
    "description_fr": "Séparateur électrolytique, condensentrateur rotatif, laser et arc électrique."
   },
@@ -1005,32 +1005,32 @@
    "description_fr": "Conducteur, installateur, tuyau et transporteur élite."
   },
   "mekanism/energy_tablet": {
-   "name": "Chemistry Lab",
-   "name_fr": "Le labo de chimie",
+   "name": "Mad Scientist Starter Kit",
+   "name_fr": "Le kit du savant fou",
    "description": "Chemical infuser, chemical oxidizer, electrolytic core and energy tablet.",
    "description_fr": "Infuseur et oxydeur chimiques, noyau électrolytique et tablette d'énergie."
   },
   "mekanism/induction_casing": {
-   "name": "The Big Battery",
-   "name_fr": "La grosse batterie",
+   "name": "The Big Battery Theory",
+   "name_fr": "The Big Battery Theory",
    "description": "The induction casing, the shell of the induction matrix.",
    "description_fr": "Le boîtier d'induction, la coque de la matrice."
   },
   "mekanism/jetpack": {
-   "name": "Hydrogen Flight",
-   "name_fr": "Voler à l'hydrogène",
+   "name": "Hydrogen Jet Set",
+   "name_fr": "Jet-set à l'hydrogène",
    "description": "The jetpack and armored jetpack, running on hydrogen.",
    "description_fr": "Le jetpack et le jetpack blindé, à l'hydrogène."
   },
   "mekanism/meka_tool": {
-   "name": "The Meka-Tool",
-   "name_fr": "Le Meka-Outil",
+   "name": "One Tool to Mine Them All",
+   "name_fr": "Un outil pour tout miner",
    "description": "The Meka-Tool: one modular tool for every job.",
    "description_fr": "Le Meka-Outil : un outil modulaire pour tout faire."
   },
   "mekanism/mekasuit_bodyarmor": {
-   "name": "Suit Up",
-   "name_fr": "Enfile l'armure",
+   "name": "I Am Iron Miner",
+   "name_fr": "Je suis Iron Mineur",
    "description": "The full MekaSuit: helmet, bodyarmor, pants and boots.",
    "description_fr": "La MekaSuit complète : casque, plastron, jambières et bottes."
   },
@@ -1047,8 +1047,8 @@
    "description_fr": "Le mélangeur de pigments crée de nouvelles couleurs."
   },
   "mekanism/precision_sawmill": {
-   "name": "Mekanism Workshop",
-   "name_fr": "L'atelier Mekanism",
+   "name": "Mekanism Fundamentals",
+   "name_fr": "Les fondamentaux Mekanism",
    "description": "Crusher, combiner, osmium compressor and precision sawmill.",
    "description_fr": "Broyeur, combinateur, compresseur d'osmium et scierie de précision."
   },
@@ -1065,20 +1065,20 @@
    "description_fr": "La chambre de purification : trois lingots par minerai."
   },
   "mekanism/solar_neutron_activator": {
-   "name": "Sun-Powered Physics",
-   "name_fr": "La physique au soleil",
+   "name": "Here Comes the Polonium",
+   "name_fr": "Le soleil donne du polonium",
    "description": "The solar neutron activator turns nuclear waste into polonium.",
    "description_fr": "L'activateur à neutrons solaire change les déchets en polonium."
   },
   "mekanism/sps_casing": {
-   "name": "Antimatter Plant",
-   "name_fr": "L'usine à antimatière",
+   "name": "Antimatter? Antimatter.",
+   "name_fr": "Antimatière, rien que ça",
    "description": "The SPS casing: turn polonium into antimatter.",
    "description_fr": "Le boîtier du SPS : le polonium devient antimatière."
   },
   "mekanism/teleportation_core": {
-   "name": "Beam Me Up",
-   "name_fr": "Téléporte-moi",
+   "name": "Beam Me Up, Scotty",
+   "name_fr": "Téléporte-moi, Scotty",
    "description": "The teleportation core, the heart of teleporters and portable ones.",
    "description_fr": "Le noyau de téléportation, cœur des téléporteurs."
   },
@@ -1089,8 +1089,8 @@
    "description_fr": "Réservoirs, bac et câble universel ultimes."
   },
   "mekanism/ultimate_combining_factory": {
-   "name": "Ultimate Factories",
-   "name_fr": "Usines ultimes",
+   "name": "Ultimate Factory Fantasy",
+   "name_fr": "Final Factory Fantasy",
    "description": "Ultimate factories for all nine processes: nine jobs at once.",
    "description_fr": "Usines ultimes des neuf procédés : neuf tâches à la fois."
   },
@@ -1143,8 +1143,8 @@
    "description_fr": "La tourelle laser avancée."
   },
   "mekanism_turrets/basic_laser_turret": {
-   "name": "Base Defense",
-   "name_fr": "Défense de base",
+   "name": "Tower Defense",
+   "name_fr": "Tower Defense",
    "description": "The basic laser turret keeps mobs off your base.",
    "description_fr": "La tourelle laser de base éloigne les mobs."
   },
@@ -1155,8 +1155,8 @@
    "description_fr": "La tourelle laser élite."
   },
   "mekanism_turrets/ultimate_laser_turret": {
-   "name": "Fortress Mode",
-   "name_fr": "Mode forteresse",
+   "name": "Exterminate!",
+   "name_fr": "Ex-ter-mi-ner !",
    "description": "The ultimate laser turret.",
    "description_fr": "La tourelle laser ultime."
   },
@@ -1167,8 +1167,8 @@
    "description_fr": "Le générateur solaire avancé."
   },
   "mekanismgenerators/fission_reactor_casing": {
-   "name": "Fission Reactor",
-   "name_fr": "Réacteur à fission",
+   "name": "Don't Go Here!!",
+   "name_fr": "N'y va pas !!",
    "description": "The fission reactor casing: huge power, handle with care.",
    "description_fr": "Le boîtier du réacteur à fission : beaucoup d'énergie, prudence."
   },
@@ -1185,14 +1185,14 @@
    "description_fr": "Le cadre du réacteur à fusion, sa coque."
   },
   "mekanismgenerators/turbine_casing": {
-   "name": "Industrial Turbine",
-   "name_fr": "Turbine industrielle",
+   "name": "You Spin My Turbine Round",
+   "name_fr": "Turbine qui tourne, jackpot",
    "description": "The turbine casing: steam in, lots of power out.",
    "description_fr": "Le boîtier de turbine : de la vapeur, beaucoup d'énergie."
   },
   "minecolonies/blockhutcomposter": {
-   "name": "Compost Crew",
-   "name_fr": "L'équipe du compost",
+   "name": "Compost Malone",
+   "name_fr": "Le roi du compost",
    "description": "The composter's hut: a colonist turns scraps into compost.",
    "description_fr": "La hutte du composteur : un colon change tes déchets en compost."
   },
@@ -1203,20 +1203,20 @@
    "description_fr": "Le réservoir de Mob Grinding Utils, pour stocker l'expérience liquide."
   },
   "mob_grinding_utils/xpsolidifier": {
-   "name": "Solid Experience",
-   "name_fr": "L'expérience solide",
+   "name": "Solid Snake XP",
+   "name_fr": "L'XP en barre",
    "description": "The XP solidifier turns liquid experience into solid XP.",
    "description_fr": "Le solidificateur change l'expérience liquide en XP solide."
   },
   "morered/red_alloy_wire": {
-   "name": "Red Alloy Wiring",
-   "name_fr": "Câblage en alliage rouge",
+   "name": "Seeing Red",
+   "name_fr": "Rouge de plaisir",
    "description": "Soldering table and red alloy wire for compact redstone.",
    "description_fr": "Table de soudure et fil en alliage rouge pour une redstone compacte."
   },
   "mysticalagriculture/awakening_altar": {
-   "name": "Awaken the Essence",
-   "name_fr": "Éveiller l'essence",
+   "name": "Wake Up, Neo",
+   "name_fr": "Réveille-toi, Neo",
    "description": "The awakening altar and machine frame.",
    "description_fr": "L'autel d'éveil et le cadre de machine."
   },
@@ -1228,7 +1228,7 @@
   },
   "mysticalagriculture/master_infusion_crystal": {
    "name": "Harvest Diamond",
-   "name_fr": "Le cristal maître",
+   "name_fr": "Diamant des moissons",
    "description": "The master infusion crystal: infuse forever, it never breaks.",
    "description_fr": "Le cristal d'infusion maître : il ne s'use jamais."
   },
@@ -1239,14 +1239,14 @@
    "description_fr": "L'essence de prudentium, le deuxième palier de cultures."
   },
   "mysticalagriculture/seed_reprocessor": {
-   "name": "Seeds and Souls",
-   "name_fr": "Graines et âmes",
+   "name": "A Seed.. Refined ??",
+   "name_fr": "Une graine.. raffinée ??",
    "description": "Seed reprocessor and soul extractor.",
    "description_fr": "Le retraiteur de graines et l'extracteur d'âmes."
   },
   "mysticalagriculture/supremium_essence": {
-   "name": "Supremium Harvest",
-   "name_fr": "Récolte de supremium",
+   "name": "Crème de la Crop",
+   "name_fr": "La crème des récoltes",
    "description": "Supremium essence, the top tier of crops.",
    "description_fr": "L'essence de supremium, le plus haut palier de cultures."
   },
@@ -1257,8 +1257,8 @@
    "description_fr": "L'essence de tertium, le troisième palier de cultures."
   },
   "occultism/golden_sacrificial_bowl": {
-   "name": "Summoning Circle",
-   "name_fr": "Le cercle d'invocation",
+   "name": "Summon the Demons",
+   "name_fr": "Appel aux démons",
    "description": "The golden sacrificial bowl starts Occultism rituals.",
    "description_fr": "Le bol sacrificiel doré lance les rituels d'Occultism."
   },
@@ -1281,8 +1281,8 @@
    "description_fr": "La centrifugeuse et le tuyau à fluides."
   },
   "oritech/deep_drill_block": {
-   "name": "Deep Drill",
-   "name_fr": "Forage profond",
+   "name": "Journey to the Center",
+   "name_fr": "Voyage au centre de la Terre",
    "description": "The deep drill mines resource nodes forever.",
    "description_fr": "La foreuse profonde exploite les gisements sans fin."
   },
@@ -1305,8 +1305,8 @@
    "description_fr": "Tuyaux d'objets et d'énergie, pulvériseur et refroidisseur."
   },
   "oritech/jetpack": {
-   "name": "First Flight",
-   "name_fr": "Premier envol",
+   "name": "To Infinity and Beyond",
+   "name_fr": "Vers l'infini et au-delà",
    "description": "The Oritech jetpack.",
    "description_fr": "Le jetpack d'Oritech."
   },
@@ -1317,8 +1317,8 @@
    "description_fr": "Les élytres à réacteur, normale et exo : planer et accélérer."
   },
   "oritech/laser_arm_block": {
-   "name": "Laser Arm",
-   "name_fr": "Le bras laser",
+   "name": "Arm Me With Lasers",
+   "name_fr": "Bras laser, bras de fer",
    "description": "The laser arm mines blocks from a distance.",
    "description_fr": "Le bras laser mine les blocs à distance."
   },
@@ -1329,14 +1329,14 @@
    "description_fr": "Le module ultime booste tes machines Oritech."
   },
   "oritech/particle_collector_block": {
-   "name": "Smash Particles",
-   "name_fr": "Collision de particules",
+   "name": "Large Block Collider",
+   "name_fr": "Le grand collisionneur",
    "description": "The particle collector, for particle collision recipes.",
    "description_fr": "Le collecteur de particules, pour les recettes de collision."
   },
   "oritech/reactor_controller": {
-   "name": "Oritech Reactor",
-   "name_fr": "Le réacteur d'Oritech",
+   "name": "Oritech Goes Nuclear",
+   "name_fr": "Oritech passe au nucléaire",
    "description": "The reactor controller, the core of Oritech's reactor.",
    "description_fr": "Le contrôleur, cœur du réacteur d'Oritech."
   },
@@ -1359,8 +1359,8 @@
    "description_fr": "L'amélioration de base : plus d'objets, plus souvent."
   },
   "pipez/ultimate_upgrade": {
-   "name": "Full Throttle",
-   "name_fr": "À fond",
+   "name": "Gotta Go Fast",
+   "name_fr": "À toute berzingue",
    "description": "The ultimate pipe upgrade.",
    "description_fr": "L'amélioration de tuyau ultime."
   },
@@ -1371,8 +1371,8 @@
    "description_fr": "Compresseurs avancés d'air et de liquide, bonbonnes renforcées."
   },
   "pneumaticcraft/assembly_controller": {
-   "name": "Assembly Line",
-   "name_fr": "La chaîne d'assemblage",
+   "name": "Robots on the Line",
+   "name_fr": "Les robots à la chaîne",
    "description": "The assembly controller runs drills and lasers on your PCBs.",
    "description_fr": "Le contrôleur d'assemblage pilote forets et lasers sur tes circuits."
   },
@@ -1395,8 +1395,8 @@
    "description_fr": "Le circuit imprimé, le cerveau des drones et du programmeur."
   },
   "pneumaticcraft/refinery": {
-   "name": "Oil Refinery",
-   "name_fr": "Raffinerie de pétrole",
+   "name": "Black Gold",
+   "name_fr": "L'or noir",
    "description": "The refinery turns oil into diesel, kerosene and more.",
    "description_fr": "La raffinerie change le pétrole en diesel, kérosène et plus."
   },
@@ -1407,8 +1407,8 @@
    "description_fr": "Le petit réservoir à fluides."
   },
   "pneumaticcraft/thermopneumatic_processing_plant": {
-   "name": "Heat and Pressure",
-   "name_fr": "Chaleur et pression",
+   "name": "Feel the Pressure",
+   "name_fr": "Coup de pression",
    "description": "Air compressor, thermopneumatic plant and pneumatic cylinder.",
    "description_fr": "Compresseur, usine thermopneumatique et cylindre pneumatique."
   },
@@ -1437,8 +1437,8 @@
    "description_fr": "Le condensateur durci."
   },
   "powah/capacitor_nitro": {
-   "name": "Nitro Boost",
-   "name_fr": "Coup de nitro",
+   "name": "Nitro Express",
+   "name_fr": "Nitro, à fond",
    "description": "The nitro capacitor, the top of the capacitor line.",
    "description_fr": "Le condensateur nitro, le sommet de la gamme."
   },
@@ -1455,8 +1455,8 @@
    "description_fr": "Boîtier diélectrique, condensateurs mini, ardent et niotique."
   },
   "powah/dielectric_paste": {
-   "name": "Powah!",
-   "name_fr": "Powah !",
+   "name": "Powah Overwhelming",
+   "name_fr": "Powah !!!",
    "description": "Dielectric paste, the base of every Powah block.",
    "description_fr": "La pâte diélectrique, la base de tous les blocs Powah."
   },
@@ -1467,14 +1467,14 @@
    "description_fr": "La cellule ender et la cellule d'énergie durcies."
   },
   "powah/ender_gate_hardened": {
-   "name": "Ender Gate",
-   "name_fr": "Porte ender",
+   "name": "Stargate Powah",
+   "name_fr": "Stargate Powah",
    "description": "The hardened ender gate: power through the ender network.",
    "description_fr": "La porte ender durcie : l'énergie passe par le réseau ender."
   },
   "powah/energizing_orb": {
-   "name": "Energize!",
-   "name_fr": "Énergise !",
+   "name": "Orb of Power",
+   "name_fr": "L'orbe du pouvoir",
    "description": "Energizing orb and thermoelectric plate.",
    "description_fr": "L'orbe d'énergisation et la plaque thermoélectrique."
   },
@@ -1509,8 +1509,8 @@
    "description_fr": "Le furnator durci brûle du combustible pour de l'énergie."
   },
   "powah/magmator_hardened": {
-   "name": "Lava Power",
-   "name_fr": "L'énergie de la lave",
+   "name": "The Floor Is Power",
+   "name_fr": "Le sol est de l'énergie",
    "description": "The hardened magmator turns lava into power.",
    "description_fr": "Le magmator durci change la lave en énergie."
   },
@@ -1521,8 +1521,8 @@
    "description_fr": "Le transmetteur durci recharge ton inventaire."
   },
   "powah/reactor_hardened": {
-   "name": "Powah Reactor",
-   "name_fr": "Le réacteur Powah",
+   "name": "Powah Overload",
+   "name_fr": "Surcharge Powah",
    "description": "The hardened reactor runs on uraninite.",
    "description_fr": "Le réacteur durci tourne à l'uraninite."
   },
@@ -1575,8 +1575,8 @@
    "description_fr": "Circuits de contrôle, radio et signal pour ton réseau ferré."
   },
   "railcraft/crusher": {
-   "name": "Electric Rails",
-   "name_fr": "Rails électriques",
+   "name": "Rock Crusher, Sparky Rails",
+   "name_fr": "Rails sous haute tension",
    "description": "Rock crusher, electric and high-speed tracks.",
    "description_fr": "Concasseur, voies électriques et grande vitesse."
   },
@@ -1593,14 +1593,14 @@
    "description_fr": "Kits de voie d'embarquement, à barrière, lanceur et à sens unique."
   },
   "railcraft/locomotive_track_kit": {
-   "name": "Driver's Seat",
-   "name_fr": "Aux commandes",
+   "name": "Choo Choo Control",
+   "name_fr": "Tchou tchou aux commandes",
    "description": "Locomotive, throttle, whistle and buffer stop track kits.",
    "description_fr": "Kits de voie locomotive, accélérateur, sifflet et heurtoir."
   },
   "railcraft/manual_rolling_machine": {
-   "name": "Rolling Start",
-   "name_fr": "Ça roule",
+   "name": "Rock and Rolling",
+   "name_fr": "Laminoir and roll",
    "description": "Manual rolling machine, wooden ties, receiver circuit, brass.",
    "description_fr": "Laminoir manuel, traverses en bois, circuit récepteur et laiton."
   },
@@ -1635,8 +1635,8 @@
    "description_fr": "La voie en feuillard, un rail économique."
   },
   "railcraft/wooden_railbed": {
-   "name": "Lay the Tracks",
-   "name_fr": "On pose les rails",
+   "name": "I Like Trains",
+   "name_fr": "J'aime les trains",
    "description": "Wooden railbed, wooden rail and abandoned track.",
    "description_fr": "Ballast en bois, rail en bois et voie abandonnée."
   },
@@ -1659,8 +1659,8 @@
    "description_fr": "Blocs de stockage d'objets 1k et de fluides 64B."
   },
   "refinedstorage/1k_storage_disk": {
-   "name": "Refined Storage",
-   "name_fr": "Refined Storage démarre",
+   "name": "A Disk Refined ??",
+   "name_fr": "Un disque.. raffiné ??",
    "description": "1k item disk and 64B fluid disk, with their parts.",
    "description_fr": "Disque d'objets 1k et disque de fluides 64B, avec leurs pièces."
   },
@@ -1677,8 +1677,8 @@
    "description_fr": "Pièces de stockage d'objets 4k et de fluides 256B."
   },
   "refinedstorage/4096b_fluid_storage_block": {
-   "name": "RS Storage 64k",
-   "name_fr": "Stockage RS 64k",
+   "name": "Sixty-Four Shades of RS",
+   "name_fr": "64 nuances de RS",
    "description": "64k item and 4096B fluid disks and blocks.",
    "description_fr": "Disques et blocs d'objets 64k et de fluides 4096B."
   },
@@ -1695,14 +1695,14 @@
    "description_fr": "Le câble Refined Storage relie tes appareils."
   },
   "refinedstorage/exporter": {
-   "name": "Import, Export",
-   "name_fr": "Import-export",
+   "name": "Import-Export Business",
+   "name_fr": "Import-export en gros",
    "description": "Importer and exporter move items in and out of the network.",
    "description_fr": "Importeur et exportateur font entrer et sortir les objets."
   },
   "refinedstorage/machine_casing": {
-   "name": "Build and Break",
-   "name_fr": "Construire et casser",
+   "name": "Wreck-It and Fix-It",
+   "name_fr": "Casser pour mieux bâtir",
    "description": "Machine casing, construction core and destruction core.",
    "description_fr": "Boîtier de machine, noyaux de construction et de destruction."
   },
@@ -1767,8 +1767,8 @@
    "description_fr": "La cellule dimensionnelle avancée stocke plus d'énergie."
   },
   "rftoolsutility/advanced_charged_porter": {
-   "name": "Pocket Teleporter",
-   "name_fr": "Téléporteur de poche",
+   "name": "Portal Without the Cake",
+   "name_fr": "Portail, sans le gâteau",
    "description": "The advanced charged porter: teleport to your destinations.",
    "description_fr": "Le porteur chargé avancé : téléporte-toi vers tes destinations."
   },
@@ -1815,14 +1815,14 @@
    "description_fr": "Le panneau solaire durci."
   },
   "solargeneration/solar_panel_ultimate": {
-   "name": "Ultimate Solar",
-   "name_fr": "Solaire ultime",
+   "name": "Praise the Sun",
+   "name_fr": "Louez le soleil",
    "description": "The ultimate solar panel, the best of Solar Generation.",
    "description_fr": "Le panneau solaire ultime, le meilleur de Solar Generation."
   },
   "sophisticatedbackpacks/advanced_alchemy_upgrade": {
-   "name": "Backpack Pro",
-   "name_fr": "Le sac pro",
+   "name": "Bag of Holding",
+   "name_fr": "Le sac sans fond",
    "description": "Advanced backpack upgrades: magnet, pickup, void and more.",
    "description_fr": "Les améliorations avancées du sac : aimant, ramassage, vide et plus."
   },
@@ -1857,8 +1857,8 @@
    "description_fr": "L'amélioration de pile de sac niveau 3."
   },
   "sophisticatedbackpacks/stack_upgrade_tier_4": {
-   "name": "Bigger Stacks IV",
-   "name_fr": "Sac : grosses piles IV",
+   "name": "Mary Poppins Mode",
+   "name_fr": "Mode Mary Poppins",
    "description": "Backpack stack upgrade tier 4.",
    "description_fr": "L'amélioration de pile de sac niveau 4."
   },
@@ -1869,8 +1869,8 @@
    "description_fr": "Les améliorations avancées : entonnoir, aimant, vide et plus."
   },
   "sophisticatedstorage/chest": {
-   "name": "Sophisticated Chest",
-   "name_fr": "Le coffre malin",
+   "name": "Treasure Chest Deluxe",
+   "name_fr": "Coffre au trésor deluxe",
    "description": "The Sophisticated Storage chest, ready for upgrades.",
    "description_fr": "Le coffre de Sophisticated Storage, prêt à s'améliorer."
   },
@@ -1917,8 +1917,8 @@
    "description_fr": "L'amélioration de pile de stockage niveau 4."
   },
   "sophisticatedstorage/stack_upgrade_tier_5": {
-   "name": "Chest Stacks V",
-   "name_fr": "Piles de coffre V",
+   "name": "Tetris Champion",
+   "name_fr": "Champion de Tetris",
    "description": "Storage stack upgrade tier 5, the biggest stacks.",
    "description_fr": "L'amélioration de pile niveau 5, les plus grosses piles."
   },
@@ -1929,8 +1929,8 @@
    "description_fr": "Le module de base niveau 1 pour ta fusée."
   },
   "stellaris/base_module_tier_2": {
-   "name": "Rocket Module II",
-   "name_fr": "Module de fusée II",
+   "name": "Kerbal Approved",
+   "name_fr": "Validé par les Kerbals",
    "description": "The tier 2 base module for your rocket.",
    "description_fr": "Le module de base niveau 2 pour ta fusée."
   },
@@ -1947,8 +1947,8 @@
    "description_fr": "Le tuyau Stellaris niveau 1."
   },
   "stellaris/water_pump": {
-   "name": "Rocket Fuel",
-   "name_fr": "Le carburant de fusée",
+   "name": "Houston, We Have Fuel",
+   "name_fr": "Houston, on a du carburant",
    "description": "Water pump and fuel refinery: the first step to space.",
    "description_fr": "Pompe à eau et raffinerie de carburant : premier pas vers l'espace."
   },
@@ -1971,8 +1971,8 @@
    "description_fr": "Le composant de maille durcie."
   },
   "stevescarts/component_hardened_saw_blade": {
-   "name": "Mining Cart",
-   "name_fr": "Le wagon mineur",
+   "name": "Mine Cart Madness",
+   "name_fr": "Wagonnet de la mine folle",
    "description": "Hardened drill, hardened saw blade and advanced thermal engine.",
    "description_fr": "Foreuse durcie, lame de scie durcie et moteur thermique avancé."
   },
@@ -2001,26 +2001,26 @@
    "description_fr": "Le module de réservoir avancé."
   },
   "stevescarts/module_advanced_smelter": {
-   "name": "Rolling Furnace",
-   "name_fr": "Le four roulant",
+   "name": "Smelt on Wheels",
+   "name_fr": "Le four sur roues",
    "description": "The advanced smelter module: smelt on the move.",
    "description_fr": "Le module de fonte avancé : cuisiner en roulant."
   },
   "structurize/sceptergold": {
-   "name": "Golden Scepter",
-   "name_fr": "Le sceptre d'or",
+   "name": "Ctrl+V Scepter",
+   "name_fr": "Le sceptre Ctrl+V",
    "description": "The golden scepter, the build tool that places schematics.",
    "description_fr": "Le sceptre doré, l'outil qui pose les schémas."
   },
   "sushigocrafting/fermentation_barrel": {
-   "name": "Sushi Prep",
-   "name_fr": "Atelier sushi",
+   "name": "Soy Much Fun",
+   "name_fr": "Le bonheur fermenté",
    "description": "The fermentation barrel, for soy sauce and more.",
    "description_fr": "Le tonneau de fermentation, pour la sauce soja et plus."
   },
   "theurgy/distiller": {
-   "name": "Alchemy Lab",
-   "name_fr": "Le labo d'alchimie",
+   "name": "Apprentice Alchemist",
+   "name_fr": "Apprenti alchimiste",
    "description": "Distiller, calcination oven, digestion vat and incubator.",
    "description_fr": "Distillateur, four de calcination, cuve de digestion et incubateur."
   },
@@ -2043,8 +2043,8 @@
    "description_fr": "La baguette de divination niveau 3."
   },
   "theurgy/divination_rod_t4": {
-   "name": "Dowsing Rod IV",
-   "name_fr": "Baguette de sourcier IV",
+   "name": "Ore Whisperer",
+   "name_fr": "Le chuchoteur de minerais",
    "description": "The tier 4 divination rod, the best.",
    "description_fr": "La baguette de divination niveau 4, la meilleure."
   },
@@ -2055,32 +2055,32 @@
    "description_fr": "Accumulateur, chaudron de liquéfaction et piédestal de réforme."
   },
   "trashcans/ultimate_trash_can": {
-   "name": "Take Out the Trash",
-   "name_fr": "Sortir les poubelles",
+   "name": "Yeet Into the Void",
+   "name_fr": "Direction le néant",
    "description": "The ultimate trash can voids items, fluids and energy.",
    "description_fr": "La poubelle ultime détruit objets, fluides et énergie."
   },
   "twilightforest/carminite": {
-   "name": "Red Carminite",
-   "name_fr": "La carminite rouge",
+   "name": "The Prime Creature",
+   "name_fr": "La créature primordiale",
    "description": "Carminite, the red gem behind Twilight Forest machines.",
    "description_fr": "La carminite, la gemme rouge des machines de la Twilight Forest."
   },
   "waterframes/remote": {
-   "name": "Movie Night",
-   "name_fr": "Soirée ciné",
+   "name": "Lights, Camera, Remote",
+   "name_fr": "Silence, on tourne",
    "description": "The WaterFrames remote controls your screens.",
    "description_fr": "La télécommande WaterFrames contrôle tes écrans."
   },
   "waystones/warp_stone": {
-   "name": "Warp Stone",
-   "name_fr": "La pierre de téléportation",
+   "name": "Fast Travel Unlocked",
+   "name_fr": "Voyage rapide débloqué",
    "description": "The warp stone teleports you to your waystones.",
    "description_fr": "La pierre de téléportation t'emmène à tes waystones."
   },
   "xnet/advanced_connector_blue": {
-   "name": "Advanced Connectors",
-   "name_fr": "Connecteurs avancés",
+   "name": "Connect All the Things",
+   "name_fr": "Tout connecter, tout",
    "description": "Blue, green, red and routing advanced XNet connectors.",
    "description_fr": "Connecteurs XNet avancés bleu, vert, rouge et de routage."
   },
