@@ -63,13 +63,13 @@ def unlocked(model):
 
 
 class KeystoneTest(unittest.TestCase):
-    def test_gates_machines_cross_mod_parts_and_tier_steps(self):
+    def test_gates_machines_cross_mod_parts_tier_steps_and_the_base_of_a_three_tier_ladder(self):
         # Act
         model, _, _ = pg.generate(TWO_MODS, PARAMS)
 
         # Assert
-        self.assertEqual({"alpha:press", "alpha:casing", "alpha:advanced_press", "beta:mixer", "beta:advanced_tank",
-                          "beta:elite_tank"}, set(unlocked(model)))
+        self.assertEqual({"alpha:press", "alpha:casing", "alpha:advanced_press", "beta:mixer", "beta:basic_tank",
+                          "beta:advanced_tank", "beta:elite_tank"}, set(unlocked(model)))
 
     def test_never_gates_what_a_machine_produces(self):
         # Act
@@ -266,15 +266,23 @@ class RulesOf28NovTest(unittest.TestCase):
         # Assert
         self.assertEqual(["storage", "tech"], {g["key"]: g["tags"] for g in model["graphs"]}["beta"])
 
-    def test_a_big_mod_keeps_more_keystones(self):
-        # Arrange
-        params = pg.Params(stage_weights=(1, 1), max_per_mod=1, max_per_big_mod=2, big_mod=1)
+    def test_a_big_mod_keeps_more_keystone_units(self):
+        # Arrange: alpha has two units, the press ladder (press, advanced press) and the casing.
+        small = pg.Params(stage_weights=(1, 1), max_per_mod=1, max_per_big_mod=0)
+        big = pg.Params(stage_weights=(1, 1), max_per_mod=1, max_per_big_mod=2, big_mod=1)
 
         # Act
-        _, _, gen = pg.generate(TWO_MODS, params)
+        counts = [sum(k.mod == "alpha" for k in pg.generate(TWO_MODS, p)[2].keystones.values()) for p in (small, big)]
 
         # Assert
-        self.assertEqual(2, sum(k.mod == "alpha" for k in gen.keystones.values()))
+        self.assertEqual([2, 3], counts)
+
+    def test_the_default_cap_is_60_for_a_mod_above_80_keystones_and_40_below(self):
+        # Act
+        params = pg.Params()
+
+        # Assert
+        self.assertEqual((40, 60, 80), (params.max_per_mod, params.max_per_big_mod, params.big_mod))
 
     def test_the_checklist_says_why_a_hand_unlock_is_dropped(self):
         # Arrange
@@ -345,8 +353,8 @@ class RulesOf28NovTest(unittest.TestCase):
         model, _, _ = pg.generate(TWO_MODS, params)
 
         # Assert
-        mixer = unlocked(model)["beta:mixer"]
-        items = [i["item"] for i in mixer["validation"]["items"]]
+        tank = unlocked(model)["beta:advanced_tank"]
+        items = [i["item"] for i in tank["validation"]["items"]]
         self.assertEqual(({"mod:iron", "mod:redstone"}, "beta"), (set(items[:2]), pg.mod_of(items[2])))
 
     def test_module_counts_are_fixed_by_stage(self):
@@ -448,6 +456,244 @@ class ThresholdsOf28NovTest(unittest.TestCase):
 
         # Assert
         self.assertEqual(["graph_share", "graph_share"], codes)
+
+
+
+# Gamma: a press opens the mod, a factory ladder of two machines climbs basic, advanced, elite, a reactor casing is
+# the endgame structure, and a heavy press waits on a deep chain.
+def factory_mod():
+    recipes = [(HAND, ["mod:plank"], [rg.CRAFTER], "crafter"),
+               (HAND, ["mod:iron"], ["gamma:press"], "gamma:press"),
+               ("gamma:pressing", ["mod:iron"], ["gamma:plate"], "gamma:plate"),
+               (HAND, ["mod:iron", "mod:copper"], ["gamma:crusher"], "gamma:crusher"),
+               ("gamma:crushing", ["mod:iron"], ["gamma:dust"], "gamma:dust"),
+               (HAND, ["gamma:dust", "gamma:plate"], ["gamma:circuit"], "gamma:circuit")]
+    blocks = {"gamma:press", "gamma:crusher", "gamma:reactor_casing"}
+    for kind in ("smelting", "crushing"):
+        previous = "gamma:plate"
+        for tier in ("basic", "advanced", "elite"):
+            item = f"gamma:{tier}_{kind}_factory"
+            recipes.append((HAND, [previous, "gamma:circuit"], [item], item))
+            blocks.add(item)
+            previous = item
+    recipes.append((HAND, ["gamma:elite_smelting_factory", "gamma:circuit"], ["gamma:reactor_casing"],
+                    "gamma:reactor_casing"))
+    return graph(recipes, machines={"gamma:pressing": "gamma:press", "gamma:crushing": "gamma:crusher"},
+                 blocks=blocks)
+
+
+FACTORY_MOD = factory_mod()
+FACTORIES = {f"gamma:{t}_{k}_factory" for t in ("basic", "advanced", "elite") for k in ("smelting", "crushing")}
+
+
+class FamilyTest(unittest.TestCase):
+    def test_finds_a_tier_ladder_per_machine_with_its_base(self):
+        # Arrange
+        items = {x: pg.tier_and_family(x) for x in FACTORIES | {"gamma:press"}}
+
+        # Act
+        found = pg.ladders(items)
+
+        # Assert
+        self.assertEqual({("gamma", "smelting_factory"): {"gamma:basic_smelting_factory": 0,
+                                                          "gamma:advanced_smelting_factory": 1,
+                                                          "gamma:elite_smelting_factory": 2},
+                          ("gamma", "crushing_factory"): {"gamma:basic_crushing_factory": 0,
+                                                          "gamma:advanced_crushing_factory": 1,
+                                                          "gamma:elite_crushing_factory": 2}}, found)
+
+    def test_ladders_ending_with_the_same_word_are_one_kin(self):
+        # Act
+        kins = {pg.kin_of("smelting_factory"), pg.kin_of("crushing_factory")}
+
+        # Assert
+        self.assertEqual({"factory"}, kins)
+
+    def test_gates_every_step_of_a_three_tier_ladder_base_included(self):
+        # Act
+        model, _, _ = pg.generate(FACTORY_MOD, pg.Params(stage_weights=(1, 1, 1, 1)))
+
+        # Assert
+        self.assertLessEqual(FACTORIES, set(unlocked(model)))
+
+    def test_the_cap_keeps_or_cuts_a_kin_whole(self):
+        # Arrange: five units, the two machines, the reactor casing (a goal), the circuit and the factory kin of six.
+        params = pg.Params(stage_weights=(1, 1, 1, 1), max_per_mod=5)
+
+        # Act
+        _, _, gen = pg.generate(FACTORY_MOD, params)
+
+        # Assert
+        self.assertLessEqual(FACTORIES, set(gen.keystones))
+
+    def test_the_same_tier_of_a_kin_is_one_milestone(self):
+        # Act
+        model, _, _ = pg.generate(FACTORY_MOD, pg.Params(stage_weights=(1, 1, 1, 1)))
+
+        # Assert
+        items = unlocked(model)
+        self.assertEqual(items["gamma:elite_smelting_factory"]["key"], items["gamma:elite_crushing_factory"]["key"])
+
+
+class GoalTest(unittest.TestCase):
+    def test_an_endgame_structure_is_gated_on_the_last_stage_of_its_mod(self):
+        # Act
+        model, _, _ = pg.generate(FACTORY_MOD, pg.Params(stage_weights=(1, 1, 1, 1)))
+
+        # Assert
+        stages = [m["stage"] for m in model["milestones"] if m["graph"] == "gamma"]
+        self.assertEqual(max(stages), unlocked(model)["gamma:reactor_casing"]["stage"])
+
+    def test_names_structures_and_equipment_as_goals(self):
+        # Act
+        goals = [pg.goal_of(x) for x in ("mekanismgenerators:fission_reactor_casing", "mekanism:sps_casing",
+                                         "mekanism:mekasuit_helmet", "mekanism:module_jetpack_unit", "mekanism:crusher")]
+
+        # Assert
+        self.assertEqual(["structure:fission", "structure:sps", "equipment:mekasuit", "", ""], goals)
+
+
+class PacingTest(unittest.TestCase):
+    def test_an_entry_machine_sits_on_the_first_stage_of_its_mod(self):
+        # Arrange: the crusher needs only the infuser, but its circuit takes four infusions, so its depth ranks it
+        # last, as the Mekanism crusher landed on stage 4.
+        recipes = [(HAND, ["mod:plank"], [rg.CRAFTER], "crafter"),
+                   (HAND, ["mod:iron"], ["eps:infuser"], "eps:infuser"),
+                   ("eps:infusing", ["mod:iron"], ["eps:alloy"], "eps:alloy"),
+                   ("eps:infusing", ["eps:alloy"], ["eps:dense_alloy"], "eps:dense_alloy"),
+                   ("eps:infusing", ["eps:dense_alloy"], ["eps:wafer"], "eps:wafer"),
+                   ("eps:infusing", ["eps:wafer"], ["eps:circuit"], "eps:circuit"),
+                   (HAND, ["eps:circuit", "mod:iron"], ["eps:crusher"], "eps:crusher"),
+                   ("eps:crushing", ["mod:ore"], ["eps:dust"], "eps:dust")]
+        previous = "eps:alloy"
+        for tier in ("basic", "advanced", "elite"):
+            recipes.append((HAND, [previous, "mod:glass"], [f"eps:{tier}_tank"], f"eps:{tier}_tank"))
+            previous = f"eps:{tier}_tank"
+        g = graph(recipes, machines={"eps:infusing": "eps:infuser", "eps:crushing": "eps:crusher"},
+                  blocks={"eps:infuser", "eps:crusher", "eps:basic_tank", "eps:advanced_tank", "eps:elite_tank"})
+
+        # Act
+        model, _, gen = pg.generate(g, pg.Params(stage_weights=(1, 1, 1, 1, 1)))
+
+        # Assert
+        self.assertEqual(unlocked(model)["eps:infuser"]["stage"], unlocked(model)["eps:crusher"]["stage"])
+
+    def test_a_mod_has_no_empty_stage_inside_its_span(self):
+        # Act
+        model, _, _ = pg.generate(FACTORY_MOD, pg.Params(stage_weights=(1, 1, 1, 1, 1, 1, 1, 1)))
+
+        # Assert
+        self.assertEqual([], pg.stage_gap(model))
+
+    def test_flags_an_empty_stage_inside_a_graph(self):
+        # Arrange
+        model = {"milestones": [{"key": "a/1", "graph": "a", "stage": 2}, {"key": "a/2", "graph": "a", "stage": 4}]}
+
+        # Act
+        findings = pg.stage_gap(model)
+
+        # Assert
+        self.assertEqual([("stage_gap", "a has no milestone on stage 3, inside its span 2 to 4")],
+                         [(f["code"], f["message"]) for f in findings])
+
+    def test_flags_an_entry_machine_two_stages_after_its_graph_opens(self):
+        # Arrange
+        def milestone(key, stage, item, reasons, requires=()):
+            return {"key": key, "graph": "a", "stage": stage, "requires": list(requires),
+                    "unlocks": [{"item": item, "recipe": {"ingredients": [{"item": "mod:iron", "count": 1}, None]}}],
+                    "power": {"keystones": {item: reasons}, "needs": []}}
+        model = {"milestones": [milestone("a/tank", 2, "a:tank", ["shared:3"]),
+                                milestone("a/crusher", 4, "a:crusher", ["machine"], ["a/tank"]),
+                                milestone("a/advanced", 5, "a:advanced_crusher", ["machine", "tier"])]}
+
+        # Act
+        findings = pg.late_entry(model)
+
+        # Assert
+        self.assertEqual(["a: entry machine a:crusher on stage 4, the graph opens on stage 2"],
+                         [f["message"] for f in findings])
+
+    def test_a_machine_waiting_on_a_later_keystone_is_not_an_entry(self):
+        # Arrange
+        model = {"milestones": [
+            {"key": "a/tank", "graph": "a", "stage": 2, "requires": [], "unlocks": [{"item": "a:tank"}],
+             "power": {"keystones": {"a:tank": ["shared:3"]}, "needs": []}},
+            {"key": "a/core", "graph": "a", "stage": 4, "requires": ["a/tank"], "unlocks": [{"item": "a:core"}],
+             "power": {"keystones": {"a:core": ["shared:3"]}, "needs": []}},
+            {"key": "a/crusher", "graph": "a", "stage": 5, "requires": ["a/core"], "unlocks": [{"item": "a:crusher"}],
+             "power": {"keystones": {"a:crusher": ["machine"]}, "needs": ["a:core"]}}]}
+
+        # Act
+        findings = pg.late_entry(model)
+
+        # Assert
+        self.assertEqual([], findings)
+
+
+class QuantityTest(unittest.TestCase):
+    def test_a_placed_block_is_asked_in_small_counts_whatever_the_load(self):
+        # Arrange: beta's mixer milestone used to deliver thousands of basic tanks.
+        params = pg.Params(stage_weights=(1, 1, 1, 1), load_base=1e6)
+
+        # Act
+        model, _, _ = pg.generate(TWO_MODS, params)
+
+        # Assert
+        blocks = set(TWO_MODS["blocks"])
+        counts = [i["count"] for m in model["milestones"] for i in m["validation"]["items"] if i["item"] in blocks]
+        self.assertTrue(all(c <= pg.PLACED_MAX for c in counts), counts)
+
+    def test_materials_still_follow_the_stage_load(self):
+        # Act
+        model, _, _ = pg.generate(TWO_MODS, pg.Params(stage_weights=(1, 1, 1, 1), load_base=1e6))
+
+        # Assert
+        alloy = [i["count"] for m in model["milestones"] for i in m["validation"]["items"] if i["item"] == "beta:alloy"]
+        self.assertGreater(min(alloy), 100_000)
+
+    def test_a_machine_is_asked_at_most_four_times(self):
+        # Arrange
+        g = graph([(HAND, ["mod:plank"], [rg.CRAFTER], "crafter"),
+                   (HAND, ["mod:iron"], ["delta:furnace"], "delta:furnace"),
+                   ("delta:smelting", ["mod:ore"], ["delta:ingot"], "delta:ingot"),
+                   (HAND, ["delta:furnace", "delta:ingot"], ["delta:advanced_furnace"], "delta:advanced_furnace")],
+                  machines={"delta:smelting": "delta:furnace"}, blocks={"delta:furnace", "delta:advanced_furnace"})
+        gen = pg.Generator(g, pg.Params(stage_weights=(1,), load_base=1e6))
+        milestones = [{"stage": 1, "validation": {"items": [{"item": "delta:furnace", "count": 1},
+                                                            {"item": "delta:ingot", "count": 1}]}}]
+
+        # Act
+        gen._counts(milestones)
+
+        # Assert
+        self.assertEqual([pg.MACHINE_MAX, 1_000_000], [i["count"] for i in milestones[0]["validation"]["items"]])
+
+    def test_an_item_made_below_one_per_minute_is_a_catalyst(self):
+        # Arrange: 2,400 ticks per ingot is half an ingot a minute.
+        g = graph([(HAND, ["mod:plank"], [rg.CRAFTER], "crafter"),
+                   (HAND, ["mod:iron"], ["delta:furnace"], "delta:furnace"),
+                   ("delta:smelting", ["mod:ore"], ["delta:ingot"], "delta:ingot")],
+                  machines={"delta:smelting": "delta:furnace"}, blocks={"delta:furnace"})
+        g["durations"] = {"delta:ingot": 2400}
+        gen = pg.Generator(g, pg.Params(stage_weights=(1,), load_base=1e6))
+        milestones = [{"stage": 1, "validation": {"items": [{"item": "delta:ingot", "count": 1}]}}]
+
+        # Act
+        gen._counts(milestones)
+
+        # Assert
+        self.assertEqual(pg.CATALYST_MAX, milestones[0]["validation"]["items"][0]["count"])
+
+    def test_flags_a_placed_block_asked_in_bulk(self):
+        # Arrange
+        model = {"milestones": [{"key": "a/x", "validation": {"items": [{"item": "a:turret", "count": 17000},
+                                                                         {"item": "a:ingot", "count": 17000}]}}]}
+
+        # Act
+        findings = pg.placed_bulk(model, machines=set(), blocks={"a:turret"})
+
+        # Assert
+        self.assertEqual(["placed_bulk"], [f["code"] for f in findings])
 
 
 if __name__ == "__main__":

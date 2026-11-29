@@ -5,11 +5,10 @@ progression is listed here with the reason instead of being forced into it. Its 
 (altars, rituals, infusions) are never rewritten: the generator only gates items made on a
 crafting grid. Edit the lists in `scripts/progression_gen.py`, not this page.
 
-116 mods have no graph, 10 have a partial one.
+116 mods have no graph, 7 have a partial one.
 
 | Mod | Items | Status | Reason |
 |---|---|---|---|
-| `ae2` | 364 | partial | 40 of 43 keystones kept (--max-per-mod) |
 | `ae2netanalyser` | 1 | excluded | no assembled machine, part or tier step to gate |
 | `ae2wtlib` | 5 | excluded | no assembled machine, part or tier step to gate |
 | `alshanex_familiars` | 53 | excluded | no assembled machine, part or tier step to gate; 1 item made by its own rituals, altars or infusions, left untouched |
@@ -76,8 +75,6 @@ crafting grid. Edit the lists in `scripts/progression_gen.py`, not this page.
 | `lootr` | 6 | excluded | no assembled machine, part or tier step to gate |
 | `magic_doorknob` | 6 | excluded | no assembled machine, part or tier step to gate |
 | `measurements` | 1 | excluded | no assembled machine, part or tier step to gate |
-| `megacells` | 104 | partial | 40 of 41 keystones kept (--max-per-mod) |
-| `mekanism` | 381 | partial | 40 of 97 keystones kept (--max-per-mod) |
 | `mekanismadditions` | 296 | excluded | no assembled machine, part or tier step to gate |
 | `mekanismtools` | 72 | excluded | no assembled machine, part or tier step to gate |
 | `merequester` | 2 | excluded | no assembled machine, part or tier step to gate |
@@ -105,7 +102,7 @@ crafting grid. Edit the lists in `scripts/progression_gen.py`, not this page.
 | `projectred_integration` | 34 | excluded | no assembled machine, part or tier step to gate |
 | `projectred_transmission` | 70 | excluded | no assembled machine, part or tier step to gate |
 | `projectvibrantjourneys` | 56 | excluded | no assembled machine, part or tier step to gate |
-| `railcraft` | 533 | partial | 40 of 58 keystones kept (--max-per-mod) |
+| `railcraft` | 533 | partial | 40 of 58 keystone units kept (--max-per-mod) |
 | `rainshield` | 1 | excluded | no assembled machine, part or tier step to gate |
 | `rechiseled` | 1210 | excluded | decoration or world generation |
 | `redstonepen` | 14 | excluded | no assembled machine, part or tier step to gate |

@@ -42,6 +42,12 @@ DECORATIVE_MODS = frozenset({
 TIER_WORDS = {"basic": 0, "simple": 0, "primitive": 0, "starter": 0, "advanced": 1, "improved": 1, "reinforced": 1,
               "hardened": 1, "elite": 2, "superior": 2, "ultimate": 3, "absolute": 3, "supreme": 4}
 SIZE = re.compile(r"^(\d+)([kmb])$")
+# Endgame goals the owner's graphs lock as late milestones: the key block of a multiblock structure (reactor, SPS,
+# turbine, induction matrix) and endgame equipment. Neither builds other blocks, so no other role finds them.
+STRUCTURE = re.compile(r"(?:^|_)(reactor|fission|fusion|sps|turbine|boiler|induction|antimatter)(?:_\w+)?_(casing|controller)$")
+EQUIPMENT = re.compile(r"^(jetpack|exo_jetpack|mekasuit|meka_tool|atomic_disassembler)(?:_|$)")
+# Placed blocks are delivered in small counts (design rules D3): only materials and intermediates follow the load.
+MACHINE_MAX, PLACED_MAX = 4, 16
 NUMBERED = re.compile(r"^(?:t|tier|mk|lvl|level)(\d+)$")
 
 
@@ -75,7 +81,7 @@ class Params:
     max_unlocks: int = 4
     shared_min: int = 3
     max_per_mod: int = 40
-    max_per_big_mod: int = 0
+    max_per_big_mod: int = 60
     big_mod: int = 80
     weight_tier: float = 3.0
     weight_reach: float = 0.5
@@ -108,6 +114,8 @@ class Keystone:
     reach: int = 0
     tier: int = 0
     family: str = ""
+    kin: str = ""
+    goal: str = ""
     needs: frozenset[str] = frozenset()
     direct: frozenset[str] = frozenset()
     layer: int = 0
@@ -142,6 +150,32 @@ def tier_and_family(item: str) -> tuple[int, str]:
         else:
             rest.append(token)
     return tier, "_".join(rest)
+
+
+def goal_of(item: str) -> str:
+    """`structure:<word>` for the key block of an endgame multiblock, `equipment:<word>` for endgame gear, else ''."""
+    path = item.split(":", 1)[1].split("/")[-1]
+    for kind, pattern in (("structure", STRUCTURE), ("equipment", EQUIPMENT)):
+        match = pattern.search(path)
+        if match:
+            return f"{kind}:{match.group(1)}"
+    return ""
+
+
+def kin_of(family: str) -> str:
+    """Ladders of one mod that end with the same word are one kin (smelting_factory, crushing_factory: factory;
+    fluid_tank, chemical_tank: tank): the cap keeps or cuts them together and their same-tier steps share a stage."""
+    return family.rsplit("_", 1)[-1] or family
+
+
+def ladders(items: dict[str, tuple[int, str]]) -> dict[tuple[str, str], dict[str, int]]:
+    """Tier families: items of one mod with the same family name and at least two tiers, one above the first
+    (basic, advanced, elite, ultimate; 1k, 4k; mk1, mk2). Values: item -> tier."""
+    groups: dict[tuple[str, str], dict[str, int]] = collections.defaultdict(dict)
+    for x, (tier, family) in items.items():
+        groups[(mod_of(x), family)][x] = tier
+    return {key: steps for key, steps in groups.items()
+            if len(set(steps.values())) >= 2 and max(steps.values()) >= 1}
 
 
 def routes(pack: rg.Pack) -> tuple[list[int], list[frozenset[int]]]:
@@ -229,7 +263,6 @@ class Generator:
                 if len(alternatives) == 1 and slot[2] == rg.ITEM:
                     builds[alternatives[0]] |= made - {alternatives[0]}
         candidates: dict[str, Keystone] = {}
-        ladders: dict[tuple[str, str], list[str]] = collections.defaultdict(list)
         for x, rows in self.producers.items():
             mod = mod_of(x)
             idx = base.index.get((rg.ITEM, x))
@@ -251,13 +284,22 @@ class Generator:
             reasons = (["machine"] if x in self.machines else []) + [f"builds:{m}" for m in other]
             if own >= self.params.shared_min:
                 reasons.append(f"shared:{own}")
-            tier, family = tier_and_family(x)
+            goal = goal_of(x)
+            if goal:
+                reasons.append("goal")
+            candidates[x] = Keystone(x, mod, reasons, sorted({row[3] for row in rows}), goal=goal)
+        # A step above the first is a keystone; the first step too when its ladder has three tiers or more, so the
+        # basic factories and cables are gated like the hand graphs gate them.
+        tiers = {x: tier_and_family(x) for x in candidates}
+        for x, (tier, _) in tiers.items():
             if tier >= 1:
-                ladders[(mod, family)].append(x)
-            candidates[x] = Keystone(x, mod, reasons, sorted({row[3] for row in rows}))
-        for (mod, _), steps in ladders.items():
-            for x in steps:
                 candidates[x].reasons.append("tier")
+        for (mod, family), steps in ladders(tiers).items():
+            tall = len(set(steps.values())) >= 3
+            for x, tier in steps.items():
+                candidates[x].kin = f"{mod}:{kin_of(family)}"
+                if tier == 0 and tall:
+                    candidates[x].reasons.append("ladder_base")
         picks = {x: m["key"] for m in self.params.tutorial for x in m["unlocks"]}
         for x, key in picks.items():
             if x not in candidates:
@@ -274,15 +316,30 @@ class Generator:
             by_mod[k.mod].append(k)
         kept = {}
         for mod, rows in by_mod.items():
-            rows.sort(key=lambda k: (-bool(k.tutorial), -("machine" in k.reasons), -len(builds[k.item]), k.item))
+            # The cap counts units: a kin of ladders (every tier of every factory) or a goal group is one unit,
+            # kept or cut whole, so the cap never splits a family.
+            units: dict[str, list[Keystone]] = collections.defaultdict(list)
+            for k in rows:
+                units[k.kin or (k.goal and f"{mod}:{k.goal}") or k.item].append(k)
+
+            def rank(unit: list[Keystone]) -> tuple:
+                return (-any(k.tutorial for k in unit), -any("machine" in k.reasons for k in unit),
+                        -any(k.goal for k in unit), -max(len(builds[k.item]) for k in unit), min(k.item for k in unit))
+
+            ordered = sorted(units.values(), key=rank)
             limit = self.params.max_per_mod
             if self.params.max_per_big_mod and len(rows) > self.params.big_mod:
                 limit = self.params.max_per_big_mod
-            kept.update((k.item, k) for k in rows[:limit])
-            for rank, k in enumerate(rows[limit:], start=limit + 1):
-                self.why_not[k.item] = (f"cut by the cap: rank {rank} of {len(rows)} keystones of {mod}, cap {limit} "
-                                        f"(machines first, then by blocks built: it builds {len(builds[k.item])})")
-            self.capped[mod] = (min(len(rows), limit), len(rows))
+            for position, unit in enumerate(ordered, start=1):
+                if position <= limit:
+                    kept.update((k.item, k) for k in unit)
+                    continue
+                for k in unit:
+                    self.why_not[k.item] = (f"cut by the cap: unit {position} of {len(ordered)} of {mod} "
+                                            f"({len(unit)} keystone{'s' if len(unit) > 1 else ''}), cap {limit} units "
+                                            f"(tutorial, machines, goals first, then by blocks built: "
+                                            f"it builds {len(builds[k.item])})")
+            self.capped[mod] = (min(len(ordered), limit), len(ordered))
         self._choose_recipes(kept, base)
         for x, k in kept.items():
             if not k.ingredients:
@@ -370,26 +427,153 @@ class Generator:
         for k in keystones.values():
             if k.tutorial:
                 k.stage, k.why_stage = 1, [f"stage 1 tutorial, milestone {k.tutorial}"]
-        families: dict[tuple[str, str], list[Keystone]] = collections.defaultdict(list)
+        self.first = first
+        self._constrain(keystones)
+        self._pull_entries(keystones)
+        self._late_goals(keystones)
+        self._sync_kin(keystones)
+        # Closing a gap can bring what an entry machine waits for to the mod's opening stage, and pulling an entry
+        # machine can leave a gap: a few rounds of both settle it.
+        for _ in range(3):
+            self._close_gaps(keystones)
+            self._pull_entries(keystones)
+        self._close_gaps(keystones)
+
+    def _floor(self, k: Keystone, keystones: dict[str, Keystone], moving: frozenset[str] = frozenset()) -> tuple[int, str]:
+        """The earliest stage `k` may sit on, and why: after what it needs, after the lower tiers of its family, the
+        magic floor and the tutorial stage. Keystones in `moving` move with it and do not count."""
+        floor, why = self.first, "stage 1 is the tutorial" if self.first > 1 else ""
+        if k.mod in self.magic and self.params.magic_from > floor:
+            floor, why = min(self.params.magic_from, self.params.stages), "tag magic"
+        for j in sorted(k.direct - moving):
+            if keystones[j].stage > floor:
+                floor, why = keystones[j].stage, f"needs {j} (stage {keystones[j].stage})"
+        for lower in self.families[(k.mod, k.family)]:
+            if lower.tier < k.tier and lower.stage > floor and lower.item not in moving:
+                floor, why = lower.stage, f"lower tier {lower.item} is on stage {lower.stage}"
+        return floor, why
+
+    def _constrain(self, keystones: dict[str, Keystone]) -> None:
+        """Moves keystones later until none sits before what it needs or before a lower tier of its family."""
+        self.families: dict[tuple[str, str], list[Keystone]] = collections.defaultdict(list)
         for k in keystones.values():
-            families[(k.mod, k.family)].append(k)
+            self.families[(k.mod, k.family)].append(k)
         order = sorted(keystones.values(), key=lambda k: (k.depth, k.item))
         changed = True
         while changed:
             changed = False
             for k in order:
-                if k.tutorial or not k.direct:
+                if k.tutorial:
                     continue
-                need = max((keystones[j] for j in k.direct), key=lambda j: (j.stage, j.item))
-                if need.stage > k.stage:
-                    k.stage, changed = need.stage, True
-                    k.why_stage.append(f"needs {need.item} (stage {need.stage}): stage {k.stage}")
-            for rows in families.values():
-                rows.sort(key=lambda k: (k.tier, k.item))
-                for lower, higher in zip(rows, rows[1:]):
-                    if higher.tier > lower.tier and higher.stage < lower.stage and not higher.tutorial:
-                        higher.stage, changed = lower.stage, True
-                        higher.why_stage.append(f"lower tier {lower.item} is on stage {lower.stage}: stage {higher.stage}")
+                floor, why = self._floor(k, keystones)
+                if floor > k.stage:
+                    k.stage, changed = floor, True
+                    k.why_stage.append(f"{why}: stage {k.stage}")
+
+    def _mod_rows(self, keystones: dict[str, Keystone]) -> dict[str, list[Keystone]]:
+        rows: dict[str, list[Keystone]] = collections.defaultdict(list)
+        for k in keystones.values():
+            if not k.tutorial:
+                rows[k.mod].append(k)
+        return rows
+
+    def _pull_entries(self, keystones: dict[str, Keystone]) -> None:
+        """A mod's entry machines (tier 0, nothing to wait for after the stage the mod opens) come first: the
+        `max_unlocks` weakest on the opening stage, the others on the next one at the latest. The Mekanism crusher
+        needs only the tutorial's infuser and casing, so it sits with the mod's first milestones."""
+        for mod, rows in sorted(self._mod_rows(keystones).items()):
+            opening = min(k.stage for k in rows)
+            entries = sorted((k for k in rows if "machine" in k.reasons and k.tier == 0 and not k.goal
+                              and self._floor(k, keystones)[0] <= opening),
+                             key=lambda k: (k.score, k.item))
+            for i, k in enumerate(entries):
+                target = min(opening + (i >= self.params.max_unlocks), self.params.stages)
+                if k.stage > target:
+                    k.stage = target
+                    k.why_stage.append(f"entry machine of {mod} (opens on stage {opening}): stage {target}")
+
+    def _late_goals(self, keystones: dict[str, Keystone]) -> None:
+        """The key block of an endgame structure is a late goal of its mod: never before the mod's last other stage."""
+        for mod, rows in sorted(self._mod_rows(keystones).items()):
+            others = [k.stage for k in rows if not k.goal.startswith("structure:")]
+            last = max(others, default=0)
+            for k in rows:
+                if k.goal.startswith("structure:") and k.stage < last:
+                    k.stage = last
+                    k.why_stage.append(f"endgame structure, a late goal of {mod}: stage {last}")
+        self._constrain(keystones)
+
+    def _kin_groups(self, keystones: dict[str, Keystone]) -> dict[tuple[str, int], list[Keystone]]:
+        groups: dict[tuple[str, int], list[Keystone]] = collections.defaultdict(list)
+        for k in keystones.values():
+            if k.kin and not k.tutorial:
+                groups[(k.kin, k.tier)].append(k)
+        return groups
+
+    def _sync_kin(self, keystones: dict[str, Keystone]) -> None:
+        """Steps of one tier in a kin share a stage, the latest of them, so they form one milestone (every elite
+        factory together, as in the hand graph)."""
+        changed = True
+        while changed:
+            changed = False
+            for (kin, tier), rows in sorted(self._kin_groups(keystones).items()):
+                top = max(k.stage for k in rows)
+                for k in rows:
+                    if k.stage < top:
+                        k.stage, changed = top, True
+                        k.why_stage.append(f"tier {tier} of {kin} shares a stage: stage {top}")
+            if changed:
+                self._constrain(keystones)
+
+    def _close_gaps(self, keystones: dict[str, Keystone]) -> None:
+        """No empty stage inside a mod's span. The keystones after a gap move one stage earlier, a kin tier as a
+        whole, as long as nothing lands before what it needs: 2, 4, 5 becomes 2, 3, 4. When at most a quarter of the
+        mod sits before the gap and none of it is a machine, those move later instead, as long as nothing lands after what needs it: a lone early
+        part of a late mod (6, 10, 11) does not pull the mod's late game early."""
+        kin_of_k = {id(k): rows for rows in self._kin_groups(keystones).values() for k in rows}
+        dependents: dict[str, list[Keystone]] = collections.defaultdict(list)
+        for k in keystones.values():
+            for j in k.direct:
+                dependents[j].append(k)
+
+        def ceiling(k: Keystone, moving: frozenset[str]) -> int:
+            above = [d.stage for d in dependents[k.item] if d.item not in moving]
+            above += [h.stage for h in self.families[(k.mod, k.family)] if h.tier > k.tier and h.item not in moving]
+            return min(above, default=self.params.stages)
+
+        def shift(rows: list[Keystone], gap: int, step: int, mod: str) -> bool:
+            side = [k for k in rows if (k.stage > gap if step < 0 else k.stage < gap)]
+            moved, done = False, set()
+            for k in sorted(side, key=lambda k: (step * -k.stage, k.depth, k.item)):
+                if id(k) in done:
+                    continue
+                unit = [j for j in kin_of_k.get(id(k), [k]) if j.stage == k.stage]
+                done.update(id(j) for j in unit)
+                target = k.stage + step
+                if step < 0 and any(j.goal.startswith("structure:") for j in unit) and any(
+                        o.stage > target and not o.goal.startswith("structure:") for o in rows):
+                    continue
+                moving = frozenset(j.item for j in unit)
+                fits = all(self._floor(j, keystones, moving)[0] <= target for j in unit) if step < 0 else \
+                    all(ceiling(j, moving) >= target for j in unit)
+                if fits:
+                    for j in unit:
+                        j.stage = target
+                        j.why_stage.append(f"closes the empty stage {gap} of {mod}: stage {target}")
+                    moved = True
+            return moved
+
+        for mod, rows in sorted(self._mod_rows(keystones).items()):
+            for _ in range(4 * self.params.stages):
+                used = {k.stage for k in rows}
+                gap = next((s for s in range(min(used), max(used)) if s not in used), None)
+                if gap is None:
+                    break
+                head = [k for k in rows if k.stage < gap]
+                lone = 4 * len(head) <= len(rows) and not any("machine" in k.reasons for k in head)
+                first, second = (1, -1) if lone else (-1, 1)
+                if not shift(rows, gap, first, mod) and not shift(rows, gap, second, mod):
+                    break
 
     def _pull_tutorial_needs(self, keystones: dict[str, Keystone]) -> None:
         """A tutorial pick needs the keystones on its route on stage 1 too: they join the first tutorial milestone
@@ -417,16 +601,35 @@ class Generator:
             picks = [keystones[x] for x in m["unlocks"]]
             pulled = sorted((keystones[x] for x in self.pulled.get(m["key"], [])), key=lambda k: (k.layer, k.item))
             tutorial.append((TUTORIAL, pulled + picks, m))
-        groups: dict[tuple[str, int, int], list[Keystone]] = collections.defaultdict(list)
+        # A kin tier (every elite factory) or a goal group (the four MekaSuit pieces) is never split; kin tiers of
+        # one mod, stage and tier share milestones up to the size of the largest of them (elite cables together).
+        # Other keystones group by mod, stage and dependency layer, `max_unlocks` at most.
+        groups: dict[tuple, list[Keystone]] = collections.defaultdict(list)
+        kins: dict[tuple, dict[str, list[Keystone]]] = collections.defaultdict(lambda: collections.defaultdict(list))
         for k in keystones.values():
-            if not k.tutorial:
+            if k.tutorial:
+                continue
+            if k.kin and (k.tier >= 1 or "ladder_base" in k.reasons):
+                kins[(k.mod, k.stage, k.tier)][k.kin].append(k)
+            elif k.goal:
+                groups[(k.mod, k.stage, k.goal)].append(k)
+            else:
                 groups[(k.mod, k.stage, k.layer)].append(k)
         out = []
-        for (mod, _, _), members in sorted(groups.items()):
+        for (mod, _, key), members in sorted(groups.items(), key=lambda kv: tuple(map(str, kv[0]))):
             members.sort(key=lambda k: (-k.reach, k.item))
-            out += [(graph_key(mod), members[i:i + self.params.max_unlocks], None)
-                    for i in range(0, len(members), self.params.max_unlocks)]
-        return tutorial + sorted(out, key=lambda row: min(k.layer for k in row[1]))
+            size = len(members) if isinstance(key, str) else self.params.max_unlocks
+            out += [(graph_key(mod), members[i:i + size], None) for i in range(0, len(members), size)]
+        for (mod, _, _), by_kin in sorted(kins.items()):
+            units = sorted(by_kin.values(), key=lambda u: (-len(u), u[0].kin))
+            size, bins = max(self.params.max_unlocks, len(units[0])), []
+            for unit in units:
+                fit = next((b for b in bins if len(b) + len(unit) <= size), None)
+                if fit is None:
+                    bins.append(fit := [])
+                fit += sorted(unit, key=lambda k: k.item)
+            out += [(graph_key(mod), b, None) for b in bins]
+        return tutorial + topological(out)
 
     def milestones(self, keystones: dict[str, Keystone]) -> tuple[list[dict], list[dict]]:
         rows, owner, used, picked_by = [], {}, set(), {}
@@ -490,6 +693,7 @@ class Generator:
                 "effort": None,
                 "power": {"score": round(max(k.score for k in chunk), 2), "depth": max(k.depth for k in chunk),
                           "reach": sum(k.reach for k in chunk), "tier": max(k.tier for k in chunk),
+                          "needs": sorted({j for k in chunk for j in k.direct} - {k.item for k in chunk}),
                           "keystones": {k.item: k.reasons for k in chunk}},
                 "source": "tool",
             })
@@ -520,27 +724,39 @@ class Generator:
                     and shallowest <= depth[i] < ceiling and self.keys[i] <= allowed
                     and not rg.NEVER_WORLD.search(pack.ids[i]) and pack.ids[i] != rg.CRAFTER)
 
-        own = [(pack.ids[i] in ingredients, bool(pack.uses[i]), depth[i], pack.ids[i])
+        own = [(pack.ids[i] not in self.blocks, pack.ids[i] in ingredients, bool(pack.uses[i]), depth[i], pack.ids[i])
                for i in self.by_mod.get(mod, ()) if ok(i)]
         if own:
-            return max(own)[3]
+            return max(own)[-1]
         other = [(depth[pack.index[(rg.ITEM, x)]], x) for x in ingredients
                  if (rg.ITEM, x) in pack.index and ok(pack.index[(rg.ITEM, x)], 0)]
         return max(other)[1] if other else ""
 
     def _counts(self, milestones: list[dict]) -> None:
-        """Splits each stage's milestone load over its deliveries by weight: mass-producible items get large
-        counts, assembled ones a quarter of that, items made by hand or ritual steps a sliver."""
+        """Splits each stage's milestone load over its material deliveries by weight: mass-producible items get
+        large counts, assembled ones a quarter of that, items made by hand or ritual steps a sliver. Placed blocks
+        are asked in small counts outside the split: a machine 1 to MACHINE_MAX, another block up to PLACED_MAX,
+        growing with the stage. An item one machine makes below 1 per minute is a catalyst (design rules D4), at most
+        CATALYST_MAX."""
+        rates = {x: row["rate"] for x, row in throughput(self)["items"].items()}
         by_stage: dict[int, list[dict]] = collections.defaultdict(list)
         for m in milestones:
             by_stage[m["stage"]] += (m["validation"] or {}).get("items", [])
         for stage, rows in by_stage.items():
             share = 1 - self.params.module_share if self.params.basics.get(stage) else 1
-            weights = [self._weight(r["item"]) for r in rows]
+            materials = [r for r in rows if r["item"] not in self.blocks]
+            weights = [self._weight(r["item"]) for r in materials]
             total = sum(weights)
-            for r, w in zip(rows, weights):
+            for r, w in zip(materials, weights):
                 r["count"] = nice(self.params.load(stage) * share * w / total)
                 if w == WEIGHT_HAND:
+                    r["count"] = min(r["count"], CATALYST_MAX)
+            for r in rows:
+                if r["item"] in self.blocks:
+                    cap = MACHINE_MAX if r["item"] in self.machines else PLACED_MAX
+                    r["count"] = max(1, round(cap * stage / self.params.stages))
+                rate = rates.get(r["item"])
+                if rate is not None and rate < 1:
                     r["count"] = min(r["count"], CATALYST_MAX)
 
     def _weight(self, item: str) -> float:
@@ -556,6 +772,38 @@ class Generator:
 
 
 TUTORIAL = "tutorial"
+
+
+def topological(chunks: list[tuple[str, list[Keystone], None]]) -> list[tuple[str, list[Keystone], None]]:
+    """Chunks in an order every keystone link points backwards in: by lowest layer, a chunk only after the chunks
+    that hold what it needs. Chunks caught in a loop are split, by kin and then by keystone: single keystones
+    never loop, since a keystone only needs shallower ones."""
+    while True:
+        owner = {k.item: i for i, (_, members, _) in enumerate(chunks) for k in members}
+        after = [{owner[j] for k in members for j in k.direct if j in owner} - {i}
+                 for i, (_, members, _) in enumerate(chunks)]
+        order, placed = [], set()
+        pending = sorted(range(len(chunks)), key=lambda i: (min(k.layer for k in chunks[i][1]), i))
+        while pending:
+            i = next((i for i in pending if after[i] <= placed), None)
+            if i is None:
+                break
+            pending.remove(i)
+            placed.add(i)
+            order.append(chunks[i])
+        if not pending:
+            return order
+        stuck = set(pending)
+        split = []
+        for i, (graph, members, pick) in enumerate(chunks):
+            kins = {k.kin for k in members}
+            if i not in stuck or len(members) == 1:
+                split.append((graph, members, pick))
+            elif len(kins) > 1:
+                split += [(graph, [k for k in members if k.kin == kin], pick) for kin in sorted(kins)]
+            else:
+                split += [(graph, [k], pick) for k in members]
+        chunks = split
 
 
 def nice(value: float) -> int:
@@ -652,11 +900,13 @@ def design_fields(gen: "Generator", model: dict) -> dict:
             shape = "tutorial"
         elif groups[(m["graph"], m["stage"])] >= 3 and last[(m["graph"], m["stage"])] == m["key"]:
             shape = "capstone"
+        elif "goal" in reasons:
+            shape = "capstone"
         elif rituals:
             shape = "ritual"
         elif "machine" in reasons:
             shape = "power" if POWER_WORDS.search(names) else "new_machine"
-        elif reasons == {"tier"}:
+        elif reasons <= {"tier", "ladder_base"}:
             shape = "tier_up"
         elif STORAGE_WORDS.search(names):
             shape = "logistics"
@@ -679,7 +929,11 @@ def design_fields(gen: "Generator", model: dict) -> dict:
             reason = f"First {lead}: new {', '.join(teaches)} recipes."
         elif built:
             reason = f"{lead}: the part that builds {', '.join(built)} machines."
-        elif reasons == {"tier"}:
+        elif "goal" in reasons:
+            reason = f"{lead}: an endgame goal of {gen.graph_names.get(m['graph'], m['graph'])}."
+        elif reasons == {"ladder_base"}:
+            reason = f"{lead}: the first step of a tier ladder."
+        elif reasons <= {"tier", "ladder_base"}:
             reason = f"{lead}: the next tier."
         else:
             reason = f"{lead}: a shared part of {gen.graph_names.get(m['graph'], m['graph'])} machines."
@@ -744,13 +998,83 @@ def graph_share(model: dict) -> list[dict]:
     return findings
 
 
-DESIGN_RULES = [flat_effort, graph_share]
+def stage_gap(model: dict) -> list[dict]:
+    """Pacing per mod: no empty stage between a graph's first and last milestone."""
+    findings = []
+    for graph, stages in sorted(graph_stages(model).items()):
+        for gap in (s for s in range(stages[0], stages[-1]) if s not in stages):
+            findings.append({"severity": "warning", "code": "stage_gap",
+                             "message": f"{graph} has no milestone on stage {gap}, inside its span {stages[0]} to {stages[-1]}"})
+    return findings
 
 
-def design_lint(model: dict, extra: pathlib.Path | None = None) -> list[dict]:
+def late_entry(model: dict) -> list[dict]:
+    """Pacing per mod: an entry machine (tier 0, waiting for nothing after the stage its graph opens) sits on that
+    stage or the next one. What it waits for: the milestones that unlock the keystones on its route
+    (`power.needs`, else its Crafter ingredients), and its prerequisites outside its own graph's stage (the spine
+    only orders a stage)."""
+    first = {graph: stages[0] for graph, stages in graph_stages(model).items()}
+    by_key = {m["key"]: m for m in model["milestones"]}
+    unlocked_on = {u["item"]: m["stage"] for m in model["milestones"] for u in m["unlocks"]}
+    findings = []
+    for m in model["milestones"]:
+        if m["graph"] == TUTORIAL:
+            continue
+        hard = [by_key[p]["stage"] for p in m.get("requires", []) if p in by_key
+                and (by_key[p]["graph"] != m["graph"] or by_key[p]["stage"] != m["stage"])]
+        keystones = (m.get("power") or {}).get("keystones", {})
+        late = []
+        for u in m["unlocks"]:
+            reasons = keystones.get(u["item"], [])
+            if "machine" not in reasons or "goal" in reasons or tier_and_family(u["item"])[0] != 0:
+                continue
+            needs = (m.get("power") or {}).get("needs")
+            if needs is None:
+                needs = [i["item"] for i in u["recipe"]["ingredients"] if i]
+            inputs = [unlocked_on.get(x, 0) for x in needs]
+            if max(hard + inputs, default=0) <= first[m["graph"]] < m["stage"] - 1:
+                late.append(u["item"])
+        if late:
+            findings.append({"severity": "warning", "code": "late_entry",
+                             "message": f"{m['graph']}: entry machine {', '.join(late)} on stage {m['stage']}, "
+                                        f"the graph opens on stage {first[m['graph']]}"})
+    return findings
+
+
+def graph_stages(model: dict) -> dict[str, list[int]]:
+    stages: dict[str, set[int]] = collections.defaultdict(set)
+    for m in model["milestones"]:
+        if m["graph"] != TUTORIAL:
+            stages[m["graph"]].add(m["stage"])
+    return {graph: sorted(s) for graph, s in stages.items()}
+
+
+def placed_bulk(model: dict, machines: set[str], blocks: set[str]) -> list[dict]:
+    """Design rules D3: a placed block is asked in small counts, a machine MACHINE_MAX at most, another block
+    PLACED_MAX."""
+    findings = []
+    for m in model["milestones"]:
+        for line in (m["validation"] or {}).get("items", []):
+            cap = MACHINE_MAX if line["item"] in machines else PLACED_MAX if line["item"] in blocks else None
+            if cap is not None and line["count"] > cap:
+                findings.append({"severity": "warning", "code": "placed_bulk",
+                                 "message": f"{m['key']} asks {line['count']:,} {line['item']}, a placed block (at most {cap})"})
+    return findings
+
+
+DESIGN_RULES = [flat_effort, graph_share, stage_gap, late_entry]
+
+
+def design_lint(model: dict, extra: pathlib.Path | None = None, graph: dict | None = None) -> list[dict]:
     """Pacing and design rules run on the proposal after the checks. `extra` is a Python file that defines
-    `rules(model) -> list[finding]`, for rules written outside this script (initiative #28 design lint)."""
+    `rules(model) -> list[finding]`, for rules written outside this script (initiative #28 design lint). With the
+    recipe graph, the placed-block rule runs too."""
     rules = list(DESIGN_RULES)
+    if graph:
+        ids = [e[0] for e in graph["entries"]]
+        machines = {ids[i] for row in graph["types"] for i in row[1]}
+        blocks = set(graph.get("blocks", [])) | machines
+        rules.append(lambda m: placed_bulk(m, machines, blocks))
     if extra:
         spec = importlib.util.spec_from_file_location("design_rules", extra)
         module = importlib.util.module_from_spec(spec)
@@ -779,7 +1103,7 @@ def register(gen: Generator, model: dict) -> list[dict]:
         elif gated[mod] == 0:
             reasons.append("no assembled machine, part or tier step to gate")
         if gated[mod] and mod in gen.capped and gen.capped[mod][0] < gen.capped[mod][1]:
-            reasons.append(f"{gen.capped[mod][0]} of {gen.capped[mod][1]} keystones kept (--max-per-mod)")
+            reasons.append(f"{gen.capped[mod][0]} of {gen.capped[mod][1]} keystone units kept (--max-per-mod)")
         if own_mechanics[mod]:
             n = own_mechanics[mod]
             reasons.append(f"{n} item{'s' if n > 1 else ''} made by its own rituals, altars or infusions, left untouched")
@@ -985,7 +1309,7 @@ def main(argv: list[str]) -> int:
     reference = json.loads(args.compare.read_text(encoding="utf-8")) if args.compare else None
     comparison = compare(model, reference) if reference else None
     problems = verdict(checks)
-    text = report(stats, checks, problems, design_lint(model, args.design_lint), comparison)
+    text = report(stats, checks, problems, design_lint(model, args.design_lint, graph), comparison)
     if reference and args.checklist:
         data = checklist(gen, model, reference)
         args.checklist.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
