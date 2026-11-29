@@ -45,6 +45,7 @@ Twelve migrations, run in this order by `php artisan migrate --force`.
 | 10 | `2026_11_28_000002_add_idempotency_key_to_votes_table` | adds nullable unique `votes.idempotency_key`, so proxy vote retries (Proxy#28) never double a reward (Website#195) | no | drops the column |
 | 11 | `2026_11_28_000003_create_metric_counters_table` | creates `metric_counters` for the beta metrics endpoint (Website#196) | no | drops the table |
 | 12 | `2026_11_29_000001_add_french_text_to_news_and_shop_items` | adds nullable `news.title_fr`, `news.content_fr`, `shop_items.name_fr`, `shop_items.description_fr` (Website#100) | no, additive | drops the four columns and any French text typed into them |
+| 13 | `2026_11_29_000001_add_tags_to_progression_graphs` | adds nullable `progression_graphs.tags` (JSON) for the generator's per-mod tags and the viewer tag filter (Website#202). It runs after migration 12 because the files share a timestamp and sort by name | no, additive | drops the column |
 
 Destructive in practice: 2 and 3. Both only touch reward rows. The dump in step 3 is the only way back for them.
 
