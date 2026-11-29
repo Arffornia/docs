@@ -262,9 +262,8 @@ have no unlock in the hand tree.
 | Just Dire Things | justdirethings | 9 | 7 | 0 | 0 | 32 | 8 | 0 |
 | EnderIO |  | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-The snapshot schema gains an optional `tags` array on graphs. The website validates imports against
-its vendored copy, which rejects unknown properties: refresh the vendored schema before importing a
-proposal with tags.
+The snapshot schema gains an optional `tags` array on graphs. The website vendors it since
+Arffornia_Website#202, which stores the tags and shows them as filter chips in the viewer.
 
 ## Sample run (28 Nov 2026)
 
@@ -336,10 +335,11 @@ ladder, the Mekanism machines and the energy tiers match.
 1. Run `make progression-generate DUMP=<dir>` and read `/tmp/arffornia-proposal.md`: verdict,
    counts and load per stage, design lint, comparison with the hand tree. The register is in
    `/tmp/arffornia-excluded-mods.md`; copy it over [excluded-mods.md](excluded-mods.md) when it changes.
-2. Open `/tmp/arffornia-proposal.json` in the website editor with **Import**, on a local or preview
-   website only. Import writes the current draft, and until the mod and the launcher leave the old
-   routes those tables are live for them (`DraftWriter`), so never import it on staging or prod
-   before deciding. The editor shows the badges of `/tmp/arffornia-proposal-checks.json`.
+2. Load `/tmp/arffornia-proposal.json` into the website editor's draft: **Import JSON** in
+   `/admin/progression`, or `php artisan progression:import-draft /tmp/arffornia-proposal.json`
+   (Arffornia_Website#202). Import only replaces the editor draft; the live tables, which the mod
+   reads, change when an admin publishes from **Review and publish**. So import on staging is safe,
+   publish is the decision. The editor shows the badges of `/tmp/arffornia-proposal-checks.json`.
 3. Per graph, check the stages of the machines and ladders, the cross-graph links and the items to
    deliver. A wrong keystone: add its namespace to `--exclude`, or note it for the exclusion lists.
 4. Rerun with other parameters until the shape is right; every run is checked again.
