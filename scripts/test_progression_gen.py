@@ -457,6 +457,75 @@ class ThresholdsOf28NovTest(unittest.TestCase):
         # Assert
         self.assertEqual(["graph_share", "graph_share"], codes)
 
+    def test_a_curated_entry_names_and_describes_the_milestone_in_both_languages(self):
+        # Arrange
+        names = {"alpha/press": {"name": "Pressure On", "name_fr": "Sous pression",
+                                 "description": "Your first press.", "description_fr": "Ta première presse."}}
+
+        # Act
+        model, _, _ = pg.generate(TWO_MODS, pg.Params(stage_weights=(1, 1, 1, 1), names=names))
+
+        # Assert
+        press = unlocked(model)["alpha:press"]
+        self.assertEqual(({"en": "Pressure On", "fr": "Sous pression"}, {"en": "Your first press.", "fr": "Ta première presse."}),
+                         (press["title"], press["description"]))
+
+    def test_the_names_lint_lists_every_milestone_without_a_curated_name(self):
+        # Arrange
+        names = {"alpha/press": {"name": "P", "name_fr": "P", "description": "", "description_fr": ""}}
+        model, stats, _ = pg.generate(TWO_MODS, pg.Params(stage_weights=(1, 1, 1, 1), names=names))
+
+        # Act
+        unnamed = [f["message"].split()[0] for f in pg.names_lint(model, stats["names"]) if f["code"] == "unnamed"]
+
+        # Assert
+        self.assertEqual(sorted(m["key"] for m in model["milestones"] if m["key"] != "alpha/press"), sorted(unnamed))
+
+    def test_an_entry_keyed_by_another_unlock_of_the_milestone_still_applies_and_is_reported(self):
+        # Arrange
+        milestones = [{"key": "beta/mixer", "graph": "beta", "title": {"en": "Mixer and 1 more"}, "description": {},
+                       "unlocks": [{"item": "beta:mixer"}, {"item": "beta:basin"}]}]
+        names = {"beta/basin": {"name": "Stir It Up", "name_fr": "Ça mélange", "description": "", "description_fr": ""}}
+
+        # Act
+        result = pg.apply_names(milestones, names)
+
+        # Assert
+        self.assertEqual(({"beta/basin": "beta/mixer"}, "Stir It Up"), (result["rekeyed"], milestones[0]["title"]["en"]))
+
+    def test_an_entry_matching_no_milestone_is_stale(self):
+        # Arrange
+        names = {"beta/gone": {"name": "Gone", "name_fr": "Parti", "description": "", "description_fr": ""}}
+
+        # Act
+        model, stats, _ = pg.generate(TWO_MODS, pg.Params(stage_weights=(1, 1, 1, 1), names=names))
+
+        # Assert
+        self.assertEqual(["beta/gone"], stats["names"]["stale"])
+
+    def test_a_curated_name_longer_than_the_viewer_allows_is_flagged(self):
+        # Arrange
+        names = {"alpha/press": {"name": "A press with a name far too long to fit", "name_fr": "Presse",
+                                 "description": "", "description_fr": ""}}
+        model, stats, _ = pg.generate(TWO_MODS, pg.Params(stage_weights=(1, 1, 1, 1), names=names))
+
+        # Act
+        codes = [f["code"] for f in pg.names_lint(model, stats["names"]) if f["code"] == "name_long"]
+
+        # Assert
+        self.assertEqual(["name_long"], codes)
+
+    def test_the_names_file_covers_every_key_of_its_own_format(self):
+        # Arrange
+        path = SCHEMA.parent / "milestone-names.json"
+
+        # Act
+        data = json.loads(path.read_text(encoding="utf-8"))
+
+        # Assert
+        fields = {"name", "name_fr", "description", "description_fr"}
+        self.assertEqual([], [k for k, v in data["milestones"].items() if set(v) != fields or not all(v.values())])
+
 
 
 # Gamma: a press opens the mod, a factory ladder of two machines climbs basic, advanced, elite, a reactor casing is
