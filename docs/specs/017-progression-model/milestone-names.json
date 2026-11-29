@@ -87,8 +87,8 @@
    "description_fr": "Cellules d'objets et de fluides 4k, versions portables comprises."
   },
   "ae2/fluid_storage_cell_64k": {
-   "name": "Sixty-Four Shades of Storage",
-   "name_fr": "64 nuances de stockage",
+   "name": "Super Storage 64",
+   "name_fr": "Super Stockage 64",
    "description": "Item and fluid cells of 64k, portable versions included.",
    "description_fr": "Cellules d'objets et de fluides 64k, versions portables comprises."
   },
@@ -309,7 +309,7 @@
    "description_fr": "Port ordinateur et ports fluides renforcés pour piloter le réacteur."
   },
   "bigreactors/reinforced_reactorfluidport_mekanism_passive": {
-   "name": "Mekanism Hookup",
+   "name": "Mekanism Plug-In",
    "name_fr": "Branché sur Mekanism",
    "description": "The reinforced passive fluid port that talks to Mekanism pipes.",
    "description_fr": "Le port fluide passif renforcé qui se branche sur Mekanism."
@@ -327,8 +327,8 @@
    "description_fr": "Prises d'énergie actives et port de charge pour réacteur et turbine."
   },
   "bigreactors/reinforced_reactorpowertapfe_passive": {
-   "name": "Big Turbine Body",
-   "name_fr": "La grosse turbine",
+   "name": "Turbine, Supersized",
+   "name_fr": "Turbine format XXL",
    "description": "Passive power taps, turbine fluid port and reinforced turbine casing.",
    "description_fr": "Prises passives, port fluide et boîtier de turbine renforcé."
   },
@@ -411,8 +411,8 @@
    "description_fr": "La meule broie tes objets à la force de la rotation."
   },
   "create/sand_paper": {
-   "name": "Smooth Operator",
-   "name_fr": "Lisse comme jamais",
+   "name": "Crush It, Polish It",
+   "name_fr": "Broyer et faire briller",
    "description": "Crushing wheel, spout, sand paper and the transmitter part.",
    "description_fr": "Roue de broyage, bec verseur, papier de verre et transmetteur."
   },
@@ -471,8 +471,8 @@
    "description_fr": "Fondoir d'alliages primitif et obsidienne renforcée."
   },
   "enderio/slice_and_splice": {
-   "name": "Skull Surgery",
-   "name_fr": "Chirurgie du crâne",
+   "name": "Slice and Splice",
+   "name_fr": "Trancher et greffer",
    "description": "The slice'n'splice machine makes skull and soul parts.",
    "description_fr": "La machine à trancher et greffer fabrique les pièces à crânes."
   },
@@ -555,8 +555,8 @@
    "description_fr": "La base de talisman avancée, l'étape suivante de chaque talisman."
   },
   "fargostalismans/talisman_base_ultimate": {
-   "name": "Charm Offensive",
-   "name_fr": "Le charme ultime",
+   "name": "Ultimate Lucky Charm",
+   "name_fr": "Le porte-bonheur ultime",
    "description": "The ultimate talisman base, the top of the talisman line.",
    "description_fr": "La base de talisman ultime, le sommet de la gamme."
   },
@@ -573,8 +573,8 @@
    "description_fr": "Planche à découper, marmite et pâte à tarte : la vraie cuisine commence."
   },
   "farmersdelight/safety_net": {
-   "name": "Leap of Faith",
-   "name_fr": "Saut de la foi",
+   "name": "Fall Guys Approved",
+   "name_fr": "Validé par Fall Guys",
    "description": "The safety net: fall on it and take no damage.",
    "description_fr": "Le filet de sécurité : tombe dessus sans te faire mal."
   },
@@ -633,8 +633,8 @@
    "description_fr": "Le béton armé, le bloc le plus solide d'IE."
   },
   "immersiveengineering/hemp_fabric": {
-   "name": "Hemp Weaver",
-   "name_fr": "Tissage de chanvre",
+   "name": "Fabric of Industry",
+   "name_fr": "L'étoffe des ingénieurs",
    "description": "Hemp fabric, for balloons, sails and more.",
    "description_fr": "Le tissu de chanvre, pour ballons, voiles et plus."
   },
@@ -651,8 +651,8 @@
    "description_fr": "La caisse renforcée, résistante aux explosions."
   },
   "immersiveengineering/reinforced_window": {
-   "name": "Bulletproof View",
-   "name_fr": "Vue blindée",
+   "name": "Shatterproof View",
+   "name_fr": "Vue incassable",
    "description": "The reinforced window: glass that holds.",
    "description_fr": "La fenêtre renforcée : du verre qui tient le choc."
   },
@@ -735,8 +735,8 @@
    "description_fr": "Le jetpack : tu voles."
   },
   "ironjetpacks/ultimate_coil": {
-   "name": "Coil of Duty",
-   "name_fr": "Bobine de compétition",
+   "name": "Ultimate Coil",
+   "name_fr": "Bobine ultime",
    "description": "The ultimate coil, for the best jetpacks.",
    "description_fr": "La bobine ultime, pour les meilleurs jetpacks."
   },
@@ -939,8 +939,8 @@
    "description_fr": "Câble universel, conducteur thermique, tuyau mécanique et installateur."
   },
   "mekanism/boiler_casing": {
-   "name": "It's Getting Hot in Here",
-   "name_fr": "Ça chauffe là-dedans",
+   "name": "Boiling Point",
+   "name_fr": "Point d'ébullition",
    "description": "The boiler casing: a thermoelectric boiler makes steam in bulk.",
    "description_fr": "Le boîtier de chaudière : de la vapeur en masse."
   },
@@ -1155,8 +1155,8 @@
    "description_fr": "La tourelle laser élite."
   },
   "mekanism_turrets/ultimate_laser_turret": {
-   "name": "Exterminate!",
-   "name_fr": "Ex-ter-mi-ner !",
+   "name": "Fortress Mode",
+   "name_fr": "Mode forteresse",
    "description": "The ultimate laser turret.",
    "description_fr": "La tourelle laser ultime."
   },
@@ -1191,7 +1191,7 @@
    "description_fr": "Le boîtier de turbine : de la vapeur, beaucoup d'énergie."
   },
   "minecolonies/blockhutcomposter": {
-   "name": "Compost Malone",
+   "name": "Compost Champion",
    "name_fr": "Le roi du compost",
    "description": "The composter's hut: a colonist turns scraps into compost.",
    "description_fr": "La hutte du composteur : un colon change tes déchets en compost."
@@ -1203,14 +1203,14 @@
    "description_fr": "Le réservoir de Mob Grinding Utils, pour stocker l'expérience liquide."
   },
   "mob_grinding_utils/xpsolidifier": {
-   "name": "Solid Snake XP",
+   "name": "XP, Frozen Solid",
    "name_fr": "L'XP en barre",
    "description": "The XP solidifier turns liquid experience into solid XP.",
    "description_fr": "Le solidificateur change l'expérience liquide en XP solide."
   },
   "morered/red_alloy_wire": {
    "name": "Seeing Red",
-   "name_fr": "Rouge de plaisir",
+   "name_fr": "Le fil rouge",
    "description": "Soldering table and red alloy wire for compact redstone.",
    "description_fr": "Table de soudure et fil en alliage rouge pour une redstone compacte."
   },
@@ -1257,14 +1257,14 @@
    "description_fr": "L'essence de tertium, le troisième palier de cultures."
   },
   "occultism/golden_sacrificial_bowl": {
-   "name": "Summon the Demons",
-   "name_fr": "Appel aux démons",
+   "name": "Ritual Hour",
+   "name_fr": "L'heure du rituel",
    "description": "The golden sacrificial bowl starts Occultism rituals.",
    "description_fr": "Le bol sacrificiel doré lance les rituels d'Occultism."
   },
   "occultism/sacrificial_bowl": {
-   "name": "Offerings",
-   "name_fr": "Les offrandes",
+   "name": "Set the Table",
+   "name_fr": "Mettre la table",
    "description": "The sacrificial bowl holds the offerings of a ritual.",
    "description_fr": "Le bol sacrificiel porte les offrandes d'un rituel."
   },
@@ -1311,7 +1311,7 @@
    "description_fr": "Le jetpack d'Oritech."
   },
   "oritech/jetpack_elytra": {
-   "name": "Wings and Thrust",
+   "name": "Wings and Boosters",
    "name_fr": "Ailes et réacteurs",
    "description": "Jetpack elytra and exo jetpack elytra: glide and boost.",
    "description_fr": "Les élytres à réacteur, normale et exo : planer et accélérer."
@@ -1443,8 +1443,8 @@
    "description_fr": "Le condensateur nitro, le sommet de la gamme."
   },
   "powah/capacitor_spirited": {
-   "name": "Spirited Power",
-   "name_fr": "Énergie spirituelle",
+   "name": "Spirited Capacitor",
+   "name_fr": "Condensateur fougueux",
    "description": "The spirited capacitor.",
    "description_fr": "Le condensateur spirituel."
   },
@@ -1479,8 +1479,8 @@
    "description_fr": "L'orbe d'énergisation et la plaque thermoélectrique."
   },
   "powah/energizing_rod_hardened": {
-   "name": "Hardened Rod",
-   "name_fr": "Tige durcie",
+   "name": "Energizing Rod II",
+   "name_fr": "Tige d'énergisation II",
    "description": "The hardened energizing rod charges the orb faster.",
    "description_fr": "La tige d'énergisation durcie charge l'orbe plus vite."
   },
@@ -1491,8 +1491,8 @@
    "description_fr": "Le câble d'énergie durci."
   },
   "powah/energy_discharger_hardened": {
-   "name": "Discharge!",
-   "name_fr": "Décharge !",
+   "name": "Drain the Battery",
+   "name_fr": "Vide la batterie",
    "description": "The hardened energy discharger.",
    "description_fr": "Le déchargeur d'énergie durci."
   },
@@ -1503,8 +1503,8 @@
    "description_fr": "L'entonnoir d'énergie durci recharge les objets."
   },
   "powah/furnator_hardened": {
-   "name": "Burn It All",
-   "name_fr": "On brûle tout",
+   "name": "Everything Is Fuel",
+   "name_fr": "Tout est combustible",
    "description": "The hardened furnator burns fuel for power.",
    "description_fr": "Le furnator durci brûle du combustible pour de l'énergie."
   },
@@ -1677,8 +1677,8 @@
    "description_fr": "Pièces de stockage d'objets 4k et de fluides 256B."
   },
   "refinedstorage/4096b_fluid_storage_block": {
-   "name": "Sixty-Four Shades of RS",
-   "name_fr": "64 nuances de RS",
+   "name": "RS Storage 64k",
+   "name_fr": "Stockage RS 64k",
    "description": "64k item and 4096B fluid disks and blocks.",
    "description_fr": "Disques et blocs d'objets 64k et de fluides 4096B."
   },
