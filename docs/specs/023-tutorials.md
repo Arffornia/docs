@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Draft: needs decisions |
+| **Status** | Accepted (decisions by Brian, 29 Nov 2026), one open question |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods (engine, tutorial dimension, HUD, Ponder scenes), Arffornia_Website (viewer highlight, stats), Arffornia_Provisioning (spawn gate, permissions), docs |
-| **Related** | [007](007-loading-and-title-screen.md) (the factory that powers on) · [008](008-economy-and-rewards.md) (typed rewards) · [009](009-ranks-roles-permissions.md) (permissions) · [017](017-progression-model/spec.md) (stages, milestones, [stage 1 tutorial graph](017-progression-model/stage1-tutorial.json)) · [018](018-ui-framework.md) (HUD and screens) · [019](019-progression-editor-and-stats.md) (stats) · [020](020-crates-and-keys.md) (crate keys, spawn) · [021](021-unified-guide.md) (GuideME guide) · [ADR 0014](../decisions/0014-localize-per-player.md) · [ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) · [research note](../research/onboarding.md) |
+| **Related** | [007](007-loading-and-title-screen.md) (the factory that powers on) · [008](008-economy-and-rewards.md) (typed rewards) · [009](009-ranks-roles-permissions.md) (permissions) · [017](017-progression-model/spec.md) (stages, milestones, [stage 1 tutorial graph](017-progression-model/stage1-tutorial.json)) · [018](018-ui-framework.md) (HUD and screens) · [019](019-progression-editor-and-stats.md) (stats) · [020](020-crates-and-keys.md) (crate keys, spawn) · [021](021-unified-guide.md) (GuideME guide) · [024](024-achievements-and-badges.md) (achievements and badges) · [ADR 0014](../decisions/0014-localize-per-player.md) · [ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) · [research note](../research/onboarding.md) |
 
 ## Summary
 
@@ -34,9 +34,10 @@ milestones of 017 already teach the mods.
 ## Goals
 
 - Playable without any tutorial (research lessons 1 and 10). Nothing is lost by skipping: the
-  first Space Elevator comes with the first-join kit, not with the tour.
-- After the tour, a player knows how to pick a milestone, deliver it, read a stage, and why a
-  recipe is locked, and has a concrete first goal in their own world.
+  Space Elevator is a normal crafted item (a shaped crafting-table recipe), and `first_steps`
+  and the field guide teach its recipe to players who skip the tour.
+- After the tour, a player knows how to craft a Space Elevator, pick a milestone, deliver it,
+  read a stage, and why a recipe is locked, and has a concrete first goal in their own world.
 - Never blocking: every step can be skipped at once, and the tour left at any moment.
 - Never boring: each step asks the player to do something within 10 seconds. Two lines of text on
   screen at most.
@@ -61,13 +62,17 @@ milestones of 017 already teach the mods.
 
 ```mermaid
 flowchart TD
-  J([First join: kit with a Space Elevator]) --> C{Welcome card}
-  C -->|Show me around, 4 min| T0[Tour plot: arrival, 10 s]
+  J([First join: food kit]) --> C{Welcome card}
+  C -->|Show me around, 4 min| Q{Free tour room?}
+  Q -->|yes| T0[Tour plot: arrival, 10 s]
+  Q -->|no| W[Queue: rules page and first steps<br/>while waiting]
+  W -->|room ready| T0
   C -->|Just the rules, 1 min| R[Rules page: six pictures]
   C -->|Join a friend| F[Team request to a friend,<br/>teleport once accepted]
   C -->|I'm here to build| B[Builder tips on, factory tips off]
   C -->|Esc| H[Tutorial chip on the HUD for 30 min]
-  T0 --> T1[Pick a goal in the viewer]
+  T0 --> TC[Craft the Space Elevator]
+  TC --> T1[Pick a goal in the viewer]
   T1 --> T2[Deliver: unlock, stage band moves]
   T2 --> T3[Use the unlock: Crafter]
   T3 --> T4[Form the Smelter]
@@ -98,25 +103,29 @@ screen, 018). One line at the top says: "Your inventory stays safe in every tuto
 stays on the HUD for the first 30 minutes of play, with the key that opens the tutorial menu. A
 click or the key opens the menu; the chip can be closed.
 
-Every new player also gets a kit on first join: one Space Elevator and a stack of food. The tour
-never holds back something a player needs.
+Every new player gets a stack of food on first join, and nothing else. The Space Elevator is not
+in the kit (D3): it is a shaped crafting-table recipe, and the tour, `first_steps` and the field
+guide teach it. The tour never holds back something a player needs.
 
 ### The tour, `new_player`
 
-The tour runs in a private plot of the tutorial dimension: a small, half-built factory around a
-Space Elevator. Each step powers one more part of it. At the end the line runs and the Elevator
-launches a capsule with the player's name.
+The tour runs in a private plot of the tutorial dimension: a small, half-built factory around an
+empty Space Elevator pad. The player crafts the Elevator and places it on the pad, then each step
+powers one more part of the factory. At the end the line runs and the Elevator the player crafted
+launches a capsule with their name.
 
 | # | Step | The player does | Taught, in plain words | Target |
 |---|---|---|---|---|
 | 0 | Arrival | Camera glides over the sleeping factory. `Space` (shown on screen) skips | Where this is going | 10 s |
-| 1 | Pick a goal | Presses `[G]` (key shown in the line), clicks the glowing card **First power**, presses **Target** | A milestone is a goal. The HUD now shows it | 30 s |
-| 2 | Deliver | Takes the items from the crate, puts them in the Space Elevator, presses **Launch**. Toast: "Water wheel unlocked". The stage band moves to `1 / 6` | Delivering is the only way to finish a goal. Goals unlock recipes. Enough goals open the next stage | 45 s |
-| 3 | Use the unlock | The Crafter now shows a recipe it refused before. The player selects it and takes the output; a generator next to it lights up | A locked recipe says which goal unlocks it. Machines need power, like redstone but stored | 45 s |
-| 4 | Build a machine from blocks | Ghost blocks show the two missing Smelter blocks. The player places them; the Smelter forms and melts ore | Some machines are built from several blocks; the ghost shows where. Hold `[W]` on an item for an animated explanation | 45 s |
-| 5 | Launch | Presses **Launch** on the full factory. Capsule, beam, fanfare, the badge and a crate key, portal home | Reward | 20 s |
+| 1 | Craft the Space Elevator | Takes the ingredients from the crate, opens the crafting table next to the empty pad, crafts the Elevator (the tracker shows the 3 x 3 pattern, `[R]` in JEI shows it too), places it on the pad. Its lights turn on | The Space Elevator is a normal recipe: diamonds, iron, iron chests and iron blocks. Every team needs one | 40 s |
+| 2 | Pick a goal | Presses `[G]` (key shown in the line), clicks the glowing card **First power**, presses **Target** | A milestone is a goal. The HUD now shows it | 30 s |
+| 3 | Deliver | Takes the items from the crate, puts them in the Space Elevator, presses **Launch**. Toast: "Water wheel unlocked". The stage band moves to `1 / 6` | Delivering is the only way to finish a goal. Goals unlock recipes. Enough goals open the next stage | 45 s |
+| 4 | Use the unlock | The Crafter now shows a recipe it refused before. The player selects it and takes the output; a generator next to it lights up | A locked recipe says which goal unlocks it. Machines need power, like redstone but stored | 45 s |
+| 5 | Build a machine from blocks | Ghost blocks show the two missing Smelter blocks. The player places them; the Smelter forms and melts ore | Some machines are built from several blocks; the ghost shows where. Hold `[W]` on an item for an animated explanation | 45 s |
+| 6 | Launch | Presses **Launch** on the full factory. Capsule, beam, fanfare, the **Liftoff!** achievement toast (024) and a crate key, portal home | Reward | 20 s |
 
-Total: about 3 to 4 minutes. Every step is a checkpoint.
+Total: about 4 minutes (the targets add up to 235 s), as the welcome card promises. Every step is
+a checkpoint.
 
 - The tracker shows the objective **and** its hint from the start, so a slow reader is never
   "stuck" by a timer. `[H]` toggles a compact one-line mode for those who want less.
@@ -127,6 +136,10 @@ Total: about 3 to 4 minutes. Every step is a checkpoint.
 - The tour uses the real first milestone (**First power**, `first_power` in
   [stage1-tutorial.json](017-progression-model/stage1-tutorial.json)), so the player meets the
   same card in their world.
+- **Only Arffornia, never vanilla basics** (D8). The tour assumes the player knows Minecraft: no
+  step teaches moving, mining, the inventory or how a crafting table works. Step 1 teaches the
+  Space Elevator's recipe, not crafting. A step is in the tour only if a player who knows vanilla
+  and other modpacks would still not know it.
 - Teams are not a tour step: a friend can be invited into the plot (`/tutorial invite`), and the
   **Join a friend** path and a field guide tip teach the rest.
 
@@ -137,12 +150,18 @@ leaves the tour, picks **Just the rules**, or closes the card. It uses the same 
 
 | # | Objective | Done when |
 |---|---|---|
-| 1 | Place your Space Elevator near where you want to build | `place_block` Space Elevator, or the team already has one |
-| 2 | Press `[G]` and target **First power** | `milestone_targeted` |
-| 3 | Bring the items to your Space Elevator. Hold `[W]` on an item to see how to make it | `milestone_delivered` |
+| 1 | Craft a Space Elevator. `[R]` on it shows the recipe | `item_crafted` Space Elevator, or the team already has one placed |
+| 2 | Place your Space Elevator near where you want to build | `place_block` Space Elevator, or the team already has one |
+| 3 | Press `[G]` and target **First power** | `milestone_targeted` |
+| 4 | Bring the items to your Space Elevator. Hold `[W]` on an item to see how to make it | `milestone_delivered` |
+
+The tracker of step 1 lists what is still missing for the recipe (`2 / 2 diamonds`, `9 / 21 iron`,
+`0 / 2 iron chests`), computed from the inventory, so the player always knows what to gather.
 
 It ends with the first real milestone, the moment the player has done the whole loop alone. A
-player who joined a team further ahead skips to the first step their team has not done.
+player who joined a team further ahead skips to the first step their team has not done: a team
+that already has a placed Space Elevator skips steps 1 and 2. One Space Elevator per team is
+enough; nobody needs to craft their own.
 
 ### Back in the world: the field guide
 
@@ -153,6 +172,7 @@ time its trigger happens in the real world.
 |---|---|---|---|
 | A recipe is refused because it is locked | "Locked. Unlocked by the goal **First power**. `[G]` to see it" | factory | high |
 | The player holds a Space Elevator item | "Place it. This is where goals are delivered" | factory | high |
+| First diamond, while the team has no Space Elevator | "Two diamonds and some iron make a Space Elevator. `[R]` on it shows the recipe" | factory | high |
 | A machine has had no power for 20 s | "This machine needs power" | factory | normal |
 | A stage band reaches 80 % | "Build the Noyau module to open stage 2" | factory | normal |
 | The player joins a team | "Your team shares one progression and its unlocks" | team | high |
@@ -216,8 +236,7 @@ previous version stays active.
   "space": {"type": "instanced", "template": "arffornia:tutorial/factory_v1", "party_max": 4},
   "requires": [],
   "rewards": [
-    {"type": "cosmetic", "id": "arffornia:badge_first_launch"},
-    {"type": "crate_key", "crate": "arffornia:daily"}
+    {"type": "key", "crate": "arffornia:streak", "count": 1}
   ],
   "steps": [
     {
@@ -247,7 +266,7 @@ previous version stays active.
 | `on_enter`, `on_complete` | Actions, run in order |
 | `complete_when` | One trigger and optional conditions. The step is done when the trigger fires and the conditions hold |
 | `solution` | What the test bot does to pass the step (Testing). Required on every step |
-| `rewards` | Granted once per player and tutorial, whatever the version |
+| `rewards` | Typed rewards of 008 and 020, granted once per player and tutorial, whatever the version. Badges are not rewards here: the achievements engine (024) listens to `tutorial_completed` and grants the badge |
 
 ### Triggers, conditions, actions
 
@@ -354,13 +373,31 @@ memory and cleanup (research lesson 14), so they are small, capped and loaded on
 | Plots | One per session, on a grid 1,024 blocks apart (farther than any view distance), pasted from the template when the session starts |
 | Size | Template at most 48 x 24 x 48 blocks |
 | Loading | Chunks force-loaded only while a member is inside |
-| Budget | At most `max_plots` live plots (config, default 6). When full: "All tour rooms are busy, about 1 min", the rules page in the meantime, and a chat ping when one frees |
+| Budget | At most `max_plots` live plots (config, default 6), each for one session of up to `party_max` players (default 4). See **Concurrency** below |
 | Reset | A freed plot is re-pasted, spread over ticks, before reuse |
 | Party | The owner invites up to `party_max - 1` players. A step completes for the party when any member does it |
 | Isolation | A player outside their plot's bounds is moved back. The dimension accepts only session members. Teleport commands (FTB Essentials `home`, `tpa`, `back`) are refused inside it |
 | Items | On entry the inventory, armour, XP and position are saved in the attachment, then replaced by the tour kit. On leave, disconnect or crash they are restored. Nothing leaves the plot. Ender chest and drops are disabled |
 | Progression | A **sandbox progression**: a private copy of the tutorial milestones, never sent to the website and never merged into the real one |
 | Blocks | Only blocks tagged `arffornia:tutorial_editable` can be placed or broken |
+
+### Concurrency: many players at once
+
+Several players can take the tour at the same time (D1). Each session gets its own plot, and
+sessions share nothing but the dimension.
+
+| Rule | Detail |
+|---|---|
+| Capacity | `max_plots` sessions at once (default 6), so up to 6 solo players, or up to 24 players in parties of 4. A friend invited into a plot (`/tutorial invite`) uses no new plot |
+| Throughput | A tour lasts about 4 minutes and a reset about 10 s, so 6 plots serve about 80 tours an hour. In a launch-day wave of 30 solo players arriving over 10 minutes, the last one waits about 7 minutes, playing `first_steps` meanwhile |
+| Plot states | `free`, `pasting`, `ready`, `in_use`, `resetting`. Only a `ready` plot is handed out. The allocator runs on the server thread only, so two sessions can never get the same plot |
+| Warm pool | 2 plots are kept pasted and `ready`, so the teleport is instant. The others are pasted on demand, spread over ticks |
+| All plots busy | The player joins a **queue** (first come, first served). The welcome card or gate says "All tour rooms are busy. You are number 2, about 3 minutes". Meanwhile the rules page opens and `first_steps` runs in the real world; nothing is lost by waiting |
+| Room ready | The head of the queue gets a card: **Go now** or **Later**. No answer in 30 s, or **Later**, gives the room to the next player and removes this one from the queue; the gate or `/tutorial` puts them back at the end |
+| Queue exits | A disconnect, `/tutorial leave` or starting the tour with a friend who already has a plot removes the player from the queue |
+| No extra solo plot | When the pool is full, no extra plot is opened beyond `max_plots`: the cap exists to bound memory and chunk loading (research lesson 14), and the queue is short at the throughput above. If the queue is used often, an admin raises `max_plots` |
+| Reward race | Two members of a party finishing the last step in the same tick each get the reward once: the reward flag is per player and written before the grant |
+| Metrics | Live plots, queue length and queue wait (histogram) on the metrics endpoint. Alert when the median wait is over 2 minutes for a day |
 
 **Disconnect and restart.** A player who logs in inside the tutorial dimension is moved back to
 their saved position with their saved inventory before anything else, and sees one card: **Resume
@@ -468,8 +505,10 @@ The goal is the funnel: where players leave. No chat, no positions, no free text
 
 - **Server metrics:** counters and a duration histogram on the existing metrics endpoint
   (`metrics/ArfforniaMetrics.java`), labelled by tutorial, step and outcome, never by player.
-- **Website events:** the same events with the player id through the outbox (ADR 0012), kept 90
-  days, for the admin funnel page of 019: one bar per step, median time, skip rate.
+- **Website events:** the same events with the player id through the outbox (ADR 0012), for the
+  admin funnel page of 019: one bar per step, median time, skip rate. They are kept
+  `tutorial.telemetry_retention_days` days (website config, default 365, D7), then deleted by a
+  daily job. Aggregated metrics have no player id and are not affected.
 
 ### Authoring and testing a tutorial
 
@@ -510,21 +549,35 @@ and its persona. What they said and what changed:
 | Non-native French speaker | Vanishing toasts, hints and skip on timers that punish slow readers, mixed EN and FR names, a partial glossary, "any key skips" | Toasts last 8 s and go to a tips log. Objective and hint show together from the start, skip has no timer. Item names come from the game's lang files. B1 reading level, full glossary, chat never the only channel, `Space` (shown) skips the arrival |
 | Builder who doesn't care about tech | No path for builders, factory tips by default, a factory part as the reward | **I'm here to build**: builder tips on, factory tips off, the guide's building page. Tip categories. The reward is a badge and a crate key for everyone; the Space Elevator moved to the first-join kit |
 
+Since the review, D3 removed the Space Elevator from the first-join kit: the tour's step 1 and
+`first_steps` teach its recipe instead.
+
 Not taken: a separate `builder` instanced tour (a guide page and tips cover it for now, D8), and
 reward choice per path (one reward keeps it simple; nothing useful is held back).
 
-## Decisions needed
+## Decisions
 
-| # | Decision | Recommendation |
+Answered by Brian on 29 Nov 2026.
+
+| # | Decision | Answer |
 |---|---|---|
-| D1 | Where the tour runs: private plots, a shared hall at spawn, or only in the real world | Private plots, plus `first_steps` and the field guide in the real world |
-| D2 | Does the tour complete anything in the real progression | No. Sandbox progression; the real first milestone stays a delivery (ADR 0017) |
-| D3 | First-join kit: a Space Elevator for every new player | Yes, one per player, even inside a team that has one |
-| D4 | The tour reward | A cosmetic badge (a title until cosmetics, initiative #34, ship) and one daily crate key (020) |
-| D5 | Four buttons on the welcome card | Yes: tour, rules, join a friend, build |
-| D6 | Co-op tour and live plots | Up to 4 players per plot, 6 plots |
-| D7 | Telemetry: per-player events kept 90 days, metrics aggregated | Yes, with a line on the privacy page (012) |
-| D8 | The next tutorials | `noyau_module` when stage 1 reaches 80 %, then a builder tour if playtests ask for it |
+| D1 | Where the tour runs | **Private plots**, plus `first_steps` and the field guide in the real world. Several players play at once: one plot per session, 6 plots, a queue when all are busy (see **Concurrency**) |
+| D2 | Does the tour complete anything in the real progression | **No.** Sandbox progression; the real first milestone stays a delivery (ADR 0017) |
+| D3 | A Space Elevator in the first-join kit | **No.** The Space Elevator is a normal item with a shaped crafting-table recipe. The kit is food only. The tour (step 1), `first_steps` (steps 1 and 2) and a field guide tip teach the recipe |
+| D4 | The tour reward | **A badge and one daily crate key** (`arffornia:streak`, 020), once per player. Badges are the achievements system of [024](024-achievements-and-badges.md): the **Liftoff!** achievement unlocks on `tutorial_completed` for `new_player` |
+| D5 | Four buttons on the welcome card | **Yes**: tour, rules, join a friend, build |
+| D6 | Players per plot, live plots | **4 players per plot, 6 plots** |
+| D7 | How long we keep each player's tutorial records | **365 days, as a config value** (`tutorial.telemetry_retention_days`). In plain words: for each player, the website writes down which tutorial step they reached, how long each step took and where they quit. We use it only to find the steps where people give up, and fix them. Nothing about chat or positions is recorded. Brian chose 365 days instead of the proposed 90 because there are few players, so a year of data is needed to see a pattern. A line goes on the privacy page (012) |
+| D8 | The next tutorials | **The base tutorial only**, for now. Others come later, and only if playtests show a need. The generic engine stays, so a later tutorial is a new file, not new code. The tutorials teach only what is specific to Arffornia, never vanilla basics |
+
+### Future tutorials
+
+Not planned. Listed so the engine keeps them possible.
+
+| Id | When it would start | Teaches |
+|---|---|---|
+| `noyau_module` | Stage 1 reaches 80 % | How to build and deliver the Noyau module to open stage 2 |
+| `builder` | If playtests ask for it | An instanced tour of claims and decoration workbenches |
 
 ## Work breakdown
 
@@ -545,60 +598,14 @@ reward choice per path (one reward keeps it simple; nothing useful is held back)
 
 ## Questions pour Brian
 
-1. **Le tutoriel se joue-t-il dans une zone privée ou dans le vrai monde ?**
-   Contexte : une zone privée (une petite usine copiée pour chaque joueur, dans une dimension à
-   part) évite le vol d'objets et la casse, et permet de montrer une usine qui s'allume. Elle
-   coûte un peu de mémoire serveur et un échange d'inventaire, rendu à la sortie.
-   Exemple : tu cliques « Fais-moi visiter », tu arrives dans l'usine, tu fais 5 étapes en
-   4 minutes, tu reviens au spawn avec ton inventaire intact.
-   Recommandation : zone privée pour la visite, plus « Premiers pas » et les astuces dans le vrai
-   monde.
-
-2. **La visite doit-elle valider de vrais jalons ?**
-   Contexte : dans la visite, le joueur livre « Première énergie » dans un ascenseur spatial de
-   démonstration. On peut compter ce jalon dans sa vraie progression, ou non.
-   Exemple : si oui, un joueur qui refait la visite avec une nouvelle équipe valide le jalon sans
-   rien produire, ce qui contourne la règle d'une seule voie (ADR 0017).
-   Recommandation : non. La visite utilise une progression bac à sable, le vrai jalon reste une
-   livraison dans son monde.
-
-3. **Donner un ascenseur spatial à chaque nouveau joueur dès son arrivée ?**
-   Contexte : sans lui, rien ne se débloque. S'il est la récompense de la visite, sauter la visite
-   pénalise les vétérans et les bâtisseurs.
-   Exemple : kit d'arrivée = un ascenseur spatial et de la nourriture, pour tout le monde, même
-   dans une équipe qui en a déjà un.
-   Recommandation : oui, un par joueur.
-
-4. **Quelle récompense pour la visite terminée ?**
-   Contexte : la recherche montre qu'une récompense tôt aide, mais elle ne doit rien donner
-   d'indispensable, sinon sauter devient une punition.
-   Exemple : un badge « Premier lancement » (un titre tant que les cosmétiques #34 ne sont pas
-   faits) et une clé de caisse quotidienne (020).
-   Recommandation : badge et une clé quotidienne, une seule fois par joueur.
-
-5. **Quatre boutons sur la carte d'accueil, c'est bien ?**
-   Contexte : les personas ont montré que chaque profil veut une porte différente : visite,
-   règles en une page, rejoindre un ami, construire.
-   Exemple : ton ami invité clique « Rejoindre un ami », te choisit, tu acceptes sa demande
-   d'équipe, il est téléporté près de toi une fois.
-   Recommandation : oui, les quatre. Échap ferme la carte sans rien perdre.
-
-6. **Combien de joueurs par zone et combien de zones en même temps ?**
-   Contexte : chaque zone garde ses chunks chargés tant que quelqu'un est dedans. Une zone fait au
-   plus 48 x 24 x 48 blocs.
-   Exemple : 4 amis font la visite ensemble dans la même zone ; 6 zones au plus en même temps,
-   sinon « Salles occupées, environ 1 min » et la page des règles en attendant.
-   Recommandation : 4 joueurs par zone, 6 zones.
-
-7. **Garder les événements par joueur pendant 90 jours pour mesurer les abandons ?**
-   Contexte : pour savoir à quelle étape les joueurs quittent, le site garde qui a fait quoi et
-   en combien de temps. Rien sur le chat ni les positions.
-   Exemple : la page admin montre « 40 % quittent à l'étape Fonderie », on simplifie l'étape.
-   Recommandation : oui, 90 jours, avec une ligne sur la page de confidentialité (012).
-
-8. **Quel tutoriel après celui-ci ?**
-   Contexte : le moteur est générique, un nouveau tutoriel est un fichier et une petite usine.
-   Exemple : « Le module Noyau », proposé quand le palier 1 atteint 80 %, pour montrer comment
-   ouvrir le palier 2.
-   Recommandation : `noyau_module` d'abord, une visite pour les bâtisseurs ensuite si les tests
-   avec des joueurs la demandent.
+1. **La recette de l'ascenseur spatial est-elle trop chère pour un premier objectif ?**
+   Contexte : l'ascenseur n'est plus dans le kit d'arrivée (D3). Sa recette actuelle demande
+   2 diamants, 2 coffres en fer (Sophisticated Storage), 2 blocs de fer et 3 lingots de fer, soit
+   21 lingots de fer sans compter ceux des coffres. Un nouveau joueur doit donc trouver des diamants avant de
+   pouvoir livrer son premier jalon.
+   Exemple : ton ami débutant arrive, fait la visite, puis passe peut-être 30 à 60 minutes à
+   chercher des diamants avant sa première livraison. Dans une équipe qui a déjà un ascenseur, ce
+   problème n'existe pas.
+   Recommandation : garder la recette et mesurer en test le temps jusqu'à la première livraison.
+   Si c'est plus d'une heure, remplacer les diamants par du cuivre ou de l'or dans la recette.
+   C'est un changement de recette, pas de tutoriel.
