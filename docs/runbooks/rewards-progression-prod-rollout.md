@@ -29,7 +29,7 @@ The Arcane pod could not be inspected for the loaded mod version (exec is not al
 
 ## Migrations between v0.2.0 and main
 
-Eleven migrations, run in this order by `php artisan migrate --force`.
+Twelve migrations, run in this order by `php artisan migrate --force`.
 
 | # | Migration | What it does | Destructive | Rollback (`down`) |
 |---|---|---|---|---|
@@ -44,8 +44,13 @@ Eleven migrations, run in this order by `php artisan migrate --force`.
 | 9 | `2026_11_28_000001_add_announce_and_label_to_pending_rewards` | adds `pending_rewards.announce` (default false) and `label` (JSON) for shop announcements (Website#188) | no | drops the columns |
 | 10 | `2026_11_28_000002_add_idempotency_key_to_votes_table` | adds nullable unique `votes.idempotency_key`, so proxy vote retries (Proxy#28) never double a reward (Website#195) | no | drops the column |
 | 11 | `2026_11_28_000003_create_metric_counters_table` | creates `metric_counters` for the beta metrics endpoint (Website#196) | no | drops the table |
+| 12 | `2026_11_29_000001_add_french_text_to_news_and_shop_items` | adds nullable `news.title_fr`, `news.content_fr`, `shop_items.name_fr`, `shop_items.description_fr` (Website#100) | no, additive | drops the four columns and any French text typed into them |
 
 Destructive in practice: 2 and 3. Both only touch reward rows. The dump in step 3 is the only way back for them.
+
+After migration 12 the existing news and shop text stays in the English column and shows in both languages.
+Where that text is French, move it to the French field in `/admin/news` and `/admin/shop` and write the English
+one. Nothing is moved automatically.
 
 ## Config to add in production
 
