@@ -214,13 +214,37 @@ title and description with them; tutorial milestones keep the titles of the tuto
 | `--weight-tier`, `--weight-reach` | 3.0, 0.5 | Weights of the power score |
 | `--load-base`, `--load-growth` | 3000, 2.3 | Items delivered on stage 1, growth per stage |
 | `--module-share` | 0.5 | Share of the stage load that goes to the Noyau module |
-| `--basics` | none | JSON `{"<stage>": ["arffornia:<item>", ...]}`: the Arffornia basics of each stage |
+| `--basics` | none | JSON `{"<stage>": ["arffornia:<item>", ...]}`: the Arffornia basics of each stage; `make progression-generate` passes [basics.json](basics.json). A stage with no entry delivers only its mod intermediate |
 | `--basics-per-milestone` | 2 | Basics in each milestone's delivery |
 | `--exclude` | none | Namespaces that get no graph, comma-separated |
 | `--compare`, `--design-lint`, `--register` | none | Hand tree to compare with, extra design rules, register page to write |
 | `--checklist` | none | With `--compare`: JSON of each hand graph against the proposal (status, stage, reason of every hand unlock; added keystones; free machines), Markdown next to it |
 | `--design`, `--throughput` | none | Sidecar files for the design rules (below) |
 | `--names` | none | Curated names file (`arffornia.progression-names/1`); `make progression-generate` passes [milestone-names.json](milestone-names.json) |
+
+## Sample run (29 Nov 2026, with basics)
+
+Dump of 29 Nov 2026 from a full-pack server with the 16 components of Arffornia_Mods#107 (35,636
+recipes, 29,513 items), default parameters with [basics.json](basics.json): 11 basics for stages 1
+to 3, none above. `make progression-generate DUMP=<dir>` then `make progression-check DUMP=<dir>
+MODEL=/tmp/arffornia-proposal.json`, 10 seconds each.
+
+| | Count |
+|---|---|
+| Mods with a graph | 63 (8 tagged magic) plus the tutorial; register: 116 without a graph, 7 partial |
+| Keystones, milestones | 744, 356: 184 with one unlock, 73 with two, 32 with three, 55 with four, 12 tutorial milestones with more |
+| Links | 355, of which 61 cross-graph (on 51 milestones) |
+| Curated names | 356 of 356; 0 `unnamed`, `name_stale`, `name_rekeyed` |
+| Badges ok / warning / error; completable; leaks; never craftable | 356 / 0 / 0; 356; 0; 0 |
+| Design lint | 2 `flat_effort` (stages 1 to 3, 7 to 9), 8 `graph_share` (Mekanism on 7 to 9, storage addons on 10 and 11) |
+| Hand tree unlocks of the same mods that are keystones here | 279 of 675 (41 %) |
+
+Every milestone of stages 1 to 3 (106) delivers 2 basics plus its mod intermediate, the basics
+taken in turn: Drive Core, Osmium Lattice and Charged Lens 4 times each on the 6 tutorial milestones;
+the 4 basics of stage 2 and of stage 3 23 to 27 times each. Stages 4 to 11 (250 milestones) deliver
+only their mod intermediate and the materials. Items delivered per stage, 1 to 11: 3,015, 6,893,
+15,847, 36,158, 83,807, 192,525, 442,640, 1,020,000, 2,316,013, 5,520,000, 12,540,000. The
+`arffornia` namespace now has 26 items, still excluded from graphs.
 
 ## Sample run (29 Nov 2026, Mekanism fixes)
 
@@ -325,11 +349,9 @@ ladder, the Mekanism machines and the energy tiers match.
 
 - **Completable means consistent with the check's model of the pack.** Loot, mob drops, trades,
   rituals and multiblock formation are not recipes ([completability rules](completability.md#rules)).
-- **No Arffornia basics yet.** The pack has 8 Arffornia items (crafter, Space Elevator, smelter
-  parts), none of the spec 003 part families or the components of the
-  [Noyau draft](personas-and-playthroughs.md#noyau-modules-and-components-for-stages-1-to-3)
-  (Drive Core, Osmium Lattice, Charged Lens...). Without `--basics`, a milestone delivers only its
-  mod intermediate and the Noyau modules stay empty.
+- **Basics stop at stage 3.** [basics.json](basics.json) lists the components of
+  Arffornia_Mods#107 for stages 1 to 3. Stages 4 to 11 have none yet, so their milestones deliver
+  only their mod intermediate; add a stage entry when the mod registers its components.
 - **Power is a proxy.** Depth, reach and tier words stand for the FE/t, ore multiplier, throughput
   and mobility of #28: the dump has no such numbers. The four Mekanism ore machines land on the same
   stage; mods with no tier words get no ladder.
@@ -362,8 +384,8 @@ ladder, the Mekanism machines and the energy tiers match.
 
 ## Questions for Brian
 
-1. Arffornia basics: use the components of the Noyau draft (stage 1 Drive Core, Osmium Lattice,
-   Charged Lens) as `--basics` once the mod registers them, or placeholders before that?
+1. Answered 29 Nov: the components of Arffornia_Mods#107 are the basics of stages 1 to 3, in
+   [basics.json](basics.json); stages 4 to 11 get theirs when the mod registers them.
 2. Answered 29 Nov: tags instead of magic or tech; Mystical Agriculture is tagged farming and magic.
 3. Answered 29 Nov: cap 60 for mods with more than 80 keystones, 40 for the rest, counted in units.
 4. Answered 29 Nov: Brian picks the stage 1 tutorial by hand, in `stage1-tutorial.json`.
