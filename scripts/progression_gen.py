@@ -48,6 +48,8 @@ STRUCTURE = re.compile(r"(?:^|_)(reactor|fission|fusion|sps|turbine|boiler|induc
 EQUIPMENT = re.compile(r"^(jetpack|exo_jetpack|mekasuit|meka_tool|atomic_disassembler)(?:_|$)")
 # Placed blocks are delivered in small counts (design rules D3): only materials and intermediates follow the load.
 MACHINE_MAX, PLACED_MAX = 4, 16
+# Curated names sit under icons in the viewer (milestone-names.json).
+NAME_MAX, DESCRIPTION_MAX = 28, 90
 NUMBERED = re.compile(r"^(?:t|tier|mk|lvl|level)(\d+)$")
 
 
@@ -92,6 +94,7 @@ class Params:
     basics: dict[int, list[str]] = field(default_factory=dict)
     exclude: frozenset[str] = frozenset()
     tags: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    names: dict[str, dict] = field(default_factory=dict)
 
     @property
     def stages(self) -> int:
@@ -832,6 +835,55 @@ def title(item: str) -> str:
     return item.split(":", 1)[1].split("/")[-1].replace("_", " ").title()
 
 
+def apply_names(milestones: list[dict], names: dict[str, dict]) -> dict:
+    """Titles and descriptions from the curated names file, keyed by milestone key. A key is the graph and the
+    slug of the milestone's lead unlock, so a regeneration that picks another lead of the same unlocks would orphan
+    its entry: an entry keyed by any unlock of the milestone still applies, and is reported as rekeyed. Tutorial
+    milestones keep the titles of the tutorial file unless an entry overrides them."""
+    used = {m["key"] for m in milestones if m["key"] in names}
+    missing, rekeyed, named = [], {}, []
+    for m in milestones:
+        key = m["key"] if m["key"] in names else None
+        if key is None:
+            aliases = (f"{m['graph']}/{progression.slug(u['item'].split(':', 1)[1].split('/')[-1])}"[:120]
+                       for u in m["unlocks"])
+            key = next((a for a in aliases if a in names and a not in used), None)
+            if key:
+                used.add(key)
+                rekeyed[key] = m["key"]
+        if key is None:
+            if m["graph"] != TUTORIAL:
+                missing.append(m["key"])
+            continue
+        entry = names[key]
+        named.append(m["key"])
+        m["title"] = {"en": entry["name"], "fr": entry["name_fr"]}
+        m["description"] = {"en": entry["description"], "fr": entry["description_fr"]}
+    return {"curated": len(milestones) - len(missing), "missing": missing, "rekeyed": rekeyed, "named": named,
+            "stale": sorted(set(names) - used)}
+
+
+def names_lint(model: dict, names: dict) -> list[dict]:
+    """Milestones without a curated name, entries that matched through another unlock or match nothing, and
+    curated texts too long for the viewer."""
+    findings = [{"severity": "warning", "code": "unnamed", "message": f"{key} has no curated name"}
+                for key in names["missing"]]
+    findings += [{"severity": "warning", "code": "name_rekeyed", "message": f"entry {old} now names {new}: rename the key"}
+                 for old, new in sorted(names["rekeyed"].items())]
+    findings += [{"severity": "warning", "code": "name_stale", "message": f"entry {key} matches no milestone"}
+                 for key in names["stale"]]
+    named = set(names["named"])
+    for m in model["milestones"]:
+        if m["key"] not in named:
+            continue
+        for field_, cap, code in (("title", NAME_MAX, "name_long"), ("description", DESCRIPTION_MAX, "description_long")):
+            for lang, text in m[field_].items():
+                if len(text) > cap:
+                    findings.append({"severity": "warning", "code": code,
+                                     "message": f"{m['key']} {lang} {field_} has {len(text)} characters (at most {cap})"})
+    return findings
+
+
 def modules(params: Params) -> dict[int, list[dict]]:
     """Fixed counts, never scaled by team size: the module's share of the stage load, split over the basics."""
     out = {}
@@ -848,6 +900,7 @@ def generate(graph: dict, params: Params, source: str = "") -> tuple[dict, dict,
     gen.score(keystones)
     gen.place(keystones)
     milestones, graphs = gen.milestones(keystones)
+    names = apply_names(milestones, params.names)
     module = modules(params)
     stages = [{"number": n, "name": {"en": f"Stage {n}"}, "threshold": progression.DEFAULT_THRESHOLD,
                "module": module.get(n, [])} for n in range(1, params.stages + 1)]
@@ -867,6 +920,7 @@ def generate(graph: dict, params: Params, source: str = "") -> tuple[dict, dict,
         "cross_graph_links": sum(any(p.split("/")[0] != m["graph"] for p in m["requires"]) for m in milestones),
         "load": {str(n): sum(i["count"] for m in milestones if m["stage"] == n for i in (m["validation"] or {}).get("items", []))
                  + sum(i["count"] for i in module.get(n, [])) for n in range(1, params.stages + 1)},
+        "names": names,
     }
     gen.keystones = keystones
     return model, stats, gen
@@ -1234,6 +1288,7 @@ def report(stats: dict, checks: dict, problems: list[str], design: list[dict], c
              f"| Mods with a graph and no entry in the tags file | {', '.join(stats['untagged']) or 'none'} |",
              f"| Keystones gated | {stats['keystones']} |",
              f"| Milestones proposed | {stats['milestones']} |",
+             f"| Milestones with a curated name | {stats['names']['curated']} |",
              f"| Milestones with a cross-graph link | {stats['cross_graph_links']} |",
              f"| Badges: ok / warning / error | {s['ok']} / {s['warning']} / {s['error']} |", ""]
     lines += ["| Keystone reason | Count |", "|---|---|"] + [f"| {k} | {v} |" for k, v in stats["by_reason"].items()]
@@ -1265,6 +1320,8 @@ def main(argv: list[str]) -> int:
                         help="stage 1 tutorial file (arffornia.progression-tutorial/1); without it stage 1 is per mod")
     parser.add_argument("--checklist", type=pathlib.Path,
                         help="with --compare: JSON of each hand graph against the proposal, Markdown next to it")
+    parser.add_argument("--names", type=pathlib.Path,
+                        help="curated milestone names file (arffornia.progression-names/1); mechanical names otherwise")
     parser.add_argument("--basics", type=pathlib.Path,
                         help='JSON {"<stage>": ["arffornia:<item>", ...]}: the Arffornia basics of each stage')
     defaults = Params()
@@ -1282,13 +1339,14 @@ def main(argv: list[str]) -> int:
     basics = json.loads(args.basics.read_text(encoding="utf-8")) if args.basics else {}
     tags = json.loads(args.tags.read_text(encoding="utf-8"))["mods"] if args.tags else {}
     tutorial = json.loads(args.tutorial.read_text(encoding="utf-8"))["milestones"] if args.tutorial else []
+    names = json.loads(args.names.read_text(encoding="utf-8"))["milestones"] if args.names else {}
     params = Params(stage_weights=tuple(float(w) for w in args.stage_weights.split(",")), tutorial=tuple(tutorial),
                     spine=not args.no_spine, magic_from=args.magic_from, max_unlocks=args.max_unlocks,
                     shared_min=args.shared_min, max_per_mod=args.max_per_mod, max_per_big_mod=args.max_per_big_mod,
                     big_mod=args.big_mod, tags={mod: tuple(t) for mod, t in tags.items()}, weight_tier=args.weight_tier,
                     weight_reach=args.weight_reach, load_base=args.load_base, load_growth=args.load_growth,
                     module_share=args.module_share, basics_per_milestone=args.basics_per_milestone,
-                    basics={int(k): v for k, v in basics.items()},
+                    basics={int(k): v for k, v in basics.items()}, names=names,
                     exclude=frozenset(x for x in args.exclude.split(",") if x))
     graph = json.loads(args.graph.read_text(encoding="utf-8"))
     try:
@@ -1309,7 +1367,8 @@ def main(argv: list[str]) -> int:
     reference = json.loads(args.compare.read_text(encoding="utf-8")) if args.compare else None
     comparison = compare(model, reference) if reference else None
     problems = verdict(checks)
-    text = report(stats, checks, problems, design_lint(model, args.design_lint, graph), comparison)
+    lint = design_lint(model, args.design_lint, graph) + names_lint(model, stats["names"])
+    text = report(stats, checks, problems, lint, comparison)
     if reference and args.checklist:
         data = checklist(gen, model, reference)
         args.checklist.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

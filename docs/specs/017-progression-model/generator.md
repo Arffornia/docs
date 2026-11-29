@@ -185,6 +185,19 @@ default, 9,148 crafted or hand-made. Shapes: 149 `tier_up`, 60 `new_chain`, 48 `
 27 `capstone`, 16 `logistics`, 6 `tutorial`, 5 `ritual`, 2 `power`. The `kind` the design pass names
 is this `shape`; the fit class of each mod is the [register](excluded-mods.md) for now.
 
+## Milestone names
+
+[milestone-names.json](milestone-names.json) holds a `name`, `name_fr`, `description` and
+`description_fr` per milestone, keyed by milestone key. The generator replaces the mechanical
+title and description with them; tutorial milestones keep the titles of the tutorial file.
+
+| Rule | Detail |
+|---|---|
+| Key | `<graph>/<slug of the lead unlock>`: the same dump and parameters give the same keys |
+| Lead changes | An entry keyed by any other unlock of the milestone still applies, reported `name_rekeyed`; rename the key |
+| Lint | In the report: `unnamed` (no entry), `name_stale` (entry matches nothing), `name_long` (over 28 characters), `description_long` (over 90) |
+| Tone | Chill, friendly, factory pride; French written as French, not translated word for word; never claim a mechanic the unlocks do not have |
+
 ## Parameters
 
 | Flag | Default | Meaning |
@@ -207,6 +220,7 @@ is this `shape`; the fit class of each mod is the [register](excluded-mods.md) f
 | `--compare`, `--design-lint`, `--register` | none | Hand tree to compare with, extra design rules, register page to write |
 | `--checklist` | none | With `--compare`: JSON of each hand graph against the proposal (status, stage, reason of every hand unlock; added keystones; free machines), Markdown next to it |
 | `--design`, `--throughput` | none | Sidecar files for the design rules (below) |
+| `--names` | none | Curated names file (`arffornia.progression-names/1`); `make progression-generate` passes [milestone-names.json](milestone-names.json) |
 
 ## Sample run (29 Nov 2026, Mekanism fixes)
 
@@ -328,7 +342,7 @@ ladder, the Mekanism machines and the energy tiers match.
   ask for a million units; only placed blocks and items below 1 per minute are bounded. Producibility is known only from recipe types.
 - **Crafter recipes are shapeless counts** of the original ingredients (the compact graph keeps no
   pattern), and a tag ingredient is kept only when a pack tag has exactly its members.
-- **No descriptions or layout.** Stages are named `Stage N`; titles come from item ids.
+- **No layout.** Stages are named `Stage N`. Milestone names come from the names file (below); a milestone without an entry falls back to `<lead item> and N more`.
 
 ## How Brian reviews a proposal
 
