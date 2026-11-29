@@ -125,6 +125,7 @@ nav:
       - 019 Progression editor and statistics: specs/019-progression-editor-and-stats.md
       - 020 Crates and keys: specs/020-crates-and-keys.md
       - 021 Unified guide: specs/021-unified-guide.md
+      - 022 Spectacular multiblocks: specs/022-spectacular-multiblocks.md
   - Research:
       - specs/research.md
       - 004 In-game E2E testing: specs/004-in-game-e2e-testing.md
