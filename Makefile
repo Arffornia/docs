@@ -47,6 +47,7 @@ progression-lint: ## convert the current tree (spec 017) and lint it
 	python3 -B scripts/progression.py lint /tmp/arffornia-model-v1.json
 
 MODEL ?= /tmp/arffornia-model-v1.json
+PROGRESSION := docs/specs/017-progression-model
 progression-check: ## completability against a recipe dump (DUMP=dir of /arffornia dump recipes; MODEL=snapshot JSON, default the 31 Jul tree); editor checks in /tmp/arffornia-checks.json
 	@test -n "$(DUMP)" || { echo "usage: make progression-check DUMP=<dump dir> [MODEL=<snapshot.json>]"; exit 2; }
 	python3 -B scripts/progression.py convert docs/specs/017-progression-model/current-tree-2026-07-31.json -o /tmp/arffornia-model-v1.json
@@ -54,8 +55,8 @@ progression-check: ## completability against a recipe dump (DUMP=dir of /arfforn
 	python3 -B scripts/recipe_graph.py check /tmp/arffornia-recipe-graph.json $(MODEL) --json /tmp/arffornia-completability.json --markdown /tmp/arffornia-completability.md || true
 	python3 -B scripts/progression_check.py $(MODEL) --graph /tmp/arffornia-recipe-graph.json -o /tmp/arffornia-checks.json --markdown /tmp/arffornia-checks.md
 
-progression-generate: ## propose milestones for every mod from a recipe dump (DUMP=dir); draft snapshot in /tmp/arffornia-proposal.json, checked
+progression-generate: ## propose milestones for every mod from a recipe dump (DUMP=dir); draft snapshot in /tmp/arffornia-proposal.json, checked, hand graphs compared in /tmp/arffornia-checklist.md; GEN_ARGS=extra flags
 	@test -n "$(DUMP)" || { echo "usage: make progression-generate DUMP=<dump dir>"; exit 2; }
 	python3 -B scripts/progression.py convert docs/specs/017-progression-model/current-tree-2026-07-31.json -o /tmp/arffornia-model-v1.json
 	python3 -B scripts/recipe_graph.py compact $(DUMP) -o /tmp/arffornia-recipe-graph.json
-	python3 -B scripts/progression_gen.py /tmp/arffornia-recipe-graph.json -o /tmp/arffornia-proposal.json --checks /tmp/arffornia-proposal-checks.json --report /tmp/arffornia-proposal.md --register /tmp/arffornia-excluded-mods.md --design /tmp/arffornia-proposal-design.json --throughput /tmp/progression-throughput.json --compare /tmp/arffornia-model-v1.json
+	python3 -B scripts/progression_gen.py /tmp/arffornia-recipe-graph.json -o /tmp/arffornia-proposal.json --checks /tmp/arffornia-proposal-checks.json --report /tmp/arffornia-proposal.md --register /tmp/arffornia-excluded-mods.md --design /tmp/arffornia-proposal-design.json --throughput /tmp/progression-throughput.json --compare /tmp/arffornia-model-v1.json --checklist /tmp/arffornia-checklist.json --tags $(PROGRESSION)/mod-tags.json --tutorial $(PROGRESSION)/stage1-tutorial.json $(GEN_ARGS)

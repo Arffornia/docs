@@ -24,14 +24,35 @@ Each one is a parameter with this default, so playtests can move it.
 |---|---|---|
 | 1 | Stage sizes follow a bell curve, 12/24/28/28/26/24/20/16/12/10/8. Brian is mixed (a flat wall gives freedom): playtests decide | `--stage-weights` |
 | 1 | A spine per stage: the milestones of a graph on one stage form a chain | `--no-spine` turns it off |
-| 1 | The beginning cards merge into a tutorial of about 6 milestones on stage 1 | `--tutorial` (0 turns it off) |
+| 1 | Stage 1 is a tutorial of about 6 milestones that Brian picks by hand (29 Nov), see below | `--tutorial <file>` |
 | 2 | Noyau module counts are fixed, never scaled by team size | none |
 | 3 | Load: about 3,000 items at stage 1, ×2.3 per stage, about 12 million at stage 11 (replaces Q6 of the [fix batch](fix-batch-2026-11.md)). Counts follow what each mod can mass-produce: easy early, huge AFK factories late, never absurd | `--load-base`, `--load-growth`, `--module-share` |
-| 4 | Magic branch from stage 2: the magic mods of the pack are detected and proposed as graphs | `--magic-from` |
+| 4 | Magic branch from stage 2: a mod tagged `magic` starts at `magic_from` (29 Nov: tags replace the magic or tech split) | `--magic-from`, `--tags` |
 | 5 | A milestone delivers 1 or 2 Arffornia basics of its stage plus 1 intermediate of its own mod | `--basics`, `--basics-per-milestone` |
 | | Never break a mod's own mechanics: altar, ritual and infusion recipes stay as they are | none |
 | | A mod that does not fit is listed with its reason in the [register](excluded-mods.md), not forced in | `--exclude` |
 | | Pacing is not linear: a design lint pass runs after the checks, with room for the rules of the pacing research | `--design-lint` |
+
+## Decisions (Brian, 29 Nov 2026)
+
+| # | Rule | Where |
+|---|---|---|
+| 1 | **Tags, not magic or tech.** Each mod has one or more tags: tech, magic, farming, food, storage, logistics, power, processing, automation, tools, mobility, combat, building, exploration, decoration. The magic tag keeps the magic branch rule. Each graph of the snapshot carries its mod's tags (`graphs[].tags`) for the viewer filters; `branch` stays, derived from the magic tag | [`mod-tags.json`](mod-tags.json), `--tags` |
+| 2 | **Stage 1 tutorial picked by hand.** Stage 1 holds only these milestones, in file order: first power (Create water wheel), first automation (Create press, mixer, basin), first electricity (Mekanism heat generator), ore doubling (Mekanism enrichment chamber), first storage network (AE2 drive, 1k cell, terminal), green thumb (Mystical Agriculture infusion altar). The player sees the whole graph; only stage 1 is selectable at first | [`stage1-tutorial.json`](stage1-tutorial.json), `--tutorial` |
+| 3 | **The 12 hand graphs are a checklist, not a base.** The generator builds every graph, then lists for each hand graph where each hand unlock went and why, what it adds, and which machines stay free | `--checklist` |
+| | Open: cap at 60 keystones for mods with more than 80, 40 for the rest. The parameters exist, off by default; the Mekanism comparison decides | `--max-per-big-mod`, `--big-mod` |
+
+The tutorial file names the unlocks of each milestone, a title per locale, what it teaches, and
+optionally what it delivers. A milestone cannot deliver what its own unlocks make, so each one
+delivers a product of the one before (an andesite alloy, a shaft, an iron sheet, osmium ingots,
+osmium dust, inferium essence). The generator adds to a tutorial milestone the keystones its picks
+need (the enrichment chamber brings the metallurgic infuser and the steel casing; the AE2 drive brings
+the inscriber, the cores, the 1k cell component and fluix cable), and stops with an error when a pick
+is not an assembled item or needs a pick of a later milestone. A tutorial pick ignores the magic
+floor: the infusion altar of Mystical Agriculture (tagged farming and magic) sits on stage 1.
+
+A mod missing from the tags file gets `magic` when it owns a ritual, altar or spell recipe type, else
+no tag; the report lists the graphs without an entry.
 
 ## Algorithm
 
@@ -51,8 +72,9 @@ Each one is a parameter with this default, so playtests can move it.
    | `shared:<n>` | It is a single-item ingredient of at least `shared_min` blocks of its own mod (casings, cores) |
    | `tier` | It is a step above the first of a tier ladder: advanced, elite, ultimate, 4k, 16k, tier 2, mk3... |
 
-   At most `max_per_mod` keystones per mod are kept, machines first, then the ones that build the
-   most blocks.
+   At most `max_per_mod` keystones per mod are kept (`max_per_big_mod` for a mod with more than
+   `big_mod` candidates, when set), machines first, then the ones that build the most blocks, then
+   by item id. Tutorial picks are always kept.
 3. **Gating.** Every original recipe of a keystone is banned, and a Crafter recipe with the
    ingredients of its shallowest original recipe replaces it (`gate_mode: machine`, as in the hand
    tree). A keystone that the gating makes unreachable is dropped.
@@ -61,12 +83,13 @@ Each one is a parameter with this default, so playtests can move it.
    For each keystone: `needs` (keystones on its route), `reach` (items whose route goes through it),
    `tier` (from its name) and
    `power = depth + weight_tier × tier + weight_reach × log2(1 + reach)`.
-5. **Stages.** Keystones are ranked by power and cut along the stage weights. A keystone of a magic
-   mod is moved to `magic_from` at the earliest. Then a keystone is moved later until it is never
+5. **Stages.** The tutorial picks and the keystones they need go to stage 1; the other keystones are
+   ranked by power and cut along the stage weights, stage 1 excluded when there is a tutorial. A
+   keystone of a mod tagged magic is moved to `magic_from` at the earliest. Then a keystone is moved later until it is never
    before a keystone it needs, and never before a lower tier of its own family
    (`basic_energy_cube` ≤ `advanced_energy_cube` ≤ ...): a strong step never moves earlier.
-6. **Milestones.** The stage-1 keystones of every mod form the tutorial graph, cut into `tutorial`
-   milestones. Elsewhere, keystones of one mod, one stage and one dependency layer form a milestone,
+6. **Milestones.** The tutorial file gives the milestones of the tutorial graph, in its order.
+   Elsewhere, keystones of one mod, one stage and one dependency layer form a milestone,
    at most `max_unlocks` per milestone. A milestone requires the milestones that unlock what its
    keystones need, in any graph, plus the previous milestone of its graph on the same stage (the
    spine), reduced to the direct links. Every link points to an earlier layer or an earlier spine
@@ -130,12 +153,14 @@ is this `shape`; the fit class of each mod is the [register](excluded-mods.md) f
 | Flag | Default | Meaning |
 |---|---|---|
 | `--stage-weights` | 12,24,28,28,26,24,20,16,12,10,8 | Relative share of keystones per stage; their count is the number of stages |
-| `--tutorial` | 6 | Milestones of the stage-1 tutorial; 0 keeps stage 1 per mod |
+| `--tutorial` | none | Stage 1 tutorial file (`arffornia.progression-tutorial/1`); without it stage 1 is cut by power like the others |
+| `--tags` | none | Mod tags file (`arffornia.progression-mod-tags/1`) |
 | `--no-spine` | off | Do not chain the milestones of a graph within a stage |
 | `--magic-from` | 2 | First stage of a magic graph |
 | `--max-unlocks` | 4 | Keystones per milestone outside the tutorial (the hand tree averages 3.6) |
 | `--shared-min` | 3 | Own-mod blocks a part must build to count as `shared` |
 | `--max-per-mod` | 40 | Keystones kept per mod |
+| `--max-per-big-mod`, `--big-mod` | 0 (off), 80 | Keystones kept per mod with more than `big_mod` candidates |
 | `--weight-tier`, `--weight-reach` | 3.0, 0.5 | Weights of the power score |
 | `--load-base`, `--load-growth` | 3000, 2.3 | Items delivered on stage 1, growth per stage |
 | `--module-share` | 0.5 | Share of the stage load that goes to the Noyau module |
@@ -143,7 +168,39 @@ is this `shape`; the fit class of each mod is the [register](excluded-mods.md) f
 | `--basics-per-milestone` | 2 | Basics in each milestone's delivery |
 | `--exclude` | none | Namespaces that get no graph, comma-separated |
 | `--compare`, `--design-lint`, `--register` | none | Hand tree to compare with, extra design rules, register page to write |
+| `--checklist` | none | With `--compare`: JSON of each hand graph against the proposal (status, stage, reason of every hand unlock; added keystones; free machines), Markdown next to it |
 | `--design`, `--throughput` | none | Sidecar files for the design rules (below) |
+
+## Sample run (29 Nov 2026)
+
+Same dump and defaults, with the tags and tutorial files, `make progression-generate DUMP=<dir>`,
+10 seconds: 63 mods with a graph (8 tagged magic) plus the tutorial, 619 keystones, 324 milestones,
+324 ok badges, verdict clean. Stage 1 holds the 6 tutorial milestones (18 keystones: 11 picks and 7
+they need). `make progression-check DUMP=<dir> MODEL=/tmp/arffornia-proposal.json`: 324 of 324
+completable, 0 leaks, 0 never craftable. With `GEN_ARGS="--max-per-big-mod 60"`, only Mekanism (97
+candidates) changes: 639 keystones, 331 milestones, verdict clean.
+
+The checklist of the hand graphs (`/tmp/arffornia-checklist.md`). Create, Pneumatic Tool and EnderIO
+have no unlock in the hand tree.
+
+| Hand graph | Mods | Hand milestones | Generated milestones | Kept | Moved | Dropped | Added | Machines left free |
+|---|---|---|---|---|---|---|---|---|
+| Green thumb | mysticalagriculture | 24 | 8 | 1 | 3 | 103 | 7 | 0 |
+| Mekanism | mekanism, mekanism_lasers, mekanism_turrets, mekanismadditions, mekanismgenerators | 32 | 30 | 5 | 26 | 121 | 22 | 1 |
+| Industrial Foregoing | industrialforegoing | 14 | 4 | 0 | 4 | 45 | 2 | 0 |
+| Refine Storage | refinedstorage, refinedstorage_mekanism_integration, refinedstorage_quartz_arsenal | 14 | 16 | 0 | 20 | 25 | 15 | 0 |
+| Pneumatic Craft | pneumaticcraft | 21 | 10 | 1 | 8 | 49 | 7 | 1 |
+| Create |  | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| AE2 | advanced_ae, ae2, ae2things, appflux, appmek, extendedae, megacells, refinedstorage | 33 | 66 | 11 | 82 | 68 | 54 | 1 |
+| Oritech | oritech | 25 | 9 | 2 | 8 | 32 | 7 | 0 |
+| Integrated Dynamic | integrateddynamics, integratedterminals, integratedtunnels | 18 | 5 | 0 | 5 | 50 | 1 | 0 |
+| Pneumatic Tool |  | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Just Dire Things | justdirethings | 9 | 7 | 0 | 0 | 32 | 8 | 0 |
+| EnderIO |  | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+The snapshot schema gains an optional `tags` array on graphs. The website validates imports against
+its vendored copy, which rejects unknown properties: refresh the vendored schema before importing a
+proposal with tags.
 
 ## Sample run (28 Nov 2026)
 
@@ -199,8 +256,8 @@ ladder, the Mekanism machines and the energy tiers match.
 - **Power is a proxy.** Depth, reach and tier words stand for the FE/t, ore multiplier, throughput
   and mobility of #28: the dump has no such numbers. The four Mekanism ore machines land on the same
   stage; mods with no tier words get no ladder.
-- **The tutorial mixes small mods.** Stage 1 takes the lowest-power keystones of the whole pack
-  (Create pipes, IE coils, Railcraft circuits): a starting set, not yet a story.
+- **The tutorial is a hand list.** A pick needs the keystones on its shortest route; another route
+  could need fewer.
 - **Shallowest route only.** Links follow one route per item. A route through another mod's machine
   adds a cross-graph link (the Mekanism enrichment chamber requires the Oritech centrifuge) that
   another route would avoid. The check stays clean; Brian may drop such a link and rerun.
@@ -229,7 +286,8 @@ ladder, the Mekanism machines and the energy tiers match.
 
 1. Arffornia basics: use the components of the Noyau draft (stage 1 Drive Core, Osmium Lattice,
    Charged Lens) as `--basics` once the mod registers them, or placeholders before that?
-2. Mystical Agriculture is detected as magic (infusion altar) but is your Green Thumb graph: magic or tech?
-3. Mekanism has 97 keystones and keeps 40: raise `--max-per-mod` for the big tech mods?
-4. Stage 1: keep a tutorial built from the weakest keystones of all mods, or pick its mods by hand?
-5. Merge: should the generator keep the 12 hand-made graphs and only fill the other mods?
+2. Answered 29 Nov: tags instead of magic or tech; Mystical Agriculture is tagged farming and magic.
+3. Mekanism has 97 keystones and keeps 40: cap at 60 for mods with more than 80? Pending, after the
+   Mekanism comparison (hand graph against cap 40 and cap 60).
+4. Answered 29 Nov: Brian picks the stage 1 tutorial by hand, in `stage1-tutorial.json`.
+5. Answered 29 Nov: no merge; generate everything and compare with the hand graphs (`--checklist`).
