@@ -1,30 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 600" width="1140" height="600" role="img" aria-label="Top view of a Particle Accelerator: ten pylons placed by the player form a closed polygon around the injector; four detectors straddle beam segments; boosters and focus pylons sit between guides.">
-<rect width="1140" height="600" rx="20" fill="#0e1418"/>
-<line x1="20" y1="20" x2="20" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="48" y1="20" x2="48" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="76" y1="20" x2="76" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="104" y1="20" x2="104" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="132" y1="20" x2="132" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="160" y1="20" x2="160" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="188" y1="20" x2="188" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="216" y1="20" x2="216" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="244" y1="20" x2="244" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="272" y1="20" x2="272" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="300" y1="20" x2="300" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="328" y1="20" x2="328" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="356" y1="20" x2="356" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="384" y1="20" x2="384" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="412" y1="20" x2="412" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="440" y1="20" x2="440" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="468" y1="20" x2="468" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="496" y1="20" x2="496" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="524" y1="20" x2="524" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="552" y1="20" x2="552" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="580" y1="20" x2="580" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="608" y1="20" x2="608" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="636" y1="20" x2="636" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="664" y1="20" x2="664" y2="580" stroke="#1d262c" stroke-width="1"/>
-<line x1="692" y1="20" x2="692" y2="580" stroke="#1d262c" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 640" width="1140" height="640" role="img" aria-label="Top view of a Particle Accelerator: ten pylons placed by the player form a closed polygon around the injector; four detectors straddle beam segments; boosters and focus pylons sit between guides.">
+<rect width="1140" height="640" rx="20" fill="#0e1418"/>
+<line x1="20" y1="20" x2="20" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="48" y1="20" x2="48" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="76" y1="20" x2="76" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="104" y1="20" x2="104" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="132" y1="20" x2="132" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="160" y1="20" x2="160" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="188" y1="20" x2="188" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="216" y1="20" x2="216" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="244" y1="20" x2="244" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="272" y1="20" x2="272" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="300" y1="20" x2="300" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="328" y1="20" x2="328" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="356" y1="20" x2="356" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="384" y1="20" x2="384" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="412" y1="20" x2="412" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="440" y1="20" x2="440" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="468" y1="20" x2="468" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="496" y1="20" x2="496" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="524" y1="20" x2="524" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="552" y1="20" x2="552" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="580" y1="20" x2="580" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="608" y1="20" x2="608" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="636" y1="20" x2="636" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="664" y1="20" x2="664" y2="620" stroke="#1d262c" stroke-width="1"/>
+<line x1="692" y1="20" x2="692" y2="620" stroke="#1d262c" stroke-width="1"/>
 <line x1="20" y1="20" x2="712" y2="20" stroke="#1d262c" stroke-width="1"/>
 <line x1="20" y1="48" x2="712" y2="48" stroke="#1d262c" stroke-width="1"/>
 <line x1="20" y1="76" x2="712" y2="76" stroke="#1d262c" stroke-width="1"/>
@@ -46,6 +46,8 @@
 <line x1="20" y1="524" x2="712" y2="524" stroke="#1d262c" stroke-width="1"/>
 <line x1="20" y1="552" x2="712" y2="552" stroke="#1d262c" stroke-width="1"/>
 <line x1="20" y1="580" x2="712" y2="580" stroke="#1d262c" stroke-width="1"/>
+<line x1="20" y1="608" x2="712" y2="608" stroke="#1d262c" stroke-width="1"/>
+<line x1="20" y1="636" x2="712" y2="636" stroke="#1d262c" stroke-width="1"/>
 <polyline points="400.0,580.0 246.0,538.0 162.0,412.0 190.0,258.0 302.0,160.0 456.0,146.0 596.0,216.0 652.0,342.0 610.0,482.0 498.0,566.0 400.0,580.0" fill="none" stroke="#4c1d95" stroke-width="14" stroke-linejoin="round" opacity="0.6"/>
 <polyline points="400.0,580.0 246.0,538.0 162.0,412.0 190.0,258.0 302.0,160.0 456.0,146.0 596.0,216.0 652.0,342.0 610.0,482.0 498.0,566.0 400.0,580.0" fill="none" stroke="#a78bfa" stroke-width="4" stroke-linejoin="round"/>
 <g transform="translate(176.0,335.0) rotate(-79.7)"><rect x="-26" y="-20" width="52" height="40" rx="6" fill="#3b2414" stroke="#fdba74" stroke-width="2"/><rect x="-26" y="-3" width="52" height="6" fill="#a78bfa" opacity="0.5"/></g>
@@ -93,6 +95,8 @@
 <text x="750.0" y="376.0" fill="#9aa3a8" font-size="12" font-weight="400" text-anchor="start" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">· longer ring + more boosters = higher energy</text>
 <text x="750.0" y="396.0" fill="#9aa3a8" font-size="12" font-weight="400" text-anchor="start" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">· a recipe asks for a minimum energy and</text>
 <text x="750.0" y="416.0" fill="#9aa3a8" font-size="12" font-weight="400" text-anchor="start" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">  a detector type</text>
-<text x="750.0" y="436.0" fill="#9aa3a8" font-size="12" font-weight="400" text-anchor="start" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">· every block of the ring must be loaded</text>
-<text x="750.0" y="456.0" fill="#9aa3a8" font-size="12" font-weight="400" text-anchor="start" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">· grid: 4 blocks per square</text>
+<text x="750.0" y="436.0" fill="#9aa3a8" font-size="12" font-weight="400" text-anchor="start" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">· 1 detector per 40 blocks of ring, 12 at most</text>
+<text x="750.0" y="456.0" fill="#9aa3a8" font-size="12" font-weight="400" text-anchor="start" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">· only the Injector and detector chunks</text>
+<text x="750.0" y="476.0" fill="#9aa3a8" font-size="12" font-weight="400" text-anchor="start" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">  must be loaded while it runs</text>
+<text x="750.0" y="496.0" fill="#9aa3a8" font-size="12" font-weight="400" text-anchor="start" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">· grid: 4 blocks per square</text>
 </svg>

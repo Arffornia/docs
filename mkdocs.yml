@@ -133,6 +133,7 @@ nav:
       - 005 3D model pipeline: specs/005-3d-model-pipeline.md
       - Cosmetics and pets: research/cosmetics-and-pets.md
       - Game onboarding: research/onboarding.md
+      - Large multiblocks: research/multiblock-state-of-the-art.md
   - Chantiers: chantiers.md
   - Roadmap: roadmap.md
   - Glossary: glossary.md
