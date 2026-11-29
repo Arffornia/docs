@@ -40,7 +40,19 @@ Each one is a parameter with this default, so playtests can move it.
 | 1 | **Tags, not magic or tech.** Each mod has one or more tags: tech, magic, farming, food, storage, logistics, power, processing, automation, tools, mobility, combat, building, exploration, decoration. The magic tag keeps the magic branch rule. Each graph of the snapshot carries its mod's tags (`graphs[].tags`) for the viewer filters; `branch` stays, derived from the magic tag | [`mod-tags.json`](mod-tags.json), `--tags` |
 | 2 | **Stage 1 tutorial picked by hand.** Stage 1 holds only these milestones, in file order: first power (Create water wheel), first automation (Create press, mixer, basin), first electricity (Mekanism heat generator), ore doubling (Mekanism enrichment chamber), first storage network (AE2 drive, 1k cell, terminal), green thumb (Mystical Agriculture infusion altar). The player sees the whole graph; only stage 1 is selectable at first | [`stage1-tutorial.json`](stage1-tutorial.json), `--tutorial` |
 | 3 | **The 12 hand graphs are a checklist, not a base.** The generator builds every graph, then lists for each hand graph where each hand unlock went and why, what it adds, and which machines stay free | `--checklist` |
-| | Open: cap at 60 keystones for mods with more than 80, 40 for the rest. The parameters exist, off by default; the Mekanism comparison decides | `--max-per-big-mod`, `--big-mod` |
+| 4 | **Cap 60 for mods with more than 80 keystones, 40 for the rest**, after the Mekanism comparison. The cap counts units: a kin of tier ladders or a goal group is one unit, kept or cut whole | `--max-per-big-mod`, `--big-mod` |
+
+## Fixes from the Mekanism comparison (29 Nov 2026)
+
+Brian's hand Mekanism graph against the generated one showed five defects of the generator. All five are fixed:
+
+| Defect | Fix | Lint |
+|---|---|---|
+| Tier ladders capped alphabetically: at cap 60, 2 of 9 elite factories kept; basic factories and cables never gated | Tier families: items of one mod with the same family name and two tiers or more. The first step is gated when the ladder has three tiers or more (`ladder_base`). Ladders ending with the same word are one kin (every factory, every tank); the cap keeps or cuts a kin whole, one tier of a kin shares a stage, and kins of one tier share milestones | none |
+| Crusher on stage 4 although it needs only the tutorial's infuser and casing; Mekanism empty on stage 3 | Entry machines (tier 0, nothing to wait for after the mod opens) go on the mod's first stage, `max_unlocks` of them, the others on the next one. A gap inside a mod's span closes: the keystones after it move one stage earlier, or, when at most a quarter of the mod and no machine sits before it, those move later | `late_entry`, `stage_gap` |
+| Up to 230,000 placed blocks asked in one line (17,000 laser turrets) | A placed block is asked in small counts outside the load split: a machine 1 to 4, another block 1 to 16, growing with the stage. The intermediate of a milestone is a material first. An item one machine makes below 1 per minute is a catalyst, 16 at most (design rules D4) | `placed_bulk` |
+| Reactors, the SPS and endgame tools never gated | Goals: the key block of an endgame structure (`casing` or `controller` of a reactor, fission, fusion, SPS, turbine, boiler, induction matrix) and endgame equipment (jetpack, MekaSuit, Meka-Tool, atomic disassembler). A structure sits on the last stage of its mod; a goal group (the four MekaSuit pieces) is one milestone | none |
+| Cap undecided | 60 for mods with more than 80 keystones, 40 for the rest, by default | none |
 
 The tutorial file names the unlocks of each milestone, a title per locale, what it teaches, and
 optionally what it delivers. A milestone cannot deliver what its own unlocks make, so each one
@@ -71,10 +83,16 @@ no tag; the report lists the graphs without an entry.
    | `builds:<mod>` | It is a single-item ingredient of a machine or block of **another** mod |
    | `shared:<n>` | It is a single-item ingredient of at least `shared_min` blocks of its own mod (casings, cores) |
    | `tier` | It is a step above the first of a tier ladder: advanced, elite, ultimate, 4k, 16k, tier 2, mk3... |
+   | `ladder_base` | It is the first step of a ladder of three tiers or more (basic factory, basic cable) |
+   | `goal` | It is the key block of an endgame structure or endgame equipment (reactor casing, SPS casing, MekaSuit) |
 
-   At most `max_per_mod` keystones per mod are kept (`max_per_big_mod` for a mod with more than
-   `big_mod` candidates, when set), machines first, then the ones that build the most blocks, then
-   by item id. Tutorial picks are always kept.
+   A **tier family** is the items of one mod with the same name once the tier words are removed
+   (`basic_`, `advanced_`, `elite_`, `ultimate_smelting_factory`), with two tiers or more. Families
+   ending with the same word form a **kin** (every `_factory`, every `_tank`). At most `max_per_mod`
+   **units** per mod are kept (`max_per_big_mod`, default 60, for a mod with more than `big_mod`
+   candidates): a kin or a goal group is one unit, any other keystone is its own. Units rank tutorial
+   first, then machines, goals, the ones that build the most blocks, then by item id; the cap never
+   splits a unit.
 3. **Gating.** Every original recipe of a keystone is banned, and a Crafter recipe with the
    ingredients of its shallowest original recipe replaces it (`gate_mode: machine`, as in the hand
    tree). A keystone that the gating makes unreachable is dropped.
@@ -87,20 +105,35 @@ no tag; the report lists the graphs without an entry.
    ranked by power and cut along the stage weights, stage 1 excluded when there is a tutorial. A
    keystone of a mod tagged magic is moved to `magic_from` at the earliest. Then a keystone is moved later until it is never
    before a keystone it needs, and never before a lower tier of its own family
-   (`basic_energy_cube` ≤ `advanced_energy_cube` ≤ ...): a strong step never moves earlier.
+   (`basic_energy_cube` ≤ `advanced_energy_cube` ≤ ...). Pacing per mod follows:
+   - **Entry machines first.** A tier 0 machine whose needs all sit on or before the stage its mod
+     opens moves to that stage, the `max_unlocks` weakest of them, the others to the next stage.
+   - **Late goals.** An endgame structure moves to the last stage of its mod's other keystones.
+   - **Kin tiers together.** One tier of a kin sits on the latest stage of its members.
+   - **No empty stage inside a mod.** The keystones after a gap move one stage earlier, a kin tier as
+     a whole, never before what they need (2, 4, 5 becomes 2, 3, 4). When at most a quarter of the
+     mod and no machine sits before the gap, those move later instead, never after what needs them,
+     so a lone early part of a late mod (6, 10, 11) does not pull its late game early. Gap closing
+     and the entry pull run a few rounds.
 6. **Milestones.** The tutorial file gives the milestones of the tutorial graph, in its order.
    Elsewhere, keystones of one mod, one stage and one dependency layer form a milestone,
-   at most `max_unlocks` per milestone. A milestone requires the milestones that unlock what its
+   at most `max_unlocks` per milestone. A kin tier is never split, and the kin tiers of one mod,
+   stage and tier share milestones up to the size of the largest (the nine elite factories, then the
+   elite cables together); a goal group is one milestone. Groups caught in a loop of needs are split. A milestone requires the milestones that unlock what its
    keystones need, in any graph, plus the previous milestone of its graph on the same stage (the
    spine), reduced to the direct links. Every link points to an earlier layer or an earlier spine
    step, so the graph has no cycle by construction.
 7. **Deliveries.** A milestone asks for `basics_per_milestone` Arffornia basics of its stage, taken in
    turn from the `--basics` list, plus one intermediate of its own mod: an ungated item its
-   prerequisites let the player make, an ingredient of its unlocks first. The stage load
-   `load_base × load_growth^(stage − 1)` is split between the Noyau module (`module_share`, only when
-   the stage has basics) and the deliveries, by weight: 1 for an item a machine can mass-produce,
-   0.25 for an assembled item, 0.02 for an item made only by a ritual, altar or other hand step,
-   which is also capped at 16 (catalyst). Counts are rounded to two significant digits.
+   prerequisites let the player make, a material (not a placed block) first, then an ingredient of
+   its unlocks. The stage load `load_base × load_growth^(stage − 1)` is split between the Noyau module
+   (`module_share`, only when the stage has basics) and the material deliveries, by weight: 1 for an
+   item a machine can mass-produce, 0.25 for an assembled item, 0.02 for an item made only by a
+   ritual, altar or other hand step, which is also capped at 16 (catalyst). Counts are rounded to two
+   significant digits. A placed block stays out of the split and is asked in small counts that grow
+   with the stage: a machine `round(4 × stage / stages)`, another block `round(16 × stage / stages)`,
+   at least 1. An item whose best machine makes less than 1 per minute (throughput register) is a
+   catalyst too, 16 at most (design rules D4).
 8. **Checks.** The proposal goes through [`progression_check.py`](completability.md#editor-checks-spec-019):
    the lint of spec 017 (cycles, backward links, unknown links) and the completability check
    (every milestone deliverable with the stages open at that point, unlocks usable right after,
@@ -108,7 +141,11 @@ no tag; the report lists the graphs without an entry.
    link, unusable unlock, milestone without delivery or stage below its threshold.
 9. **Design lint.** Rules on the shape of the proposal, reported as warnings. Built in:
    `flat_effort`, three stages in a row whose median depth moves less than 10 %, and `graph_share`
-   (design rule P1), one graph holding more than `1 - threshold` of a stage's milestones. A Python file
+   (design rule P1), one graph holding more than `1 - threshold` of a stage's milestones; `stage_gap`, a
+   graph with no milestone on a stage inside its span; `late_entry`, an entry machine (tier 0, every
+   keystone on its route, `power.needs`, and every prerequisite outside its own stage on or before the
+   stage its graph opens) two stages or more after that stage; `placed_bulk`, a placed block asked above
+   4 (machine) or 16 (other block). A Python file
    passed with `--design-lint` adds its own `rules(model) -> list[finding]`; the lints of the
    [design rules](design-rules.md) plug in there.
 
@@ -159,8 +196,8 @@ is this `shape`; the fit class of each mod is the [register](excluded-mods.md) f
 | `--magic-from` | 2 | First stage of a magic graph |
 | `--max-unlocks` | 4 | Keystones per milestone outside the tutorial (the hand tree averages 3.6) |
 | `--shared-min` | 3 | Own-mod blocks a part must build to count as `shared` |
-| `--max-per-mod` | 40 | Keystones kept per mod |
-| `--max-per-big-mod`, `--big-mod` | 0 (off), 80 | Keystones kept per mod with more than `big_mod` candidates |
+| `--max-per-mod` | 40 | Keystone units kept per mod |
+| `--max-per-big-mod`, `--big-mod` | 60, 80 | Units kept per mod with more than `big_mod` candidates |
 | `--weight-tier`, `--weight-reach` | 3.0, 0.5 | Weights of the power score |
 | `--load-base`, `--load-growth` | 3000, 2.3 | Items delivered on stage 1, growth per stage |
 | `--module-share` | 0.5 | Share of the stage load that goes to the Noyau module |
@@ -170,6 +207,33 @@ is this `shape`; the fit class of each mod is the [register](excluded-mods.md) f
 | `--compare`, `--design-lint`, `--register` | none | Hand tree to compare with, extra design rules, register page to write |
 | `--checklist` | none | With `--compare`: JSON of each hand graph against the proposal (status, stage, reason of every hand unlock; added keystones; free machines), Markdown next to it |
 | `--design`, `--throughput` | none | Sidecar files for the design rules (below) |
+
+## Sample run (29 Nov 2026, Mekanism fixes)
+
+Same dump, tags and tutorial, `make progression-generate DUMP=<dir>` then `make progression-check
+DUMP=<dir> MODEL=/tmp/arffornia-proposal.json`, 9 seconds each. Before: `main` at 7933b8b (cap 40
+for every mod; the cap 60 column is `GEN_ARGS="--max-per-big-mod 60"`). The design lint counts come
+from the new lints run on each proposal.
+
+| | Before, cap 40 | Before, cap 60 | After (defaults) |
+|---|---|---|---|
+| Milestones, keystones | 324, 619 | 331, 639 | 356, 744 |
+| Badges ok / warning / error; completable; leaks; never craftable | 324 / 0 / 0; 324; 0; 0 | 331 / 0 / 0; 331; 0; 0 | 356 / 0 / 0; 356; 0; 0 |
+| Ladders whose steps the cap splits | 7 | 21 | 0 |
+| Ladders of three tiers or more with a free base | 41 | 41 | 0 |
+| Mekanism elite factories, basic factories, cables gated | 0/9, 0/9, 0/20 | 2/9, 0/9, 5/20 | 9/9, 9/9, 20/20 |
+| `late_entry`; Mekanism crusher stage | 5; 4 | 6; 4 | 0; 2 |
+| `stage_gap`; Mekanism stages | 22; 2, 4 to 8 | 20; 2, 4 to 8 | 0; 2 to 9 |
+| `placed_bulk`; largest placed-block line | 98; 230,000 | 105; 230,000 | 0; 13 |
+| Goals gated (structures and equipment) | 0/20 | 0/20 | 20/20 |
+| `graph_share`, `flat_effort` | 6, 1 | 6, 1 | 8, 2 |
+| Mekanism graphs (5 mods): milestones, keystones | 28, 49 | 33, 69 | 55, 140 (hand graph: 32 milestones) |
+
+Keystone reasons after: 97 machines, 54 cross-mod parts, 149 shared parts, 407 tier steps, 47 ladder
+bases, 20 goals, 18 tutorial. Load per stage is unchanged (3,000 to 12.5 million): placed blocks left
+the split and materials carry it. Still open: Mekanism holds a fifth to a quarter of stages 7 to 9
+(`graph_share`), since its ladders are now gated whole, and its five graphs have 55 milestones against
+32 in the hand graph.
 
 ## Sample run (29 Nov 2026)
 
@@ -261,8 +325,8 @@ ladder, the Mekanism machines and the energy tiers match.
 - **Shallowest route only.** Links follow one route per item. A route through another mod's machine
   adds a cross-graph link (the Mekanism enrichment chamber requires the Oritech centrifuge) that
   another route would avoid. The check stays clean; Brian may drop such a link and rerun.
-- **Delivery counts are a split of the load**, not a throughput model: an item at stage 11 can ask
-  for a million units of one intermediate. Producibility is known only from recipe types.
+- **Delivery counts are a split of the load**, not a throughput model: a material at stage 11 can
+  ask for a million units; only placed blocks and items below 1 per minute are bounded. Producibility is known only from recipe types.
 - **Crafter recipes are shapeless counts** of the original ingredients (the compact graph keeps no
   pattern), and a tag ingredient is kept only when a pack tag has exactly its members.
 - **No descriptions or layout.** Stages are named `Stage N`; titles come from item ids.
@@ -287,7 +351,6 @@ ladder, the Mekanism machines and the energy tiers match.
 1. Arffornia basics: use the components of the Noyau draft (stage 1 Drive Core, Osmium Lattice,
    Charged Lens) as `--basics` once the mod registers them, or placeholders before that?
 2. Answered 29 Nov: tags instead of magic or tech; Mystical Agriculture is tagged farming and magic.
-3. Mekanism has 97 keystones and keeps 40: cap at 60 for mods with more than 80? Pending, after the
-   Mekanism comparison (hand graph against cap 40 and cap 60).
+3. Answered 29 Nov: cap 60 for mods with more than 80 keystones, 40 for the rest, counted in units.
 4. Answered 29 Nov: Brian picks the stage 1 tutorial by hand, in `stage1-tutorial.json`.
 5. Answered 29 Nov: no merge; generate everything and compare with the hand graphs (`--checklist`).
