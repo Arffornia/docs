@@ -442,7 +442,7 @@ class Generator:
     def _floor(self, k: Keystone, keystones: dict[str, Keystone], moving: frozenset[str] = frozenset()) -> tuple[int, str]:
         """The earliest stage `k` may sit on, and why: after what it needs, after the lower tiers of its family, the
         magic floor and the tutorial stage. Keystones in `moving` move with it and do not count."""
-        floor, why = self.first, f"stage 1 is the tutorial: stage {self.first}" if self.first > 1 else ""
+        floor, why = self.first, "stage 1 is the tutorial" if self.first > 1 else ""
         if k.mod in self.magic and self.params.magic_from > floor:
             floor, why = min(self.params.magic_from, self.params.stages), "tag magic"
         for j in sorted(k.direct - moving):
