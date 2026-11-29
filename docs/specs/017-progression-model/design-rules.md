@@ -309,6 +309,10 @@ One row per mod of the pack. The generator reads it; Brian edits the **Class** a
 
 ### Mod fit register
 
+Since 29 Nov 2026 the Branch column is replaced by tags (tech, magic, farming, storage, logistics...;
+a mod can have several), kept in [`mod-tags.json`](mod-tags.json). The magic tag puts a mod on the
+magic branch from stage 2 ([generator](generator.md#decisions-brian-29-nov-2026)).
+
 First pass on about 50 mods of the pack, grouped in 30 rows, from knowledge of the mods. **Provisional**: rates and recipe
 types are to verify against the recipe dump and the throughput register before the generator
 uses them. The full register (331 entries) is generated from the mod list with question 1
