@@ -39,7 +39,7 @@ DETECTORS = [(2, "Spectrometer", "stage 8"), (4, "Calorimeter", "stage 9"), (6, 
 
 def ring(theme):
     t = THEMES[theme]
-    w, h, scale, ox, oy = 1140, 600, 7.0, 400, 300
+    w, h, scale, ox, oy = 1140, 640, 7.0, 400, 300
     p = [(ox + x * scale, oy + z * scale) for x, z in PYLONS]
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" '
            f'aria-label="Top view of a Particle Accelerator: ten pylons placed by the player form a closed polygon around the injector; '
@@ -100,7 +100,8 @@ def ring(theme):
     out.append(text(lx + 34, y + 4, "Beam segment, linked pylon to pylon with the Wrench", t["ink"], 12))
     y += 44
     for line in ["Rules", "· the ring closes back on the injector", "· longer ring + more boosters = higher energy",
-                 "· a recipe asks for a minimum energy and", "  a detector type", "· every block of the ring must be loaded",
+                 "· a recipe asks for a minimum energy and", "  a detector type", "· 1 detector per 40 blocks of ring, 12 at most",
+                 "· only the Injector and detector chunks", "  must be loaded while it runs",
                  "· grid: 4 blocks per square"]:
         out.append(text(lx, y, line, t["ink"] if line == "Rules" else t["muted"], 13 if line == "Rules" else 12,
                         "start", "700" if line == "Rules" else "400"))
@@ -109,7 +110,7 @@ def ring(theme):
     return "\n".join(out)
 
 
-KILNS = [((3, 6), "east"), ((9, 6), "west"), ((6, 9), "north")]
+KILNS = [((3, 6), "east"), ((9, 6), "west"), ((6, 9), "north"), ((6, 3), "south")]
 
 
 def furnace(theme):
@@ -118,7 +119,7 @@ def furnace(theme):
     w, h = 13 * cell + 2 * ox + 330, 13 * cell + 2 * oy
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" '
            f'aria-label="Top view of the Alloy Furnace test machine at its middle layer: a crucible in the centre, '
-           f'three Smelter kilns west, east and south, each joined by a molten channel to the crucible.">',
+           f'four Smelter kilns west, east, south and north, each joined by a molten channel to the crucible.">',
            f'<rect width="{w}" height="{h}" rx="20" fill="{t["bg"]}"/>']
 
     def sq(x, z, fill, label=None, colour=None):
@@ -129,7 +130,7 @@ def furnace(theme):
     for x in range(13):
         for z in range(13):
             out.append(f'<rect x="{ox + x * cell}" y="{oy + z * cell}" width="{cell}" height="{cell}" fill="none" stroke="{t["grid"]}"/>')
-    steps = {"east": (1, 0), "west": (-1, 0), "north": (0, -1)}
+    steps = {"east": (1, 0), "west": (-1, 0), "north": (0, -1), "south": (0, 1)}
     for (cx, cz), front in KILNS:
         dx, dz = steps[front]
         for x in range(cx - 1, cx + 2):
@@ -144,6 +145,8 @@ def furnace(theme):
     sq(6, 6, t["crucible"], "H", t["bg"])
     out.append(f'<rect x="{ox + 5 * cell}" y="{oy + 8 * cell - 4}" width="{3 * cell}" height="{3 * cell + 8}" rx="8" fill="none" '
                f'stroke="{t["muted"]}" stroke-width="2" stroke-dasharray="6 5"/>')
+    out.append(f'<rect x="{ox + 5 * cell}" y="{oy + 2 * cell - 4}" width="{3 * cell}" height="{3 * cell + 8}" rx="8" fill="none" '
+               f'stroke="{t["muted"]}" stroke-width="2" stroke-dasharray="2 4"/>')
     lx = ox + 13 * cell + 30
     rows = [(t["crucible"], "H", "Alloy Crucible: the trigger, becomes the furnace"),
             (t["channel"], "~", "Molten Channel: runs level from H to a kiln front"),
@@ -160,7 +163,8 @@ def furnace(theme):
             out.append(text(lx + 11, y + 2, label, t["bg"], 12, "middle", "700"))
         out.append(text(lx + 32, y + 2, desc, t["ink"], 12))
         y += 32
-    for line in ["West + east kilns: 2-kiln furnace", "Dashed: the third kiln, 1.5x speed",
+    for line in ["West + east kilns: 2-kiln furnace, 2-metal alloys", "Dashed: 3rd kiln, unlocks 3-metal alloys",
+                 "Dotted: 4th kiln, two 2-metal crafts at once", "Craft time never changes",
                  "Each kiln is an unformed Smelter", "Up to 16 channel blocks"]:
         out.append(text(lx, y + 10, line, t["muted"], 12))
         y += 22
