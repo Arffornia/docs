@@ -127,12 +127,14 @@ nav:
       - 021 Unified guide: specs/021-unified-guide.md
       - 022 Spectacular multiblocks: specs/022-spectacular-multiblocks.md
       - 023 Tutorials: specs/023-tutorials.md
+      - 024 Achievements and badges: specs/024-achievements-and-badges.md
   - Research:
       - specs/research.md
       - 004 In-game E2E testing: specs/004-in-game-e2e-testing.md
       - 005 3D model pipeline: specs/005-3d-model-pipeline.md
       - Cosmetics and pets: research/cosmetics-and-pets.md
       - Game onboarding: research/onboarding.md
+      - Achievement design: research/achievements.md
       - Large multiblocks: research/multiblock-state-of-the-art.md
   - Chantiers: chantiers.md
   - Roadmap: roadmap.md
