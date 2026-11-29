@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (decisions by Brian, 29 Nov 2026), one open question |
+| **Status** | Accepted (decisions by Brian, 29 Nov 2026), no question open |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods (engine, tutorial dimension, HUD, Ponder scenes), Arffornia_Website (viewer highlight, stats), Arffornia_Provisioning (spawn gate, permissions), docs |
 | **Related** | [007](007-loading-and-title-screen.md) (the factory that powers on) · [008](008-economy-and-rewards.md) (typed rewards) · [009](009-ranks-roles-permissions.md) (permissions) · [017](017-progression-model/spec.md) (stages, milestones, [stage 1 tutorial graph](017-progression-model/stage1-tutorial.json)) · [018](018-ui-framework.md) (HUD and screens) · [019](019-progression-editor-and-stats.md) (stats) · [020](020-crates-and-keys.md) (crate keys, spawn) · [021](021-unified-guide.md) (GuideME guide) · [024](024-achievements-and-badges.md) (achievements and badges) · [ADR 0014](../decisions/0014-localize-per-player.md) · [ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) · [research note](../research/onboarding.md) |
@@ -117,7 +117,7 @@ launches a capsule with their name.
 | # | Step | The player does | Taught, in plain words | Target |
 |---|---|---|---|---|
 | 0 | Arrival | Camera glides over the sleeping factory. `Space` (shown on screen) skips | Where this is going | 10 s |
-| 1 | Craft the Space Elevator | Takes the ingredients from the crate, opens the crafting table next to the empty pad, crafts the Elevator (the tracker shows the 3 x 3 pattern, `[R]` in JEI shows it too), places it on the pad. Its lights turn on | The Space Elevator is a normal recipe: diamonds, iron, iron chests and iron blocks. Every team needs one | 40 s |
+| 1 | Craft the Space Elevator | Takes the ingredients from the crate, opens the crafting table next to the empty pad, crafts the Elevator (the tracker shows the 3 x 3 pattern, `[R]` in JEI shows it too), places it on the pad. Its lights turn on | The Space Elevator is a normal recipe. Every team needs one. The ingredients come from the current recipe, which the Space Elevator redesign will change (D9) | 40 s |
 | 2 | Pick a goal | Presses `[G]` (key shown in the line), clicks the glowing card **First power**, presses **Target** | A milestone is a goal. The HUD now shows it | 30 s |
 | 3 | Deliver | Takes the items from the crate, puts them in the Space Elevator, presses **Launch**. Toast: "Water wheel unlocked". The stage band moves to `1 / 6` | Delivering is the only way to finish a goal. Goals unlock recipes. Enough goals open the next stage | 45 s |
 | 4 | Use the unlock | The Crafter now shows a recipe it refused before. The player selects it and takes the output; a generator next to it lights up | A locked recipe says which goal unlocks it. Machines need power, like redstone but stored | 45 s |
@@ -155,8 +155,10 @@ leaves the tour, picks **Just the rules**, or closes the card. It uses the same 
 | 3 | Press `[G]` and target **First power** | `milestone_targeted` |
 | 4 | Bring the items to your Space Elevator. Hold `[W]` on an item to see how to make it | `milestone_delivered` |
 
-The tracker of step 1 lists what is still missing for the recipe (`2 / 2 diamonds`, `9 / 21 iron`,
-`0 / 2 iron chests`), computed from the inventory, so the player always knows what to gather.
+The tracker of step 1 lists what is still missing for the recipe (for example `2 / 2 diamonds`,
+`9 / 21 iron`), computed from the inventory, so the player always knows what to gather. It reads
+the ingredients from the recipe at runtime, never from the tutorial file, so a new Space Elevator
+recipe (D9) needs no tutorial change.
 
 It ends with the first real milestone, the moment the player has done the whole loop alone. A
 player who joined a team further ahead skips to the first step their team has not done: a team
@@ -172,7 +174,7 @@ time its trigger happens in the real world.
 |---|---|---|---|
 | A recipe is refused because it is locked | "Locked. Unlocked by the goal **First power**. `[G]` to see it" | factory | high |
 | The player holds a Space Elevator item | "Place it. This is where goals are delivered" | factory | high |
-| First diamond, while the team has no Space Elevator | "Two diamonds and some iron make a Space Elevator. `[R]` on it shows the recipe" | factory | high |
+| First time the player holds a rare ingredient of the Space Elevator recipe, while the team has no Space Elevator | "This goes into a Space Elevator. `[R]` on it shows the recipe" | factory | high |
 | A machine has had no power for 20 s | "This machine needs power" | factory | normal |
 | A stage band reaches 80 % | "Build the Noyau module to open stage 2" | factory | normal |
 | The player joins a team | "Your team shares one progression and its unlocks" | team | high |
@@ -569,6 +571,7 @@ Answered by Brian on 29 Nov 2026.
 | D6 | Players per plot, live plots | **4 players per plot, 6 plots** |
 | D7 | How long we keep each player's tutorial records | **365 days, as a config value** (`tutorial.telemetry_retention_days`). In plain words: for each player, the website writes down which tutorial step they reached, how long each step took and where they quit. We use it only to find the steps where people give up, and fix them. Nothing about chat or positions is recorded. Brian chose 365 days instead of the proposed 90 because there are few players, so a year of data is needed to see a pattern. A line goes on the privacy page (012) |
 | D8 | The next tutorials | **The base tutorial only**, for now. Others come later, and only if playtests show a need. The generic engine stays, so a later tutorial is a new file, not new code. The tutorials teach only what is specific to Arffornia, never vanilla basics |
+| D9 | Is the Space Elevator recipe too costly for a first goal | **Part of a redesign, not a tutorial question.** The current Space Elevator and Builder block are relics of the first mod versions. They will be redesigned: recipes, how they are crafted, their features and specialities, to fit the art direction and be much better made. Agents may change them, change their recipes, or remove them as needed. The tutorials read the recipe at runtime, so the first-delivery cost is settled by that redesign (see **Follow-up**) |
 
 ### Future tutorials
 
@@ -578,6 +581,17 @@ Not planned. Listed so the engine keeps them possible.
 |---|---|---|
 | `noyau_module` | Stage 1 reaches 80 % | How to build and deliver the Noyau module to open stage 2 |
 | `builder` | If playtests ask for it | An instanced tour of claims and decoration workbenches |
+
+### Follow-up: Space Elevator and Builder redesign
+
+Proposed future spec, **Space Elevator and Builder redesign** (D9). Goals: rebuild both blocks to
+fit the art direction, with new models, recipes, crafting path, features and specialities, and a
+Space Elevator a new player can afford early enough that the first delivery comes soon after the
+tour. Constraints: milestones are only validated by a Space Elevator delivery on a selected
+milestone, with no advancement detection ([ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md));
+one Space Elevator per team stays enough; the tutorials keep reading the recipe at runtime; the
+Builder may be merged, changed or removed. Its first measure is the time from first join to first
+delivery in playtests.
 
 ## Work breakdown
 
@@ -595,17 +609,3 @@ Not planned. Listed so the engine keeps them possible.
 | 10 | Viewer card highlight | Website | Playwright test | S |
 | 11 | Telemetry: metrics, outbox events, funnel page | Mods, Website | Funnel from fixture events | M |
 | 12 | Guide pages: Tutorials, Building, rules | Mods | Pages EN/FR | S |
-
-## Questions pour Brian
-
-1. **La recette de l'ascenseur spatial est-elle trop chère pour un premier objectif ?**
-   Contexte : l'ascenseur n'est plus dans le kit d'arrivée (D3). Sa recette actuelle demande
-   2 diamants, 2 coffres en fer (Sophisticated Storage), 2 blocs de fer et 3 lingots de fer, soit
-   21 lingots de fer sans compter ceux des coffres. Un nouveau joueur doit donc trouver des diamants avant de
-   pouvoir livrer son premier jalon.
-   Exemple : ton ami débutant arrive, fait la visite, puis passe peut-être 30 à 60 minutes à
-   chercher des diamants avant sa première livraison. Dans une équipe qui a déjà un ascenseur, ce
-   problème n'existe pas.
-   Recommandation : garder la recette et mesurer en test le temps jusqu'à la première livraison.
-   Si c'est plus d'une heure, remplacer les diamants par du cuivre ou de l'or dans la recette.
-   C'est un changement de recette, pas de tutoriel.
