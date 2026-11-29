@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft: owner answers applied (29 Nov 2026), five questions open |
+| **Status** | Accepted (owner answers, 29 Nov 2026), no question open |
 | **Milestone** | M3 · Gameplay foundations (test machines); accelerator after the stage 7 content |
 | **Repos** | Arffornia_Mods (framework, machines), Arffornia_Assets (models), docs |
 | **Related** | Initiative [#30](https://github.com/Arffornia/docs/issues/30) · [002](002-machine-framework.md) (framework) · [003](003-machine-tier-plan.md) (machines) · [017](017-progression-model/spec.md) (stages) · Mods [#103](https://github.com/Arffornia/Arffornia_Mods/pull/103) (variable-size cuboids), [#106](https://github.com/Arffornia/Arffornia_Mods/pull/106) (Alloy Furnace), [#110](https://github.com/Arffornia/Arffornia_Mods/pull/110) (kiln rule) · Research: [large multiblocks](../research/multiblock-state-of-the-art.md) |
@@ -125,7 +125,7 @@ part, they refuse pistons and other movers (research rule R7).
 | Bend | angle between two segments at a pylon ≤ its Mk rating | small rings need better pylons |
 | Size | at least 4 pylons and 48 blocks; at most 64 pylons and a bounding box of 8x8 chunks (128x128 blocks, a ring of 100+ blocks across) | upper bound for the server budget below |
 | One ring per Injector | a pylon belongs to one ring | no shared state between machines |
-| Detectors | at most `min(12, ⌊L / 40⌋)` detectors, each on its own segment; a 120-block ring takes 3, a 480-block ring 12 | detectors scale with ring size and recipe needs, with a hard cap |
+| Detectors | at most `min(12, ⌊L / 40⌋)` detectors, each on its own segment; a 120-block ring takes 3, a 480-block ring 12 | detectors scale with ring size and recipe needs, with a hard cap; the 40 and 12 are tuned in playtests (D13) |
 | Boosters | at most 16 per ring | caps the energy ceiling (below) |
 | Rings per team | no limit; each ring is its own machine | throughput comes from building more rings, as in Satisfactory |
 
@@ -352,6 +352,7 @@ into steam, and a steam turbine turns the steam into FE.
 | Weather | clear 1.0, rain 0.4, thunder 0.1 (from `level.getRainLevel` and `getThunderLevel`) |
 | **Hard cap per receiver** | `heat = H_cap × (1 − e^(−raw / H_cap))`: near-linear for a few mirrors, about 63 % of the cap when raw equals the cap, never above it. Stacking mirrors on one receiver has diminishing returns, then none. |
 | Steam | `steam/t = heat × steam_per_heat`, with the receiver's tank as the buffer; the turbine has its own FE cap |
+| Steam fluid | our own `arffornia:steam`, in the tag `c:steam`, so pack mods that accept the tag can use it too (D11) |
 | Numbers | `mirror_heat`, `H_cap`, weather factors in the `machine_stats` data map, below the code caps |
 
 Performance for whole fields:
@@ -421,6 +422,11 @@ Answered by the owner on 29 Nov 2026.
 | D6 | Accelerators per team | several, no lock |
 | D7 | Heliostat Field | yes: mirrors, receiver, steam, power; weather and time of day; hard cap per receiver |
 | D8 | Caps | every scalable machine has explicit caps (design rule above) |
+| D9 | Lost beam range | 8 blocks (code cap 16), one block broken per loss, no chain reaction |
+| D10 | Ring with pylons in unloaded chunks | runs; only the Injector and detector chunks stay loaded (about 13 for a giant ring) |
+| D11 | Heliostat steam | our own fluid `arffornia:steam`, in the tag `c:steam` |
+| D12 | Alloy Furnace size | 4 kilns at most; more output means a second Alloy Furnace |
+| D13 | Detectors per ring length | 1 per 40 ring blocks, 12 at most; exact numbers tuned in playtests |
 
 ## Work breakdown
 
@@ -435,36 +441,3 @@ Answered by the owner on 29 Nov 2026.
 | 7 | Run state machine, detectors, recipes with energy/focus/detector | Mods | Spin-up, collision, beam loss, dump GameTests; unloaded-chunk and dupe suites; JEI shows the needs | L |
 | 8 | Accelerator FX | Mods | Beam, pulse, collision, event display, beam loss; spark profile of 5 rings | L |
 | 9 | Pylon and detector models | Assets | GeckoLib models via the pipeline, Brian's review round | L |
-
-## Questions pour Brian
-
-1. **Jusqu'où va le faisceau perdu ?**
-   Aujourd'hui la spec dit 8 blocs. Il casse le premier bloc touché, puis s'arrête.
-   Il ne casse jamais un bloc dans la zone protégée d'une autre équipe, ni un bloc
-   incassable, ni une pièce d'accélérateur.
-   Ma recommandation : 8 blocs, et un seul bloc cassé par perte. C'est assez pour faire mal
-   à une base mal rangée, sans réaction en chaîne.
-
-2. **Un anneau peut-il tourner quand ses pylônes sont dans des chunks déchargés ?**
-   L'anneau est vérifié une fois, puis mémorisé dans l'Injecteur. Seuls les chunks de
-   l'Injecteur et des détecteurs doivent rester chargés, soit environ 13 chunks pour un
-   anneau géant. Sinon, il faudrait charger tout le tour, soit 30 chunks ou plus.
-   Ma recommandation : oui. C'est plus léger pour le serveur, et sans risque, car un bloc
-   dans un chunk déchargé ne peut pas changer.
-
-3. **Quelle vapeur pour le Champ d'héliostats ?**
-   Il faut un fluide vapeur entre le récepteur et la turbine. On peut créer notre propre
-   vapeur, ou réutiliser celle d'un mod du pack.
-   Ma recommandation : notre propre fluide, `arffornia:steam`, ajouté au tag `c:steam`.
-   Les mods du pack qui acceptent ce tag pourront aussi l'utiliser.
-
-4. **Quatre fours au maximum pour l'Alloy Furnace, ça te va ?**
-   Avec 2 fours, on fait les alliages à deux métaux. Avec 3 fours, on ajoute les alliages à
-   trois métaux. Avec 4 fours, on fait deux alliages à deux métaux en même temps. La durée
-   ne change jamais. C'est construit dans Mods #110.
-   Ma recommandation : garder 4. Au-delà, on construit un deuxième Alloy Furnace.
-
-5. **Combien de détecteurs selon la taille de l'anneau ?**
-   La règle actuelle donne 1 détecteur par tranche de 40 blocs d'anneau, avec 12 au maximum.
-   Un anneau de 120 blocs a 3 détecteurs. Un anneau de 480 blocs en a 12.
-   Ma recommandation : garder cette règle. Les chiffres exacts viendront des tests de jeu.

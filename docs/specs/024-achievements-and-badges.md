@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft: needs decisions |
+| **Status** | Accepted (decisions by Brian, 29 Nov 2026), no question open |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods (engine, triggers, toast, achievements screen, commands), Arffornia_Website (catalogue, unlocks, badge wall, admin, web triggers, backfill), docs |
 | **Related** | [023](023-tutorials.md) (tutorial engine and its typed triggers, D4 badge) · [008](008-economy-and-rewards.md) (typed rewards) · [009](009-ranks-roles-permissions.md) (permissions, cosmetics) · [012](012-legal-compliance.md) (privacy page) · [017](017-progression-model/spec.md) (milestones, stages, teams) · [018](018-ui-framework.md) (toast and screens) · [019](019-progression-editor-and-stats.md) (profile privacy, stats) · [020](020-crates-and-keys.md) (crate keys, streak) · [022](022-spectacular-multiblocks.md) (multiblocks) · [ADR 0012](../decisions/0012-keep-laravel-add-outbox-events.md) (outbox) · [ADR 0014](../decisions/0014-localize-per-player.md) (per-player language) · [research note](../research/achievements.md) |
@@ -20,13 +20,14 @@ This spec adds:
    mod release.
 2. **One engine in the mod** that reuses the typed triggers and conditions of the tutorial engine
    (023), plus a few triggers that only the website sees (votes, streaks, events).
-3. **The moment:** an in-game toast in the advancement style, a team or server chat line for big
-   ones, and an achievements screen.
-4. **The badge wall** on the website profile, with rarity, a showcase of three badges, and the
-   podium carousel of the home page.
+3. **The moment, in game:** a toast in the advancement style, a firework, a team or server chat
+   line, and a dedicated **Achievements** screen of our own.
+4. **The website:** the badge wall on the player's profile page, with rarity and a showcase of
+   three badges, and an **achievement score** with a scoreboard slide in the home page podium
+   carousel.
 5. **Events and seasonal badges, anti-abuse rules, backfill, admin tools.**
 
-A starting catalogue of 26 achievements is at the end, before the questions.
+A starting catalogue of 26 achievements is near the end, before the tests.
 
 ## Goals
 
@@ -36,6 +37,7 @@ A starting catalogue of 26 achievements is at the end, before the questions.
   with a test, as in 023.
 - The server decides. A client report never unlocks anything.
 - Every unlock is recorded once, on the website, and survives outages on either side.
+- Every unlock shows in game and on the website (D1).
 - Badges are earned only. Never sold, never in the shop, never traded (008, 020 D1).
 - English and French, per player (ADR 0014).
 - Players choose whether their wall is public.
@@ -44,8 +46,8 @@ A starting catalogue of 26 achievements is at the end, before the questions.
 
 - A quest book or a list of tasks to follow. 017 milestones are the path; achievements are side
   marks.
-- A score leaderboard (question 2).
-- Replacing vanilla or mod advancements. They stay as they are; the engine can read them.
+- Replacing vanilla or mod advancements. They stay as they are; the engine reads them only as
+  triggers, never as the display (D10).
 - Cosmetics themselves (initiative [#34](https://github.com/Arffornia/docs/issues/34)). An
   achievement can grant one; it does not define one.
 
@@ -57,13 +59,20 @@ A starting catalogue of 26 achievements is at the end, before the questions.
   its tier frame, "Achievement unlocked" ("Succès débloqué"), the name, 6 s, a short sound. A
   gold or diamond achievement plays a longer chime. A secret one says "Secret found!" ("Secret
   découvert !"). Toasts queue: one at a time, at least 4 s apart.
+- **The firework.** With each toast, a firework bursts above the player, in the colours of the
+  tier (copper, white, gold, cyan). It is cosmetic only: no damage, no item, no block change, and
+  never in the tutorial plot. Backfilled unlocks have no firework.
 - **Progress.** A counter achievement (deliver 50 milestones) shows one progress toast at half
   way ("25 / 50"), never more (Steam's `IndicateAchievementProgress` advice).
 - **Chat.** Each achievement has an `announce` level: `none`, `team` (default) or `server`. A
-  server line is clickable and shows the badge card on hover.
-- **The achievements screen.** A native screen (018), opened from a button in the tutorial menu
+  server line is clickable and shows the badge card on hover. Gold, diamond, `first_on_server` and
+  event achievements announce to the server; everything else to the team (D4). A lint refuses a
+  `server` level on a bronze or silver entry, except `event` and `first_on_server` ones.
+- **The Achievements screen.** Our own dedicated screen (018), not the vanilla advancements
+  screen (D10), opened from a button in the tutorial menu
   of 023, the pause screen, or `/achievements`. No new key. Tabs by category; each card shows the
-  badge, name, description, progress bar, unlock date and rarity. Locked badges are grey.
+  badge, name, description, progress bar, unlock date and rarity. Locked badges are grey. The
+  header shows the player's achievement score.
 - **Never in the tutorial plot.** Events in the tutorial dimension count for nothing except the
   tour's own `tutorial_completed`.
 
@@ -77,6 +86,7 @@ flowchart LR
   CARD --> BP[Badge page /badges/id:<br/>rarity, first earner, recent earners]
   CAT[Catalogue /badges] --> BP
   HOME[Home podium carousel] --> SC
+  HOME --> SB[Achievements slide:<br/>top 3 by achievement score]
 ```
 
 | Surface | Shows |
@@ -86,7 +96,9 @@ flowchart LR
 | **Badge card** | Hover or tap: name, description, tier, "Earned by 12 % of players", unlock date, and for a retired badge "Retired: no longer earnable" |
 | **Badge page** | `/badges/{id}`: big icon, description, rarity, the first player who earned it and the last ten, among public walls only |
 | **Catalogue** | `/badges`: every visible achievement with its rarity, so a player can find what to try next. Hidden ones show their hint, secret ones are not listed |
-| **Podium carousel** | The home page podium (being built) shows each podium player's showcase under their name. One carousel slide can show "Recently earned rare badges": public walls, rarity under 5 %, the last 7 days |
+| **Score** | The player's achievement score at the top of the wall (see **Achievement score**) |
+| **Podium carousel** | The home page top-3 podium (being built) gets one more slide, **Achievements**: the top 3 by achievement score, next to the milestones, score, streak and deliveries slides (D2). Each podium player's showcase shows under their name. Another slide may show "Recently earned rare badges": public walls, rarity under 5 %, the last 7 days |
+| **Scoreboard** | `/badges/scoreboard`: every public wall ranked by achievement score, linked from the podium slide |
 
 The streak calendar (020) and the badge wall sit side by side on the profile: the calendar is
 today's habit, the wall is the history.
@@ -111,7 +123,7 @@ flowchart TB
   UA --> STATS[Rarity job, nightly]
   UA --> WALL[Profile badge wall]
   UA -->|unlock notices| ENG
-  ENG --> TOAST[Client toast and screen]
+  ENG --> TOAST[Client toast, firework,<br/>chat line and screen]
   RW --> RH[Mod RewardHandler: key delivery]
 ```
 
@@ -235,7 +247,7 @@ it; a bronze joke can be rare.
   computes the shares and caches them.
 - **Too few players.** Below 30 eligible players the percentage is noise (one player is 4 % of
   25). Until then the wall shows the tier only and "Rarity shows once 30 players are active"
-  (question 9).
+  (D9).
 - **Visibility.** At most one achievement in five is hidden or secret (a lint rule). `hidden` is
   for things worth discovering with a hint. `secret` is for jokes and surprises whose description
   would spoil them. Everything else is `visible` with a clear description: players look answers up
@@ -243,11 +255,32 @@ it; a bronze joke can be rare.
 - A player can reveal a hidden achievement's text on their own screen, as Steam's spoiler reveal.
   It does not change anything else.
 
+### Achievement score
+
+Brian chose a score (D2). Each unlocked level adds the points of its **tier**, never of its
+rarity, so a player's score does not move when others play.
+
+| Tier | Points |
+|---|---|
+| Bronze | 1 |
+| Silver | 3 |
+| Gold | 10 |
+| Diamond | 25 |
+
+- The points are a website config value, so balance needs no release.
+- Retired badges keep their points. A revoked badge loses them. Backfilled badges count.
+- Ties go to the player who reached the score first.
+- Bronze fun badges are worth 1, and most points come from silver and gold, which ask for weeks
+  of normal play. Collecting easy badges in one evening does not climb the scoreboard (the
+  risk raised against Hypixel-style point totals before D2).
+- The score is computed from `user_achievements`, cached per player, and refreshed on each unlock
+  or revoke.
+
 ### Teams
 
 017 progressions belong to teams. A team achievement (`scope: team`) is earned by **every member
 in the team when the trigger fires**, online or not. A player who joins later does not get it for
-events before they joined (question 7). A player achievement counting team events, like
+events before they joined (D7). A player achievement counting team events, like
 `goal_getter`, counts only events while the player was a member. Leaving a team never removes a
 badge.
 
@@ -274,7 +307,7 @@ itself can turn it into a chore (research section 3).
 | Event participation | `event_result` with the participants list, entered by an admin on the event page of the website | Took part in the build contest of December 2026 |
 | Event winner | `event_result` with the podium | Won the build contest, diamond tier |
 
-- A seasonal badge is dated and never comes back. Next year has a new badge with a new year, so a
+- A seasonal badge is dated and never comes back (D6). Next year has a new badge with a new year, so a
   player who missed one can still collect the next. The badge card says the dates up front.
 - Participation should take less than an evening, so nobody needs to grind on a deadline.
 - After its window an event achievement is `retired` automatically and stays on walls.
@@ -310,7 +343,7 @@ already meet it.
 
 - `php artisan achievements:backfill <id> --dry-run` prints how many players would get it. Without
   `--dry-run` it grants, with `source = backfill` and the original event date when known.
-- **Backfill grants badges, not rewards** (question 8). Otherwise publishing a new achievement with
+- **Backfill grants badges, not rewards** (D8). Otherwise publishing a new achievement with
   a key would hand out keys to everyone at once.
 - **No toast storm.** On their next join a player sees one toast: "7 badges earned from your past
   play". The chat stays silent for backfilled unlocks.
@@ -320,9 +353,9 @@ already meet it.
 ### Privacy
 
 - A new switch on the profile, next to the progression switch of 019: **Show my badges**. Public
-  by default (question 5).
+  by default (D5).
 - A private wall shows only to its owner and admins. The player is left out of badge pages, recent
-  earners and the podium slide. Their unlocks still count, anonymously, in rarity shares.
+  earners, the scoreboard and the podium slides. Their unlocks still count, anonymously, in rarity shares.
 - The in-game toast is always shown to the player; `announce` lines respect the switch: a private
   player's server line becomes a team line.
 - Account deletion deletes the unlocks and the progress. A line goes on the privacy page (012).
@@ -351,6 +384,7 @@ Progress is sent to the website at most once a minute per player, for the bars o
 | `achievement_progress` | `user_id`, `achievement_id`, `value`, `updated_at` |
 | `achievement_stats` | `achievement_id`, `level`, `holders`, `eligible`, `share`, `computed_at` |
 | `user_badge_showcase` | `user_id`, up to 3 achievement and level pairs |
+| `user_achievement_scores` | `user_id`, `score`, `reached_at`, cached from `user_achievements` |
 
 ```mermaid
 sequenceDiagram
@@ -384,6 +418,7 @@ sequenceDiagram
 | `GET /api/players/{uuid}/badges` | public, respects privacy | Wall, showcase, progress |
 | `PUT /api/players/me/badges/showcase` | the player | Pick up to three |
 | `GET /api/badges`, `GET /api/badges/{id}` | public | Catalogue and badge page, rarity |
+| `GET /api/badges/scoreboard?limit=<n>` | public, respects privacy | Public walls ranked by score; the podium slide asks for 3 |
 | `POST /api/admin/achievements`, `PUT .../{id}`, `POST .../{id}/publish` | admin | Editor |
 | `POST /api/admin/achievements/{id}/grant`, `.../revoke` | admin | By hand, with a reason |
 | `POST /api/admin/events/{id}/results` | admin | Participants and winners |
@@ -462,10 +497,10 @@ highest stage of the published progression (11 today, 017) instead of a fixed nu
 |---|---|
 | Mods, unit | Catalogue load and refusal; trigger and condition matching reused from 023; level ladder; counter with `distinct_positions`; creative and tutorial dimension ignored; `available` window; burst pause |
 | Mods, GameTest | A multiblock formed unlocks once, toasts once, writes the outbox; a second firing does nothing; a team achievement reaches an offline member; a web notice is toasted once; a catalogue update applies without restart |
-| Website, feature | Unlock API idempotent (same key twice gives one row); wrong `source` refused; window with grace; reward created in the same transaction; revoke keeps the delivered reward; backfill dry run equals the real run; privacy switch hides the wall, badge pages and podium slide; rarity hidden under 30 eligible players |
+| Website, feature | Unlock API idempotent (same key twice gives one row); wrong `source` refused; window with grace; reward created in the same transaction; revoke keeps the delivered reward; backfill dry run equals the real run; privacy switch hides the wall, badge pages, scoreboard and podium slides; rarity hidden under 30 eligible players; score from tier points, revoke removes points, ties by date |
 | Website, unit | Rarity bands; lint rules (hidden share, key budget, reward on fun, text budgets, parity) |
-| Website, browser | Badge wall, showcase picker, catalogue page, podium slide, EN and FR, phone width (Playwright) |
-| E2E (004) | Toast screenshots for each tier and a secret, EN and FR |
+| Website, browser | Badge wall, showcase picker, catalogue page, scoreboard, podium slide, EN and FR, phone width (Playwright) |
+| E2E (004) | Toast and firework screenshots for each tier and a secret, EN and FR |
 | People | Brian reviews the starting names and icons in one batch |
 
 ## Migration
@@ -474,20 +509,22 @@ None in data: no achievement exists. The first release publishes the starting ca
 backfill dry run, then the backfill for badges only. If 024 ships after 023, the `liftoff` badge
 is backfilled from tutorial state and its key is not granted again (the tour already gave it).
 
-## Decisions needed
+## Decisions
 
-| # | Decision | Recommendation |
+Answered by Brian on 29 Nov 2026.
+
+| # | Decision | Answer |
 |---|---|---|
-| D1 | Where the catalogue lives | The website, with an admin editor; the mod caches it |
-| D2 | A total score with a leaderboard | No, at launch |
-| D3 | Which achievements carry keys | Only milestone-like ones; a budget of 15 keys per player |
-| D4 | Server chat announcements | Gold, diamond, `first_on_server` and event winners only |
-| D5 | Badge wall public by default | Yes, with its own switch |
-| D6 | Seasonal badges come back | No: a new dated badge each year |
-| D7 | Team badges for players who join later | No |
-| D8 | Backfill rewards | Badges only, no rewards |
-| D9 | Rarity before 30 active players | Hidden, tier only |
-| D10 | Vanilla advancements screen or our own | Our own screen and wall; advancements as a trigger |
+| D1 | Where the catalogue lives, where unlocks show | **The website**, with an admin editor; the mod keeps a copy. Unlocks show in game (chat line, firework, toast, the Achievements screen) **and** on the website (the player's profile page) |
+| D2 | An achievement score with a scoreboard | **Yes**, changed from the recommendation. Points by tier (see **Achievement score**), a scoreboard on the website, and an extra **Achievements** slide in the home page top-3 podium carousel, next to milestones, score, streak and deliveries |
+| D3 | Which achievements carry keys | Only big steps (tutorial, stage 2, last stage, top of a ladder, event winners); at most 15 keys per player over the whole catalogue |
+| D4 | Server chat announcements | Gold, diamond, `first_on_server` and events to the server; the team for the rest |
+| D5 | Badge wall public by default | **Yes**, with its own switch, separate from the progression switch |
+| D6 | Seasonal badges come back | **No**: a new dated badge each year, doable in one evening, dates on the card from the start |
+| D7 | Team badges for players who join later | **No**: only what the team does while the player is a member |
+| D8 | Backfill rewards | The badge yes, the reward no |
+| D9 | Rarity before 30 active players | Hidden, tier only; rarity shows from 30 active players |
+| D10 | Vanilla advancements screen or our own | **Our own**: a dedicated **Achievements** screen in game, plus the website. Vanilla and mod advancements are only triggers, never the display |
 
 ## Work breakdown
 
@@ -496,91 +533,12 @@ is backfilled from tutorial state and its key is not granted again (the tour alr
 | 1 | Achievement schema and lint | docs, Website | Schema next to this page; lint rules with unit tests | S |
 | 2 | Catalogue, unlocks, progress tables and API | Website | Feature tests above | M |
 | 3 | Engine on the TriggerBus, attachment, outbox, new triggers and conditions | Mods | Unit tests and GameTests above; needs 023 work item 2 | M |
-| 4 | Toast, achievements screen, chat lines | Mods | Screenshots EN/FR per tier | M |
+| 4 | Toast, firework, Achievements screen, chat lines | Mods | Screenshots EN/FR per tier | M |
 | 5 | Web evaluator: votes, streaks, account age, event results | Website | Feature tests | S |
 | 6 | Rewards from unlocks, key budget | Website | Reward in the same transaction; budget lint | S |
 | 7 | Badge wall, showcase, privacy switch, catalogue and badge pages | Website | Playwright tests | M |
-| 8 | Podium carousel slide and showcase on the podium | Website | After the podium carousel lands; Playwright test | S |
+| 8 | Achievement score, scoreboard page, Achievements podium slide, showcase on the podium | Website | After the podium carousel lands; feature and Playwright tests | S |
 | 9 | Rarity job | Website | Bands from a fixture; hidden under 30 eligible players | S |
 | 10 | Admin editor, dry run, grant and revoke, event results, stats | Website | Feature tests; audit log | M |
 | 11 | Backfill command and the single summary toast | Website, Mods | Dry run equals run; one toast on join | S |
 | 12 | Starting catalogue, icons, EN/FR texts | Website, Assets | 26 entries pass the lint; Brian reviews the names | S |
-
-## Questions pour Brian
-
-1. **Où vit la liste des succès : sur le site ou dans le mod ?**
-   Contexte : si elle vit sur le site, un admin ajoute un succès depuis une page web, sans
-   nouvelle version du mod. Si elle vit dans le mod, chaque ajout demande une mise à jour.
-   Exemple : tu organises un concours de construction samedi. Avec le site, tu crées le badge
-   « Champion du concours » vendredi soir en cinq minutes.
-   Recommandation : sur le site, avec un éditeur admin. Le mod garde une copie pour marcher
-   même si le site est en panne.
-
-2. **Faut-il un score total de succès avec un classement ?**
-   Contexte : Hypixel donne des points par succès et un total. Un total pousse à chercher les
-   succès faciles en masse et fait doublon avec les points de progression du podium.
-   Exemple : un joueur passe une soirée à faire 30 petits succès juste pour monter au classement.
-   Recommandation : pas de score au lancement. Le niveau (bronze, argent, or, diamant) et la
-   rareté suffisent à montrer ce qui est difficile.
-
-3. **Quels succès donnent des clés de caisse ?**
-   Contexte : la recherche montre qu'une récompense sur une action déjà amusante peut la rendre
-   moins amusante. Les clés viennent déjà surtout de la série de connexions (020).
-   Exemple : « Décollage ! » (fin du tutoriel) donne une clé quotidienne, comme tu l'as décidé.
-   « Qu'ils mangent de la brioche » (un gâteau sur l'ascenseur) ne donne rien, juste le badge.
-   Recommandation : des clés seulement pour les grandes étapes (tutoriel, palier 2, dernier
-   palier, haut d'une série, victoire d'événement), au plus 15 clés par joueur pour toute la liste.
-
-4. **Quels succès sont annoncés à tout le serveur dans le chat ?**
-   Contexte : chaque annonce rend le serveur vivant, mais trop d'annonces deviennent du bruit.
-   Exemple : « Brian a débloqué Casseur d'atomes » s'affiche pour tout le monde, alors que
-   « Ça monte ! » ne s'affiche que pour ton équipe.
-   Recommandation : tout le serveur pour les succès or et diamant, le premier du serveur, et les
-   gagnants d'événements. L'équipe pour le reste.
-
-5. **Le mur de badges est-il public par défaut ?**
-   Contexte : la progression est déjà publique par défaut, avec un interrupteur (019). Les badges
-   sont faits pour être montrés.
-   Exemple : un visiteur ouvre ton profil et voit tes trois badges préférés et ton mur. Un joueur
-   discret coche « Masquer mes badges » et n'apparaît plus sur les pages de badges.
-   Recommandation : public par défaut, avec son propre interrupteur, séparé de celui de la
-   progression.
-
-6. **Les badges saisonniers reviennent-ils l'année suivante ?**
-   Contexte : un badge qu'on ne peut plus jamais avoir crée de la pression (peur de rater). Un
-   badge qui revient chaque année perd sa valeur.
-   Exemple : « Patrouille citrouille 2026 » n'existe que du 31 octobre au 2 novembre 2026. En 2027,
-   un nouveau badge « Patrouille citrouille 2027 ».
-   Recommandation : un nouveau badge daté chaque année, faisable en une soirée, et la date écrite
-   sur la carte du badge dès le début.
-
-7. **Un joueur qui rejoint une équipe avancée reçoit-il les badges d'équipe déjà gagnés ?**
-   Contexte : les jalons appartiennent à l'équipe. Si on donne les anciens badges, rejoindre une
-   équipe avancée devient un moyen de collectionner des badges sans jouer.
-   Exemple : un joueur rejoint une équipe au palier 4. Il n'a pas « Au cœur du sujet » (palier 2),
-   mais il aura « Plus haut que le ciel » si l'équipe ouvre le dernier palier avec lui.
-   Recommandation : non, seulement ce que l'équipe fait pendant qu'il en est membre.
-
-8. **Quand on ajoute un succès, les joueurs qui le méritent déjà le reçoivent-ils avec sa
-   récompense ?**
-   Contexte : le site peut retrouver qui a déjà livré 50 jalons ou fait 28 jours de connexion.
-   Donner aussi les récompenses distribuerait d'un coup des clés à tout le monde.
-   Exemple : tu ajoutes « Chasseur d'objectifs III » avec une clé. Les 3 équipes qui ont déjà 150
-   jalons reçoivent le badge, et un seul message « 1 badge gagné grâce à ta partie passée ».
-   Recommandation : le badge oui, la récompense non.
-
-9. **Afficher la rareté (« 12 % des joueurs ») dès le premier jour ?**
-   Contexte : avec peu de joueurs, un pourcentage ne veut rien dire : un joueur sur 10, c'est
-   déjà 10 %.
-   Exemple : avec 8 joueurs actifs, le mur affiche seulement « Or » ; à partir de 30 joueurs
-   actifs, il affiche aussi « Épique, 3 % des joueurs ».
-   Recommandation : afficher la rareté seulement à partir de 30 joueurs actifs.
-
-10. **Utiliser l'écran des progrès de Minecraft ou notre propre écran ?**
-    Contexte : Minecraft a déjà des « progrès » (advancements) avec un écran et des notifications.
-    Avec 330 mods, cet écran est déjà plein, il ne connaît pas le site, ni la rareté, ni le
-    français et l'anglais par joueur.
-    Exemple : un mod donne déjà un progrès « Premier moteur ». Notre succès peut s'appuyer dessus
-    sans recoder sa détection.
-    Recommandation : notre propre écran et le mur du site, et les progrès de Minecraft et des mods
-    utilisés comme déclencheurs.
