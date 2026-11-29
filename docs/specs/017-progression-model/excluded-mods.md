@@ -13,7 +13,7 @@ crafting grid. Edit the lists in `scripts/progression_gen.py`, not this page.
 | `ae2wtlib` | 5 | excluded | no assembled machine, part or tier step to gate |
 | `alshanex_familiars` | 53 | excluded | no assembled machine, part or tier step to gate; 1 item made by its own rituals, altars or infusions, left untouched |
 | `apothic_enchanting` | 46 | partial | 8 items made by its own rituals, altars or infusions, left untouched |
-| `arffornia` | 8 | excluded | vanilla, the hub or a common namespace |
+| `arffornia` | 26 | excluded | vanilla, the hub or a common namespace |
 | `ars_elemental` | 116 | partial | 69 items made by its own rituals, altars or infusions, left untouched |
 | `ars_nouveau` | 429 | partial | 161 items made by its own rituals, altars or infusions, left untouched |
 | `ars_scalaes` | 1 | excluded | no assembled machine, part or tier step to gate; 1 item made by its own rituals, altars or infusions, left untouched |
