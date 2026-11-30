@@ -27,7 +27,7 @@ This spec adds:
    carousel.
 5. **Events and seasonal badges, anti-abuse rules, backfill, admin tools.**
 
-A starting catalogue of 26 achievements is near the end, before the tests.
+A starting catalogue of 43 achievements is near the end, before the tests.
 
 ## Goals
 
@@ -91,8 +91,8 @@ flowchart LR
 
 | Surface | Shows |
 |---|---|
-| **Showcase** | Three badges the player picks, at the top of the profile, next to the skin. Empty until the player picks; then the three rarest by default |
-| **Badge wall** | A section of the profile, under the streak calendar. Earned badges in colour with the tier frame, the date and the rarity label. Visible locked ones in grey with a progress bar. Hidden ones as a grey `?` with their hint. Secret ones only as a count: "2 secrets left to find" |
+| **Showcase** | Three badges the player picks, at the top of the profile, next to the skin, and on the podium. Until the player picks, the three most impressive ones: highest tier first, then rarest (once rarity shows), then most recent |
+| **Badge wall** | A section of the profile, under the streak calendar and the next milestones, headed "Badge wall" and reached from a **Badges** profile tab and a **Badges** card at the top of the sidebar (score and showcase). Public by default. Earned badges in colour with the tier frame, the date and the rarity label. Visible locked ones in grey with a progress bar. Hidden ones as a grey `?` with their hint. Secret ones only as a count: "2 secrets left to find" |
 | **Badge card** | Hover or tap: name, description, tier, "Earned by 12 % of players", unlock date, and for a retired badge "Retired: no longer earnable" |
 | **Badge page** | `/badges/{id}`: big icon, description, rarity, the first player who earned it and the last ten, among public walls only |
 | **Catalogue** | `/badges`: every visible achievement with its rarity, so a player can find what to try next. Hidden ones show their hint, secret ones are not listed |
@@ -174,7 +174,7 @@ schema or names an unknown trigger cannot be published.
 | Field | Meaning |
 |---|---|
 | `id` | Namespaced, stable forever. A badge id is never reused for another meaning |
-| `category` | `tutorial`, `progression`, `factory`, `team`, `community`, `fun`, `event`. Tabs on the screen and the wall |
+| `category` | `tutorial`, `progression`, `factory`, `adventure`, `team`, `community`, `fun`, `event`. Tabs on the screen and the wall |
 | `source` | `game` (the mod evaluates) or `web` (the website evaluates) or `admin` (granted by hand only) |
 | `name`, `description` | `{en, fr}`. `%target%` renders the level's target. A description says exactly what to do, in plain words |
 | `hint` | `{en, fr}`, required for `hidden`: a nudge, not the answer |
@@ -200,7 +200,7 @@ they are. Only the space differs: achievements listen in the real world, never i
 | `item_crafted`, `item_obtained` | First Space Elevator, first rare material |
 | `machine_output` | Factory counters |
 | `multiblock_formed` | First multiblock, the Particle Accelerator (022) |
-| `milestone_delivered`, `stage_opened` | Progression ladders (017) |
+| `milestone_delivered`, `stage_opened` | Progression ladders (017). `milestone_delivered` carries `all: true` when the team now holds every milestone of the published model; `stage_opened` takes `min_stage` |
 | `recipe_locked` | A joke badge for meeting many locks |
 | `team_joined`, `claim_entered` | Team and builder badges |
 | Conditions `all`, `any`, `not`, `has_item`, `stage_at_least`, `in_team`, `team_has`, `permission` | Unchanged |
@@ -215,6 +215,9 @@ New trigger types, each a code change with a test:
 | `stat_reached` | game | A vanilla statistic (`minecraft:custom:play_time`), checked on join and every 5 minutes |
 | `player_died` | game | Death with its damage type |
 | `vote_cast`, `streak_reached` | web | Vote sites (010), the streak record (020) |
+| `entity_killed` | game | A player kills a mob, by entity id (bosses: the Wither). Read from the death event the mod already handles |
+| `biomes_explored` | game | The number of overworld biomes in the player's Adventuring Time advancement, when it gains one; vanilla already tracks it, so the mod scans nothing |
+| `role_held` | web | The account holds one of the listed website roles (the Staff badge), checked with the daily connection; an admin can also grant it |
 | `account_created_before` | web | Account date, for founder badges |
 | `event_result` | web, admin | An admin enters an event's participants and winners (see **Events**) |
 
@@ -296,7 +299,8 @@ itself can turn it into a chore (research section 3).
 | Types | Typed rewards of 008 (`key`, `title`, `cosmetic`, `currency`), never `items` beyond a crate key, never commands |
 | Delivery | The website creates the pending reward in the same transaction as the unlock. The mod delivers it like any reward: exactly once, keys bound to the player (020 D1), auto-claimed on join when they fit (020 D5) |
 | Budget | A lint caps keys from the whole catalogue at 15 per player, so achievements never outrun the streak as the main key source |
-| Titles | An achievement may grant a chat title (008 `title`, a LuckPerms node, 009), for example "Pionnier". The player picks one title to show |
+| Default reward | A crate key. Simple, and capped by the budget below |
+| Titles | A chat title (a LuckPerms node `arffornia.title.*`, 009) only for a few prestige badges, **at most 4 in the whole catalogue**: today Architect's Choice, Champion, Every Last One (all milestones) and Living Legend (1,000 hours). The player picks one title to show |
 | Never | Badges are never bought, never in the shop, never traded. The 008 rule holds: everything is earnable by playing |
 
 ### Events and seasonal badges
@@ -453,43 +457,64 @@ managed with LuckPerms (009).
 
 ## Starting catalogue
 
-Twenty-six entries. `T` is the tier, `V` the visibility (`v` visible, `h` hidden, `s` secret).
-Rewards are listed only where there is one.
+Forty-three entries (second pass, owner review of 30 Nov 2026: more late-game ladders and classic badges, keys
+by default, four titles). `T` is the tier, `V` the visibility (`v` visible, `h` hidden, `s` secret). Rewards are
+listed only where there is one.
 
 | # | Id | EN name | FR name | Earned when | Trigger | T | V | Reward |
 |---|---|---|---|---|---|---|---|---|
-| 1 | `liftoff` | Liftoff! | Décollage ! | You finish the base tutorial | `tutorial_completed` `new_player` | bronze | v | 1 streak key (023 D4) |
-| 2 | `going_up` | Going Up | Ça monte ! | You craft your first Space Elevator | `item_crafted` | bronze | v | |
-| 3 | `signed_delivered` | Signed, Sealed, Delivered | Colis livré | Your first real milestone is delivered | `milestone_delivered` | bronze | v | |
-| 4 | `goal_getter` | Goal Getter I, II, III | Chasseur d'objectifs I, II, III | Your team delivers 10, 50, 150 milestones while you are in it | `milestone_delivered`, count | bronze, silver, gold | v | 1 vote key at III |
-| 5 | `core_business` | Core Business | Au cœur du sujet | Your team opens stage 2 with the Noyau module | `stage_opened` 2, team | silver | v | 1 streak key |
-| 6 | `sky_high` | Sky's Not the Limit | Plus haut que le ciel | Your team opens the last stage | `stage_opened` with `last: true`, team | diamond | v | 1 legendary key |
-| 7 | `trailblazer` | Trailblazer | Pionnier | Your team is the first on the server to open a stage | `stage_opened`, `first_on_server` | gold | v | title "Pionnier" |
-| 8 | `some_assembly` | Some Assembly Required | Kit à monter soi-même | You form your first Arffornia multiblock | `multiblock_formed` | bronze | v | |
-| 9 | `atom_smasher` | Atom Smasher | Casseur d'atomes | You form the Particle Accelerator | `multiblock_formed` (022) | gold | v | |
-| 10 | `never_sleeps` | The Factory Never Sleeps | L'usine ne dort jamais | Your machines finish 1,000, 10,000, 100,000 recipes | `machine_output`, count | bronze, silver, gold | v | |
-| 11 | `better_together` | Better Together | Plus on est de fous | You join a team | `team_joined` | bronze | v | |
-| 12 | `field_trip` | Field Trip | Sortie scolaire | You finish the tour with a friend in the same plot | `tutorial_completed`, party of 2 or more | bronze | v | |
-| 13 | `home_sweet_home` | Home Sweet Home | On est bien chez soi | You claim your first chunk | `claim_entered` own claim, first | bronze | v | |
-| 14 | `creature_of_habit` | Creature of Habit | Fidèle au poste | You reach a 7-day streak | `streak_reached` 7 | bronze | v | |
-| 15 | `clockwork` | Clockwork | Réglé comme une horloge | You reach a 28-day streak | `streak_reached` 28 | silver | v | |
-| 16 | `civic_duty` | Civic Duty | Devoir citoyen | You vote for the server for the first time | `vote_cast` | bronze | v | |
-| 17 | `unboxing` | Unboxing Day | Jour de déballage | You open your first crate at spawn | `crate_opened` | bronze | v | |
-| 18 | `regular` | One of the Regulars | Un habitué | You play 100 hours | `stat_reached` `play_time` | silver | v | |
-| 19 | `night_shift` | Night Shift | Équipe de nuit | You deliver a milestone in the middle of the night | `milestone_delivered`, `time_of_day` 18000 to 23000 | bronze | h: "Some deliveries happen after dark" | |
-| 20 | `access_denied` | Access Denied | Accès refusé | 25 recipes refuse you because they are locked | `recipe_locked`, count | bronze | h: "Patience is also a skill" | |
-| 21 | `eat_cake` | Let Them Eat Cake | Qu'ils mangent de la brioche | You put a cake on top of a Space Elevator | `place_block` cake, `block_nearby` Space Elevator below | bronze | s | |
-| 22 | `took_stairs` | Should Have Taken the Stairs | J'aurais dû prendre l'escalier | You die from a fall next to a Space Elevator | `player_died` fall, `block_nearby` Space Elevator | bronze | s | |
-| 23 | `architects_choice` | Architect's Choice | Coup de cœur des architectes | Staff features your build on the website | admin grant | gold | v | title "Architecte" |
-| 24 | `pumpkin_patrol_2026` | Pumpkin Patrol 2026 | Patrouille citrouille 2026 | You carve 20 pumpkins between 31 October and 2 November 2026 | `item_obtained` carved pumpkin, count, `available` | bronze | v | |
-| 25 | `champion` | Champion | Champion | You win an official server event | `event_result`, winner | diamond | v | 1 legendary key |
-| 26 | `day_one` | Day One | Présent dès le premier jour | Your account exists before the public opening | `account_created_before` | silver | v | retired at opening |
+| 1 | `liftoff` | Liftoff! | Décollage ! | Finish the base tutorial | `tutorial_completed` new_player | bronze | v | 1 streak key |
+| 2 | `going_up` | Going Up | Ça monte ! | Craft your first Space Elevator | `item_crafted` space_elevator | bronze | v |  |
+| 3 | `signed_delivered` | Signed, Sealed, Delivered | Colis livré | Deliver your first milestone | `milestone_delivered` | bronze | v |  |
+| 4 | `goal_getter` | Goal Getter I, II, III | Chasseur d'objectifs I, II, III | Your team delivers 10, 50, 150 milestones while you are in it | `milestone_delivered` count | bronze, silver, gold | v | 1 vote key at III |
+| 5 | `core_business` | Core Business | Au cœur du sujet | Your team opens stage 2 | `stage_opened` stage 2, team | silver | v | 1 streak key |
+| 6 | `sky_high` | Sky's Not the Limit | Plus haut que le ciel | Your team opens the last stage | `stage_opened` last true, team | diamond | v | 1 legendary key |
+| 7 | `trailblazer` | Trailblazer | Pionnier | Your team is the first on the server to open a stage | `stage_opened` first_on_server, team | gold | v | 1 vote key |
+| 8 | `some_assembly` | Some Assembly Required | Kit à monter soi-même | Build your first multiblock from the Arffornia mod | `multiblock_formed` | bronze | v |  |
+| 9 | `atom_smasher` | Atom Smasher | Casseur d'atomes | Form the Particle Accelerator | `multiblock_formed` particle_accelerator | gold | v |  |
+| 10 | `never_sleeps` | The Factory Never Sleeps I, II, III | L'usine ne dort jamais I, II, III | Your machines finish 1,000, 10,000, 100,000 recipes | `machine_output` count | bronze, silver, gold | v | 1 vote key at III |
+| 11 | `better_together` | Better Together | Plus on est de fous | Join a team | `team_joined` | bronze | v |  |
+| 12 | `field_trip` | Field Trip | Sortie scolaire | Finish the tour with a friend in the same plot | `tutorial_completed` new_player, min_party 2 | bronze | v |  |
+| 13 | `home_sweet_home` | Home Sweet Home | On est bien chez soi | Claim your first chunk | `claim_entered` own true | bronze | v |  |
+| 14 | `creature_of_habit` | Creature of Habit | Fidèle au poste | Reach a 7-day streak | `streak_reached` 7 | bronze | v |  |
+| 15 | `clockwork` | Clockwork | Réglé comme une horloge | Reach a 28-day streak | `streak_reached` 28 | silver | v |  |
+| 16 | `civic_duty` | Civic Duty | Devoir citoyen | Vote for the server for the first time | `vote_cast` count 1 | bronze | v |  |
+| 17 | `unboxing` | Unboxing Day | Jour de déballage | Open your first crate at spawn | `crate_opened` | bronze | v |  |
+| 18 | `regular` | One of the Regulars | Un habitué | Play 100 hours on the server | `stat_reached` play_time 100 h | silver | v |  |
+| 19 | `night_shift` | Night Shift | Équipe de nuit | Deliver a milestone in the middle of the night | `milestone_delivered` time_of_day | bronze | h: "Some deliveries happen after dark" |  |
+| 20 | `access_denied` | Access Denied | Accès refusé | Get refused by 25 locked recipes | `recipe_locked` count 25 | bronze | h: "Patience is also a skill" |  |
+| 21 | `eat_cake` | Let Them Eat Cake | Qu'ils mangent de la brioche | Put a cake on top of a Space Elevator | `place_block` cake, block_nearby | bronze | s |  |
+| 22 | `took_stairs` | Should Have Taken the Stairs | J'aurais dû prendre l'escalier | Die from a fall next to a Space Elevator | `player_died` damage_type minecraft:fall, block_nearby | bronze | s |  |
+| 23 | `architects_choice` | Architect's Choice | Coup de cœur des architectes | Staff features your build on the website | `admin_grant` | gold | v | title `architecte` |
+| 24 | `pumpkin_patrol_2026` | Pumpkin Patrol 2026 | Patrouille citrouille 2026 | Carve 20 pumpkins between 31 October and 2 November 2026 | `item_obtained` carved_pumpkin, count 20 | bronze | v |  |
+| 25 | `champion` | Champion | Champion | Win an official server event | `event_result` winner | diamond | v | 1 legendary key, title `champion` |
+| 26 | `day_one` | Day One | Présent dès le premier jour | Create your account before the public opening | `account_created_before` before 2027-02-01T00:00:00+01:00 | silver | v | retired at opening (1 Feb 2027) |
+| 27 | `old_timer` | Part of the Furniture | Tu fais partie des meubles | Play 500 hours on the server | `stat_reached` play_time 500 h | gold | v | 1 legendary key |
+| 28 | `living_legend` | Living Legend | Légende vivante | Play 1,000 hours on the server | `stat_reached` play_time 1000 h | diamond | v | title `legende` |
+| 29 | `completionist` | Every Last One | Jusqu'au dernier | Your team delivers every milestone of the progression | `milestone_delivered` all true, team | diamond | v | title `maitre_usine` |
+| 30 | `halfway_there` | Halfway There | À mi-chemin | Your team opens stage 6 | `stage_opened` min_stage 6, team | gold | v | 1 vote key |
+| 31 | `hot_feet` | Hot Feet | Les pieds au chaud | Enter the Nether | `advancement_earned` story/enter_the_nether | bronze | v |  |
+| 32 | `beyond_the_portal` | Beyond the Portal | Au-delà du portail | Enter the End | `advancement_earned` story/enter_the_end | silver | v |  |
+| 33 | `dragon_slayer` | Dragon Slayer | Tueur de dragon | Defeat the Ender Dragon | `advancement_earned` end/kill_dragon | gold | v | 1 vote key |
+| 34 | `wither_hunter` | Wither Hunter | Chasseur de Wither | Defeat the Wither | `entity_killed` wither | gold | v | 1 vote key |
+| 35 | `globetrotter` | Globetrotter I, II, III | Globe-trotteur I, II, III | Discover 10, 25, 40 different biomes | `biomes_explored` | bronze, silver, gold | v | 1 vote key at III |
+| 36 | `full_power` | Full Power | Pleine puissance | Build a full-power beacon | `advancement_earned` nether/create_full_beacon | gold | v |  |
+| 37 | `suited_up` | Suited Up | Tiré à quatre épingles | Wear a full set of netherite armor | `advancement_earned` nether/netherite_armor | gold | v |  |
+| 38 | `unbreakable` | Unbreakable | Inarrêtable | Reach a 100-day streak | `streak_reached` 100 | gold | v | 1 legendary key |
+| 39 | `voice_of_the_people` | Voice of the People I, II, III | La voix du peuple I, II, III | Vote for the server 10, 50, 150 times | `vote_cast` count | bronze, silver, gold | v | 1 vote key at III |
+| 40 | `beta_tester` | Beta Tester | Bêta-testeur | Test the server before its public opening | `admin_grant` | silver | v | retired at opening (1 Feb 2027) |
+| 41 | `staff` | Staff | Équipe d'Arffornia | Be part of the Arffornia staff | `role_held` roles admin/progression_editor/team_editor/user_editor | silver | v |  |
+| 42 | `event_goer` | Party Animal | Toujours partant | Take part in an official server event | `event_result` participant | bronze | v |  |
+| 43 | `jackpot` | Jackpot! | Jackpot ! | Win a legendary reward from a crate | `crate_opened` legendary | silver | v |  |
 
-Checks on this list: 4 of 26 are hidden or secret (under one in five). Keys from the whole list:
-5 at most per player, under the budget of 15. No reward on a fun, hidden or secret entry. No
-counter on a loopable action (the pumpkin counter counts carved pumpkins obtained, which costs a
-pumpkin each; `distinct_positions` is not needed). `sky_high` uses `last: true` so it follows the
-highest stage of the published progression (11 today, 017) instead of a fixed number.
+Checks on this list: 4 of 43 are hidden or secret (under one in five). Keys from the whole list: 14 at most per
+player, under the budget of 15. Titles: 4. No reward on a fun, hidden or secret entry, nor on a bronze level of a
+counter. No counter on a loopable action (the pumpkin counter counts carved pumpkins obtained, which costs a pumpkin
+each). Every trigger is an event the game or the website already has: no per-tick scan. `sky_high` uses `last: true`
+and `completionist` uses `all: true`, so both follow the published progression instead of fixed numbers.
+`day_one` and `beta_tester` carry the window 1 January 2026 to 31 January 2027: they retire on their own once the
+server opens to the public on 1 February 2027. Advancement-based badges set `show_toast: false`, since vanilla
+already shows a toast for the same moment.
 
 ## Testing
 
@@ -511,7 +536,7 @@ is backfilled from tutorial state and its key is not granted again (the tour alr
 
 ## Decisions
 
-Answered by Brian on 29 Nov 2026.
+Answered by Brian on 29 Nov 2026; D11 on 30 Nov 2026.
 
 | # | Decision | Answer |
 |---|---|---|
@@ -525,6 +550,7 @@ Answered by Brian on 29 Nov 2026.
 | D8 | Backfill rewards | The badge yes, the reward no |
 | D9 | Rarity before 30 active players | Hidden, tier only; rarity shows from 30 active players |
 | D10 | Vanilla advancements screen or our own | **Our own**: a dedicated **Achievements** screen in game, plus the website. Vanilla and mod advancements are only triggers, never the display |
+| D11 | Second pass after the v1 review (30 Nov 2026) | Keys by default, titles for at most 4 prestige badges; `day_one` before 1 February 2027 (public opening); more late-game ladders and classic badges (43 entries); Beta Tester and Staff badges; the profile and podium show the three most impressive badges until the player picks |
 
 ## Work breakdown
 
@@ -541,4 +567,4 @@ Answered by Brian on 29 Nov 2026.
 | 9 | Rarity job | Website | Bands from a fixture; hidden under 30 eligible players | S |
 | 10 | Admin editor, dry run, grant and revoke, event results, stats | Website | Feature tests; audit log | M |
 | 11 | Backfill command and the single summary toast | Website, Mods | Dry run equals run; one toast on join | S |
-| 12 | Starting catalogue, icons, EN/FR texts | Website, Assets | 26 entries pass the lint; Brian reviews the names | S |
+| 12 | Starting catalogue, icons, EN/FR texts | Website, Assets | 43 entries pass the lint; Brian reviews the names | S |
