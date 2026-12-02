@@ -28,6 +28,7 @@ are answered, its tasks become `agent-ready` issues.
 | [023](023-tutorials.md) | Tutorials: optional welcome tour, field guide, generic tutorial engine | M3 | Accepted | — (follow-up: [025](025-space-elevator-and-builder.md)) |
 | [024](024-achievements-and-badges.md) | Achievements and badges: data-driven catalogue, in-game toast, website badge wall | M3 | Accepted | — |
 | [025](025-space-elevator-and-builder.md) | Space Elevator and Builder redesign: cheap pad, capsule and Noyau port, growing mast, the Fabricator | M3 | Accepted | — |
+| [026](026-noyau-stage-1.md) | Noyau modules and Arffornia assembly chains, stage 1: Seed Core module, ramp, machine routes | M3 | Proposed | Q1–Q6 |
 
 Specs 004–006 are in an open PR ([#1](https://github.com/Arffornia/docs/pull/1)).
 
