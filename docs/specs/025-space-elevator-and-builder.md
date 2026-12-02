@@ -5,7 +5,7 @@
 | **Status** | Proposed, for the owner's review. Six open questions at the end |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods (blocks, screens, delivery, Fabricator), Arffornia_Assets (models, animations), docs |
-| **Related** | [023](023-tutorials.md) (D3, D9 and the follow-up that asks for this spec) · [ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) (one completion path) · [017](017-progression-model/spec.md) (stages, Noyau module, rule 8) · [022](022-spectacular-multiblocks.md) (caps rule) · [002](002-machine-framework.md) (templates, part blocks, hologram) · [003](003-machine-tier-plan.md) (tier 1 "Space Elevator phase 1") · [018](018-ui-framework.md) (native screens) · [024](024-achievements-and-badges.md) (Elevator achievements) · Initiatives [#27](https://github.com/Arffornia/docs/issues/27), [#30](https://github.com/Arffornia/docs/issues/30) · Noyau stage 1 proposal ([docs#70](https://github.com/Arffornia/docs/issues/70)) |
+| **Related** | [023](023-tutorials.md) (D3, D9 and the follow-up that asks for this spec) · [ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) (one completion path) · [017](017-progression-model/spec.md) (stages, Noyau module, rule 8) · [022](022-spectacular-multiblocks.md) (caps rule) · [002](002-machine-framework.md) (templates, part blocks, hologram) · [003](003-machine-tier-plan.md) (tier 1 "Space Elevator phase 1") · [018](018-ui-framework.md) (native screens) · [024](024-achievements-and-badges.md) (Elevator achievements) · Initiatives [#27](https://github.com/Arffornia/docs/issues/27), [#30](https://github.com/Arffornia/docs/issues/30) · Noyau stage 1 proposal, spec 026 ([docs#105](https://github.com/Arffornia/docs/pull/105)) |
 
 ## Summary
 
@@ -57,7 +57,7 @@ mast capped at the stage count.
 ## Non-goals
 
 - What milestones and modules ask for. Counts come from the generator (017) and the Noyau proposal
-  ([docs#70](https://github.com/Arffornia/docs/issues/70)).
+  ([docs#105](https://github.com/Arffornia/docs/pull/105)).
 - Machines of spec 003 (Constructor, Assembler). The Fabricator is not a production machine.
 - A production ledger for unloaded chunks. It stays shelved (#27). The Elevator counts what reaches
   it while its chunk is loaded.
@@ -218,7 +218,7 @@ skeleton.
 
 | Persona | Today | With this spec |
 |---|---|---|
-| Newcomer | Needs diamonds and 70+ iron before the first unlock is usable | About 10 iron total; first delivery about 15 minutes after the tour, if the first milestone is small too ([docs#70](https://github.com/Arffornia/docs/issues/70)) |
+| Newcomer | Needs diamonds and 70+ iron before the first unlock is usable | About 10 iron total; first delivery about 15 minutes after the tour, if the first milestone is small too (spec 026 Q6, [docs#105](https://github.com/Arffornia/docs/pull/105)) |
 | Modded veteran | A box that eats items | Ports, redstone launch, a Noyau feed for automation from stage 1 |
 | Team player | Each member wonders whose Elevator counts | One shared target, the same mast on every Elevator, any member launches |
 | Min-maxer | Could spam Elevators | Nothing to gain: no throughput from a second one |
