@@ -1,0 +1,1424 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://arffornia.github.io/docs/specs/023-tutorials/tutorial.schema.json",
+  "title": "Arffornia tutorial",
+  "description": "One tutorial file, data/<namespace>/arffornia_tutorial/<id>.json in a data pack. Spec 023. The mod checks the same rules at load (TutorialParser) and adds a few the schema cannot say: the id matches the file path, step ids are unique, plot-only actions (camera_path, give, clear, set_block, power_on, teleport) only in an instanced tutorial, an area outside a plot is absolute, tips have a category and no rewards, and a step completed by a client report (screen_opened, cinematic_done, confirm) neither gives items nor ends a rewarded tutorial.",
+  "type": "object",
+  "required": [
+    "format",
+    "id",
+    "version",
+    "title",
+    "minutes",
+    "space",
+    "steps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "format": {
+      "const": "arffornia.tutorial/1"
+    },
+    "id": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/resourceId"
+        }
+      ],
+      "description": "Must equal <namespace>:<id> of the file path."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Raised when the steps change. A new version resets nobody; the menu marks it new."
+    },
+    "title": {
+      "$ref": "#/$defs/text"
+    },
+    "minutes": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 120
+    },
+    "space": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "template"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "instanced"
+            },
+            "template": {
+              "$ref": "#/$defs/resourceId"
+            },
+            "party_max": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16,
+              "default": 4
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "world",
+                "tips"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/condition"
+      },
+      "description": "Conditions to start the tutorial; for tips, conditions for any tip to show."
+    },
+    "rewards": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reward"
+      },
+      "description": "Typed rewards of 008 and 020, granted once per player and tutorial, whatever the version."
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    }
+  },
+  "$defs": {
+    "resourceId": {
+      "type": "string",
+      "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"
+    },
+    "position": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3,
+      "description": "[x, y, z], from the plot origin in an instanced tutorial, absolute otherwise."
+    },
+    "text": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "description": "A lang key, in en_us.json and fr_fr.json."
+        },
+        {
+          "type": "object",
+          "required": [
+            "en"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "en": {
+              "type": "string"
+            },
+            "fr": {
+              "type": "string"
+            }
+          },
+          "description": "Free text an admin writes in a data pack (ADR 0014), English as fallback."
+        }
+      ]
+    },
+    "area": {
+      "type": "object",
+      "required": [
+        "from",
+        "to"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/position"
+        },
+        "to": {
+          "$ref": "#/$defs/position"
+        },
+        "relative": {
+          "type": "boolean",
+          "default": true,
+          "description": "From the plot origin. Must be false outside a plot."
+        }
+      }
+    },
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "conditions"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "all"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "conditions"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "any"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "not"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "item"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "has_item"
+            },
+            "item": {
+              "type": "string",
+              "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "id",
+            "status"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "tutorial_status"
+            },
+            "id": {
+              "$ref": "#/$defs/resourceId"
+            },
+            "status": {
+              "enum": [
+                "not_started",
+                "in_progress",
+                "paused",
+                "completed",
+                "skipped"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "n"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "stage_at_least"
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "in_team"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "team_has"
+            },
+            "milestone": {
+              "type": "string"
+            },
+            "block": {
+              "$ref": "#/$defs/resourceId"
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "milestone"
+              ],
+              "not": {
+                "required": [
+                  "block"
+                ]
+              }
+            },
+            {
+              "required": [
+                "block"
+              ],
+              "not": {
+                "required": [
+                  "milestone"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "node"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "permission"
+            },
+            "node": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "from",
+            "to"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "time_of_day"
+            },
+            "from": {
+              "type": "integer"
+            },
+            "to": {
+              "type": "integer"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "dimension"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "dimension"
+            },
+            "dimension": {
+              "$ref": "#/$defs/resourceId"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "block"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "block_nearby"
+            },
+            "block": {
+              "$ref": "#/$defs/resourceId"
+            },
+            "radius": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "below": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "trigger": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "trigger",
+            "area"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "enter_area"
+            },
+            "area": {
+              "$ref": "#/$defs/area"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "interact_block"
+            },
+            "block": {
+              "type": "string",
+              "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "place_block"
+            },
+            "block": {
+              "type": "string",
+              "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "break_block"
+            },
+            "block": {
+              "type": "string",
+              "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "item_obtained"
+            },
+            "item": {
+              "type": "string",
+              "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$"
+            },
+            "count": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3600
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "item_crafted"
+            },
+            "item": {
+              "type": "string",
+              "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$"
+            },
+            "count": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3600
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "machine_output"
+            },
+            "machine": {
+              "type": "string",
+              "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$"
+            },
+            "count": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3600
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "multiblock_formed"
+            },
+            "multiblock": {
+              "type": "string",
+              "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "milestone_targeted"
+            },
+            "milestone": {
+              "type": "string"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "milestone_delivered"
+            },
+            "milestone": {
+              "type": "string"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "stage_opened"
+            },
+            "stage": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 64
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "recipe_locked"
+            },
+            "machine": {
+              "type": "string",
+              "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "machine_unpowered"
+            },
+            "machine": {
+              "type": "string",
+              "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$"
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3600
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "team_joined"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "claim_entered"
+            },
+            "foreign": {
+              "type": "boolean"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "screen_opened"
+            },
+            "screen": {
+              "type": "string"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "cinematic_done"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "confirm"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger",
+            "seconds"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "wait"
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3600
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "action": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "message"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "title"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            },
+            "subtitle": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "toast"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            },
+            "icon": {
+              "$ref": "#/$defs/resourceId"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "hud"
+            },
+            "icon": {
+              "$ref": "#/$defs/resourceId"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            },
+            "progress": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "target"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "highlight"
+            },
+            "target": {
+              "type": "object",
+              "description": "One of block, area, slot, widget (a screen widget id) or viewer_card (a milestone key)."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "multiblock"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "hologram"
+            },
+            "multiblock": {
+              "$ref": "#/$defs/resourceId"
+            },
+            "pos": {
+              "$ref": "#/$defs/position"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "scene"
+            },
+            "id": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "points"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "camera_path"
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/position"
+              },
+              "minItems": 2
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "item"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "give"
+            },
+            "item": {
+              "$ref": "#/$defs/resourceId"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2304
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "clear"
+            },
+            "item": {
+              "$ref": "#/$defs/resourceId"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "pos",
+            "block"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "set_block"
+            },
+            "pos": {
+              "$ref": "#/$defs/position"
+            },
+            "block": {
+              "$ref": "#/$defs/resourceId"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "group"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "power_on"
+            },
+            "group": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "sound"
+            },
+            "id": {
+              "$ref": "#/$defs/resourceId"
+            },
+            "volume": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "pitch": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "particles"
+            },
+            "id": {
+              "$ref": "#/$defs/resourceId"
+            },
+            "pos": {
+              "$ref": "#/$defs/position"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2304
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "pos"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "teleport"
+            },
+            "pos": {
+              "$ref": "#/$defs/position"
+            },
+            "yaw": {
+              "type": "number"
+            },
+            "pitch": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "solution": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "milestone"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "target_milestone"
+            },
+            "milestone": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "milestone"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "deliver_milestone"
+            },
+            "milestone": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "pos",
+            "block"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "place_block"
+            },
+            "pos": {
+              "$ref": "#/$defs/position"
+            },
+            "block": {
+              "$ref": "#/$defs/resourceId"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "pos"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "break_block"
+            },
+            "pos": {
+              "$ref": "#/$defs/position"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "pos"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "interact_block"
+            },
+            "pos": {
+              "$ref": "#/$defs/position"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "item"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "craft_item"
+            },
+            "item": {
+              "$ref": "#/$defs/resourceId"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "item"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "obtain_item"
+            },
+            "item": {
+              "$ref": "#/$defs/resourceId"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "pos"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "move_to"
+            },
+            "pos": {
+              "$ref": "#/$defs/position"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "seconds"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "wait"
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3600
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "client_report"
+            },
+            "trigger": {
+              "enum": [
+                "screen_opened",
+                "cinematic_done",
+                "confirm"
+              ]
+            },
+            "screen": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "reward": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "description": "A reward entry of spec 008: item, key, lucky_box, permission or rank, checked by the mod's RewardEntry.",
+      "properties": {
+        "type": {
+          "enum": [
+            "item",
+            "key",
+            "lucky_box",
+            "permission",
+            "rank"
+          ]
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": [
+        "id",
+        "objective",
+        "complete_when",
+        "solution"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,48}$"
+        },
+        "objective": {
+          "$ref": "#/$defs/text"
+        },
+        "hint": {
+          "$ref": "#/$defs/text"
+        },
+        "checkpoint": {
+          "type": "boolean",
+          "default": true,
+          "description": "Resume point when the player leaves and comes back."
+        },
+        "category": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{1,32}$",
+          "description": "Tips only, required there: the switchable category (factory, team, builder)."
+        },
+        "priority": {
+          "enum": [
+            "high",
+            "normal"
+          ],
+          "default": "normal",
+          "description": "Tips only: high shows at once, normal waits 2 minutes after the previous tip."
+        },
+        "on_enter": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
+        "complete_when": {
+          "$ref": "#/$defs/trigger"
+        },
+        "on_complete": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
+        "solution": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/solution"
+          },
+          "description": "What the test bot does to pass the step."
+        },
+        "skip_if": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          },
+          "description": "When these hold as the step starts, the step is done at once (a team that already has a Space Elevator)."
+        }
+      }
+    }
+  }
+}

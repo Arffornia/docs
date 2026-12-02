@@ -224,8 +224,10 @@ uses those reports for pacing only, never to complete a step that grants anythin
 ### Tutorial definition
 
 A tutorial is a JSON file in a datapack, `data/<namespace>/arffornia_tutorial/<id>.json`, reloaded
-with `/reload`. The schema lives next to this page as `023-tutorials/tutorial.schema.json` (work
-item 1). A file that fails the schema is refused at load with its path and the error, and the
+with `/reload`. The schema lives next to this page as
+[`023-tutorials/tutorial.schema.json`](023-tutorials/tutorial.schema.json) (work item 1), with the
+example below as [`example.tutorial.json`](023-tutorials/example.tutorial.json). A file that fails
+the schema is refused at load with its path and the error, and the
 previous version stays active.
 
 ```json
@@ -267,7 +269,8 @@ previous version stays active.
 | `steps[].category`, `priority` | For `tips` tutorials: switchable category, `high` or `normal` |
 | `on_enter`, `on_complete` | Actions, run in order |
 | `complete_when` | One trigger and optional conditions. The step is done when the trigger fires and the conditions hold |
-| `solution` | What the test bot does to pass the step (Testing). Required on every step |
+| `steps[].skip_if` | Conditions checked when the step starts: when they hold, the step is done at once (a team that already has a Space Elevator skips crafting one) |
+| `solution` | What the test bot does to pass the step (Testing). Required on every step. Types: `target_milestone`, `deliver_milestone`, `place_block`, `break_block`, `interact_block`, `craft_item`, `obtain_item`, `move_to`, `wait`, `client_report` |
 | `rewards` | Typed rewards of 008 and 020, granted once per player and tutorial, whatever the version. Badges are not rewards here: the achievements engine (024) listens to `tutorial_completed` and grants the badge |
 
 ### Triggers, conditions, actions
