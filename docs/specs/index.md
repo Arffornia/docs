@@ -27,6 +27,7 @@ are answered, its tasks become `agent-ready` issues.
 | [022](022-spectacular-multiblocks.md) | Spectacular multiblocks: Particle Accelerator, Alloy Furnace and variable-size test machines | M3 | Accepted | — |
 | [023](023-tutorials.md) | Tutorials: optional welcome tour, field guide, generic tutorial engine | M3 | Accepted | — (follow-up: a Space Elevator and Builder redesign spec) |
 | [024](024-achievements-and-badges.md) | Achievements and badges: data-driven catalogue, in-game toast, website badge wall | M3 | Accepted | — |
+| [026](026-noyau-stage-1.md) | Noyau modules and Arffornia assembly chains, stage 1: Seed Core module, ramp, machine routes | M3 | Proposed | Q1–Q6 |
 
 Specs 004–006 are in an open PR ([#1](https://github.com/Arffornia/docs/pull/1)).
 
