@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposed, for the owner's review. Six open questions at the end |
+| **Status** | Accepted. The owner answered all six questions on 2026-12-05 (see Decisions at the end) |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods (machine recipes for the parts), docs (generator, basics file, tutorial file), Arffornia_Website (none: module events exist) |
 | **Related** | Planning item [docs#70](https://github.com/Arffornia/docs/issues/70) · Initiative [#27](https://github.com/Arffornia/docs/issues/27) · [017](017-progression-model/spec.md) (stages, rules 6 and 8, D4) · [generator](017-progression-model/generator.md) · [stage 1 tutorial file](017-progression-model/stage1-tutorial.json) · [Noyau draft](017-progression-model/personas-and-playthroughs.md#noyau-modules-and-components-for-stages-1-to-3) · [fix batch Q4, Q5, Q7](017-progression-model/fix-batch-2026-11.md) · [design rules](017-progression-model/design-rules.md) · Mods [#107](https://github.com/Arffornia/Arffornia_Mods/pull/107) (the 16 components) · Space Elevator redesign, spec 025 ([docs#104](https://github.com/Arffornia/docs/pull/104)) |
@@ -234,23 +234,23 @@ The stage 2 and 3 machine recipes follow rule N3 in a later spec, once stage 1 i
 | Stage 1 counts match this page | snapshot test on the generated stage 1 |
 | Time | first stage 1 playtest: first join to stage 2, per persona, from the 023 telemetry |
 
-## Open questions
+## Decisions
 
-Terms used: a **milestone** is one goal of the progression graph, completed by delivering items in
+The owner answered every question below with option A on 2026-12-05. Terms used: a **milestone** is one goal of the progression graph, completed by delivering items in
 the Space Elevator. A **stage** opens when about 80 % of the previous stage's milestones are done and
 its **Noyau module** is delivered: a fixed batch of Arffornia items for the whole team. A **part** is
 an Arffornia item made from other mods' items, such as the Drive Core. A **flagship** is the stage's
 top part, made from its basic parts: the Seed Core at stage 1. A **pack item** is one item of
 another mod or of vanilla that goes into a part, counted all the way down.
 
-| # | Question | Options | Recommendation and main tradeoff |
-|---|---|---|---|
-| Q1 | What does the **Noyau module** ask for? | **A.** The flagship only: 32 Seed Cores. **B.** The three basic parts, as the generator does today. **C.** Both: some flagships and some basic parts | **A.** One clear goal and a real assembly chain, as Satisfactory's space elevator phases. It also gives the shipped Seed Core a use; today nothing asks for it. Tradeoff: one missing part blocks the whole module; the Elevator screen shows which one |
-| Q2 | What does the "**3,000 items at stage 1, ×2.3 per stage**" rule count, and how big is stage 1? | **A.** It counts pack items; stage 1 is sized by time as the tutorial stage (about 1,300 pack items); stages 2 and up follow the rule. **B.** It counts pack items, stage 1 included (3,000, about 80 Seed Cores, about 2.5 hours). **C.** It counts delivered items, one part counting 1, as the generator does today (about 8,500 pack items, over 5 hours) | **A.** Pack items are what costs time, and only A keeps stage 1 within the 1.5 hours of the curve. Tradeoff: stage 1 no longer follows the formula, so stage 2 is a bigger step, about 5 times stage 1 instead of 2.3 |
-| Q3 | How are **parts made**? | **A.** Hand recipe plus a cheaper machine recipe in the stage's mod machines: Create mixer, Mekanism infuser, AE2 inscriber. **B.** Hand only, as shipped. **C.** A new Arffornia machine for all parts, the Constructor of spec 003 | **A.** Uses and teaches the machines that stage 1 unlocks, and lets parts be automated from day one. B leaves stages 2 and 3 to thousands of hand crafts. C is more Arffornia identity but a new machine and model before the beta |
-| Q4 | Should the **machine route be cheaper** than hand crafting? | **A.** Yes, about 20 % fewer pack items. **B.** No, the same cost | **A.** A reason to build the line, like Satisfactory's alternate recipes. Tradeoff: two prices for one part to explain; JEI shows both |
-| Q5 | How many of the six stage 1 milestones are needed? | **A.** 5 of 6, the default 80 %. **B.** 6 of 6 | **A.** A player who dislikes farming can skip Green thumb and still learn the rest. B makes every player see all four mods |
-| Q6 | How big is the **first milestone**? | **A.** Small: 4 Drive Cores and 32 andesite alloy, one kind of part, about 10 minutes. **B.** The generator's rule: two kinds of parts in turn, 47 each | **A.** The first delivery comes minutes after the tour, the goal of spec 023. It needs the tutorial file to set counts per milestone. B asks for 94 osmium ingots before the player has any machine |
+| # | Question | Options | Recommendation and main tradeoff | Answer |
+|---|---|---|---|---|
+| Q1 | What does the **Noyau module** ask for? | **A.** The flagship only: 32 Seed Cores. **B.** The three basic parts, as the generator does today. **C.** Both: some flagships and some basic parts | **A.** One clear goal and a real assembly chain, as Satisfactory's space elevator phases. It also gives the shipped Seed Core a use; today nothing asks for it. Tradeoff: one missing part blocks the whole module; the Elevator screen shows which one | **A**, owner 2026-12-05 |
+| Q2 | What does the "**3,000 items at stage 1, ×2.3 per stage**" rule count, and how big is stage 1? | **A.** It counts pack items; stage 1 is sized by time as the tutorial stage (about 1,300 pack items); stages 2 and up follow the rule. **B.** It counts pack items, stage 1 included (3,000, about 80 Seed Cores, about 2.5 hours). **C.** It counts delivered items, one part counting 1, as the generator does today (about 8,500 pack items, over 5 hours) | **A.** Pack items are what costs time, and only A keeps stage 1 within the 1.5 hours of the curve. Tradeoff: stage 1 no longer follows the formula, so stage 2 is a bigger step, about 5 times stage 1 instead of 2.3 | **A**, owner 2026-12-05 |
+| Q3 | How are **parts made**? | **A.** Hand recipe plus a cheaper machine recipe in the stage's mod machines: Create mixer, Mekanism infuser, AE2 inscriber. **B.** Hand only, as shipped. **C.** A new Arffornia machine for all parts, the Constructor of spec 003 | **A.** Uses and teaches the machines that stage 1 unlocks, and lets parts be automated from day one. B leaves stages 2 and 3 to thousands of hand crafts. C is more Arffornia identity but a new machine and model before the beta | **A**, owner 2026-12-05 |
+| Q4 | Should the **machine route be cheaper** than hand crafting? | **A.** Yes, about 20 % fewer pack items. **B.** No, the same cost | **A.** A reason to build the line, like Satisfactory's alternate recipes. Tradeoff: two prices for one part to explain; JEI shows both | **A**, owner 2026-12-05 |
+| Q5 | How many of the six stage 1 milestones are needed? | **A.** 5 of 6, the default 80 %. **B.** 6 of 6 | **A.** A player who dislikes farming can skip Green thumb and still learn the rest. B makes every player see all four mods | **A**, owner 2026-12-05 |
+| Q6 | How big is the **first milestone**? | **A.** Small: 4 Drive Cores and 32 andesite alloy, one kind of part, about 10 minutes. **B.** The generator's rule: two kinds of parts in turn, 47 each | **A.** The first delivery comes minutes after the tour, the goal of spec 023. It needs the tutorial file to set counts per milestone. B asks for 94 osmium ingots before the player has any machine | **A**, owner 2026-12-05 |
 
 ## Work breakdown
 
