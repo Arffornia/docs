@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposed, for the owner's review. Six open questions at the end |
+| **Status** | Accepted. The owner answered all six questions on 2026-12-05 (see Decisions at the end) |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods (blocks, screens, delivery, Fabricator), Arffornia_Assets (models, animations), docs |
 | **Related** | [023](023-tutorials.md) (D3, D9 and the follow-up that asks for this spec) · [ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) (one completion path) · [017](017-progression-model/spec.md) (stages, Noyau module, rule 8) · [022](022-spectacular-multiblocks.md) (caps rule) · [002](002-machine-framework.md) (templates, part blocks, hologram) · [003](003-machine-tier-plan.md) (tier 1 "Space Elevator phase 1") · [018](018-ui-framework.md) (native screens) · [024](024-achievements-and-badges.md) (Elevator achievements) · Initiatives [#27](https://github.com/Arffornia/docs/issues/27), [#30](https://github.com/Arffornia/docs/issues/30) · Noyau stage 1 proposal, spec 026 ([docs#105](https://github.com/Arffornia/docs/pull/105)) |
@@ -248,21 +248,21 @@ The Sophisticated Storage condition on the recipe goes away. The tour plot templ
 3 x 3 free pad. The achievements' part-block mapping changes from `space_elevator_part_block` to the
 template's part blocks.
 
-## Open questions
+## Decisions
 
-Each question can be answered from this table alone. Terms used: a **milestone** is one goal of the
+The owner answered every question below with option A on 2026-12-05. Terms used: a **milestone** is one goal of the
 progression graph, completed by delivering items. A **stage** is a group of milestones; the next
 stage opens at about 80 % of them plus the **Noyau module**, a fixed batch of Arffornia parts for
 the whole team. A **keystone** is a locked item, such as a mod's machine, that a milestone unlocks.
 
-| # | Question | Options | Recommendation and main tradeoff |
-|---|---|---|---|
-| Q1 | The "Builder" in Brian's note (023 D9): is it the **Crafter Block**, the block where unlocked items are crafted? | **A.** Yes. **B.** No, it is something else (please name it) | **A.** No block named Builder exists in the mod or its history. The Crafter Block is the only other block from the first versions and shares the Elevator's textures |
-| Q2 | How much should the **first Space Elevator** cost? | **A.** About 5 minutes: 3 copper, 1 iron, a chest, 2 andesite alloy. **B.** About 20 minutes: iron blocks and diamonds, as today without Sophisticated Storage. **C.** Two steps: a cheap pad for milestones now, and a mast kit made of stage 1 Arffornia parts before the Noyau module can be fed | **A.** The tour ends with a goal reachable in minutes. Tradeoff: the Elevator no longer feels like an achievement; the growing mast carries that instead. C adds a goal but delays the first stage pass |
-| Q3 | What happens to the Builder (the place where unlocked items are crafted)? | **A.** Rebuild it as the **Fabricator**: cheap, no power, a visible gantry arm, input and output ports. **B.** Merge it into the Space Elevator: unlocked items are crafted at the pad. **C.** Remove it: unlocked items use the normal crafting table, which checks the team's stage | **A.** Keeps automation of unlocked parts and Arffornia parts before stage 4, and costs about 3 iron. B means one place per team and no automation away from the pad. C needs a lock that machines without a player cannot pass, and Mods#16 kept the stage lock only for a few items |
-| Q4 | How does the Space Elevator **grow**? | **A.** A mast that gains one drawn section per open stage, no collision, same on every Elevator of the team. **B.** No growth: one fixed tall model from the start. **C.** The team builds each section from placed blocks with the Wrench | **A.** Visible progress for free, no space or break bugs. Tradeoff: the sections are only drawn, so players walk through them. C is more hands-on but fails when a roof is in the way and adds a build step per stage |
-| Q5 | Can **pipes and belts** load the Elevator? | **A.** Yes, both: a capsule port for milestones and a Noyau port for the module; launch by button or redstone. **B.** Only the Noyau port; milestones by hand. **C.** No ports, hand only | **A.** Late modules are millions of items, and automation is the game. A milestone still needs a member to select it, so ADR 0017 holds. B is a simpler first version. C cannot work past stage 4 |
-| Q6 | How many Space Elevators may a team **place**? | **A.** Any number; one is enough; all share the target and the mast. **B.** One per team; placing a second is refused | **A.** Outposts and moved bases just work, and a second one gives no advantage. B is stricter but punishes a team that moves |
+| # | Question | Options | Recommendation and main tradeoff | Answer |
+|---|---|---|---|---|
+| Q1 | The "Builder" in Brian's note (023 D9): is it the **Crafter Block**, the block where unlocked items are crafted? | **A.** Yes. **B.** No, it is something else (please name it) | **A.** No block named Builder exists in the mod or its history. The Crafter Block is the only other block from the first versions and shares the Elevator's textures | **A**, owner 2026-12-05. The Builder is the Crafter Block |
+| Q2 | How much should the **first Space Elevator** cost? | **A.** About 5 minutes: 3 copper, 1 iron, a chest, 2 andesite alloy. **B.** About 20 minutes: iron blocks and diamonds, as today without Sophisticated Storage. **C.** Two steps: a cheap pad for milestones now, and a mast kit made of stage 1 Arffornia parts before the Noyau module can be fed | **A.** The tour ends with a goal reachable in minutes. Tradeoff: the Elevator no longer feels like an achievement; the growing mast carries that instead. C adds a goal but delays the first stage pass | **A**, owner 2026-12-05 |
+| Q3 | What happens to the Builder (the place where unlocked items are crafted)? | **A.** Rebuild it as the **Fabricator**: cheap, no power, a visible gantry arm, input and output ports. **B.** Merge it into the Space Elevator: unlocked items are crafted at the pad. **C.** Remove it: unlocked items use the normal crafting table, which checks the team's stage | **A.** Keeps automation of unlocked parts and Arffornia parts before stage 4, and costs about 3 iron. B means one place per team and no automation away from the pad. C needs a lock that machines without a player cannot pass, and Mods#16 kept the stage lock only for a few items | **A**, owner 2026-12-05 |
+| Q4 | How does the Space Elevator **grow**? | **A.** A mast that gains one drawn section per open stage, no collision, same on every Elevator of the team. **B.** No growth: one fixed tall model from the start. **C.** The team builds each section from placed blocks with the Wrench | **A.** Visible progress for free, no space or break bugs. Tradeoff: the sections are only drawn, so players walk through them. C is more hands-on but fails when a roof is in the way and adds a build step per stage | **A**, owner 2026-12-05 |
+| Q5 | Can **pipes and belts** load the Elevator? | **A.** Yes, both: a capsule port for milestones and a Noyau port for the module; launch by button or redstone. **B.** Only the Noyau port; milestones by hand. **C.** No ports, hand only | **A.** Late modules are millions of items, and automation is the game. A milestone still needs a member to select it, so ADR 0017 holds. B is a simpler first version. C cannot work past stage 4 | **A**, owner 2026-12-05 |
+| Q6 | How many Space Elevators may a team **place**? | **A.** Any number; one is enough; all share the target and the mast. **B.** One per team; placing a second is refused | **A.** Outposts and moved bases just work, and a second one gives no advantage. B is stricter but punishes a team that moves | **A**, owner 2026-12-05 |
 
 ## Work breakdown
 

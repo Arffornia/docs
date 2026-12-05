@@ -27,7 +27,7 @@ are answered, its tasks become `agent-ready` issues.
 | [022](022-spectacular-multiblocks.md) | Spectacular multiblocks: Particle Accelerator, Alloy Furnace and variable-size test machines | M3 | Accepted | — |
 | [023](023-tutorials.md) | Tutorials: optional welcome tour, field guide, generic tutorial engine | M3 | Accepted | — (follow-up: [025](025-space-elevator-and-builder.md)) |
 | [024](024-achievements-and-badges.md) | Achievements and badges: data-driven catalogue, in-game toast, website badge wall | M3 | Accepted | — |
-| [025](025-space-elevator-and-builder.md) | Space Elevator and Builder redesign: cheap pad, capsule and Noyau port, growing mast, the Fabricator | M3 | Proposed | Q1–Q6 |
+| [025](025-space-elevator-and-builder.md) | Space Elevator and Builder redesign: cheap pad, capsule and Noyau port, growing mast, the Fabricator | M3 | Accepted | — |
 
 Specs 004–006 are in an open PR ([#1](https://github.com/Arffornia/docs/pull/1)).
 
