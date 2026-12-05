@@ -129,6 +129,7 @@ nav:
       - 023 Tutorials: specs/023-tutorials.md
       - 024 Achievements and badges: specs/024-achievements-and-badges.md
       - 025 Space Elevator and Builder redesign: specs/025-space-elevator-and-builder.md
+      - 026 Noyau modules, stage 1: specs/026-noyau-stage-1.md
   - Research:
       - specs/research.md
       - 004 In-game E2E testing: specs/004-in-game-e2e-testing.md
