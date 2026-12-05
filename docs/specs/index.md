@@ -25,8 +25,9 @@ are answered, its tasks become `agent-ready` issues.
 | [020](020-crates-and-keys.md) | Crates and keys: streak calendar, shop crates at spawn | M3 | Accepted | — |
 | [021](021-unified-guide.md) | Unified guide: one source for the in-game book and the website wiki | M3 | Draft: needs decisions | D1–D3 |
 | [022](022-spectacular-multiblocks.md) | Spectacular multiblocks: Particle Accelerator, Alloy Furnace and variable-size test machines | M3 | Accepted | — |
-| [023](023-tutorials.md) | Tutorials: optional welcome tour, field guide, generic tutorial engine | M3 | Accepted | — (follow-up: a Space Elevator and Builder redesign spec) |
+| [023](023-tutorials.md) | Tutorials: optional welcome tour, field guide, generic tutorial engine | M3 | Accepted | — (follow-up: [025](025-space-elevator-and-builder.md)) |
 | [024](024-achievements-and-badges.md) | Achievements and badges: data-driven catalogue, in-game toast, website badge wall | M3 | Accepted | — |
+| [025](025-space-elevator-and-builder.md) | Space Elevator and Builder redesign: cheap pad, capsule and Noyau port, growing mast, the Fabricator | M3 | Accepted | — |
 
 Specs 004–006 are in an open PR ([#1](https://github.com/Arffornia/docs/pull/1)).
 
@@ -40,6 +41,7 @@ its machine art follows 003 and the model pipeline of spec 005.
 |---|---|
 | Draft: needs decisions | Design is complete; the maintainer must answer the decisions. |
 | Proposal | A content plan with options; expected to change with playtests. |
+| Proposed | A full design for the owner's review; its open questions each carry a recommendation. |
 | Accepted | Decisions answered; tasks are open as issues. |
 | Accepted with open points / Accepted direction | The direction is decided; a few listed decisions keep their default until Brian answers. |
 | Implemented | Shipped; the spec is kept as a record. |
