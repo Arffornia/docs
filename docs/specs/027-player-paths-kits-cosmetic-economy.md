@@ -618,10 +618,17 @@ What it requires:
 
 Other notes, **to check before the first sale**:
 
-- With Managed Payments (D2), Stripe is the seller of record for the payment, but Brian still earns
-  income from the sales, which likely needs a legal status in France (micro-entreprise). To confirm
-  with an accountant. If Stripe refuses the account and the fallback B is used, Brian is the seller
-  and also handles VAT as above.
+- **Business status.** Managed Payments (D2) does not remove the need for a French business status.
+  Regular sales for profit are a professional activity, and Stripe's eligibility rules speak of
+  "your business". A study of 2026-12-08 gives this plan:
+  1. Brian registers a **micro-entreprise** before regular sales start.
+  2. **Managed Payments at launch**: Stripe stays the merchant of record and handles VAT.
+  3. Once yearly sales pass about **2,000 to 3,000 €**, consider plain Stripe Payments with the VAT
+     franchise (*franchise en base de TVA*, threshold 37,500 €), which avoids the Managed Payments fee.
+
+  **To confirm with URSSAF or an accountant:** the activity class (BIC services likely), and whether
+  Managed Payments requires an EU VAT number. If Stripe refuses the account, fallback B applies:
+  Brian is the seller and handles VAT as above.
 - The terms of sale (CGV) and the `/terms` page of 012 must cover Arffs, refunds, minors and the
   withdrawal waiver, and be set as the terms URL in Stripe.
 - Prices include VAT.
