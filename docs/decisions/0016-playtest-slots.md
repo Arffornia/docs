@@ -21,7 +21,7 @@ two Argo CD ApplicationSets in TheGostsniperfr/infra.
 | Slot | Address | Runs | Cap |
 |---|---|---|---|
 | `pr1`–`pr3` | `pr<k>.arffornia.com` | One Website PR: its own chart at the PR head, its `pr-<n>-<sha7>` images, and a seeded Postgres | 0.5 CPU / 768 MiB reserved |
-| `slot` | `test.arffornia.com:25566` | The pack: a Provisioning ref and an Arffornia mod tag (`edge` or `pr-<n>`). With no file it runs `main`, and it is the staging server | 4 CPU / 16 GiB |
+| `slot` | `test.arffornia.com:25566` | The pack: a Provisioning ref and an Arffornia mod tag (`edge` or `pr-<n>`). The server exists only while `envs/slot.yaml` exists: with no file there is no test server and it uses no memory. `playtest up main` runs `main` with the `edge` mod | 4 CPU / 16 GiB |
 
 - **Requests.** The `playtest` CLI writes the files (`up`, `extend`, `down`). Writes are normal
   commits on `envs`, checked against the blob SHA read before; there is never a force-push. The
@@ -59,6 +59,9 @@ two Argo CD ApplicationSets in TheGostsniperfr/infra.
   - website slots get their APP_KEY and DB password from a throwaway Vault path through an
     infra-owned VaultSecret, because no literal secret may be committed.
 - Prod still follows `main`; pinning it is D11, a follow-up chantier.
+- Amended 2026-12-08: the `slot` row first said the slot runs `main` with no file. The
+  `playtest-pack` ApplicationSet generates its Application only from `envs/slot.yaml`, so no
+  file means no test server.
 
 ## Alternatives considered
 - One environment per PR (ADR-0007): unbounded, needs a wildcard certificate per PR and a GitHub
