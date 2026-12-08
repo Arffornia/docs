@@ -1,0 +1,35 @@
+---
+status: proposed
+date: 2026-12-08
+supersedes: ~
+---
+
+# 0018 · Sell the cosmetic currency, never gameplay or chance
+
+## Context
+Spec [008](../specs/008-economy-and-rewards.md) D7 ruled out real money, and its non-goals said a
+change would need an ADR and the review of spec [012](../specs/012-legal-compliance.md). On
+2026-12-08 Brian decided that cosmetics stay earnable by play, that the shop sells the same points
+players farm, that supporters get a few exclusives, and that a working shop is fine in the beta.
+The [Minecraft Usage Guidelines](https://www.minecraft.net/en-us/usage-guidelines) allow selling
+cosmetics (not capes) and a virtual currency with no real-world value.
+
+## Decision
+Arffornia sells its one currency, the Arff, and a one-time supporter pack. Arffs buy cosmetics only.
+Details are in spec [027](../specs/027-player-paths-kits-cosmetic-economy.md).
+
+- Every cosmetic family and every pet ability can be earned by playing.
+- Nothing random is sold: crate keys come from play only, never from Arffs or money.
+- No items, kits, ranks or gameplay perks are sold. The supporter kit is decoration.
+- Arffs cannot be cashed out, transferred or converted.
+- Prices and content are public before sign-in; payers get a purchase history.
+
+## Consequences
+- Spec 008's convenience sinks and spec 020's shop keys go away.
+- The website needs payments, terms of sale, refunds and a purchase history (spec 027).
+- A legal status for selling, or a merchant of record, must exist before the first sale.
+
+## Alternatives considered
+- Earn-only (008 D7): no money to run the server, and supporters cannot help. Brian chose to sell.
+- Sell ranks or kits: gameplay advantage, against Brian's "never OP" and the guidelines' spirit.
+- Sell crate keys: paid chance, close to gambling; refused.
