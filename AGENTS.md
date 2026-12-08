@@ -20,6 +20,7 @@ Project-wide documentation site (MkDocs Material) and the Noodle architecture mo
   hand-edit `.drawio` exports; change the YAML and re-render.
 - A page states facts from code; when docs and code disagree, fix the doc or open an issue.
 - New decisions: copy `docs/decisions/template.md`, next number, add it to the index.
+- Owner decisions go in docs/decisions/log.md (see its header).
 - Accepted ADRs are rules; do not contradict them without a superseding ADR.
 - Large workstreams are `initiative` issues listed in `docs/chantiers.md`. When you open, close or
   change the status of one, update that page in the same PR. New work that fits an initiative is

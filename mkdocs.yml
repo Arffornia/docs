@@ -80,6 +80,7 @@ nav:
       - Closed beta observability: runbooks/beta-observability.md
   - Decisions:
       - decisions/index.md
+      - Decision log: decisions/log.md
       - 0001 Record decisions: decisions/0001-record-decisions.md
       - 0002 English codebase, bilingual players: decisions/0002-english-codebase-bilingual-players.md
       - 0003 Keep the owner's libraries: decisions/0003-keep-owner-libraries.md

@@ -1,0 +1,163 @@
+# Decision log
+
+Product and design decisions made by the owner. Append-only, newest first, one line per decision.
+A decision that changes an earlier one says "supersedes <date> <short>", and the old row is marked "superseded".
+Add a row in the same PR as the work that follows from the decision, or in a small docs PR when it comes from a chat.
+ADRs stay for decisions that need rationale and alternatives.
+
+Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** (one per mod).
+
+## Progression and stages
+
+| Date | Decision | Source |
+|---|---|---|
+| 2026-12-08 | Priority is a solid base first: tutorial, then stage 1 end to end (milestones, Space Elevator, Noyau module, first machines, rewards), validated in game by the owner, then derive many milestones. Max 5-6 active chantiers, all serving the base. | owner, chat |
+| 2026-12-08 | Goal-cost tuning: the `first_power` cost is fine, quantities are tuned later. | owner, chat |
+| 2026-12-08 | Automated crafts pass the milestone lock. Keystones such as the Water Wheel are always craftable. | owner, chat |
+| 2026-12-08 | A `skip_if` condition counts as done. | owner, chat |
+| 2026-11-30 | Achievement points: bronze 1, silver 3, gold 10, diamond 25. | owner, chat |
+| 2026-11-29 | About a third of milestone names are funny or referential. Family-friendly only: no sexual, drug, alcohol, politics or religion references. | owner, chat |
+| 2026-11-29 | Per mod, tags (tech, magic, farming, storage, logistics, ...) replace any tech/magic split. Used for balance and viewer filters. | owner, chat |
+| 2026-11-29 | Stage 1 has about 6 hand-picked tutorial milestones, the only selectable ones. The whole graph stays visible with the rest dimmed. | owner, chat |
+| 2026-11-29 | The 12 hand-made graphs are a comparison checklist, not a base. Generate everything, then compare per mod. | owner, chat |
+| 2026-11-29 | Generated graph cap: 60 milestones for big mods, 40 for others, families as units. Accepted as is, tune after the first beta playtests. | [docs#85](https://github.com/Arffornia/docs/issues/85) |
+| 2026-11-28 | Generator rules: stage sizes follow a bell curve (about 12/24/28/28/26/24/20/16/12/10/8), tunable. | [docs#28](https://github.com/Arffornia/docs/issues/28) |
+| 2026-11-28 | Module counts are fixed, never scaled by team size. | [docs#28](https://github.com/Arffornia/docs/issues/28) |
+| 2026-11-28 | Cost grows about 2.3x per stage, from 3,000 mod items at stage 1 to about 12M at stage 11. Quantities follow what each mod can realistically produce. | [docs#28](https://github.com/Arffornia/docs/issues/28) |
+| 2026-11-28 | A magic branch exists from stage 2. The generator proposes the magic mods. | [docs#28](https://github.com/Arffornia/docs/issues/28) |
+| 2026-11-28 | A milestone's delivery is 1-2 Arffornia basics plus 1 intermediate of its own mod. | [docs#28](https://github.com/Arffornia/docs/issues/28) |
+| 2026-11-28 | Never break a mod's own mechanics. Mods that do not fit go in a register, not forced. | [docs#28](https://github.com/Arffornia/docs/issues/28) |
+| 2026-11-28 | Pacing: curve 1.5/4/7/5/8/10/7/10/12/8/14 h (about 86 h), hand work 50/30/15/5 %, AFK cap 72 h per module, slow sources only as catalysts. Every milestone has a reason, varied mechanics, peaks and relief. | [docs#81](https://github.com/Arffornia/docs/issues/81) |
+| 2026-11-23 | A milestone completes only by selecting it and delivering its items to the Space Elevator. No obtain or craft detection. | [ADR-0017](0017-milestones-complete-in-the-space-elevator.md) |
+| 2026-11-08 | The progression graph is generated from the pack's recipes and proven completable. | [docs#28](https://github.com/Arffornia/docs/issues/28) |
+| 2026-11-08 | Gate only keystone items that build other mods' machines, never what those machines produce. No currency or shop in the gating. Never unlock a whole mod: each mod is split into milestones on global stages. | owner, chat |
+| 2026-11-08 | No points system for progression. Stages cost specific Arffornia items made by Arffornia assembly chains that take inputs from several mods. | owner, chat |
+| 2026-11-08 | Keep the terms stage, milestone, graph. | owner, chat |
+| 2026-11-08 | Machines belong to the progression they were placed for. | owner, chat |
+
+## Machines and power
+
+| Date | Decision | Source |
+|---|---|---|
+| 2026-12-08 | Arffornia components come from machines or from the vanilla crafting table. Machines (smelter, alloy furnace) make Arffornia metals, combined in a crafting table into parts. | owner, chat |
+| 2026-12-08 | The Crafter Block is likely retired. No special workbench. A giant crafting table is a maybe-later. | owner, chat |
+| 2026-12-08 | Never replace pack machines such as the Mekanism 5x5 smelter. Gate them: their recipes require Arffornia components, available by stage. Supersedes parts of spec 026. | owner, chat |
+| 2026-12-08 | Arffornia machines take FE only, never Create rotation directly. Create rotation goes through a converter block. | owner, chat |
+| 2026-12-08 | Several energy types may be plugged into machines. No mod is forced on everyone. A machine needs Create power only when it makes components for Create content, same for magic. Generic Arffornia machines take FE. | owner, chat |
+| 2026-12-08 | Many big machines, tech and magic, appear at many points of the graph. Each makes components for later milestones. | owner, chat |
+| 2026-12-08 | No buff over vanilla. The base smelter equals a vanilla furnace. N linked units equal N furnaces: N times the speed and N times the consumption. No speed or energy upgrades for now. | owner, chat |
+| 2026-12-08 | JEI shows the machine a recipe needs. The graph shows it only if it stays readable. | owner, chat |
+| 2026-12-08 | The wrench has a simple recipe. | owner, chat |
+| 2026-12-08 | Build 3-4 early machines first to test how the graph reads and to ground the tutorial. | owner, chat |
+| 2026-11-29 | Accelerator (spec 022): Oritech's modular accelerator is a vague reference. Combining kilns enables alloys and more output, not speed. | owner, chat |
+| 2026-11-29 | Accelerator rings up to 8x8 chunks, robust to unloaded chunks and block breaks. About 10-12 detectors scaling with the ring. | owner, chat |
+| 2026-11-29 | A misaligned beam breaks the first nearby block, within a bounded range. Several accelerators are allowed. | owner, chat |
+| 2026-11-29 | Heliostat field yes, with weather effects and a cap per receiver. | owner, chat |
+| 2026-11-29 | Every scalable multiblock has caps, so it never gets broken. | owner, chat |
+| 2026-11-08 | Wrench multiblocks, fixed and variable, with hologram plus guide. | owner, chat |
+| 2026-11-08 | Rewards come through a typed API. Recipes come from a mod-side datapack with hot reload. | owner, chat |
+
+## Space Elevator
+
+| Date | Decision | Source |
+|---|---|---|
+| 2026-12-08 | Look picked: r8 A3 (white and graphite lattice mast, purple rings, 3-leg tripod, purple injection bay) for stage 1. Later stages add floating illuminated rings. Rings light bottom to top. Launch animation. Supersedes 2026-12-08 stone and metal look (r6 rejected). | owner, chat |
+| 2026-12-08 | Deliveries open after the foundation (G2 = A). | owner, chat |
+| 2026-12-08 | The look follows the machines' art direction (futuristic, Satisfactory-like): a very tall pylon with a medium-wide 3-leg base, items injected at the base and sent up on launch, beautiful animations. | owner, chat |
+| 2026-12-08 | Cost is about 1-2 h of early farming and mining, with no time target. Proportional to its size. Careful with diamonds, which alone can take about 1 h. | owner, chat |
+| 2026-12-08 | A very big, very tall Satisfactory-like machine visible from far. One of the first blocks, needed as soon as you plan the next stage. Placement preview shows the footprint. Supersedes 025 compact 3x3. | owner, chat |
+| 2026-12-08 | The tutorial never gifts the Space Elevator. | owner, chat |
+| 2026-11-29 | The Space Elevator and Builder block are relics of the first mod versions. Agents may redesign their recipes and features, or remove them. | owner, chat |
+| 2026-11-29 | The Space Elevator is not in the tutorial kit. It is craftable at a crafting table. | owner, chat |
+| 2026-11-29 | Stage progress and Space Elevator deliveries are two different things, shown in the graph screen header, never permanently in the HUD. | owner, chat |
+
+## Tutorial and onboarding
+
+| Date | Decision | Source |
+|---|---|---|
+| 2026-12-08 | Add "previous step" and "restart from the beginning" to the tutorial. | owner, chat |
+| 2026-12-08 | Add a guidance trail (glowing particles or ground marks) to each target block. | owner, chat |
+| 2026-12-08 | Add a captioned tutorial preview cinematic of the key blocks, replayable with the one existing replay key. | owner, chat |
+| 2026-12-08 | Cinematics must not use an invisibility potion on the player. | owner, chat |
+| 2026-12-08 | End-of-tutorial gifts are allowed (wrench, achievements, role XP), except the elevator. | owner, chat |
+| 2026-12-08 | The graph (G) shows an arrow toward the target milestone when it is off screen. | owner, chat |
+| 2026-11-29 | Optional tutorial system (spec 023): private plot, several players at once, no real milestones completed by the tour. | [docs#99](https://github.com/Arffornia/docs/issues/99) |
+| 2026-11-29 | Tutorial reward is a badge plus a daily key. Welcome card with 4 buttons. Telemetry kept 90 days. Base tutorial only for now. | [docs#99](https://github.com/Arffornia/docs/issues/99) |
+| 2026-11-29 | Language switching must work everywhere, the mod included. | owner, chat |
+| 2026-11-29 | Keep the server MOTD on the title screen, translated per player. | owner, chat |
+| 2026-11-30 | The tester invite flow is dropped. Testers come from a Discord announcement. Crash reports only: launcher dialog to website to Discord webhook. | [docs#65](https://github.com/Arffornia/docs/issues/65) |
+
+## Roles, teams and kits
+
+| Date | Decision | Source |
+|---|---|---|
+| 2026-12-08 | Teams are plain FTB Teams: members and maybe a team admin. Per-team limits are allowed, such as 1 Space Elevator or 1 particle accelerator per team. | owner, chat |
+| 2026-12-08 | Roles are per player, not per team, and there is no team charter. A player progresses along a path (apprentice mage, mage, ...; or tech). Side quests level the path and unlock cosmetics, kits and achievements. | owner, chat |
+| 2026-12-08 | A player can switch path with a cooldown, for example daily. | owner, chat |
+| 2026-12-08 | Role perks are light conveniences, never OP. Role names are free but coherent. No company-like posts, no Station Guide crown, no Hangar loadouts. | owner, chat |
+| 2026-12-08 | 4 paths at launch. | owner, chat |
+| 2026-12-08 | Kits come per role path level and per supporter rank. Pet eggs from pet mods are allowed in crates. | owner, chat |
+| 2026-12-08 | Kits and graph are never validated at server start. At most a CI or tool check. | owner, chat |
+| 2026-12-08 | At the end of a stage, every current team member gets a crate key. Offline members get it at next login. Later joiners get nothing retroactive. Supersedes 2026-12-08 returning-player and per-stage kits (dropped). | owner, chat |
+
+## Cosmetics, pets, economy and payments
+
+| Date | Decision | Source |
+|---|---|---|
+| 2026-12-08 | Cosmetics and pets follow the same phased standard as machines: Blockbench files, physics checks per phase. | owner, chat |
+| 2026-12-08 | Pet and cosmetic quality bar: at least the level of reference cosmetic and pet mods (detail, colour variety, texture density), not above, to protect the lag budget. | owner, chat |
+| 2026-12-08 | Fox pet silhouette is hand-drawn by the owner in Blockbench, P1 only. Other pets follow the same standard. | owner, chat |
+| 2026-12-08 | No Mekanism Robit. Build our own pet pipeline. Pets have small abilities matching their animal (speed, jump, no fall damage), never OP. | owner, chat |
+| 2026-12-08 | Cosmetic ownership lives in the website database, not LuckPerms. | owner, chat |
+| 2026-12-08 | Emotes come from an existing mod, not made by us. | owner, chat |
+| 2026-12-08 | Cosmetics are earnable for free by heavy farming or luck rewards. The shop sells the same points you can farm. Supporters get a few exclusives (role cosmetics, a kit, stylish pets), also given at events. | [ADR-0018](0018-sell-cosmetic-currency-only.md) |
+| 2026-12-08 | A working shop in the beta is fine. Prices validated. | owner, chat |
+| 2026-12-08 | Payment provider is Stripe, not Tebex, using Managed Payments for the least paperwork. | owner, chat |
+| 2026-11-29 | Achievements and badges (spec 024): shown in game (chat announcement, firework, Achievements tab) and on the website profile. The list is managed on the site. | [docs#98](https://github.com/Arffornia/docs/issues/98) |
+| 2026-11-29 | There is an achievement score. The achievements board is the 5th podium board and a slide of the home top-3 carousel. | [docs#98](https://github.com/Arffornia/docs/issues/98) |
+
+## Website and launcher
+
+| Date | Decision | Source |
+|---|---|---|
+| 2026-12-06 | Launcher background captions: option D (museum plaque per background). UI sounds dropped. | owner, chat |
+| 2026-12-06 | The launcher Stages page is native, reusing the website progression-graph code. No embedded web page. | owner, chat |
+| 2026-12-05 | Launcher follows the website's art direction: big gradient title with Play, animated background, same buttons, scroll reveals that replay each time. Pixel-style icons, one top bar row, language and theme in settings. Supersedes 2026-12-05 Atelier direction. | owner, chat |
+| 2026-12-05 | Launcher mockup v8 validated, go for the real rework. Settings: RAM dropdown (6 GB recommended), "keep launcher open while playing" on by default, background slideshow on by default. | owner, chat |
+| 2026-12-05 | When the owner picks a mockup and lists changes, edit that exact source with minimal diffs, no redesign. | owner, chat |
+| 2026-12-05 | Launcher shows little technical info for non-technical players: no PC specs, latency or mod count. Profiles only in settings. | owner, chat |
+| 2026-11-29 | Site redesign: direction 6 approved. Hexagonal or chamfered shapes, no pill shapes. Isometric pixel-art icons. 3D skins or heads on leaderboards. | owner, chat |
+| 2026-11-29 | Home: featured mods row, full searchable list on its own /mods page, podium carousel (milestones, score, longest streak). Tone is a chill server, no hype copy. | owner, chat |
+| 2026-11-30 | French copy uses tutoiement everywhere. Scroll reveals replay each time a section returns into view. | owner, chat |
+| 2026-11-30 | The rotating game-phrase line is removed from the website home. In-game MOTD stays. | owner, chat |
+| 2026-11-23 | One implementation only: no fallback or duplicate screens while there are no players. WebGUI ships to everyone via Provisioning. | owner, chat |
+| 2026-11-21 | In-game graph, wiki, shop and news are web (WebGUI). Machine GUIs, HUD and title screen stay native. Prototype default is 30 fps. | [docs#44](https://github.com/Arffornia/docs/issues/44) |
+| 2026-11-21 | Graph viewer follows the site theme. Ctrl+K command palette. Hover highlights upstream and downstream. Never mix curved and orthogonal link routing. | owner, chat |
+| 2026-11-08 | Progression UI stays a graph, not a list or kanban. Item icons are real 3D inventory renders. Node click opens a detail panel. | owner, chat |
+
+## Ops and platform
+
+| Date | Decision | Source |
+|---|---|---|
+| 2026-12-08 | The station is not placed on prod until the owner validates the model. A staging or test server is needed first. | owner, chat |
+| 2026-11-30 | The launcher has no code signing for the closed beta (decided 2026-11-28). Proxy API stays pinned to Velocity 3.4.0, the prod version. | owner, chat |
+| 2026-11-29 | The generated graph is imported and published to staging by the agent, by a secure non-browser means if needed. | owner, chat |
+
+## Art direction
+
+| Date | Decision | Source |
+|---|---|---|
+| 2026-12-08 | Spawn: the current model is too weak and the capsule idea is kept for later. The owner searches for an open-source spawn. | owner, chat |
+| 2026-11-08 | Machines: process visible and readable from outside, power from separate generator blocks, mechanics proven by deterministic checks, explicit ports per role, footprint variety. A machine shows the mods it consumes. | owner, chat |
+| 2026-11-07 | Quality bar: Oritech, Create or Immersive Engineering level with multiblocks and real animations. "Middle" is not enough. | owner, chat |
+
+## Open questions
+
+| Question | Context |
+|---|---|
+| Place the current station on the test server meanwhile? | Without it, stage crates cannot be tested. |
+| Should the backpack, Refined Storage and the AE2 terminal also respect the milestone lock? | If yes, they would block pattern encoding, which G1 lets through. |
+| Which spawn to use? | The owner is searching. |
+| Fox pet silhouette, then the sparrow, in Blockbench at P1. | Waiting on the owner. |
+| Stripe account with Managed Payments, terms of sale, and when to create the micro-enterprise. | Needed before regular sales. |
+| If the Space Elevator shape fails its last review, which of the proposed options? | Pick from the options offered. |
