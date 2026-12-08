@@ -25,3 +25,5 @@ Project-wide documentation site (MkDocs Material) and the Noodle architecture mo
 - Large workstreams are `initiative` issues listed in `docs/chantiers.md`. When you open, close or
   change the status of one, update that page in the same PR. New work that fits an initiative is
   linked from its issue.
+- Agents may merge their own PR after green CI and an `/arffornia:review` stamp (owner decision 2026-11-07, docs/decisions/log.md). Tags, releases and production changes are the owner's.
+- Owner decisions: docs/decisions/log.md in Arffornia/docs.

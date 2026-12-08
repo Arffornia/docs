@@ -139,6 +139,8 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-08 | Agent automations (weekly brief, harness and review feedback) run at the start of a work session when due, never on timers: the PC is often off and some weeks have no work. | owner, chat |
+| 2026-12-08 | Agents may merge their own PR after green CI and an `/arffornia:review` stamp. Tags, releases and production changes stay the owner's; infra is never merged by agents (main syncs to production). Amends ADR 0008. | owner, chat (2026-11-07, confirmed 2026-11-28) |
 | 2026-12-08 | The station is not placed on prod until the owner validates the model. A staging or test server is needed first. | owner, chat |
 | 2026-11-30 | The launcher has no code signing for the closed beta (decided 2026-11-28). Proxy API stays pinned to Velocity 3.4.0, the prod version. | owner, chat |
 | 2026-11-29 | The generated graph is imported and published to staging by the agent, by a secure non-browser means if needed. | owner, chat |
