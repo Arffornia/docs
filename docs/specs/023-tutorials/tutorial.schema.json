@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arffornia.github.io/docs/specs/023-tutorials/tutorial.schema.json",
   "title": "Arffornia tutorial",
-  "description": "One tutorial file, data/<namespace>/arffornia_tutorial/<id>.json in a data pack. Spec 023. The mod checks the same rules at load (TutorialParser) and adds a few the schema cannot say: the id matches the file path, step ids are unique, plot-only actions (camera_path, give, clear, set_block, power_on, teleport) only in an instanced tutorial, an area outside a plot is absolute, tips have a category and no rewards, and a step completed by a client report (screen_opened, cinematic_done, confirm) neither gives items nor ends a rewarded tutorial.",
+  "description": "One tutorial file, data/<namespace>/arffornia_tutorial/<id>.json in a data pack. Spec 023. The mod checks the same rules at load (TutorialParser) and adds a few the schema cannot say: the id matches the file path, step ids are unique, plot-only actions (camera_path, camera_tour, give, clear, set_block, power_on, teleport) only in an instanced tutorial, an area outside a plot is absolute, tips have a category and no rewards, a camera_tour lasts 40 s at most in all, and a step completed by a client report (screen_opened, cinematic_done, confirm) neither gives items nor ends a rewarded tutorial.",
   "type": "object",
   "required": [
     "format",
@@ -805,6 +805,25 @@
           "additionalProperties": false,
           "properties": {
             "trigger": {
+              "const": "station_left"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          },
+          "description": "The player walks out of the safe station (spec 023)."
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
               "const": "screen_opened"
             },
             "screen": {
@@ -1031,6 +1050,56 @@
               "type": "number",
               "minimum": 0,
               "maximum": 10
+            },
+            "look_at": {
+              "$ref": "#/$defs/position"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "shots"
+          ],
+          "additionalProperties": false,
+          "description": "A captioned preview (the tour's first camera_tour plays on entry and from the Preview button). The shots last 40 s at most in all, a sum the schema cannot check.",
+          "properties": {
+            "type": {
+              "const": "camera_tour"
+            },
+            "shots": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "required": [
+                  "points",
+                  "seconds"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "points": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/position"
+                    },
+                    "minItems": 2
+                  },
+                  "look_at": {
+                    "$ref": "#/$defs/position"
+                  },
+                  "seconds": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 12
+                  },
+                  "caption": {
+                    "$ref": "#/$defs/text"
+                  }
+                }
+              }
             }
           }
         },
@@ -1280,6 +1349,10 @@
             },
             "pos": {
               "$ref": "#/$defs/position"
+            },
+            "item": {
+              "$ref": "#/$defs/resourceId",
+              "description": "Held in the main hand while interacting."
             }
           }
         },
@@ -1322,6 +1395,31 @@
               "minimum": 1
             }
           }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "pos",
+            "item"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "insert_item"
+            },
+            "pos": {
+              "$ref": "#/$defs/position"
+            },
+            "item": {
+              "$ref": "#/$defs/resourceId"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "description": "Puts items into the machine at pos."
         },
         {
           "type": "object",

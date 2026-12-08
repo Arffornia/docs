@@ -270,7 +270,7 @@ previous version stays active.
 | `on_enter`, `on_complete` | Actions, run in order |
 | `complete_when` | One trigger and optional conditions. The step is done when the trigger fires and the conditions hold |
 | `steps[].skip_if` | Conditions checked when the step starts: when they hold, the step is done at once (a team that already has a Space Elevator skips crafting one) |
-| `solution` | What the test bot does to pass the step (Testing). Required on every step. Types: `target_milestone`, `deliver_milestone`, `place_block`, `break_block`, `interact_block`, `craft_item`, `obtain_item`, `move_to`, `wait`, `client_report` |
+| `solution` | What the test bot does to pass the step (Testing). Required on every step. Types: `target_milestone`, `deliver_milestone`, `place_block`, `break_block`, `interact_block`, `craft_item`, `obtain_item`, `insert_item`, `move_to`, `wait`, `client_report` |
 | `rewards` | Typed rewards of 008 and 020, granted once per player and tutorial, whatever the version. Badges are not rewards here: the achievements engine (024) listens to `tutorial_completed` and grants the badge |
 
 ### Triggers, conditions, actions
@@ -289,6 +289,7 @@ with a test.
 | `recipe_locked` | A machine or the crafting grid refused a locked recipe |
 | `machine_unpowered` | A machine had no power for a given time |
 | `team_joined`, `claim_entered` | FTB Teams and FTB Chunks events |
+| `station_left` | The player walks out of the safe station |
 | `screen_opened`, `cinematic_done` | Client reports, pacing only |
 | `confirm` | The player pressed **Continue** on a card |
 | `wait` | Seconds elapsed |
@@ -303,6 +304,7 @@ with a test.
 | `team_has` | milestone or block | `give`, `clear` | items, only inside a plot |
 | `permission` | node | `set_block`, `power_on` | change the plot, light a group of machines |
 | | | `camera_path` | client camera along points, skipped with `Space` |
+| | | `camera_tour` | captioned preview: 1-8 shots of 1-12 s, 40 s in all, replayed by the Preview button |
 | | | `sound`, `particles`, `teleport` | feedback, move inside the plot or home |
 
 ### State per player
