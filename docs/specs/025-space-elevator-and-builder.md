@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted. The owner answered all six questions on 2026-12-05 (see Decisions). Amended on 2026-12-08: big tower, three build phases, no Fabricator (see [Amendment 2026-12-08](#amendment-2026-12-08)) |
+| **Status** | Accepted. The owner answered all six questions on 2026-12-05 (see Decisions). Amended on 2026-12-08: big tower, three build phases, no Fabricator, G1 and G2 decided, futuristic pylon look (see [Amendment 2026-12-08](#amendment-2026-12-08)) |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods (blocks, screens, delivery, Fabricator), Arffornia_Assets (models, animations), docs |
 | **Related** | [023](023-tutorials.md) (D3, D9 and the follow-up that asks for this spec) · [ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) (one completion path) · [017](017-progression-model/spec.md) (stages, Noyau module, rule 8) · [022](022-spectacular-multiblocks.md) (caps rule) · [002](002-machine-framework.md) (templates, part blocks, hologram) · [003](003-machine-tier-plan.md) (tier 1 "Space Elevator phase 1") · [018](018-ui-framework.md) (native screens) · [024](024-achievements-and-badges.md) (Elevator achievements) · Initiatives [#27](https://github.com/Arffornia/docs/issues/27), [#30](https://github.com/Arffornia/docs/issues/30) · Noyau stage 1 proposal, spec 026 ([docs#105](https://github.com/Arffornia/docs/pull/105)) |
@@ -263,7 +263,7 @@ owner's decision log of that day.
 | Count | Any number per team (Q6 A) | **One per team** (an FTB team). Placing a second one is refused with the position of the first | Q6 |
 | Builder | Rebuilt as the Fabricator (Q3 A) | **No Fabricator.** Arffornia components come out of Arffornia machines and are combined in the vanilla crafting table. The Crafter Block is likely retired (machines plan v2 section 6) | Q3, Fabricator section, work items 6 and 7 |
 | Placement | Hologram of a 3 x 3 x 4 footprint | A **ghost preview** of the finished Elevator at full height while the kit is held: green when it fits, red cells in the way, orange cells over nothing | Structure section |
-| Look | Pad, capsule and mast models | Same art direction as the S1 and S3 machine models: stone-brick base, iron girders, copper trims, a launch ring. The materials paid show on the model. The owner picks among 30 concepts (Concept Picker round r6-elevator); until then a placeholder of vanilla blocks stands in | Art direction section |
+| Look | Pad, capsule and mast models | **Futuristic, in the machines' art direction**: a very tall pylon, like Satisfactory's, on a medium-wide base with **three legs**. Items are injected at the base; on **Launch** they are sent up the pylon. Strong animations. A new Concept Picker round **r7-elevator** replaces r6-elevator; the stone and metal look of r6 is dropped. Until the owner picks, a placeholder of vanilla blocks stands in. See [Art direction (2026-12-08)](#art-direction-2026-12-08) | Art direction section, r6-elevator |
 
 ### Kit and phases
 
@@ -282,14 +282,30 @@ Total: 32 iron blocks, 16 copper blocks, 320 stone bricks, 64 smooth stone, 32 g
 Taking the controller down removes the built phases and gives back the kit and every material paid, so a
 team can move its base.
 
-### Open decision G2, recommended default
+The phases and their costs stand. The footprint and what each phase shows (the 11 x 11 base, the low
+wall, the four legs and copper bands above) follow the concept picked in r7-elevator: a three-leg base,
+medium-wide, under a very tall pylon. The size range of the Size row still bounds it.
 
-| # | Question | Applied default | Tradeoff | Status |
+### Art direction (2026-12-08)
+
+Owner's direction of 2026-12-08 evening, replacing the stone-brick and girder look:
+
+- Futuristic, in the same art direction as the Arffornia machines.
+- A very tall pylon, like the Satisfactory Space Elevator, on a medium-wide base with three legs.
+- Items are injected at the base. On **Launch**, they are sent up the pylon.
+- Strong animations: the launch is the moment the team waits for.
+
+Concept Picker round **r7-elevator** replaces r6-elevator. The stone and metal look of r6 is dropped.
+
+### Decisions G1 and G2
+
+| # | Question | Decision | Why | Status |
 |---|---|---|---|---|
-| G2 | When does the Elevator take milestone deliveries? | **After phase 1** (foundation). The whole tower is needed before the first Noyau module | The first launch comes after about 30 to 40 minutes of play, and the big build stays the stage 1 team project. Two states to explain; the alternative is no delivery before the full 1 to 2 hour build | Recommended, pending the owner's confirmation. One constant in the mod flips it (`ElevatorPhases.DELIVERY_PHASE`) |
+| G2 | When does the Elevator take milestone deliveries? | **After phase 1** (foundation). The whole tower is needed before the first Noyau module | The first launch comes after about 30 to 40 minutes of play, and the big build stays the stage 1 team project. One constant in the mod holds it (`ElevatorPhases.DELIVERY_PHASE`) | **Confirmed** by the owner, 2026-12-08 |
+| G1 | Do crafts without a player pass the milestone lock? | **Yes.** A craft without a player, such as the Create mechanical crafter or AE2 autocrafting, passes the milestone lock (L2: the `arffornia:staged` crafting-table wrapper). The stage gate (L1: Arffornia material of stage N, made only by machines of a team at stage N) still holds | A keystone such as the Water Wheel must always be craftable when a team needs it. L1 still bounds what automation can make | **Decided** by the owner, 2026-12-08. Recorded in the gating spec too: [001 D8](001-recipes-datapack.md#decisions) |
 
-G1 (crafts without a player and the milestone lock) is a separate decision of the machines plan v2 and is
-not part of this spec.
+G1 is a gating rule, not an Elevator rule; it sits here because it was decided with G2. The layers L1 and
+L2 come from the machines plan v2 of 2026-12-08 (section 1.2).
 
 ### Tutorials
 
@@ -305,7 +321,7 @@ not part of this spec.
 | # | Before | Now |
 |---|---|---|
 | 1 | Elevator template, hologram placement, part blocks, drops | Kit placement with the ghost preview and the one-per-team rule; three phases from the storage; refund on dismantle; placeholder look of vanilla blocks. Item id unchanged |
-| 5 | Elevator models: pad, capsule, 11 mast sections | One tower model per the picked concept, with a bone group per phase, exported to GeckoLib |
+| 5 | Elevator models: pad, capsule, 11 mast sections | One pylon model per the concept picked in r7-elevator, with a bone group per phase and the launch animation (items rising up the pylon), exported to GeckoLib |
 | 6, 7 | Fabricator and its model | Dropped |
 | 8 | Recipes, tour plot pad | Kit recipe; `first_steps` foundation step; tour plot rebuilt later with room for the tower |
 
