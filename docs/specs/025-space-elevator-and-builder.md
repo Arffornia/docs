@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted. The owner answered all six questions on 2026-12-05 (see Decisions at the end) |
+| **Status** | Accepted. The owner answered all six questions on 2026-12-05 (see Decisions). Amended on 2026-12-08: big tower, three build phases, no Fabricator (see [Amendment 2026-12-08](#amendment-2026-12-08)) |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods (blocks, screens, delivery, Fabricator), Arffornia_Assets (models, animations), docs |
 | **Related** | [023](023-tutorials.md) (D3, D9 and the follow-up that asks for this spec) · [ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) (one completion path) · [017](017-progression-model/spec.md) (stages, Noyau module, rule 8) · [022](022-spectacular-multiblocks.md) (caps rule) · [002](002-machine-framework.md) (templates, part blocks, hologram) · [003](003-machine-tier-plan.md) (tier 1 "Space Elevator phase 1") · [018](018-ui-framework.md) (native screens) · [024](024-achievements-and-badges.md) (Elevator achievements) · Initiatives [#27](https://github.com/Arffornia/docs/issues/27), [#30](https://github.com/Arffornia/docs/issues/30) · Noyau stage 1 proposal, spec 026 ([docs#105](https://github.com/Arffornia/docs/pull/105)) |
@@ -247,6 +247,67 @@ old 2-block placements break and drop their item, which places the new template.
 The Sophisticated Storage condition on the recipe goes away. The tour plot template of 023 gets a
 3 x 3 free pad. The achievements' part-block mapping changes from `space_elevator_part_block` to the
 template's part blocks.
+
+## Amendment 2026-12-08
+
+The owner played v1.0.31 on 2026-12-08 and changed the direction of this spec. Where this section and the
+sections above disagree, this section wins. Source: the machines plan v2 of 2026-12-08 (section 7) and the
+owner's decision log of that day.
+
+### What changed
+
+| Topic | Before (2026-12-05) | Now (2026-12-08) | Supersedes |
+|---|---|---|---|
+| Size | 3 x 3 launch pad, a drawn mast | A huge tower, about 32 blocks high on an **11 x 11** base, visible from far, like the Satisfactory Space Elevator. Allowed range 9 x 9 to 13 x 13 and 28 to 40 high, fixed once the model concept is picked | Structure section, Q2 |
+| Cost | About 5 minutes (Q2 A) | About **1 to 2 hours** of early farming, stone and metal, **no diamonds**. The kit is cheap; the tower is paid in phases | Recipe section, Q2 |
+| Count | Any number per team (Q6 A) | **One per team** (an FTB team). Placing a second one is refused with the position of the first | Q6 |
+| Builder | Rebuilt as the Fabricator (Q3 A) | **No Fabricator.** Arffornia components come out of Arffornia machines and are combined in the vanilla crafting table. The Crafter Block is likely retired (machines plan v2 section 6) | Q3, Fabricator section, work items 6 and 7 |
+| Placement | Hologram of a 3 x 3 x 4 footprint | A **ghost preview** of the finished Elevator at full height while the kit is held: green when it fits, red cells in the way, orange cells over nothing | Structure section |
+| Look | Pad, capsule and mast models | Same art direction as the S1 and S3 machine models: stone-brick base, iron girders, copper trims, a launch ring. The materials paid show on the model. The owner picks among 30 concepts (Concept Picker round r6-elevator); until then a placeholder of vanilla blocks stands in | Art direction section |
+
+### Kit and phases
+
+The kit is crafted at a crafting table: 1 chest, 4 iron ingots, 4 copper ingots, no other mod needed.
+The player places it, then feeds each phase's materials into the Elevator's storage, by hand, hopper or
+belt, and presses **Build**. The structure rises at each phase.
+
+| Phase | Materials | What appears | What it opens |
+|---|---|---|---|
+| 0 Kit | the crafted kit | the controller (console) at the front middle of the footprint | the storage accepts materials |
+| 1 Foundation | 8 iron blocks, 192 stone bricks | the 11 x 11 base, a low wall, the capsule cradle | milestone deliveries (G2) |
+| 2 Tower | 16 iron blocks, 16 copper blocks, 128 stone bricks | four legs, three copper bands, the tether, to about 25 high | - |
+| 3 Launch ring | 8 iron blocks, 64 smooth stone, 32 glass, 1 redstone block | the launch ring and the mast, 32 high | the Noyau module (G2) |
+
+Total: 32 iron blocks, 16 copper blocks, 320 stone bricks, 64 smooth stone, 32 glass, 1 redstone block.
+Taking the controller down removes the built phases and gives back the kit and every material paid, so a
+team can move its base.
+
+### Open decision G2, recommended default
+
+| # | Question | Applied default | Tradeoff | Status |
+|---|---|---|---|---|
+| G2 | When does the Elevator take milestone deliveries? | **After phase 1** (foundation). The whole tower is needed before the first Noyau module | The first launch comes after about 30 to 40 minutes of play, and the big build stays the stage 1 team project. Two states to explain; the alternative is no delivery before the full 1 to 2 hour build | Recommended, pending the owner's confirmation. One constant in the mod flips it (`ElevatorPhases.DELIVERY_PHASE`) |
+
+G1 (crafts without a player and the milestone lock) is a separate decision of the machines plan v2 and is
+not part of this spec.
+
+### Tutorials
+
+- `first_steps` (real world) gains a step between placing and targeting: build the foundation. Its
+  playthrough fixture chest holds the foundation's materials, which stand for the farming the tutorial
+  assumes.
+- The `new_player` tour plot has no room for the tower. Until the tour is rebuilt (machines plan v2,
+  tour steps), an Elevator in a tutorial plot counts as built: it takes deliveries without phases, and
+  placing the kit there needs no footprint.
+
+### Work items that change
+
+| # | Before | Now |
+|---|---|---|
+| 1 | Elevator template, hologram placement, part blocks, drops | Kit placement with the ghost preview and the one-per-team rule; three phases from the storage; refund on dismantle; placeholder look of vanilla blocks. Item id unchanged |
+| 5 | Elevator models: pad, capsule, 11 mast sections | One tower model per the picked concept, with a bone group per phase, exported to GeckoLib |
+| 6, 7 | Fabricator and its model | Dropped |
+| 8 | Recipes, tour plot pad | Kit recipe; `first_steps` foundation step; tour plot rebuilt later with room for the tower |
 
 ## Decisions
 

@@ -315,6 +315,11 @@
             },
             "block": {
               "$ref": "#/$defs/resourceId"
+            },
+            "min_phase": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "With block: the Space Elevator's build phase (spec 025) must be at least this."
             }
           },
           "oneOf": [
@@ -338,7 +343,12 @@
                 ]
               }
             }
-          ]
+          ],
+          "dependentRequired": {
+            "min_phase": [
+              "block"
+            ]
+          }
         },
         {
           "type": "object",
@@ -602,6 +612,29 @@
             "multiblock": {
               "type": "string",
               "pattern": "^#?[a-z0-9_.-]+:[a-z0-9_./-]+$"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "elevator_built"
+            },
+            "phase": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "The build phase that was just finished (spec 025 amendment of 2026-12-08). Absent: any phase."
             },
             "conditions": {
               "type": "array",
@@ -1198,6 +1231,23 @@
             },
             "block": {
               "$ref": "#/$defs/resourceId"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "build_elevator"
+            },
+            "phase": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Builds the team's Space Elevator up to this phase from its materials. Default 1."
             }
           }
         },
