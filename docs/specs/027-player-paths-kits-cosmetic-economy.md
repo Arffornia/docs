@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposed |
+| **Status** | Accepted. Brian answered all open questions on 2026-12-08 (see Decisions) |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Website (paths, wallet, cosmetics, shop, payments), Arffornia_Mods (quests, path state, kits, cosmetics sync, pets), Arffornia_Provisioning (retire FTB Essentials kits) |
 | **Related** | Initiatives rewards [#33](https://github.com/Arffornia/docs/issues/33) and cosmetics [#34](https://github.com/Arffornia/docs/issues/34) · [008](008-economy-and-rewards.md) (currency, typed rewards) · [009](009-ranks-roles-permissions.md) (ranks) · [012](012-legal-compliance.md) (legal) · [020](020-crates-and-keys.md) (crates) · [023](023-tutorials.md) (tour end) · [024](024-achievements-and-badges.md) (trigger engine, catalogue pattern) · [ADR 0018](../decisions/0018-sell-cosmetic-currency-only.md) · research [B monetization](../research/opportunity-landscape-2026-12/B-monetization.md), [D roles, kits, cosmetics, shop](../research/opportunity-landscape-2026-12/D-roles-kits-cosmetics-shop.md) |
@@ -13,8 +13,8 @@
 Brian's decisions of 2026-12-08 replace the team-tier ranks of 009 and the "earn-only" rule of
 008. This spec defines three things:
 
-1. **Player paths.** Each player follows a path: Workshop (tech), Arcane (magic), and two proposed
-   additions, Grower (farming and cooking) and Frontier (exploration). Each path has 5 levels.
+1. **Player paths.** Each player follows a path: Workshop (tech), Arcane (magic), Grower (farming and
+   cooking) and Frontier (exploration). All four ship at launch (D4). Each path has 5 levels.
    Small side quests tied to pack content give path XP. A level gives a kit of convenience items,
    a cosmetic and an achievement. Never a gated keystone, never power.
 2. **Kits.** Kits are given on first join, at the end of the tour, per path level and with the
@@ -449,7 +449,7 @@ New dependency: the official PHP SDK, `stripe/stripe-php`.
   commands. The website's `pending_rewards` ledger stays the only way anything reaches the game.
 - No Tebex package or category setup, no creator codes, no Tebex fees.
 - The earlier recommendation "merchant of record for the beta" is not dropped: Stripe offers its own
-  merchant-of-record mode, Managed Payments. Choosing between it and plain Stripe is open question Q1.
+  merchant-of-record mode, Managed Payments, which Brian chose (D2).
 
 #### Checkout flow
 
@@ -529,7 +529,9 @@ unticked box on **our** pack page, before the redirect; its time is stored in
 
 #### Tax and the seller of record
 
-Two ways to use Stripe, open question Q1:
+Brian chose **A, Managed Payments** (D2): Stripe is the merchant of record, which is the least
+paperwork for one person. B stays the fallback if Stripe's review refuses the account; the Checkout
+and webhook code is the same either way.
 
 | | **A. Managed Payments** | **B. Stripe Payments + Stripe Tax** |
 |---|---|---|
@@ -616,10 +618,10 @@ What it requires:
 
 Other notes, **to check before the first sale**:
 
-- With Stripe Payments (Q1 B), Brian is the seller: he needs a legal status in France
-  (micro-entreprise) and handles VAT as above. With Managed Payments (Q1 A), Stripe is the seller of
-  record for the payment, but Brian still earns income from the sales, which likely needs a status
-  too. Both to confirm with an accountant.
+- With Managed Payments (D2), Stripe is the seller of record for the payment, but Brian still earns
+  income from the sales, which likely needs a legal status in France (micro-entreprise). To confirm
+  with an accountant. If Stripe refuses the account and the fallback B is used, Brian is the seller
+  and also handles VAT as above.
 - The terms of sale (CGV) and the `/terms` page of 012 must cover Arffs, refunds, minors and the
   withdrawal waiver, and be set as the terms URL in Stripe.
 - Prices include VAT.
@@ -731,14 +733,13 @@ types it does not know.
 | # | Question | Answer |
 |---|---|---|
 | D1 | Who takes the payment? | **Stripe**, on the Arffornia website, with Stripe Checkout and webhooks. Not Tebex or another Minecraft webstore. Brian, 2026-12-08. See Payments with Stripe |
+| D2 | Which Stripe mode? (was Q1) | **A. Stripe Managed Payments**: Stripe is the merchant of record and handles VAT, disputes and payment support. Least paperwork. Plain Stripe Payments + Stripe Tax stays the fallback if Stripe refuses the account. Brian, 2026-12-08. See Tax and the seller of record |
+| D3 | Prices (was Q2) | **Accepted as proposed**: 5 € = 1,200 Arffs, 10 € = 2,600, 20 € = 5,600; spending cap 50 € per account per month; supporter pack 15 €, once. Start values, measured with 008's metrics. Brian, 2026-12-08 |
+| D4 | Paths at launch (was Q3) | **All four**: Workshop, Arcane, Grower and Frontier. Brian, 2026-12-08 |
 
 ## Open questions
 
-| # | Question | Options | Recommendation |
-|---|---|---|---|
-| Q1 | Which Stripe mode? | **A.** Managed Payments: Stripe is seller of record and handles VAT, disputes and payment support; needs Stripe's eligibility review and has its own fee (stripe.com/pricing). **B.** Stripe Payments + Stripe Tax: Brian is the seller, registers for OSS above 10,000 € a year of EU cross-border sales, and handles disputes | **A** if Stripe accepts the account: least legal and tax work for one person. The code is the same Checkout and webhook either way, so B stays the fallback |
-| Q2 | Prices: packs at 5/10/20 € for 1,200/2,600/5,600 Arffs, supporter pack 15 € once, 50 € monthly cap | accept / change | **Accept** as start values, measured with 008's metrics |
-| Q3 | Launch with four paths, or tech and magic first? | **A.** All four. **B.** Tech and magic, then Grower and Frontier | **A**: the catalogue is data, and the extra paths serve builders and explorers who have no goal today |
+None. Q1 to Q3 were answered on 2026-12-08 and are D2 to D4.
 
 ## Work breakdown
 
