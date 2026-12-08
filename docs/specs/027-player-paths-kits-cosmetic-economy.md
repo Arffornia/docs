@@ -22,7 +22,8 @@ Brian's decisions of 2026-12-08 replace the team-tier ranks of 009 and the "earn
    server start.
 3. **A cosmetic economy.** One currency, the **Arff**, is earned by playing and can also be bought.
    Buying is a shortcut, never a gate. It buys cosmetics only. Ownership lives in the website
-   database and flows through the existing reward ledger (`pending_rewards`).
+   database and flows through the existing reward ledger (`pending_rewards`). Real-money sales
+   go through **Stripe Checkout** on the website (Brian, 2026-12-08), not a Minecraft webstore.
 
 ## Principles
 
@@ -422,6 +423,150 @@ No ability in combat stats (damage, armour, health). The values are start values
 | Shop in the beta | Allowed. Arffs and cosmetics belong to the account and survive world wipes |
 | Purchase history | The profile lists every real-money payment and its Arffs (guideline requirement) |
 
+### Payments with Stripe
+
+Brian decided on 2026-12-08 that the payment provider is **Stripe**, not Tebex (see Decisions, D1).
+Stripe docs read on 2026-12-08; links are given per fact.
+
+#### What exists today
+
+The Website has **no payment code**: no Stripe, Tebex or PayPal dependency in `composer.json`, `app`,
+`config` or `routes` (`main` at `cc122cd`). The PayPal PR #25 is closed. The shop that exists sells
+items for in-game money only:
+
+| Piece | Today | With this spec |
+|---|---|---|
+| `shop_items` | `real_price`, `promo_price` (in-game money despite the name), `is_unique`, `commands` | Keeps Arff-priced rows. Arff packs and the supporter pack become rows with `type` `currency_pack` or `supporter`, a euro price in cents and a `stripe_price_id`. `commands` is never used for paid products |
+| `user_sale` | one row per in-game purchase | Unchanged for Arff purchases; real-money purchases go to `payments` |
+| `ShopItemsService::purchaseItem` | debit under `lockForUpdate` in one transaction (Website#90) | The same pattern for Arff purchases and for crediting a paid pack |
+| `POST shop/buy/{item}` | `auth`, `throttle:shop-buy` | Stays for Arff purchases. Checkout gets its own route |
+
+New dependency: the official PHP SDK, `stripe/stripe-php`.
+
+#### What Tebex would have done, and is not built
+
+- No external webstore and no Tebex game-server plugin that polls the store and runs console
+  commands. The website's `pending_rewards` ledger stays the only way anything reaches the game.
+- No Tebex package or category setup, no creator codes, no Tebex fees.
+- The earlier recommendation "merchant of record for the beta" is not dropped: Stripe offers its own
+  merchant-of-record mode, Managed Payments. Choosing between it and plain Stripe is open question Q1.
+
+#### Checkout flow
+
+**Checkout Sessions created by the server**, hosted page, `mode=payment`. Not Payment Links: a
+Payment Link can only carry the buyer through a `client_reference_id` URL parameter, and cannot check
+the monthly cap or the withdrawal waiver before the payment
+([Payment Links URL parameters](https://docs.stripe.com/payment-links/url-parameters)).
+
+1. The signed-in player opens a pack on `/shop` and ticks the immediate-delivery box (see
+   Withdrawal right). The website checks the monthly cap and the Minecraft account link.
+2. `POST /shop/checkout/{product}` creates a `payments` row (`status = created`) and a Checkout
+   Session with the product's Price, `client_reference_id` = user id, `metadata.payment_id`,
+   `success_url` = `/shop/checkout/return?session_id={CHECKOUT_SESSION_ID}`, and
+   `consent_collection.terms_of_service = required`. It redirects to the Stripe page.
+3. The player pays on Stripe.
+4. Stripe sends `checkout.session.completed` to the webhook. The website fulfils: the Arffs (and, for
+   the supporter pack, its cosmetics and kit) through one `pending_rewards` row of types `currency`
+   and `cosmetic`, in one transaction with the `payments` update.
+5. The return page runs the same fulfilment, so the player sees the Arffs at once if the webhook is
+   late. Stripe recommends both and says the webhook is required, because the buyer may never reach
+   the return page ([Fulfil orders](https://docs.stripe.com/checkout/fulfillment)).
+
+Fulfilment is **one function**, called by the webhook and the return page, safe to run several times
+and at the same time for one session (Stripe's own requirement in the same page). It retrieves the
+Session from the API, fulfils only if `payment_status` is not `unpaid`, and is idempotent on
+`payments.stripe_checkout_session_id` under `lockForUpdate`. Delayed payment methods finish with
+`checkout.session.async_payment_succeeded` or `checkout.session.async_payment_failed`; the beta
+enables cards and wallets only, but the handler covers both events anyway.
+
+#### Webhook
+
+`POST /api/payments/stripe/webhook`, no auth middleware, no CSRF, rate limit off for Stripe.
+
+| Rule | Detail | Source |
+|---|---|---|
+| Signature | Verify the raw body, the `Stripe-Signature` header and the endpoint's `whsec_` secret with the SDK (`\Stripe\Webhook::constructEvent`). The SDK rejects timestamps older than 5 minutes by default; keep the default and NTP on the host | [Webhooks](https://docs.stripe.com/webhooks) |
+| Answer fast | Return `2xx` before slow work; the heavy part runs in a queued job | same |
+| Retries | Live mode retries for up to three days with exponential backoff; test mode three times in a few hours | same |
+| Duplicates | The same event can arrive twice: store each processed event id (`stripe_events.id` UNIQUE) and skip known ids. Two different events for one object are deduplicated by the fulfilment key above | same |
+| Order | Not guaranteed. Never use `created` to order events; read the current object from the API when it matters | same |
+
+Events handled:
+
+| Event | Effect |
+|---|---|
+| `checkout.session.completed`, `checkout.session.async_payment_succeeded` | Fulfil (above) |
+| `checkout.session.async_payment_failed`, `checkout.session.expired` | `payments.status` = `failed` or `expired`; nothing credited |
+| `charge.refunded` | Debit the pack's Arffs (`money_ledger` reason `refund`), revoke supporter entitlements, `payments.status = refunded` |
+| `charge.dispute.created` | Debit the Arffs (reason `chargeback`), revoke supporter entitlements, lock the shop for the account |
+| `charge.dispute.closed` | If `won`, credit the Arffs back and unlock |
+
+Event names from [Types of events](https://docs.stripe.com/api/events/types).
+
+#### Refunds and disputes in Stripe
+
+- Refunds are issued from the website admin (or the Stripe Dashboard) through the Refunds API. Every
+  `POST` to Stripe sends an `Idempotency-Key` such as `refund:<payment id>`. Stripe keeps keys at
+  least 24 hours and replays the first answer to a retry
+  ([Idempotent requests](https://docs.stripe.com/api/idempotent_requests)).
+- The webhook, not the admin action, applies the debit, so a refund made in the Dashboard (or by Stripe
+  itself under Managed Payments) is handled the same way.
+- A dispute comes with a dispute fee. The answer window is usually 7 to 21 days depending on the card
+  network; missing it loses the dispute
+  ([Respond to disputes](https://docs.stripe.com/disputes/responding)). Under Managed Payments,
+  Stripe handles disputes itself.
+- Spent Arffs make the balance negative after a refund or dispute: the shop locks, never the game.
+
+#### Withdrawal right
+
+Checkout can require acceptance of the terms of service: `consent_collection.terms_of_service =
+required` shows a checkbox, needs the terms URL in the Dashboard's public business details, and the
+Session then has `consent.terms_of_service = accepted`. Checkout's custom fields are text, number or
+dropdown only ([Custom components](https://docs.stripe.com/payments/checkout/custom-components)).
+So the explicit request for immediate delivery and the loss of the withdrawal right is a separate,
+unticked box on **our** pack page, before the redirect; its time is stored in
+`payments.withdrawal_waiver_at`. Wording to confirm with a lawyer (see Refunds).
+
+#### Tax and the seller of record
+
+Two ways to use Stripe, open question Q1:
+
+| | **A. Managed Payments** | **B. Stripe Payments + Stripe Tax** |
+|---|---|---|
+| Seller of record | Stripe. The buyer sees "Sold through Link"; the statement reads `LINK.COM* <descriptor>` | Brian, under a legal status |
+| VAT | Stripe calculates, collects, files and pays it in 80+ countries | Stripe Tax calculates and exports; Brian registers and files |
+| Disputes, fraud, payment support | Stripe | Brian, with Radar and the Dashboard |
+| Refunds | Brian or Stripe; Stripe may refund within 60 days and applies regional withdrawal periods | Brian |
+| Eligibility | FR businesses are listed; digital products including video games, with an eligible tax code; Stripe reviews each business. Fee: see stripe.com/pricing | Any Stripe account |
+| Limits | Checkout or Payment Links only (fine here); no custom domain on the payment page | None for this use |
+
+Sources: [Managed Payments](https://docs.stripe.com/payments/managed-payments),
+[eligibility](https://docs.stripe.com/payments/managed-payments/eligibility),
+[how it works](https://docs.stripe.com/payments/managed-payments/how-it-works),
+[Stripe Tax in the EU](https://docs.stripe.com/tax/supported-countries/european-union).
+
+VAT facts for option B, from the Stripe Tax EU page: an EU business whose cross-border sales to EU
+consumers stay under **10,000 € per calendar year** charges its home country's VAT (Stripe's "small
+business" option tracks the threshold and warns). Above it, VAT is due in each buyer's country, usually
+through one **OSS** registration and one return in France. Stripe Tax exports the reports; it does not
+file French OSS returns itself (filing partners exist). Prices are shown VAT included either way:
+Prices use `tax_behavior = inclusive`.
+
+Stripe's [restricted businesses](https://stripe.com/legal/restricted-businesses) list puts the "sale
+of in-game credits or items, unless the merchant is the operator of the virtual world" under prior
+approval. Arffornia operates its server, so it is the operator; the Stripe account must describe the
+activity as it is (cosmetics and a cosmetic currency for our own Minecraft server). Gambling is
+prohibited there too, which matches P6: nothing random is sold.
+
+#### Keys and environments
+
+- `STRIPE_SECRET` (a restricted key limited to Checkout Sessions and Refunds) and
+  `STRIPE_WEBHOOK_SECRET` come from sops in Provisioning, like the other website secrets. Never in
+  the repo, never logged.
+- Staging uses test-mode keys and its own webhook endpoint. Local runs use
+  `stripe listen --forward-to <host>/api/payments/stripe/webhook`.
+- Live keys exist only on production, and only after the legal items below are done.
+
 ### Anti-abuse
 
 | Risk | Counter |
@@ -432,7 +577,8 @@ No ability in combat stats (damage, armour, health). The values are start values
 | Joining a team just before a stage completes, or after, to collect keys | Keys go to members at the moment of completion only; leaving and rejoining gives nothing again (idempotency key) |
 | Path hopping for kits | Kits once per path level forever; switch cooldown 24 hours |
 | Forged earn calls | Earn endpoints only for the game server service role; amounts bounded per source in config |
-| Payment fraud, chargebacks | Webhooks checked by signature, idempotent on the provider reference; a chargeback debits the Arffs; a negative balance locks the shop, never the game |
+| Payment fraud, chargebacks | Stripe webhooks verified by signature; processed event ids stored; fulfilment idempotent on the Checkout Session id; a dispute debits the Arffs; a negative balance locks the shop, never the game |
+| Cap bypass | The monthly cap is checked when the Checkout Session is created, counting `created` and `paid` sessions of the month, under a per-user lock |
 | Inflation | 008's metrics: faucet vs sink, alert when the faucet is twice the sink for 14 days |
 | Admin mistakes | Admin grants need a reason, are logged with the admin id, and show on the profile |
 
@@ -440,7 +586,7 @@ No ability in combat stats (damage, armour, health). The values are start values
 
 | Case | Rule |
 |---|---|
-| Arff pack, unspent, within 14 days | Refunded on request; the Arffs are debited |
+| Arff pack, unspent, within 14 days | Refunded on request through Stripe; the `charge.refunded` webhook debits the Arffs |
 | Arff pack, spent | No refund after the buyer confirmed immediate delivery and the loss of the withdrawal right at checkout (Code de la consommation, art. L221-28 13°, **to confirm with a lawyer**) |
 | Cosmetic bought with Arffs | Undo within 24 hours if never equipped; Arffs back |
 | Server closes | Sales stop 30 days before; announced in the terms |
@@ -468,10 +614,17 @@ What it requires:
 | The server owner is responsible for data protection | Privacy policy (012) |
 | Don't hide Minecraft's EULA or dialogs | Unchanged |
 
-Other notes, **to check before the first sale**: selling regularly needs a legal status in France
-(micro-entreprise) and VAT handling for EU buyers unless a merchant of record sells on our behalf;
-the terms of sale (CGV) and the `/terms` page of 012 must cover Arffs, refunds and minors; prices
-include VAT.
+Other notes, **to check before the first sale**:
+
+- With Stripe Payments (Q1 B), Brian is the seller: he needs a legal status in France
+  (micro-entreprise) and handles VAT as above. With Managed Payments (Q1 A), Stripe is the seller of
+  record for the payment, but Brian still earns income from the sales, which likely needs a status
+  too. Both to confirm with an accountant.
+- The terms of sale (CGV) and the `/terms` page of 012 must cover Arffs, refunds, minors and the
+  withdrawal waiver, and be set as the terms URL in Stripe.
+- Prices include VAT.
+- The privacy policy of 012 names Stripe as a processor of payment data (and, under Managed
+  Payments, Link as the seller's support channel).
 
 ### Data model
 
@@ -488,7 +641,9 @@ include VAT.
 | `cosmetics` | `key` PK, `slot`, `name` JSON, `description` JSON, `earn` JSON, `rarity`, `price` nullable, `species` nullable, `supporter_style`, `event_only`, `available_from`, `available_until`, `asset_version`, `status` | Catalogue |
 | `cosmetic_entitlements` | `user_id`, `cosmetic_key`, `source`, `source_ref`, `granted_at`, `revoked_at`; UNIQUE (`user_id`, `cosmetic_key`) | Source of truth for ownership |
 | `cosmetic_loadouts` | `user_id`, `slot`, `cosmetic_key`; PK (`user_id`, `slot`) | What is equipped |
-| `payments` | `id`, `user_id`, `provider`, `provider_ref` UNIQUE, `product`, `amount_cents`, `currency`, `arffs`, `status`, `refunded_at`, `created_at` | Real-money purchases |
+| `payments` | `id`, `user_id`, `shop_item_id`, `stripe_checkout_session_id` UNIQUE, `stripe_payment_intent_id` nullable, `amount_cents`, `currency`, `arffs`, `status` (`created`, `paid`, `failed`, `expired`, `refunded`, `disputed`), `withdrawal_waiver_at`, `tos_accepted`, `fulfilled_at`, `refunded_at`, `created_at` | Real-money purchases, Stripe only |
+| `stripe_events` | `id` PK (Stripe event id), `type`, `processed_at` | Webhook deduplication |
+| `shop_items` (new columns) | `type`, `price_cents` nullable, `stripe_price_id` nullable | Paid products only |
 
 Kits are **files** in the Website repo (`resources/kits/<id>.json`), one entry list in the
 `RewardCatalog` format, so CI can check them. `shop_items` keeps the Arff packs and the supporter
@@ -524,7 +679,9 @@ types it does not know.
 | `GET /api/players/{uuid}/cosmetics` | game server, owner | Owned and equipped |
 | `PUT /api/players/{uuid}/cosmetics/loadout` | game server, owner (website, launcher) | Equip; refuses what is not owned |
 | `POST /api/shop/cosmetics/{key}/buy`, `POST /api/shop/cosmetics/{key}/undo` | owner (website) | Arff purchases |
-| `POST /api/payments/{provider}/webhook` | payment provider | Signed; idempotent on `provider_ref` |
+| `POST /shop/checkout/{product}` | owner (website, session auth) | Checks cap, link and waiver; creates the Checkout Session; redirects |
+| `GET /shop/checkout/return?session_id=` | owner | Runs fulfilment, shows the result |
+| `POST /api/payments/stripe/webhook` | Stripe | Signature-checked; deduplicated on event id; fulfilment idempotent on the Session id |
 | `GET /api/me/purchases` | owner | Payment history |
 
 #### Mod
@@ -548,7 +705,10 @@ types it does not know.
 | Stage completed: one key per current member, none for a member who joins after | Website feature test |
 | Switch during cooldown returns `409` with `retry_after` | Website feature test with a fixed clock |
 | Purchase and undo keep `sum(money_ledger) == users.money` under parallel requests | Website feature test |
-| Webhook replay credits once; chargeback debits | Website feature test with a fake provider |
+| Webhook replay credits once; webhook and return page at the same time credit once; refund and dispute debit; dispute won credits back | Website feature tests with Stripe-shaped payloads signed with a test secret, Stripe API faked at the HTTP client |
+| Bad or stale signature is refused with `400` | Website feature test |
+| Cap reached: no Checkout Session is created | Website feature test |
+| One real purchase, refund and dispute in test mode (card `4242 4242 4242 4242`, Stripe CLI forwarding) | Manual, on staging, before live keys |
 | `cosmetic` and `currency` entries: mod claims, shows the toast, never gives an item | Mods GameTest with the in-memory backend |
 | Equipped keys reach a second client; unowned key refused | Mods GameTest (two fake players) |
 | Pet ability applied on equip, removed on unequip and on logout | Mods GameTest |
@@ -566,11 +726,17 @@ types it does not know.
 5. No players yet: no path backfill. Testers pick a path at their next tour end, or from the path
    screen.
 
+## Decisions
+
+| # | Question | Answer |
+|---|---|---|
+| D1 | Who takes the payment? | **Stripe**, on the Arffornia website, with Stripe Checkout and webhooks. Not Tebex or another Minecraft webstore. Brian, 2026-12-08. See Payments with Stripe |
+
 ## Open questions
 
 | # | Question | Options | Recommendation |
 |---|---|---|---|
-| Q1 | Who sells and takes the payment? | **A.** A Minecraft webstore that is merchant of record (Tebex): it handles VAT, refunds and chargebacks, fee per sale, no monthly cost (**verify current terms**). **B.** Stripe on our own site; Brian needs a legal status and handles VAT | **A** for the beta: least legal work; B later if fees matter |
+| Q1 | Which Stripe mode? | **A.** Managed Payments: Stripe is seller of record and handles VAT, disputes and payment support; needs Stripe's eligibility review and has its own fee (stripe.com/pricing). **B.** Stripe Payments + Stripe Tax: Brian is the seller, registers for OSS above 10,000 € a year of EU cross-border sales, and handles disputes | **A** if Stripe accepts the account: least legal and tax work for one person. The code is the same Checkout and webhook either way, so B stays the fallback |
 | Q2 | Prices: packs at 5/10/20 € for 1,200/2,600/5,600 Arffs, supporter pack 15 € once, 50 € monthly cap | accept / change | **Accept** as start values, measured with 008's metrics |
 | Q3 | Launch with four paths, or tech and magic first? | **A.** All four. **B.** Tech and magic, then Grower and Frontier | **A**: the catalogue is data, and the extra paths serve builders and explorers who have no goal today |
 
@@ -592,7 +758,7 @@ Small PRs, in order. Effort: S under a day, M one to three days.
 | 10 | Equipped cosmetics attachment and sync; titles and name colours first | Mods | Two-client GameTest | M |
 | 11 | Shop: buy and undo cosmetics with Arffs; public prices | Website | Ledger invariant under parallel buys | M |
 | 12 | Market bin and earn endpoint | Mods + Website | Daily cap test | S |
-| 13 | Payments: provider, webhook, purchase history, terms of sale, monthly cap | Website | Fake-provider tests; legal pages reviewed | M |
+| 13 | Stripe payments: Checkout Session, webhook, fulfilment, refunds and disputes, purchase history, terms of sale, monthly cap | Website + Provisioning (sops keys) | Signed-payload feature tests; a test-mode purchase, refund and dispute on staging; legal pages reviewed | M |
 | 14 | Supporter pack | Website | Grants once; event grant path works | S |
 | 15 | Crates: no shop keys, Tiny Dragon egg in the legendary crate, stage crates and stage keys to current members | Mods + Website | Loot tables pass `check-content`; feature test: offline member gets the key on login, a later joiner gets none | M |
 | 16 | First pets with abilities (after the pets spec) | Mods | Ability GameTests; art per the pets spec | M |

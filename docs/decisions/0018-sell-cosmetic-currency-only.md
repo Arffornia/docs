@@ -26,8 +26,10 @@ Details are in spec [027](../specs/027-player-paths-kits-cosmetic-economy.md).
 
 ## Consequences
 - Spec 008's convenience sinks and spec 020's shop keys go away.
-- The website needs payments, terms of sale, refunds and a purchase history (spec 027).
-- A legal status for selling, or a merchant of record, must exist before the first sale.
+- The website needs payments, terms of sale, refunds and a purchase history (spec 027). Payments go
+  through Stripe Checkout on the website, not a Minecraft webstore (Brian, 2026-12-08).
+- A legal status for selling, or Stripe acting as merchant of record (Managed Payments, spec 027 Q1),
+  must exist before the first sale.
 
 ## Alternatives considered
 - Earn-only (008 D7): no money to run the server, and supporters cannot help. Brian chose to sell.
