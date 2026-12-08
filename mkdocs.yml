@@ -97,6 +97,7 @@ nav:
       - 0015 Free signing and updates: decisions/0015-free-signing-and-updates.md
       - 0016 Playtest slots: decisions/0016-playtest-slots.md
       - 0017 Space Elevator completion: decisions/0017-milestones-complete-in-the-space-elevator.md
+      - 0018 Sell the cosmetic currency: decisions/0018-sell-cosmetic-currency-only.md
       - Template: decisions/template.md
   - Specs:
       - specs/index.md
@@ -130,6 +131,7 @@ nav:
       - 024 Achievements and badges: specs/024-achievements-and-badges.md
       - 025 Space Elevator and Builder redesign: specs/025-space-elevator-and-builder.md
       - 026 Noyau modules, stage 1: specs/026-noyau-stage-1.md
+      - 027 Player paths, kits and cosmetic economy: specs/027-player-paths-kits-cosmetic-economy.md
   - Research:
       - specs/research.md
       - 004 In-game E2E testing: specs/004-in-game-e2e-testing.md

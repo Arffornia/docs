@@ -505,7 +505,7 @@ The goal is the funnel: where players leave. No chat, no positions, no free text
 |---|---|
 | `welcome_choice` | button, or closed |
 | `tutorial_started` | tutorial, version, entry point (card, gate, chip, command, guide), party size |
-| `tutorial_step_done` | tutorial, version, step, seconds, done or skipped, compact mode |
+| `tutorial_step_done` | tutorial, version, step, seconds, done or skipped (a step passed by `skip_if` counts as done, D10), compact mode |
 | `tutorial_left` | tutorial, version, step, reason (leave, disconnect, skip tutorial) |
 | `tutorial_completed` | tutorial, version, total seconds |
 | `tip_shown`, `tip_category_changed` | tip id, category |
@@ -564,7 +564,7 @@ reward choice per path (one reward keeps it simple; nothing useful is held back)
 
 ## Decisions
 
-Answered by Brian on 29 Nov 2026.
+Answered by Brian on 29 Nov 2026, D10 on 8 Dec 2026.
 
 | # | Decision | Answer |
 |---|---|---|
@@ -577,6 +577,7 @@ Answered by Brian on 29 Nov 2026.
 | D7 | How long we keep each player's tutorial records | **365 days, as a config value** (`tutorial.telemetry_retention_days`). In plain words: for each player, the website writes down which tutorial step they reached, how long each step took and where they quit. We use it only to find the steps where people give up, and fix them. Nothing about chat or positions is recorded. Brian chose 365 days instead of the proposed 90 because there are few players, so a year of data is needed to see a pattern. A line goes on the privacy page (012) |
 | D8 | The next tutorials | **The base tutorial only**, for now. Others come later, and only if playtests show a need. The generic engine stays, so a later tutorial is a new file, not new code. The tutorials teach only what is specific to Arffornia, never vanilla basics |
 | D9 | Is the Space Elevator recipe too costly for a first goal | **Part of a redesign, not a tutorial question.** The current Space Elevator and Builder block are relics of the first mod versions. They will be redesigned: recipes, how they are crafted, their features and specialities, to fit the art direction and be much better made. Agents may change them, change their recipes, or remove them as needed. The tutorials read the recipe at runtime, so the first-delivery cost is settled by that redesign (see **Follow-up**) |
+| D10 | How a step passed by `skip_if` is reported in telemetry | **As done**, like any finished step (`tutorial_step_done` with outcome done, not skipped). Brian, 2026-12-08 |
 
 ### Future tutorials
 

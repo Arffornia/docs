@@ -7,6 +7,9 @@
 | **Repos** | Arffornia_Mods (key item, crate block, opening, calendar screen), Arffornia_Website (reward type, streak calendar API, profile), docs |
 | **Related** | [008](008-economy-and-rewards.md) (rewards, shop, currency) · [010](010-vote-sites.md) (vote rewards) · [018](018-ui-framework.md) (native screens vs web UI) |
 
+!!! note "Partly superseded by [027](027-player-paths-kits-cosmetic-economy.md)"
+    Keys are no longer sold, for Arffs or money (spec 027, ADR 0018). Stage crate keys go to current team members when a stage completes.
+
 ## Summary
 
 Today a daily streak reward is a `lucky_box` entry: when the player runs

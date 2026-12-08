@@ -7,6 +7,9 @@
 | **Repos** | Arffornia_Provisioning (LuckPerms config), Arffornia_Mods (rank-up, display), Arffornia_Website (roles, profile), infra (Keycloak groups) |
 | **Related** | [008](008-economy-and-rewards.md) (cosmetics in the shop) · [002](002-machine-framework.md) (force-loaded chunks for factories) · [012](012-legal-compliance.md) (EULA) |
 
+!!! note "Partly superseded by [027](027-player-paths-kits-cosmetic-economy.md)"
+    Ranks are now per-player paths with levels (spec 027), not the team tier. Cosmetics live in the website database, not in LuckPerms nodes.
+
 ## Summary
 
 Arffornia already has the start of a lore in LuckPerms (`config/server/storage/config/luckperms/db-export.json.gz`):

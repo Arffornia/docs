@@ -7,6 +7,9 @@
 | **Repos** | Arffornia_Website (money, shop, votes), Arffornia_Mods (reward delivery, in-game sources), Arffornia_Proxy (votes) |
 | **Related** | Website [#55](https://github.com/Arffornia/Arffornia_Website/issues/55) (starting money), [#89](https://github.com/Arffornia/Arffornia_Website/pull/89) (`STARTING_MONEY`), [#90](https://github.com/Arffornia/Arffornia_Website/pull/90) (atomic purchases), [#25](https://github.com/Arffornia/Arffornia_Website/pull/25) (PayPal, to close) · [009](009-ranks-roles-permissions.md) · [010](010-vote-sites.md) · [012](012-legal-compliance.md) · the platform's event-system ADR (pending) |
 
+!!! note "Partly superseded by [027](027-player-paths-kits-cosmetic-economy.md)"
+    Brian decided on 2026-12-08 to sell the currency for cosmetics only (ADR 0018). D7, the real-money non-goal and the convenience sinks are replaced by spec 027.
+
 ## Summary
 
 No economy design exists yet. Today: `users.money` is a `float`, new accounts get 100,000
