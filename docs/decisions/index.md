@@ -24,4 +24,6 @@ the rule until a newer ADR supersedes it. Proposed ADRs wait for the maintainer.
 | [0017](0017-milestones-complete-in-the-space-elevator.md) | Milestones complete in the Space Elevator only | Accepted |
 | [0018](0018-sell-cosmetic-currency-only.md) | Sell the cosmetic currency, never gameplay or chance | Accepted |
 
+Owner product decisions are logged one line each in the [decision log](log.md).
+
 Template: copy [`template.md`](template.md), take the next number, open a PR.
