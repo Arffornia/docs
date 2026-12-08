@@ -147,8 +147,9 @@ The `name` shape depends on D6 (inline `en`/`fr` text shown here, or a lang key)
 Why the mixin: `CraftingInput` carries no player in 1.21.1, so `StagedRecipe.matches` cannot
 know who crafts. The well-known approach (used by Recipe Stages) sets the crafting player
 in a ThreadLocal around result computation. Automated crafters (AE2, RS, Create mechanical
-crafter, Crafting Station) have no player: `StagedRecipe` then checks the **block
-owner's** stages when the mod exposes one, else denies (see D4).
+crafter, Crafting Station) have no player: they **pass** the milestone lock of
+`StagedRecipe` (D8, which replaces the "deny" of D4). The stage gate still holds, because the
+Arffornia material of stage N comes only from machines of a team at stage N.
 
 ### Stage source and sync
 
@@ -289,7 +290,7 @@ The code review found real gaps, independent of the model:
 | Layer | Test |
 |---|---|
 | Unit (junit-fml) | codec round-trip JSON → `MachineRecipe` → `StreamCodec` → equal; `StagedRecipe` wraps shaped, shapeless, smithing, and a modded type; energy per tick = ceil; schema fixture files from the website test suite parse (contract test) |
-| GameTest | `machine_recipe_crafts_with_stage` / `..._blocked_without_stage`; `staged_crafting_table_denies_then_allows` (fake player, grant stage mid-test); `disabled_recipe_absent` (`RecipeManager.byId` empty); `stage_survives_relog_and_death`; `team_switch_changes_stages`; `select_locked_recipe_rejected` (server check) |
+| GameTest | `machine_recipe_crafts_with_stage` / `..._blocked_without_stage`; `staged_crafting_table_denies_then_allows` (fake player, grant stage mid-test); `staged_recipe_passes_without_player` (D8); `disabled_recipe_absent` (`RecipeManager.byId` empty); `stage_survives_relog_and_death`; `team_switch_changes_stages`; `select_locked_recipe_rejected` (server check) |
 | Datagen check | CI runs `runData` and `git diff --exit-code src/generated` |
 | Datapack lint (CI, Provisioning) | boot `runGameTestServer` with the snapshot datapack; fail on any "Couldn't parse data file" log line or unknown item/tag; count of disabled ids that do not exist (warn) |
 | Website | Feature test: export zip is deterministic (two calls, same sha); every row validates against the schema |
@@ -330,10 +331,11 @@ Chantier 0 answers (31 Oct 2026). "Answered" rows are settled; "Needs decision" 
 | D3 | Progression scope | **Keep today's model** (personal progression, team progression while in a party, back on leave); the mod keys stages by FTB team id with the personal team mapped to `solo_progression_id` | Answered after the challenge above |
 | D3a | New party's starting progression | (a) copy the creator's personal progression; (b) blank stage 1 (today) | Needs decision, default **(a)** |
 | D3b | Leaving a party | (a) back to the frozen personal progression (today); (b) personal progression takes the max of both | Needs decision, default **(a)**: (b) lets players farm unlocks by hopping teams |
-| D4 | Gating mode | Per recipe: machine-only for industrial items, stage-locked for basics; ownerless automated crafters are denied | Answered (agree) |
+| D4 | Gating mode | Per recipe: machine-only for industrial items, stage-locked for basics; ownerless automated crafters are denied | Answered (agree). The last clause is replaced by D8 |
 | D5 | Export endpoint public? | Public, read-only, rate-limited | Default kept |
 | D6 | Stage display names | Literal `en`/`fr` in the stage JSON | Default kept |
 | D7 | Recipe viewer | (a) JEI only, with the atlas features above; (b) also ship an EMI plugin | Needs decision, default **(a)**: JEI is the pack standard; the plugin code keeps a viewer-neutral core so EMI stays possible |
+| D8 | Do crafts without a player pass the crafting-table milestone lock (`arffornia:staged`)? | **Yes** (owner, 2026-12-08, decision G1 of [025](025-space-elevator-and-builder.md#decisions-g1-and-g2)). The Create mechanical crafter, AE2 autocrafting and other crafters without a player pass it. The stage gate (stage-keyed machine recipes and multiblock formation) still holds. Reason: a keystone such as the Water Wheel must always be craftable when a team needs it | Answered |
 
 When this PR merges, ADR-0006 is `accepted` with these choices.
 
