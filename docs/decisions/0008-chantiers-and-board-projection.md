@@ -35,7 +35,9 @@ supersedes: ~      # amends 0004 (board layout and merge rule)
   only if `WIP_IN_FLIGHT` / `WIP_REVIEW` are set.
 - After approval by the maintainer, an orchestrator merges the PRs in order with merge commits
   (`scripts/chantiers.py --merge-plan N --execute`), deleting stacked base branches in the
-  repos where GitHub does not, then closes the chantier. Agents never merge on their own.
+  repos where GitHub does not, then closes the chantier. Agents never merge on their own
+  (amended 2026-11-07, owner decision in `log.md`: agents may merge their own
+  PR after green CI and an `/arffornia:review` stamp, except in the infra repo).
 - Proposals stay in the Inbox lane and never expire (amended 2026-10-31); after 30 days without
   activity they are dormant and the weekly brief resurfaces them.
 
