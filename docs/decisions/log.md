@@ -114,9 +114,10 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-09 | Pets (fox, sparrow): agents own the models end to end through the code-written GeckoLib pipeline. The owner does not model by hand. The 2026-12-08 note "silhouette drawn by Brian in Blockbench" was a misunderstanding and is superseded. Fox feedback: the head is too big, and too flat and square on top. | owner, chat |
 | 2026-12-08 | Cosmetics and pets follow the same phased standard as machines: Blockbench files, physics checks per phase. | owner, chat |
 | 2026-12-08 | Pet and cosmetic quality bar: at least the level of reference cosmetic and pet mods (detail, colour variety, texture density), not above, to protect the lag budget. | owner, chat |
-| 2026-12-08 | Fox pet silhouette is hand-drawn by the owner in Blockbench, P1 only. Other pets follow the same standard. | owner, chat |
+| 2026-12-08 | Fox pet silhouette is hand-drawn by the owner in Blockbench, P1 only. Other pets follow the same standard. Superseded 2026-12-09: a misunderstanding, agents model the pets. | owner, chat |
 | 2026-12-08 | No Mekanism Robit. Build our own pet pipeline. Pets have small abilities matching their animal (speed, jump, no fall damage), never OP. | owner, chat |
 | 2026-12-08 | Cosmetic ownership lives in the website database, not LuckPerms. | owner, chat |
 | 2026-12-08 | Emotes come from an existing mod, not made by us. | owner, chat |
@@ -174,5 +175,5 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 |---|---|
 | Resolved 2026-12-09: place the current station on the playtest slot (ADR 0016, test.arffornia.com:25566) so stage crates can be tested? | On 2026-12-09 the owner said yes to placing it on arcane, but the agent's question called arcane a test server; arcane is production and the 2026-12-08 row keeps the station off prod, so that yes is withdrawn. The playtest slot is the test server to use. Resolved: the owner decided the Station is tested on the playtest slot, not on production (D1). |
 | Which spawn to use? | The owner is searching. |
-| Fox pet silhouette, then the sparrow, in Blockbench at P1. | Waiting on the owner. |
+| Resolved 2026-12-09: fox pet silhouette, then the sparrow, in Blockbench at P1. | Resolved: agents own the pet models end to end, the owner does not model by hand. |
 | Stripe account with Managed Payments, terms of sale, and when to create the micro-enterprise. | Needed before regular sales. |
