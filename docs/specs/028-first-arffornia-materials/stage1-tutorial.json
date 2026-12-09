@@ -12,8 +12,8 @@
     "fr": "Première énergie"
    },
    "teaches": {
-    "en": "Muscle power: a Create hand crank turns a shaft. The Assembler, fired by coal, makes the first Arffornia parts.",
-    "fr": "La force des bras : la manivelle de Create fait tourner un axe. L'assembleur, chauffé au charbon, fabrique les premières pièces d'Arffornia."
+    "en": "Muscle power: a Create hand crank turns a shaft by hand.",
+    "fr": "La force des bras : la manivelle de Create fait tourner un axe à la main."
    },
    "unlocks": [
     "create:hand_crank"
