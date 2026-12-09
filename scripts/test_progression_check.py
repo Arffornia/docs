@@ -298,7 +298,7 @@ class FlagshipOverrideTest(unittest.TestCase):
         (self.dir / "tags.json").write_text("{}")
         (self.dir / "items.jsonl").write_text("\n".join(json.dumps({"id": i}) for i in items))
         (self.dir / "recipes.jsonl").write_text("\n".join(json.dumps(r) for r in (self.SHIPPED, self.CLUMP, self.CRAFTER)))
-        self.overrides = self.dir / "flagship-recipes.jsonl"
+        self.overrides = self.dir / "overrides.jsonl"
         self.overrides.write_text(json.dumps({**self.SHIPPED, "ingredients": [["mod:ore"], ["mod:clump"]]}) + "\n")
         chamber = milestone("m/chamber", 2, unlocks=[("mekanism:purification_chamber", ["mod:ore"], [])],
                             deliver=["mod:ore"])
