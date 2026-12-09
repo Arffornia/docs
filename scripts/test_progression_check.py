@@ -5,7 +5,7 @@ import unittest
 
 import progression_check as pc
 import recipe_graph as rg
-from test_recipe_graph import CRAFTER, PRODUCT, graph, milestone
+from test_recipe_graph import CRAFTER, PRODUCT, graph, milestone, staged
 
 
 def full_model(*milestones, stages=3, threshold=0.8):
@@ -105,10 +105,10 @@ class CompletabilityTest(unittest.TestCase):
 
     def test_a_delivery_of_its_own_unlock_has_its_own_code(self):
         # Arrange
-        m = full_model(milestone("m/a", 1, deliver=["mod:gear"], unlocks=[("mod:gear", ["mod:ore"], [])]))
+        m = full_model(staged("m/a", 1, "mod:gear", ["gear"], deliver=["mod:gear"]))
 
         # Act
-        doc = pc.build(m, graph([CRAFTER]))
+        doc = pc.build(m, graph([("minecraft:crafting", ["mod:ore"], ["mod:gear"], "gear")]))
 
         # Assert
         self.assertEqual(["delivers_own_unlock"], codes(doc, "m/a"))
@@ -276,6 +276,40 @@ class ModuleTest(unittest.TestCase):
 
         # Assert
         self.assertEqual("error", doc["stages"]["2"]["badge"])
+
+
+class StagedUnlockTest(unittest.TestCase):
+    GEAR = ("minecraft:crafting", ["mod:ore"], ["mod:gear"], "gear")
+
+    def test_a_wrapper_whose_original_is_not_in_the_dump_is_an_error(self):
+        # Arrange
+        m = full_model(staged("m/gears", 1, "mod:gear", ["gear", "gear_typo"], deliver=["mod:ore"]))
+
+        # Act
+        doc = pc.build(m, graph([self.GEAR]))
+
+        # Assert
+        self.assertEqual(["unwrapped_original"], codes(doc, "m/gears"))
+
+    def test_an_unlock_that_needs_the_crafter_is_an_error(self):
+        # Arrange
+        m = full_model(milestone("m/gears", 1, unlocks=[("mod:gear", ["mod:ore"], [])], deliver=["mod:ore"]))
+
+        # Act
+        doc = pc.build(m, graph([CRAFTER]))
+
+        # Assert
+        self.assertEqual(["crafter_retired"], codes(doc, "m/gears"))
+
+    def test_a_wrapped_keystone_is_ok(self):
+        # Arrange
+        m = full_model(staged("m/gears", 1, "mod:gear", ["gear"], deliver=["mod:ore"]))
+
+        # Act
+        doc = pc.build(m, graph([self.GEAR]))
+
+        # Assert
+        self.assertEqual("ok", doc["milestones"]["m/gears"]["badge"])
 
 
 class FlagshipOverrideTest(unittest.TestCase):

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted direction (Chantier 0, 31 Oct 2026); art direction to research |
+| **Status** | Accepted direction (Chantier 0, 31 Oct 2026); art direction to research · The Crafter Block is retired (owner decision 2026-12-09, [decisions log](../decisions/log.md)): its mentions below are historical |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods |
 | **Related** | issues Mods [#17](https://github.com/Arffornia/Arffornia_Mods/issues/17), [#30](https://github.com/Arffornia/Arffornia_Mods/issues/30), [#31](https://github.com/Arffornia/Arffornia_Mods/issues/31) · [001](001-recipes-datapack.md) (recipes, stages), [003](003-machine-tier-plan.md) (which machines) |

@@ -48,6 +48,16 @@ def milestone(key, stage, unlocks=(), requires=(), deliver=()):
     }
 
 
+def staged(key, stage, item, recipe_ids, deliver=()):
+    """A milestone whose unlock keeps the item's original recipes, each wrapped by the `arffornia:staged` lock."""
+    m = milestone(key, stage, deliver=deliver)
+    m["unlocks"] = [{"item": item, "gate_mode": "crafting", "recipes_to_ban": [], "recipe": None,
+                     "recipes": [{"id": rid, "body": {"type": "arffornia:staged", "gate": f"arffornia:milestone/{key}",
+                                                      "recipe": {"type": "minecraft:crafting_shapeless"}}}
+                                 for rid in recipe_ids]}]
+    return m
+
+
 def model(*milestones):
     return {"milestones": list(milestones)}
 
@@ -95,6 +105,85 @@ class ReachTest(unittest.TestCase):
 
         # Assert
         self.assertEqual((0, 1), (before[gear], after[gear]))
+
+
+class StagedTest(unittest.TestCase):
+    GEAR = ("minecraft:crafting", ["mod:ore"], ["mod:gear"], "gear")
+
+    def test_a_wrapped_original_makes_its_item_once_its_milestone_is_done(self):
+        # Arrange
+        pack = rg.Pack(graph([self.GEAR]), model(staged("m/gears", 1, "mod:gear", ["gear"])))
+        gear = pack.index[(rg.ITEM, "mod:gear")]
+
+        # Act
+        before, after = pack.reach(frozenset()), pack.reach(frozenset({"m/gears"}))
+
+        # Assert
+        self.assertEqual((0, 1), (before[gear], after[gear]))
+
+    def test_a_wrapper_whose_original_is_not_in_the_dump_is_reported(self):
+        # Act
+        report = rg.check(graph([self.GEAR]), model(staged("m/gears", 1, "mod:gear", ["gear", "gear_typo"])))
+
+        # Assert
+        self.assertEqual([{"milestone": "m/gears", "item": "mod:gear", "recipe": "gear_typo", "reason": "not_in_dump"}],
+                         report["unwrapped_originals"])
+
+    def test_an_original_left_neither_wrapped_nor_banned_is_reported(self):
+        # Arrange
+        g = graph([self.GEAR, ("minecraft:crafting", ["mod:ingot"], ["mod:gear"], "gear_alt")])
+
+        # Act
+        report = rg.check(g, model(staged("m/gears", 1, "mod:gear", ["gear"])))
+
+        # Assert
+        self.assertEqual([{"milestone": "m/gears", "item": "mod:gear", "recipe": "gear_alt", "reason": "left_active"}],
+                         report["unwrapped_originals"])
+
+    def test_an_unlock_with_a_crafter_recipe_is_reported(self):
+        # Act
+        report = rg.check(graph([CRAFTER]), model(milestone("m/gears", 1, unlocks=[("mod:gear", ["mod:ore"], [])])))
+
+        # Assert
+        self.assertEqual([{"milestone": "m/gears", "item": "mod:gear"}], report["crafter_retired"])
+
+    def test_an_original_wrapped_by_two_milestones_is_reported(self):
+        # Act
+        report = rg.check(graph([self.GEAR]), model(staged("m/gears", 1, "mod:gear", ["gear"]),
+                                                    staged("m/more", 2, "mod:gear", ["gear"])))
+
+        # Assert
+        self.assertEqual([{"milestone": "m/more", "item": "mod:gear", "recipe": "gear", "reason": "wrapped_twice"}],
+                         report["unwrapped_originals"])
+
+    def test_an_unlock_recipe_runs_in_the_machine_it_names(self):
+        # Arrange
+        g = graph([("minecraft:crafting", ["mod:ore"], ["mod:machine"], "machine")])
+        m = milestone("m/gears", 1, unlocks=[("mod:gear", ["mod:ingot"], [])])
+        m["unlocks"][0]["recipe"]["machine"] = "mod:machine"
+        pack = rg.Pack(g, model(m))
+        gear = pack.index[(rg.ITEM, "mod:gear")]
+
+        # Act
+        before, after = pack.reach(frozenset()), pack.reach(frozenset({"m/gears"}))
+
+        # Assert
+        self.assertEqual((0, 1, []), (before[gear], after[gear], rg.check(g, model(m))["crafter_retired"]))
+
+    def test_a_staged_equivalent_no_unlock_wraps_gives_way_to_its_original_and_is_reported(self):
+        # Arrange: the equivalent is a crafting recipe from ore; the original, which the game keeps when no wrapper
+        # replaces it, needs a machine made from wheels.
+        g = graph([("minecraft:crafting", ["mod:wheel"], ["mod:machine"], "machine"),
+                   ("minecraft:crafting", ["mod:ore"], ["mod:wheel"], "wheel"),
+                   ("mod:assembling", ["mod:ore"], ["mod:wheel"], "wheel")], machines={"mod:assembling": "mod:machine"})
+        g["equivalent_originals"] = [g["recipes"].pop()]
+        g["equivalents"] = ["wheel"]
+
+        # Act
+        report = rg.check(g, model(milestone("m/use", 1, deliver=["mod:wheel"])))
+
+        # Assert
+        self.assertEqual(("unreachable", ["wheel"]), (statuses(report)["m/use"], report["unused_equivalents"]))
 
 
 class CheckTest(unittest.TestCase):
@@ -416,6 +505,80 @@ class CompactTest(unittest.TestCase):
 
         # Assert
         self.assertEqual({"replaced": ["mod:core"], "added": ["mod:typo"]}, g["overrides"])
+
+    def test_keeps_the_codec_json_of_a_crafting_recipe(self):
+        # Arrange
+        body = {"key": {"S": {"tag": "c:ingots/iron"}}, "pattern": ["SSS", "S S", "SSS"],
+                "result": {"id": "mod:wheel", "count": 1}, "category": "misc", "type": "minecraft:crafting_shaped"}
+        crafting = {"id": "mod:wheel", "type": "minecraft:crafting", "serializer": "minecraft:crafting_shaped",
+                    "ingredients": [["minecraft:iron_ingot"]] * 8, "result": {"item": "mod:wheel", "count": 1}, "json": body}
+        machine = {"id": "mekanism:enriching/x", "type": "mekanism:enriching", "serializer": "mekanism:enriching",
+                   "ingredients": [], "json": {"input": {"tag": "c:ingots/iron", "count": 1},
+                                               "output": {"id": "mod:dust", "count": 2}}}
+        directory = self.dump([crafting, machine], ["minecraft:iron_ingot", "mod:wheel", "mod:dust",
+                                                    "mekanism:enrichment_chamber"])
+
+        # Act
+        g = json.loads(json.dumps(rg.compact(directory)))
+
+        # Assert
+        self.assertEqual({"mod:wheel": body}, g["crafting_json"])
+
+    def test_a_staged_equivalent_replaces_a_mechanical_original_at_its_id(self):
+        # Arrange
+        original = {"id": "create:mechanical_crafting/wheel", "type": "create:mechanical_crafting",
+                    "serializer": "create:mechanical_crafting", "ingredients": [["mod:alloy"]] * 16,
+                    "result": {"item": "mod:wheel", "count": 2},
+                    "json": {"type": "create:mechanical_crafting", "key": {"A": {"item": "mod:alloy"}},
+                             "pattern": ["AAAAA"], "result": {"id": "mod:wheel", "count": 2}}}
+        inner = {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["AAA", "ASA", "AAA"],
+                 "key": {"A": {"item": "mod:alloy"}, "S": {"tag": "c:ingots/iron"}},
+                 "result": {"id": "mod:wheel", "count": 1}}
+        directory = self.dump([original], ["mod:alloy", "minecraft:iron_ingot", "mod:wheel", "create:mechanical_crafter"])
+        equivalents = directory / "equivalents.json"
+        equivalents.write_text(json.dumps({"format": rg.EQUIVALENTS_FORMAT, "recipes": {
+            "create:mechanical_crafting/wheel": {"reason": "fixture", "recipe": inner}}}))
+
+        # Act
+        g = rg.compact(directory, equivalents=equivalents)
+
+        # Assert
+        ids = [e[0] for e in g["entries"]]
+        type_idx, inputs, _, rid = g["recipes"][0]
+        self.assertEqual(("create:mechanical_crafting/wheel", "minecraft:crafting", inner,
+                          ["create:mechanical_crafting/wheel"], sorted({"mod:alloy", "minecraft:iron_ingot"}),
+                          [("create:mechanical_crafting/wheel", "create:mechanical_crafting")]),
+                         (rid, g["types"][type_idx][0], g["crafting_json"][rid], g["equivalents"],
+                          sorted({ids[i] for slot in inputs for i in g["alts"][slot[0]]}),
+                          [(row[3], g["types"][row[0]][0]) for row in g["equivalent_originals"]]))
+
+    def test_a_recipe_override_and_a_staged_equivalent_of_the_same_id_are_refused(self):
+        # Arrange
+        original = {"id": "mod:wheel", "type": "minecraft:crafting", "serializer": "minecraft:crafting_shapeless",
+                    "ingredients": [["mod:alloy"]], "result": {"item": "mod:wheel", "count": 1}}
+        directory = self.dump([original], ["mod:alloy", "mod:wheel"])
+        overrides = directory / "overrides.jsonl"
+        overrides.write_text(json.dumps({**original, "ingredients": [["mod:wheel"]]}) + "\n")
+        equivalents = directory / "equivalents.json"
+        equivalents.write_text(json.dumps({"format": rg.EQUIVALENTS_FORMAT, "recipes": {"mod:wheel": {
+            "reason": "fixture", "recipe": {"type": "minecraft:crafting_shapeless", "ingredients": [{"item": "mod:alloy"}],
+                                            "result": {"id": "mod:wheel", "count": 1}}}}}))
+
+        # Act / Assert
+        with self.assertRaises(ValueError):
+            rg.compact(directory, overrides, equivalents)
+
+    def test_a_staged_equivalent_for_a_recipe_not_in_the_dump_is_refused(self):
+        # Arrange
+        directory = self.dump([], ["mod:alloy", "mod:wheel"])
+        equivalents = directory / "equivalents.json"
+        equivalents.write_text(json.dumps({"format": rg.EQUIVALENTS_FORMAT, "recipes": {"mod:typo": {
+            "reason": "fixture", "recipe": {"type": "minecraft:crafting_shapeless", "ingredients": [{"item": "mod:alloy"}],
+                                            "result": {"id": "mod:wheel", "count": 1}}}}}))
+
+        # Act / Assert
+        with self.assertRaises(ValueError):
+            rg.compact(directory, equivalents=equivalents)
 
 
 if __name__ == "__main__":

@@ -5,18 +5,21 @@
 
 The `arffornia` mod runs on the server and on clients. It adds the progression system that
 balances a large modpack: a graph of **milestones** grouped into **stages**, in the spirit of
-Satisfactory. Items "unlocked" by a milestone lose their normal recipe and can only be made
-in Arffornia machines once the milestone is reached.
+Satisfactory. Items "unlocked" by a milestone lose their normal recipe and are made in the Crafter
+once the milestone is reached. Owner decisions of 2026-12-09 retire the Crafter: generated
+progressions now keep the normal crafting recipe, locked for players until the milestone is reached
+(`arffornia:staged`), and the website datapack and the mod follow in the
+[locked-recipes plan](../exec-plans/active/locked-recipes.md).
 
 | Feature | What it does |
 |---|---|
 | Progression graph | screen on `G`, target milestone in the HUD |
 | Space Elevator | 2-block structure; deliver the items, launch, complete the milestone |
-| Crafter | 2-block FE machine running the custom recipes unlocked by milestones |
-| Recipe banning | removes the original recipes of unlocked items |
+| Crafter | Retired (owner decision 2026-12-09), still in the code until its removal PR: 2-block FE machine running the custom recipes unlocked by milestones |
+| Milestone lock | `arffornia:staged` wraps an original crafting recipe with a milestone gate; recipe banning removes originals for machine-mode unlocks |
 | Shop rewards | `/arffornia shop claim_reward` delivers purchases from the website |
 | Teams | FTB Teams membership synced to the website |
-| JEI | Crafter recipes shown in JEI |
+| JEI | Locked recipes shown with a padlock and the milestone to reach |
 
 ## Talks to
 

@@ -1,0 +1,15 @@
+{
+ "format": "arffornia.staged-equivalents/1",
+ "recipes": {
+  "create:mechanical_crafting/crushing_wheel": {
+   "reason": "Owner decision 2026-12-09 (docs#150): crushed raw osmium for the Relay Core comes from Create crushing wheels, a stage 2 keystone. The only original is a 5x5 mechanical crafting recipe (mechanical crafter, stage 4), which the lock cannot wrap. This crafting-table recipe, written at the original id, replaces it: 6 andesite alloy, 2 planks and 1 stone for 1 wheel (the original: 16 alloy, 4 planks, 1 stone for 2).",
+   "recipe": {
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "key": {"A": {"item": "create:andesite_alloy"}, "P": {"tag": "minecraft:planks"}, "S": {"tag": "c:stones"}},
+    "pattern": ["AAA", "PSP", "AAA"],
+    "result": {"id": "create:crushing_wheel", "count": 1}
+   }
+  }
+ }
+}

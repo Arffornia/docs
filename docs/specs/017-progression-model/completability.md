@@ -20,7 +20,7 @@ delivery is the only way to complete a milestone; owning or crafting its unlock 
   not enough, marked "(not enough)".
 - **18** are not completable with the stages open at that point. The cause is one of: an unlock
   whose machine is gated at a later stage, a delivery of an item the milestone itself unlocks, or a
-  Crafter recipe that is never craftable.
+  Crafter recipe that is never craftable (this first pass predates the Crafter's retirement of 9 Dec 2026).
 - **6** gated items are never craftable, even with every milestone done.
 - **21** gated items leak: a recipe that was not banned still makes them with no milestone done
   (Oritech machines, Refined Storage disks and buses, iron ingot).
@@ -53,7 +53,8 @@ converted tree, these changes give 0 backward links and `tier_4`, `again_and_aga
 | Recipe | Input slots (each a list of alternatives: items, fluids, chemicals) and outputs, read from the dump's codec JSON (same parser as the JEI site). Counts, energy and chances are ignored: one craft proves the path |
 | Machine | A recipe type needs its machine item (table `MACHINES`). 2x2 crafting needs no table. 61 types are matched by name; the JSON report lists them as `guessed_machines` |
 | Ban | `recipes_to_ban` of every unlock are removed for good |
-| Unlock | Its Crafter recipe (`arffornia:crafter_block` plus the unlock ingredients) is active once its milestone is done |
+| Wrapped original | A recipe named in an unlock's `recipes` (gate mode `crafting`, the `arffornia:staged` lock) stays in the pack under its id and is active once that milestone is done. It needs only its own machine (crafting table, or none for a 2x2 grid), never a Crafter |
+| Machine unlock | An unlock with a `recipe` (gate mode `machine`) runs in the machine the recipe names, once its milestone is done. A recipe that names no machine, `arffornia:crafter` or `arffornia:crafter_block` needs the Crafter Block, retired on 9 Dec 2026: it is still replayed with the Crafter so the other findings read as before, and reported as `crafter_retired` |
 | World resource | An item no recipe makes, plus natural tags (ores, raw materials, logs, crops, stones...) and a short list (diamond, redstone, buckets of water and lava, AE2 meteorite presses...). A gated item is never a world resource. Creative items and spawn eggs never are |
 | Other sources | Growing a Mystical Agriculture seed gives its essence; a few block drops and machines that are not recipe types (JDT raw ores, AE2 condenser, PNC UV light box) |
 | Fluids | Fluids and chemicals with the same id are one node. A fluid tag joins the fluid of the same name, otherwise it counts as a world resource (32 tags, listed in the JSON) |
@@ -111,6 +112,8 @@ changes it. A finding may carry `fixes`, actions the editor can offer or show as
 | `delivers_own_unlock` | error | Asks to deliver an item it unlocks itself |
 | `never_craftable` | error | Unlocks an item no player can make, even with every milestone done |
 | `unknown_item` | error | An unlock or delivery is not in the recipe dump |
+| `unwrapped_original` | error | A wrapper in `recipes` names a recipe id that is not in the dump, a second milestone wraps an id already wrapped (the datapack holds one file per id), or a `crafting` unlock leaves a recipe that makes its item neither wrapped nor banned: that copy still crafts with no lock (the mod's rule: the staged recipe replaces every original under its id) |
+| `crafter_retired` | error | An unlock's recipe needs the retired Crafter Block (no machine named, or `arffornia:crafter`); keep the originals and wrap them (`gate_mode: crafting`) |
 | `threshold_unreachable` | error (stage) | Fewer completable milestones than the stage threshold |
 | `module_too_early` | error (stage) | The Noyau module of stage N is makeable with the milestones of stages before N: it needs no keystone of its own stage (spec 026 rule N7) |
 | `module_not_completable` | error (stage) | The Noyau module cannot be made with the milestones of its stage and the earlier ones done, with the items that block it |
@@ -119,6 +122,7 @@ changes it. A finding may carry `fixes`, actions the editor can offer or show as
 | `leak` | warning | A recipe that is not banned still makes the gated item |
 | `unknown_ban` | warning, info | A banned recipe id is not in the dump. Info when another ban of the same unlock exists |
 | `no_validation` | warning | Nothing to deliver: the milestone can never be completed, and counts against the threshold |
+| `unused_equivalent` | warning (pack) | A staged equivalent of [staged-equivalents.json](staged-equivalents.json) that no unlock wraps: the check uses the original it replaced, as the game does |
 | `cross_graph`, `placeholder_description` | info | |
 
 Rerun on 23 Nov 2026 with the single-path rule (ADR 0017), same dump (Provisioning `main`, 324

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (decisions by Brian, 29 Nov 2026), no question open |
+| **Status** | Accepted (decisions by Brian, 29 Nov 2026), no question open · The Crafter Block is retired (owner decision 2026-12-09, [decisions log](../decisions/log.md)): its mentions below are historical |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods (engine, tutorial dimension, HUD, Ponder scenes), Arffornia_Website (viewer highlight, stats), Arffornia_Provisioning (spawn gate, permissions), docs |
 | **Related** | [007](007-loading-and-title-screen.md) (the factory that powers on) · [008](008-economy-and-rewards.md) (typed rewards) · [009](009-ranks-roles-permissions.md) (permissions) · [017](017-progression-model/spec.md) (stages, milestones, [stage 1 tutorial graph](017-progression-model/stage1-tutorial.json)) · [018](018-ui-framework.md) (HUD and screens) · [019](019-progression-editor-and-stats.md) (stats) · [020](020-crates-and-keys.md) (crate keys, spawn) · [021](021-unified-guide.md) (GuideME guide) · [024](024-achievements-and-badges.md) (achievements and badges) · [ADR 0014](../decisions/0014-localize-per-player.md) · [ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) · [research note](../research/onboarding.md) |

@@ -135,6 +135,20 @@ def _completability(model, graph, by_key, per_milestone, per_stage, pack_level) 
                 "error", "never_craftable", f"unlocks {n['item']}, which no player can make even with every milestone done",
                 item=n["item"]))
 
+    for u in report["unwrapped_originals"]:
+        message = {"not_in_dump": f"wraps {u['recipe']} for {u['item']}, but no such recipe is in the dump",
+                   "left_active": f"locks {u['item']}, but its recipe {u['recipe']} is neither wrapped nor banned and "
+                                  "still crafts it",
+                   "wrapped_twice": f"wraps {u['recipe']} for {u['item']}, which another milestone already wraps: "
+                                    "the datapack holds one file per id"}[u["reason"]]
+        per_milestone[u["milestone"]].append(finding("error", "unwrapped_original", message, item=u["item"],
+                                                     recipe=u["recipe"]))
+
+    for u in report["crafter_retired"]:
+        per_milestone[u["milestone"]].append(finding(
+            "error", "crafter_retired", f"unlocks {u['item']} through a Crafter recipe; the Crafter is retired: "
+            "keep its original recipes and wrap them (gate_mode crafting)", item=u["item"]))
+
     for leak in report["leaks"]:
         for key in leak["unlocked_by"]:
             per_milestone[key].append(finding(
@@ -151,7 +165,7 @@ def _completability(model, graph, by_key, per_milestone, per_stage, pack_level) 
         for item in sorted(set(referenced) & unknown):
             per_milestone[m["key"]].append(finding("error", "unknown_item", f"{item} is not in the recipe dump", item=item))
         for unlock in m["unlocks"]:
-            bans = set(unlock["recipes_to_ban"])
+            bans = set(unlock.get("recipes_to_ban") or [])
             # A stray id next to a real ban is noise; a ban list where nothing matches bans nothing.
             severity = "info" if bans & recipe_ids else "warning"
             for recipe in sorted(bans - recipe_ids):
@@ -181,6 +195,11 @@ def _completability(model, graph, by_key, per_milestone, per_stage, pack_level) 
                 "error", "module_not_completable",
                 f"the Noyau module asks for {row['item']}, which cannot be made with the milestones of stages up to "
                 f"{row['stage']}: {_explain(row['missing'])}", item=row["item"], missing=row["missing"]))
+
+    if report["unused_equivalents"]:
+        pack_level.append(finding("warning", "unused_equivalent",
+                                  f"staged equivalents no unlock wraps, so the game keeps their original: "
+                                  f"{', '.join(report['unused_equivalents'])}", subject="recipe graph"))
 
     if report["guessed_machines"]:
         pack_level.append(finding("info", "guessed_machines",

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Recipe graph and milestone completability (spec 017, initiative #28). Stdlib only.
 
-  python3 scripts/recipe_graph.py compact <dump-dir> -o graph.json [--recipes overrides.jsonl]
+  python3 scripts/recipe_graph.py compact <dump-dir> -o graph.json [--recipes overrides.jsonl] [--equivalents file.json]
   python3 scripts/recipe_graph.py check <graph.json> <model.json> [--json out.json] [--markdown out.md]
 
 `compact` reads the output of `/arffornia dump recipes` (recipes.jsonl, items.jsonl, tags.json)
 and keeps, per recipe, its input slots (item, fluid or chemical alternatives), its outputs and the
-machine that runs it, plus the items that are blocks and the processing time of the recipes that
-state one. `check` replays a progression model (progression.py convert) on that graph: for every
+machine that runs it, plus the items that are blocks, the processing time of the recipes that
+state one, and the codec JSON of every `minecraft:crafting` recipe (the body the milestone lock wraps). `check` replays a progression model (progression.py convert) on that graph: for every
 milestone it checks that a player can make the items it asks to deliver with the milestones done
 before it (ADR 0017: delivery is the only way to complete one), and reports what blocks it, plus
 unlocks the player cannot make right after. The rules are in
@@ -26,7 +26,11 @@ from collections.abc import Iterator
 from dataclasses import dataclass, field, asdict
 
 ITEM, FLUID, CHEMICAL = 0, 1, 2
+# The Crafter Block is retired (owner decision 2026-12-09): an unlock whose recipe still needs it is an error.
 CRAFTER = "arffornia:crafter_block"
+CRAFTER_MACHINES = frozenset({None, "", "arffornia:crafter", CRAFTER})
+CRAFTING = frozenset({"minecraft:crafting", "minecraft:crafting_2x2"})
+EQUIVALENTS_FORMAT = "arffornia.staged-equivalents/1"
 INVENTORY = "minecraft:crafting_2x2"
 SELF_DELIVERY = "the milestone asks to deliver an item it unlocks itself"
 
@@ -143,21 +147,57 @@ def read_overrides(path: pathlib.Path | None) -> dict[str, dict]:
     return {r["id"]: r for r in (json.loads(line) for line in path.open(encoding="utf-8") if line.strip())}
 
 
-def read_recipes(dump: pathlib.Path, overrides: dict[str, dict], replaced: list[str]) -> Iterator[dict]:
+def read_recipes(dump: pathlib.Path, overrides: dict[str, dict], replaced: list[str],
+                 shadowed: dict[str, dict] | None = None) -> Iterator[dict]:
+    """`shadowed` collects the dump's lines that an override replaced, by id."""
     extra = dict(overrides)
     for line in (dump / "recipes.jsonl").open(encoding="utf-8"):
         if line.strip():
             r = json.loads(line)
             if r["id"] in extra:
                 replaced.append(r["id"])
+                if shadowed is not None:
+                    shadowed[r["id"]] = r
             yield extra.pop(r["id"], r)
     yield from extra.values()
 
 
-def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None) -> dict:
+def read_equivalents(path: pathlib.Path | None, tags: dict) -> dict[str, dict]:
+    """Curated crafting-table recipes written at an original's id, so the milestone lock can wrap an item whose
+    original is not a crafting recipe. Returned as dump lines, by id."""
+    if path is None:
+        return {}
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if raw.get("format") != EQUIVALENTS_FORMAT:
+        raise ValueError(f"{path}: format must be {EQUIVALENTS_FORMAT}")
+
+    def members(ingredient) -> list[str]:
+        options = ingredient if isinstance(ingredient, list) else [ingredient]
+        return [x for o in options for x in (tags.get(o["tag"], []) if "tag" in o else [o["item"]])]
+
+    rows = {}
+    for id_, entry in raw["recipes"].items():
+        inner = entry["recipe"]
+        if inner.get("type") == "minecraft:crafting_shaped":
+            ingredients = [members(inner["key"][c]) for line in inner["pattern"] for c in line if c != " "]
+        elif inner.get("type") == "minecraft:crafting_shapeless":
+            ingredients = [members(i) for i in inner["ingredients"]]
+        else:
+            raise ValueError(f"{path}: {id_}: the inner recipe must be minecraft:crafting_shaped or _shapeless")
+        rows[id_] = {"id": id_, "type": "minecraft:crafting", "serializer": inner["type"], "ingredients": ingredients,
+                     "result": {"item": inner["result"]["id"], "count": inner["result"].get("count", 1)}, "json": inner}
+    return rows
+
+
+def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalents: pathlib.Path | None = None) -> dict:
     replacements = read_overrides(overrides)
     replaced: list[str] = []
     tags = json.loads((dump / "tags.json").read_text(encoding="utf-8"))
+    staged = read_equivalents(equivalents, tags)
+    both = sorted(set(staged) & set(replacements))
+    if both:
+        raise ValueError(f"recipes both overridden and given a staged equivalent: {', '.join(both)}")
+    replacements.update(staged)
     items = [json.loads(line) for line in (dump / "items.jsonl").open(encoding="utf-8")]
     item_ids = {i["id"] for i in items if i["id"] != "minecraft:air"}
     entries: list[list] = []
@@ -288,10 +328,10 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None) -> dict:
     type_idx: dict[str, int] = {}
     recipes, skipped = [], []
     durations: dict[str, int] = {}
-    for r in read_recipes(dump, replacements, replaced):
-        if skip_type.search(r["serializer"]) or skip_type.search(r["type"]):
-            skipped.append(r["id"])
-            continue
+    crafting_json: dict[str, dict] = {}
+    shadowed: dict[str, dict] = {}
+
+    def encode(r: dict) -> list | None:
         j = r.get("json") or {}
         if r["serializer"] in grid or (r["type"].startswith("minecraft:") and r["ingredients"]) or not j:
             ins = [(ITEM, known(s), 1, None) for s in r["ingredients"]]
@@ -311,16 +351,29 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None) -> dict:
         in_e = [e for e in (enc(s) for s in ins) if e]
         out_e = [e for e in (enc(s) for s in outs) if e]
         if not out_e or not in_e:
-            skipped.append(r["id"])
-            continue
+            return None
         rtype = INVENTORY if _fits_inventory(r) else r["type"]
         if rtype not in type_idx:
             type_idx[rtype] = len(types)
             types.append(rtype)
-        recipes.append([type_idx[rtype], in_e, out_e, r["id"]])
+        return [type_idx[rtype], in_e, out_e, r["id"]]
+
+    for r in read_recipes(dump, replacements, replaced, shadowed):
+        if skip_type.search(r["serializer"]) or skip_type.search(r["type"]):
+            skipped.append(r["id"])
+            continue
+        row = encode(r)
+        if row is None:
+            skipped.append(r["id"])
+            continue
+        recipes.append(row)
+        j = r.get("json") or {}
+        if r["type"] == "minecraft:crafting" and j:
+            crafting_json[r["id"]] = j
         ticks = next((j[k] for k in DURATION_KEYS if isinstance(j.get(k), int) and j[k] > 0), None)
         if ticks:
             durations[r["id"]] = ticks
+    originals = [row for row in (encode(shadowed[i]) for i in sorted(staged) if i in shadowed) if row]
 
     type_rows = []
     sorted_items = sorted(item_ids)
@@ -337,9 +390,16 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None) -> dict:
             source = "missing"
         type_rows.append([t, [index[(ITEM, m)] for m in machines], source])
     blocks = sorted(i["id"] for i in items if str(i.get("name_key", "")).startswith("block.") and i["id"] in item_ids)
+    missing = sorted(set(staged) - set(replaced))
+    if missing:
+        raise ValueError(f"staged equivalents for recipes not in the dump: {', '.join(missing)}")
     return {"entries": entries, "alts": alts_tab, "types": type_rows, "recipes": recipes, "tags": tags,
             "blocks": blocks, "durations": durations, "skipped_recipes": sorted(skipped),
-            "overrides": {"replaced": sorted(replaced), "added": sorted(set(replacements) - set(replaced))}}
+            "overrides": {"replaced": sorted(set(replaced) - set(staged)),
+                          "added": sorted(set(replacements) - set(replaced))},
+            "crafting_json": crafting_json, "equivalents": sorted(staged),
+            # The originals the equivalents replace: the completability check puts one back when no unlock wraps it.
+            "equivalent_originals": originals}
 
 
 def _fits_inventory(recipe: dict) -> bool:
@@ -372,7 +432,10 @@ class MilestoneResult:
 
 
 class Pack:
-    def __init__(self, graph: dict, model: dict):
+    def __init__(self, graph: dict, model: dict, unwrapped_equivalents: bool = True):
+        """`unwrapped_equivalents=False`: a staged equivalent no unlock wraps gives way to the original it replaced,
+        which the game then keeps (the completability check). The generator keeps the equivalents to find its
+        keystones."""
         self.ids = [e[0] for e in graph["entries"]]
         self.index = {(e[1], e[0]): i for i, e in enumerate(graph["entries"])}
         self.milestones = {m["key"]: m for m in model["milestones"]}
@@ -384,6 +447,9 @@ class Pack:
 
         self.gated: dict[int, list[str]] = collections.defaultdict(list)
         banned: set[str] = set()
+        # Original recipe id -> the milestone whose `arffornia:staged` wrapper locks it at that id.
+        self.wrapped: dict[str, str] = {}
+        self.wrapped_twice: list[dict] = []
         for stage in model.get("stages", []):
             for asked in stage.get("module") or []:
                 self._item(asked["item"])
@@ -393,7 +459,12 @@ class Pack:
                     self._item(delivered["item"])
             for unlock in m["unlocks"]:
                 self.gated[self._item(unlock["item"])].append(m["key"])
-                banned.update(unlock["recipes_to_ban"])
+                banned.update(unlock.get("recipes_to_ban") or [])
+                for wrapper in unlock.get("recipes") or []:
+                    if wrapper["id"] in self.wrapped:
+                        self.wrapped_twice.append({"milestone": m["key"], "item": unlock["item"], "recipe": wrapper["id"],
+                                                   "reason": "wrapped_twice"})
+                    self.wrapped.setdefault(wrapper["id"], m["key"])
 
         self.slots: list[list[tuple[int, ...]]] = []
         self.outputs: list[list[int]] = []
@@ -403,15 +474,19 @@ class Pack:
         machines = [row[1] for row in graph["types"]]
         self.guessed_machines = sorted(row[0] for row in graph["types"] if row[2] == "guess")
         self.machineless_types = sorted(row[0] for row in graph["types"] if row[2] in ("none", "missing"))
-        for type_idx, inputs, outputs, recipe_id in graph["recipes"]:
+        self.unused_equivalents = sorted(set(graph.get("equivalents", [])) - set(self.wrapped))
+        skipped = set() if unwrapped_equivalents else set(self.unused_equivalents)
+        rows = [row for row in graph["recipes"] if row[3] not in skipped]
+        rows += [row for row in graph.get("equivalent_originals", []) if row[3] in skipped]
+        for type_idx, inputs, outputs, recipe_id in rows:
             outs = [i for o in outputs for i in alts[o[0]]]
             produced.update(outs)
-            if recipe_id in banned:
+            if recipe_id in banned and recipe_id not in self.wrapped:
                 continue
             slots = [tuple(alts[s[0]]) for s in inputs]
             if machines[type_idx]:
                 slots.append(tuple(machines[type_idx]))
-            self._add_recipe(slots, outs, recipe_id, None)
+            self._add_recipe(slots, outs, recipe_id, self.wrapped.get(recipe_id))
         for i, id_ in list(enumerate(self.ids)):
             essence = (ITEM, id_[:-len("_seeds")] + "_essence")
             if id_.startswith("mysticalagriculture:") and id_.endswith("_seeds") and essence in self.index:
@@ -423,16 +498,22 @@ class Pack:
                                  f"source:{sources[0]}", None)
                 produced.add(self.index[(ITEM, product)])
 
-        crafter = self._item(CRAFTER)
+        # A legacy Crafter recipe is still modelled, so the rest of the report reads as before; it is reported as
+        # `crafter_retired` on its own.
+        self.crafter_unlocks: list[dict] = []
         for m in model["milestones"]:
             for unlock in m["unlocks"]:
                 recipe = unlock.get("recipe")
                 if not recipe:
                     continue
+                machine = recipe.get("machine")
+                if machine in CRAFTER_MACHINES:
+                    self.crafter_unlocks.append({"milestone": m["key"], "item": unlock["item"]})
+                    machine = CRAFTER
                 slots = [self._ingredient(i["item"], tags) for i in recipe.get("ingredients") or [] if i]
                 outs = [self._item(r["item"]) for r in recipe.get("result") or []] or [self._item(unlock["item"])]
                 produced.update(outs)
-                self._add_recipe(slots + [(crafter,)], outs, recipe.get("type", ""), m["key"])
+                self._add_recipe(slots + [(self._item(machine),)], outs, recipe.get("type", ""), m["key"])
 
         world = {i for i, id_ in enumerate(self.ids) if i not in produced}
         world |= {self.index[(ITEM, x)] for t in WORLD_TAGS for x in tags.get(t, []) if (ITEM, x) in self.index}
@@ -578,7 +659,7 @@ class Pack:
             if not self.reach(frozenset(self.milestones))[x]:
                 return Blocker(self.ids[x], "never craftable: its recipe loops back on itself or lacks a source")
             if any(k in done for k in unlockers):
-                return Blocker(self.ids[x], "unlocked, but its Crafter recipe is out of reach")
+                return Blocker(self.ids[x], "unlocked, but no recipe of it is in reach")
             return Blocker(self.ids[x], "gated", unlockers)
         if self.ids[x] in self.unknown_items:
             return Blocker(self.ids[x], "not in the pack")
@@ -708,8 +789,29 @@ def check_modules(pack: Pack, model: dict) -> list[dict]:
     return rows
 
 
+def unwrapped_originals(pack: Pack, graph: dict, model: dict) -> list[dict]:
+    """A wrapper must sit on a recipe of the dump (`not_in_dump`), and a `crafting` unlock must wrap or ban every
+    recipe that makes its item: a copy of the original left in place still crafts with no lock (`left_active`)."""
+    in_dump = {row[3] for row in graph["recipes"]} | set(graph.get("skipped_recipes", []))
+    from_dump = {row[3] for row in graph["recipes"]}
+    rows = list(pack.wrapped_twice)
+    for m in model["milestones"]:
+        for unlock in m["unlocks"]:
+            wrapped = [w["id"] for w in unlock.get("recipes") or []]
+            rows += [{"milestone": m["key"], "item": unlock["item"], "recipe": rid, "reason": "not_in_dump"}
+                     for rid in wrapped if rid not in in_dump]
+            if unlock.get("gate_mode") != "crafting":
+                continue
+            x = pack.index.get((ITEM, unlock["item"]))
+            active = sorted({pack.recipe_ids[r] for r in (pack.producers[x] if x is not None else ())
+                             if pack.owner[r] is None and pack.recipe_ids[r] in from_dump})
+            rows += [{"milestone": m["key"], "item": unlock["item"], "recipe": rid, "reason": "left_active"}
+                     for rid in active]
+    return rows
+
+
 def check(graph: dict, model: dict) -> dict:
-    pack = Pack(graph, model)
+    pack = Pack(graph, model, unwrapped_equivalents=False)
     anc = pack.ancestors
     descendants: dict[str, set[str]] = collections.defaultdict(set)
     for child, parents in anc.items():
@@ -772,6 +874,7 @@ def check(graph: dict, model: dict) -> dict:
                              "fix_action": action})
 
     modules = check_modules(pack, model)
+    unwrapped = unwrapped_originals(pack, graph, model)
     rows = list(results.values())
     return {
         "summary": {
@@ -788,6 +891,8 @@ def check(graph: dict, model: dict) -> dict:
             "items": len(pack.ids),
             "reachable_with_everything_done": sum(all_done),
             "unknown_items": len(pack.unknown_items),
+            "unwrapped_originals": len(unwrapped),
+            "crafter_retired": len(pack.crafter_unlocks),
         },
         "milestones": [asdict(r) for r in rows],
         "backward_links": backward,
@@ -795,6 +900,9 @@ def check(graph: dict, model: dict) -> dict:
         "leaks": leaks,
         "never_craftable": never,
         "modules": modules,
+        "unwrapped_originals": unwrapped,
+        "crafter_retired": pack.crafter_unlocks,
+        "unused_equivalents": pack.unused_equivalents,
         "unknown_items": sorted(pack.unknown_items),
         "unresolved_fluid_tags": sorted(pack.unresolved_fluid_tags),
         "guessed_machines": pack.guessed_machines,
@@ -815,6 +923,8 @@ def markdown(report: dict) -> str:
         f"| Gated items (unlocks) | {s['gated_items']} |",
         f"| Gated items a player can make with no milestone done (leaks) | {s['leaks']} |",
         f"| Gated items never craftable, even with every milestone done | {s['never_craftable']} |",
+        f"| Wrapped originals missing from the dump, or originals left unwrapped | {s['unwrapped_originals']} |",
+        f"| Unlocks whose recipe needs the retired Crafter | {s['crafter_retired']} |",
         "",
     ]
     if report["backward_links"]:
@@ -854,6 +964,20 @@ def markdown(report: dict) -> str:
         lines += [f"| {m['stage']} | `{m['item']}` | {status[m['status']]} | {_blockers(m['missing']) if m['missing'] else ''} |"
                   for m in report["modules"]]
         lines.append("")
+    if report["unwrapped_originals"]:
+        why = {"not_in_dump": "wrapped, but not in the dump", "left_active": "makes the item with no lock",
+               "wrapped_twice": "already wrapped by another milestone"}
+        lines += ["### Unwrapped originals", "", "| Milestone | Item | Recipe | Problem |", "|---|---|---|---|"]
+        lines += [f"| `{u['milestone']}` | `{u['item']}` | `{u['recipe']}` | {why[u['reason']]} |"
+                  for u in report["unwrapped_originals"]]
+        lines.append("")
+    if report["unused_equivalents"]:
+        lines += ["Staged equivalents no unlock wraps (left out: the game keeps their original): "
+                  + ", ".join(f"`{r}`" for r in report["unused_equivalents"]), ""]
+    if report["crafter_retired"]:
+        lines += ["### Unlocks that need the retired Crafter", "", "| Milestone | Item |", "|---|---|"]
+        lines += [f"| `{u['milestone']}` | `{u['item']}` |" for u in report["crafter_retired"]]
+        lines.append("")
     if report["leaks"]:
         lines += ["### Leaks", "", "| Item | Recipe still active |", "|---|---|"]
         lines += [f"| `{n['item']}` | `{n['recipe']}` |" for n in report["leaks"]]
@@ -879,6 +1003,8 @@ def main(argv: list[str]) -> int:
     compact_cmd.add_argument("-o", "--output", type=pathlib.Path, required=True)
     compact_cmd.add_argument("--recipes", type=pathlib.Path,
                              help="recipes.jsonl lines that replace the dump's recipe of the same id, or add one")
+    compact_cmd.add_argument("--equivalents", type=pathlib.Path,
+                             help=f"staged equivalents ({EQUIVALENTS_FORMAT}): crafting recipes written at an original's id")
     check_cmd = sub.add_parser("check")
     check_cmd.add_argument("graph", type=pathlib.Path)
     check_cmd.add_argument("model", type=pathlib.Path)
@@ -887,12 +1013,14 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "compact":
-        graph = compact(args.dump, args.recipes)
+        graph = compact(args.dump, args.recipes, args.equivalents)
         args.output.write_text(json.dumps(graph, separators=(",", ":")), encoding="utf-8")
         print(f"{len(graph['recipes'])} recipes, {len(graph['types'])} types, {len(graph['entries'])} entries")
         for how, ids in graph["overrides"].items():
             if ids:
                 print(f"recipes {how} from {args.recipes}: {', '.join(ids)}")
+        if graph["equivalents"]:
+            print(f"staged equivalents from {args.equivalents}: {', '.join(graph['equivalents'])}")
         return 0
 
     report = check(json.loads(args.graph.read_text(encoding="utf-8")), json.loads(args.model.read_text(encoding="utf-8")))

@@ -8,6 +8,7 @@ date: 2026-10-29
 !!! info "Status: research spec"
     Facts here were checked on the web on 2026-10-29 (links inline). Nothing is decided.
     Choices for the maintainer are listed in [Open questions](#open-questions-for-the-maintainer).
+    The Crafter Block, the pilot below, is retired (owner decision 2026-12-09, [decisions log](../decisions/log.md)); pick another pilot screen or machine.
 
 ## Summary
 

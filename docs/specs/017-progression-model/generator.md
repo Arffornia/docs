@@ -94,9 +94,39 @@ no tag; the report lists the graphs without an entry.
    candidates): a kin or a goal group is one unit, any other keystone is its own. Units rank tutorial
    first, then machines, goals, the ones that build the most blocks, then by item id; the cap never
    splits a unit.
-3. **Gating.** Every original recipe of a keystone is banned, and a Crafter recipe with the
-   ingredients of its shallowest original recipe replaces it (`gate_mode: machine`, as in the hand
-   tree). A keystone that the gating makes unreachable is dropped.
+3. **Gating.** A keystone keeps every original recipe under its id, each wrapped by the mod's
+   `arffornia:staged` milestone lock ([spec 001](../001-recipes-datapack.md), owner decisions of
+   9 Dec 2026, [locked-recipes](../../exec-plans/active/locked-recipes.md) R1 to R4). The unlock is
+   `gate_mode: crafting`, `recipes_to_ban` empty, `recipe` null, and one `recipes` entry per
+   original: `{"id": <original id>, "body": {"type": "arffornia:staged", "gate":
+   "arffornia:milestone/<key>", "title": <milestone title {en, fr}>, "recipe": <the dump's codec
+   JSON, verbatim>}}`. The title is the curated name once the names file is applied. A player
+   crafts the keystone once the milestone is done; a craft with no player (Create mechanical
+   crafter, AE2) passes (R2). No unlock uses the Crafter Block, retired on 9 Dec 2026.
+
+   The lock wraps crafting recipes only and writes the inner recipe verbatim, so a candidate is a
+   keystone only when every original is a `minecraft:crafting` recipe with codec JSON in the dump,
+   whose inner type is not `kubejs:` and whose id sits under a namespace a mod owns (R4: KubeJS
+   scripts and other datapacks add recipes such as `ftb:` and `dw20:` after or beside ours, so a
+   wrapper at the same id would not hold). A KubeJS recipe written under a mod's own namespace with a
+   vanilla type is not detected. The others are listed in the report ("Not keystones, as the milestone lock cannot wrap
+   them") and the cap picks other units of their mod. An original that a keystone must keep for an
+   owner rule gets a curated crafting-table recipe in [staged-equivalents.json](staged-equivalents.json)
+   (`arffornia.staged-equivalents/1`: original id, reason, inner recipe): `recipe_graph.py compact
+   --equivalents` writes it into the graph in place of the original (an id both overridden by
+   `--recipes` and given an equivalent is refused), and the wrapper carries it at the original id, so
+   the original route is gone. The report lists every equivalent used; for a model where no unlock
+   wraps an equivalent, the completability check puts the original back (the graph keeps it as
+   `equivalent_originals`, since the game then keeps it) and warns `unused_equivalent`. A graph compacted without `crafting_json` is refused.
+
+   | Item (29 Nov 2026 dump) | Original | Outcome |
+   |---|---|---|
+   | `ironjetpacks:jetpack` | 13 recipes built in code by Cucumber's `DynamicRecipeManager` after the datapack recipes, no codec JSON | Not a keystone: a datapack ban never removed them, and a wrapper at the same id would duplicate the key and fail the recipe reload |
+   | `immersiveengineering:component_iron`, `component_electronic`, `component_electronic_adv`, `electron_tube`, `light_bulb` | IE blueprint (engineer's workbench) | Not keystones; ungated, the IE machines that use them stay gated |
+   | `refinedstorage:cable`, `exporter`, `importer` | One original each is a KubeJS cleaning recipe (`ftb:cleaning/refinedstorage/*`, Provisioning `15_ftb_colors.js`) | Not keystones; a Provisioning change that drops or re-ids those cleaning recipes would let them back |
+   | `create:crushing_wheel` | Create mechanical crafting (5x5, mechanical crafter of stage 4) | Staged equivalent: 6 andesite alloy, 2 planks, 1 stone for 1 wheel. Without it the stage 2 Noyau module is not completable (the Relay Core's crushed raw osmium, decision docs#150) |
+
+   A keystone that the gating makes unreachable is dropped.
 4. **Scores.** On the gated pack, with every recipe enabled, a shortest-route search gives each item
    its **depth** (recipe steps on its shallowest route) and the keystones that route goes through.
    For each keystone: `needs` (keystones on its route), `reach` (items whose route goes through it),
@@ -231,6 +261,31 @@ title and description with them; tutorial milestones keep the titles of the tuto
 | `--checklist` | none | With `--compare`: JSON of each hand graph against the proposal (status, stage, reason of every hand unlock; added keystones; free machines), Markdown next to it |
 | `--design`, `--throughput` | none | Sidecar files for the design rules (below) |
 | `--names` | none | Curated names file (`arffornia.progression-names/1`); `make progression-generate` passes [milestone-names.json](milestone-names.json) |
+
+## Sample run (9 Dec 2026, locked keystones, Crafter retired)
+
+Dump of 29 Nov 2026 (35,636 recipes) with the flagship overrides of the run below (`RECIPES=<file>`),
+default parameters, before (`main` at 496c658) and after the switch to wrapped originals.
+`make progression-generate` then `make progression-check MODEL=/tmp/arffornia-proposal.json`.
+
+| | Before (`machine`) | After (`crafting`) |
+|---|---|---|
+| Keystones, milestones | 744, 356 | 735, 366 |
+| Unlocks by gate mode | 744 `machine` (744 Crafter recipes) | 735 `crafting`, 0 `machine` |
+| Wrappers | 0 | 1,055 (610 shaped, 267 shapeless, 177 other crafting serializers, 1 staged equivalent), inner recipe equal to the dump's JSON |
+| Completable with own prerequisites | 356 of 356 | 366 of 366 |
+| Never craftable, leaks, unusable unlocks | 0, 0, 0 | 0, 0, 0 |
+| `unwrapped_original`, `crafter_retired` | not checked | 0, 0 |
+| Noyau modules | stages 1 to 3 ok | stages 1 to 3 ok |
+| Curated names | 356 of 356 | 332 of 366 (34 `unnamed`, warnings) |
+
+Verdict: clean, before and after. 229 of the 735 keystones moved one stage or two: scores now come
+from the real originals, not from a Crafter recipe that needed the Crafter Block on every route. The
+34 new milestone keys need curated names; until then their 54 wrappers carry an English title only. Without the crushing wheel equivalent the same run gives
+`module_not_completable` on stage 2. On the dump of 22 Nov (35,619 recipes, before the Arffornia
+components exist) both runs fail the same way on the missing basics (before 211 `not_completable`,
+106 milestones; after 213, 107) with 0 never craftable, 0 `unwrapped_original` and 0
+`crafter_retired` after.
 
 ## Sample run (9 Dec 2026, flagship recipe overrides, owner decision of 9 Dec 2026)
 
@@ -411,8 +466,10 @@ ladder, the Mekanism machines and the energy tiers match.
   another route would avoid. The check stays clean; Brian may drop such a link and rerun.
 - **Delivery counts are a split of the load**, not a throughput model: a material at stage 11 can
   ask for a million units; only placed blocks and items below 1 per minute are bounded. Producibility is known only from recipe types.
-- **Crafter recipes are shapeless counts** of the original ingredients (the compact graph keeps no
-  pattern), and a tag ingredient is kept only when a pack tag has exactly its members.
+- **The graph carries the codec JSON** of every crafting recipe (18,183 on the full pack), so the
+  wrappers need no second input: the compact graph grows from 9.1 to 14.3 MB.
+- **Staged equivalents are curated by hand**: one file, reviewed in a docs PR; the generator never
+  invents a recipe.
 - **No layout.** Stages are named `Stage N`. Milestone names come from the names file (below); a milestone without an entry falls back to `<lead item> and N more`.
 
 ## How Brian reviews a proposal
