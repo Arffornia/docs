@@ -235,10 +235,12 @@ title and description with them; tutorial milestones keep the titles of the tuto
 ## Sample run (9 Dec 2026, flagship recipe overrides, owner decision of 9 Dec 2026)
 
 Same dump and parameters as the run below, with the Relay Core and Matrix Core recipes of
-[Arffornia_Mods#201](https://github.com/Arffornia/Arffornia_Mods/pull/201) given to `compact --recipes`
-(`RECIPES=<file>`), since the dump predates them. They add a crushed raw osmium to the Relay Core and
+[Arffornia_Mods#201](https://github.com/Arffornia/Arffornia_Mods/pull/201) written as dump-format `recipes.jsonl` lines
+(one recipe per line, keyed by `id`) and given to `compact --recipes` (`RECIPES=<file>`), since the dump
+predates them. They add a crushed raw osmium to the Relay Core and
 an osmium clump to the Matrix Core (spec 026, stages 2 and 3 sketch). Keystones and stages are
-unchanged. A dump taken after Mods#201 gives the same result with no override.
+unchanged. A dump taken after Mods#201 should give the same result with no override (not run yet: no such dump
+exists).
 
 | | Count |
 |---|---|
