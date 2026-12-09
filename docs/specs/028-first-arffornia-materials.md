@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Proposed. Agent design under the owner's autonomy grant of 2026-12-09 ("6 or 7 out of 10 is enough: it tests the concept"). Brian validates it in game |
+| **Status** | Proposed. Agent design under the owner's autonomy grant of 2026-12-09 ("6 or 7 out of 10 is enough: it tests the concept"), revised the same day for the owner's power and lock principle ([below](#power-and-locks-the-owner-principle-of-2026-12-09)). Brian validates it in game |
 | **Milestone** | M3 · Gameplay foundations; board 4, Jalon Bêta 2 |
 | **Repos** | Arffornia_Mods (items, fluid, Assembler, recipes), Arffornia_Assets (models, textures), docs (generator data) |
-| **Related** | [017](017-progression-model/spec.md) (stages, keystones) · [generator](017-progression-model/generator.md) · [026](026-noyau-stage-1.md) (stage 1 parts and module) · [025](025-space-elevator-and-builder.md) · locked-recipes plan ([docs#149](https://github.com/Arffornia/docs/pull/149), [docs#69](https://github.com/Arffornia/docs/issues/69)) · milestone lock [Mods#180](https://github.com/Arffornia/Arffornia_Mods/pull/180) · [proof data](028-first-arffornia-materials/recipes.jsonl) |
+| **Related** | [017](017-progression-model/spec.md) (stages, keystones) · [generator](017-progression-model/generator.md) · [026](026-noyau-stage-1.md) (stage 1 parts and module) · [025](025-space-elevator-and-builder.md) · cross-mod synergy idea [docs#152](https://github.com/Arffornia/docs/issues/152) · locked-recipes plan ([docs#149](https://github.com/Arffornia/docs/pull/149), [docs#69](https://github.com/Arffornia/docs/issues/69)) · milestone lock [Mods#180](https://github.com/Arffornia/Arffornia_Mods/pull/180) · [proof data](028-first-arffornia-materials/recipes.jsonl) |
 | **Issues** | Mods: items and fluid [Mods#206](https://github.com/Arffornia/Arffornia_Mods/issues/206) · Assembler [Mods#207](https://github.com/Arffornia/Arffornia_Mods/issues/207) · keystone recipes [Mods#208](https://github.com/Arffornia/Arffornia_Mods/issues/208) · Assets: models and textures [Assets#26](https://github.com/Arffornia/Arffornia_Assets/issues/26) · docs: generator mapping [docs#155](https://github.com/Arffornia/docs/issues/155) |
 
 ## Summary
@@ -22,13 +22,17 @@ This spec designs that base for the first segment, from the tutorial to the end 
    and the crystal detector.
 2. **Twelve items**: one fluid and four materials from the Smelter and the Alloy Furnace, seven parts
    from the Assembler.
-3. **The Assembler**: a 3 x 2 x 3 multiblock. A coal firebox drives it at first; a Create shaft
-   replaces the firebox once the player has a Water Wheel.
-4. **Seven keystone recipes replaced**, the Water Wheel first. A new micro-milestone, Water power,
+3. **The Assembler**: a 3 x 2 x 3 multiblock. Like every Arffornia machine it takes any of three
+   drives: a coal firebox (neutral, vanilla fuel), FE from any mod, or Create rotation. None is
+   required.
+4. **Six keystone recipes replaced**, the Water Wheel first. A new micro-milestone, Water power,
    unlocks the Water Wheel just after the tutorial.
+5. **Locks only where it is interesting** (owner, 2026-12-09): energies and evolved machines. The
+   pack's coal and hand paths stay open, and stage 1 locks 17 items instead of 19.
+6. **Three optional combo recipes**: a second mod gives a better yield, never a requirement.
 
-The generator and checker run on this data: stage 1 stays completable (358 of 358 milestones ok,
-verdict `clean`) and costs 1,337 pack items instead of 1,317.
+The generator and checker run on this data: stage 1 stays completable (368 of 368 milestones ok,
+verdict `clean`) and costs 1,337 pack items, as before the revision.
 
 ## Goals
 
@@ -37,8 +41,11 @@ verdict `clean`) and costs 1,337 pack items instead of 1,317.
 - Every material is a named, real technology that improves on the one before. No tiers, no "basic
   / advanced" names.
 - Use the machines that exist: Smelter, Alloy Furnace (kilns), and one new machine, the Assembler.
-- The Assembler runs on coal from stage 1 and takes Create rotation later, without forcing Create on
-  anyone (decision 2026-12-08: "no mod is forced on everyone"; the exception is logged 2026-12-09).
+- Arffornia machines never force another mod's power. They run on a neutral source (coal in a
+  firebox) or on FE or Create rotation, the player's choice (owner, 2026-12-09).
+- Lock only the interesting steps: energies and evolved machines. Never lock or duplicate a basic
+  coal or hand path that another mod already has (owner, 2026-12-09).
+- Combining mods is rewarded by optional alternative recipes, never required (docs#152).
 - Stage 1 stays completable and close to its 1.5-hour budget (026).
 
 ## Non-goals
@@ -85,17 +92,18 @@ the start, and the milestones gate only the keystones that use them.
 | 5 | `steel_gear` | Steel gear | Engrenage d'acier | A gear with steel teeth on a Create cogwheel | **Assembler**: 3 blister steel ingots + 1 `create:cogwheel` → 1, 200 t | Mechanical press: the iron block. Mechanical mixer: the cogwheel. Kinetic input port |
 | 6 | `crucible_steel_ingot` | Crucible steel ingot | Lingot d'acier au creuset | Blister steel melted in a clay crucible. Even and hard | **Smelter**: 2 blister steel ingots + 1 clay ball → 2, 200 t | via crusher jaw |
 | 7 | `gunmetal_ingot` | Gunmetal ingot | Lingot de bronze à canon | Copper with tin and zinc. Hard, castable, does not rust | **Alloy Furnace, 3 kilns**: 6 copper ingots + 1 tin ingot (`c:ingots/tin`, Mekanism) + 1 zinc ingot (`c:ingots/zinc`, Create; the proof names `create:zinc_ingot` because the dump's tag lacks it) → 8, 200 t | via thermopile, crusher jaw, crystal detector |
-| 8 | `waxed_wire` | Waxed wire | Fil ciré | Copper wire wound in thread and soaked in beeswax: the first insulated wire | **Assembler**: 1 copper ingot + 1 string + 1 honeycomb → 4, 200 t | ME storage cell 1k: the copper ingot. Thermopile, crystal detector |
+| 8 | `waxed_wire` | Waxed wire | Fil ciré | Copper wire wound in thread and soaked in beeswax: the first insulated wire | **Assembler**: 1 copper ingot + 1 string + 1 honeycomb → 4, 200 t | via thermopile, crystal detector |
 | 9 | `thermopile` | Thermopile | Thermopile | Copper and iron junctions in a gunmetal case. Makes current from heat | **Assembler**: 2 waxed wire + 1 iron ingot + 1 gunmetal ingot → 1, 200 t | Heat generator: the 2 copper ingots |
 | 10 | `crusher_jaw` | Crusher jaw | Mâchoire de concasseur | A crucible steel jaw on a gunmetal pivot. Crushes ore without wearing | **Assembler**: 2 crucible steel ingots + 1 gunmetal ingot → 1, 200 t | Enrichment chamber: the 2 iron ingots |
 | 11 | `galena_crystal` | Galena crystal | Cristal de galène | Lead sulfide grown from lead and sulfur | **Smelter**: 1 lead ingot (`c:ingots/lead`, Mekanism) + 1 gunpowder → 1, 200 t | via crystal detector |
 | 12 | `crystal_detector` | Crystal detector | Détecteur à galène | A galena crystal touched by a fine wire, in a gunmetal holder. Lets current pass one way | **Assembler**: 1 galena crystal + 1 waxed wire + 1 gunmetal ingot → 1, 200 t | ME Drive: the empty middle slot |
 
 Energy: every recipe above carries `energy: 2000` (10 FE per tick), used when the machine runs on
-FE. In stage 1 no FE source exists before the heat generator, which needs gunmetal, so every machine
-of this spec also takes the coal firebox ("Power" below): the Assembler at its drive port, the Smelter
-and each Alloy Furnace kiln at their energy port position. The checker does not model power; this
-rule is what keeps the chain open in game. Times follow the "no buff over vanilla" rule (2026-12-08): 200 ticks, the
+FE. With a firebox, fuel replaces it; with the kinetic port, rotation does ("Power" below). Every
+machine of this spec takes all three at its drive position: the Assembler at its drive port, the
+Smelter and each Alloy Furnace kiln at their energy port position. The firebox is what keeps stage 1
+open without forcing a mod ([Q4](#power-and-locks-the-owner-principle-of-2026-12-09)). The checker
+does not model power. Times follow the "no buff over vanilla" rule (2026-12-08): 200 ticks, the
 vanilla furnace.
 
 What one keystone costs in raw items, rounded:
@@ -129,16 +137,20 @@ the parts that their recipes now ask for.
 ### Power
 
 The **drive port** is one position of the structure. The player chooses the block in it, and can
-swap it at any time; the structure re-forms with the Wrench.
+swap it at any time; the structure re-forms with the Wrench. The same three blocks fit the energy
+port position of the Smelter and of each Alloy Furnace kiln: one power rule for every Arffornia
+machine (owner principle of 2026-12-09: several sources or a neutral one, never another mod's flux).
 
-| Drive block | When | How it powers a craft | Rule |
+| Drive block | When | How it powers a craft | Why it is there |
 |---|---|---|---|
-| `arffornia:firebox` (new) | from stage 1 | burns any furnace fuel at the vanilla rate while a craft runs: 1 coal = 1,600 ticks = 8 crafts of 200 ticks. The fire shows through the door, smoke leaves the chimney | the vanilla furnace, no buff |
-| `arffornia:energy_input_port` (exists) | any time | the recipe's `energy` in FE, as the Smelter. Stage 1 recipes: 2,000 FE per craft (10 FE/t) | decision 2026-12-08: FE from any source |
-| `arffornia:kinetic_input_port` (new) | after Water power: it needs a steel gear | a Create shaft at 32 RPM or more; stress impact 4 SU per RPM (128 SU at 32 RPM: half of one Water Wheel's 256 SU). Same craft time, no fuel | an exception to the 2026-12-08 "FE only, rotation through a converter" rule, asked by Brian on 2026-12-09 and logged. The Assembler's outputs are not Create-only, so a player without Create keeps the firebox or FE |
+| `arffornia:firebox` (new) | from stage 1 | burns any furnace fuel at the vanilla rate while a craft runs: 1 coal = 1,600 ticks = 8 crafts of 200 ticks. The fire shows through the door, smoke leaves the chimney | the **neutral** source: vanilla fuel belongs to no mod. It gates nothing: vanilla recipe, never locked |
+| `arffornia:energy_input_port` (exists) | any time | the recipe's `energy` in FE, as the Smelter. Stage 1 recipes: 2,000 FE per craft (10 FE/t) | FE from any mod: Mekanism, Immersive Engineering, Powah, Oritech... |
+| `arffornia:kinetic_input_port` (new) | after Water power: it needs a steel gear | a Create shaft at 32 RPM or more; stress impact 4 SU per RPM (128 SU at 32 RPM: half of one Water Wheel's 256 SU). Same craft time, no fuel | an option for Create players, never a requirement: no part made for Mekanism, AE2 or Mystical Agriculture needs a Create item or Create power |
 
-So the upgrade to Create power is **free power, not speed**: the time stays the furnace's (no buff,
-2026-12-08), and the coal is saved. A player who dislikes Create keeps the firebox, then FE.
+The three give the same craft time (no buff, 2026-12-08); they differ only in what they cost. Coal
+burns, FE is drawn, rotation is free once a wheel turns. Magic sources can join as a fourth block when
+the magic trajectory exists. A player who dislikes Create keeps the firebox, then FE; a player who
+dislikes Mekanism keeps the firebox or the water wheel.
 
 ### Structure, sketch
 
@@ -235,12 +247,112 @@ condition. The site's datapack then wraps that body in `arffornia:staged` (the m
 | `mekanismgenerators:heat_generator` | First electricity | `mekanismgenerators:generator/heat` | `III / WOW / TFT`: thermopile in place of copper |
 | `mekanism:enrichment_chamber` | Ore doubling | `mekanism:enrichment_chamber` | `ACA / JXJ / ACA`: crusher jaw in place of iron |
 | `ae2:drive` | First storage network | `ae2:network/blocks/storage_drive` | `aba / cdc / aba`: crystal detector in the empty middle |
-| `ae2:item_storage_cell_1k` | First storage network | `ae2:network/cells/item_storage_cell_1k` | `aba / bcb / ded`: waxed wire in place of copper |
-| (`ae2:item_cell_housing`, not a keystone) | none | `ae2:network/cells/item_cell_housing` | `aba / b b / cdc`: waxed wire in place of copper. AE2's second route to the 1k cell is housing + 1k component (`item_storage_cell_1k_storage`); without this the cell needs no Arffornia part |
+Not replaced, milestone lock only: the AE2 inscriber, cable, terminal, 1k component and 1k cell, the
+Mekanism infuser and steel casing, the Mystical Agriculture altar. The drive carries the Arffornia
+part of the storage network, so the 1k cell and its housing keep AE2's recipes (one replacement fewer
+than the first draft, and no second route to patch). The Green thumb milestone is magic, which waits
+for the trajectory session.
 
-Not replaced, milestone lock only: `create:basin`, the AE2 cores, inscriber, cable, terminal, the 1k
-component, the Mekanism infuser and steel casing, the Mystical Agriculture altar and pedestal. The
-Green thumb milestone is magic, which waits for the trajectory session.
+## Power and locks: the owner principle of 2026-12-09
+
+Brian clarified on 2026-12-09 (log row of that date):
+
+1. **Not electricity only.** Machines may run on FE, Create rotation, magic or other fluxes. The
+   2026-12-08 "FE only" note does not mean that everything must be FE.
+2. **Never force another mod's flux.** A machine that serves mod X never requires mod Y's power.
+   Arffornia machines accept several sources, or work on a neutral one.
+3. **Combining mods gives an optional bonus**: an alternative recipe with a better yield, never a
+   requirement (docs#152).
+4. **Lock only what is interesting**: energies and evolved machines. Never lock, or duplicate with an
+   Arffornia coal machine, a basic path that another mod already makes with coal or a hand tool.
+
+### Audit: early paths with no power (29 Nov dump)
+
+Reachability on the recipe graph with no milestone done and only unpowered recipe types (vanilla
+crafting and furnaces, the Immersive Engineering kilns, coke ovens and blast furnaces, the Railcraft
+ovens, hand tools, in-world AE2 transforms). Arffornia machines are left out of this list.
+
+| Path | Mod | Runs on | Open at the start |
+|---|---|---|---|
+| Bronze, constantan, electrum in the Alloy Kiln (alloy bricks) | Immersive Engineering | coal | yes |
+| Coal coke and creosote in the Coke Oven | Immersive Engineering, Railcraft | nothing (time) | yes |
+| Steel in the Blast Furnace (coke) | Immersive Engineering, Railcraft | coke; bricks need Nether blocks | yes |
+| Dusts and plates with the Engineer's Hammer; constantan dust mixed by hand, then smelted | Immersive Engineering | hand, vanilla furnace | yes |
+| Electrum at the crafting table (2 gold + 2 redstone) | Oritech | nothing | yes |
+| Tin, lead, osmium, zinc ingots from ore | Mekanism, Create, Railcraft, ProjectRed ores | vanilla furnace | yes |
+| Rotation: windmill bearing, steam engine on passive heat | Create | wind, fire | yes |
+| Rotation: hand crank | Create | muscle | locked by the tutorial milestone (Q7) |
+| AE2 crank (AE2 has no grindstone in 1.21; the crank turns the charger) | AE2 | muscle | crank yes, charger on stage 2 |
+| FE: Stellaris coal generator, Just Dire Things generator T1, Iron Furnaces generator augment | three small mods | coal | yes |
+| FE: Mekanism heat generator | Mekanism | coal, lava | stage 1 keystone (First electricity) |
+| FE: kinetic dynamo on a windmill or watermill | Immersive Engineering | wind, water | no: the LV coil is a stage 3 keystone |
+| FE: Powah furnator, Integrated Dynamics and RFTools coal generators, Ender IO stirling | Powah, ID, RFTools, Ender IO | coal | no: a part of each is a stage 2 to 4 keystone |
+
+### Q4 resolved: the firebox is the neutral source
+
+The cycle was: gunmetal needs FE in the Alloy Furnace, and the first FE (the heat generator) needs the
+thermopile, which needs gunmetal. The audit shows no mod-neutral FE before First electricity: the only
+open FE generators are three small mods' blocks, and picking one would force that mod. Create rotation
+would force Create on a Mekanism part, the case the owner named. So a neutral source is needed, and
+vanilla fuel is the only one no mod owns.
+
+| Choice | Why |
+|---|---|
+| Keep **one** coal block, the firebox, as the neutral drive of every Arffornia machine (Smelter, Alloy Furnace kilns, Assembler) | It breaks the cycle: gunmetal is made on coal, then the heat generator gives FE. It is a power block, not a gate: vanilla recipe, never locked, vanilla burn rate. It follows the art rule "power from separate generator blocks" (2026-11-08) |
+| Add **no** other Arffornia coal machine | The pack's coal and hand paths stay open and untouched: bronze, coke, steel, hammer dusts, electrum. Arffornia makes only its own materials (tar, blister and crucible steel, gunmetal, galena), which no other mod makes |
+| FE and Create rotation are **alternatives** at the same position | Principle 2: any player picks the power they like; none is forced |
+| Rejected: stage 1 recipes with no energy (old option B) | A machine that needs nothing teaches nothing and breaks "process visible" |
+| Rejected: rely on an open FE generator of another mod | Forces Stellaris, Just Dire Things or Iron Furnaces on a player who wants Mekanism |
+| Rejected: a coal boiler and the Steam Turbine (old option C) | A bigger build for the same result; it stays a later step |
+
+### Lock candidates for stage 1, ranked
+
+The interesting keystones: an energy or an evolved machine, each a real step for the player.
+
+| # | Keystone | Milestone | Lock | Why it is a good lock |
+|---|---|---|---|---|
+| 1 | `create:water_wheel` | Water power | replaced (tarred plank, bushed hub) | The first free energy: rotation with no player and no fuel |
+| 2 | `mekanismgenerators:heat_generator` | First electricity | replaced (thermopile) | The first FE of the main tech line; everything Mekanism runs on it |
+| 3 | `mekanism:enrichment_chamber` | Ore doubling | replaced (crusher jaw) | Doubles every ore: the biggest payoff of stage 1 |
+| 4 | `ae2:drive` | First storage network | replaced (crystal detector) | The heart of the storage network; cells and terminal are useless without it |
+| 5 | `create:mechanical_press`, `create:mechanical_mixer` | First automation | replaced (steel gear) | The first machines that work alone: sheets, alloys, mixing |
+| 6 | `mekanism:metallurgic_infuser` | Ore doubling | lock only | Mekanism's alloy machine, the gate to every Mekanism tier and to the Osmium Lattice |
+| 7 | `ae2:inscriber` | First storage network | lock only | Makes every AE2 processor: the gate to all of AE2 |
+| 8 | `mysticalagriculture:infusion_altar` | Green thumb | lock only | The entry to resource farming (magic) |
+
+The generator still pulls the parts these need on their route (Mekanism steel casing, AE2 cable,
+1k component, 1k cell, terminal: 6 more) because its rules make them keystones; dropping one from the
+tutorial file moves it to a later stage instead of opening it (tried: without the 1k cell in the file
+it went to stage 5; without the terminal, the AE2 annihilation and formation cores went to stage 5). Opening them needs a generator rule ("a part pulled by a tutorial pick stays
+open"), a follow-up for [docs#155](https://github.com/Arffornia/docs/issues/155).
+
+### Stays unlocked, on purpose
+
+| Item or path | Reason |
+|---|---|
+| `create:basin` (was locked) | A bowl, no power: the press and mixer are the step. One lock fewer |
+| `mysticalagriculture:infusion_pedestal` (was locked) | The altar is the step; the pedestal only holds items. One lock fewer |
+| IE Alloy Kiln, Coke Oven, Blast Furnace, Engineer's Hammer | Coal and hand paths (principle 4). Their bronze, coke and steel stay a free choice |
+| Oritech crafting-table electrum, vanilla-furnace tin, lead, zinc, osmium | Basic materials; locking them is tedium |
+| Create windmill bearing, steam engine, shafts, cogwheels, andesite alloy | Basic Create parts; the Water Wheel and the press are the locked steps |
+| AE2 crank | Muscle power, a hand tool |
+| The firebox and the Assembler, Smelter, Alloy Furnace | Arffornia machines open with their stage; the generator never gates them |
+| The twelve materials and parts of this spec | Open from the start; the keystones that use them are the gate |
+
+## Combo bonus recipes (optional)
+
+A second mod gives a better yield. The base recipe stays, so no combo is ever required. Each is a
+real improvement of the same technology. They are in the proof data; the generator result is the same
+with or without them.
+
+| Recipe | Mods combined | Base | Combo | The real story |
+|---|---|---|---|---|
+| `arffornia:smelter/crucible_steel_coke` | Arffornia + Immersive Engineering or Railcraft (coke oven) | 2 blister steel + 1 clay → 2 crucible steel | 2 blister steel + 1 clay + 1 coal coke (`c:coal_coke`) → **3** | Huntsman fired his crucibles with coke: hotter, cleaner melt, less loss |
+| `arffornia:assembler/thermopile_constantan` | Arffornia + Immersive Engineering (constantan) | 2 waxed wire + 1 iron + 1 gunmetal → 1 thermopile | 2 waxed wire + 1 constantan (`c:ingots/constantan`) + 1 gunmetal → **2** | Iron-constantan is the type J thermocouple: about three times the voltage of copper-iron (52 against 17 µV per kelvin) |
+| `arffornia:assembler/crystal_detector_certus` | Arffornia + AE2 (charged certus, from the charger or the crank) | 1 galena + 1 waxed wire + 1 gunmetal → 1 detector | 1 charged certus quartz + 1 waxed wire + 1 gunmetal → **2** | Pickard's silicon detector (1906) was steadier than galena: no hunting for a "hot spot" |
+
+More combos follow the same rule: an Arffornia recipe that also accepts another mod's product, with
+a yield bonus of at most +100 %, never a speed bonus (2026-12-08).
 
 ## How it plugs in
 
@@ -256,39 +368,38 @@ Green thumb milestone is magic, which waits for the trajectory session.
 
 ## Proof: generator and checker
 
-Same full-pack dump of 29 Nov 2026 (35,636 recipes) and parameters as the generator's sample runs,
-with the Relay Core and Matrix Core of Mods#201 as overrides in both runs. "After" adds the 18 new
-items and blocks to `items.jsonl`, the 28 recipe lines of [`recipes.jsonl`](028-first-arffornia-materials/recipes.jsonl)
-(new recipes, the 7 replacements and the cell housing, the two flagships, three blocks the dump predates), and the new
-tutorial file.
+Same full-pack dump of 29 Nov 2026 (35,636 recipes) and default parameters as the generator's sample
+runs, on `main` at 2b81f5d (locked keystones, Crafter retired, docs#156), with the Relay Core and
+Matrix Core of Mods#201 as overrides in every run. "028" adds the 18 new items and blocks to
+`items.jsonl`, the lines of [`recipes.jsonl`](028-first-arffornia-materials/recipes.jsonl) (new
+recipes, the replacements, the two flagships, three blocks the dump predates; 28 as first merged, 29
+after the revision: two cell replacements out, three combos in), and the tutorial file.
 
 ```sh
 cat $DUMP/items.jsonl docs/specs/028-first-arffornia-materials/items.jsonl > $NEW/items.jsonl   # recipes.jsonl, tags.json linked
-python3 -B scripts/recipe_graph.py compact $NEW -o graph.json --recipes docs/specs/028-first-arffornia-materials/recipes.jsonl
+python3 -B scripts/recipe_graph.py compact $NEW -o graph.json --equivalents docs/specs/017-progression-model/staged-equivalents.json --recipes docs/specs/028-first-arffornia-materials/recipes.jsonl
 python3 -B scripts/progression_gen.py graph.json ... --tutorial docs/specs/028-first-arffornia-materials/stage1-tutorial.json --basics docs/specs/017-progression-model/basics.json
 python3 -B scripts/progression_check.py proposal.json --graph graph.json
 ```
 
-| | Before | After |
-|---|---|---|
-| Milestones; badges ok / warning / error | 356; 356 / 0 / 0 | 358; 358 / 0 / 0 |
-| Completability (checker) | 356 ok | 358 ok, 0 error |
-| Generator verdict | clean | clean |
-| Stage 1 milestones | 6 | 7 |
-| Stage 1 pack items delivered | 1,317 | 1,337 |
-| Stage 1 Noyau module | 32 Seed Cores | 32 Seed Cores |
-| Stages 2, 3 pack items | 7,001; 16,045 | 6,736; 16,045 |
-| Keystones gated | 744 | 745 (the hand crank) |
-| Water Wheel unlock recipe | 8 planks + 1 shaft | 8 tarred planks + 1 bushed hub |
+| | Without 028 | 028 as first merged (docs#154) | 028 revised (this page) |
+|---|---|---|---|
+| Milestones; badges ok / warning / error | 366; 366 / 0 / 0 | 368; 368 / 0 / 0 | 368; 368 / 0 / 0 |
+| Completability (checker) | 366 ok | 368 ok, 0 error | 368 ok, 0 error |
+| Generator verdict | clean | clean | clean |
+| Stage 1 milestones; completable | 6; yes | 7; yes | 7; yes |
+| Stage 1 unlocks (locks) | 18 | 19 | **17** (basin and pedestal open) |
+| Stage 1 pack items delivered | 1,317 | 1,337 | 1,337 |
+| Stage 1 Noyau module | 32 Seed Cores | 32 Seed Cores | 32 Seed Cores |
+| Stages 2, 3 pack items | 6,920; 16,151 | 6,920; 16,151 | 6,920; 16,151 |
+| Keystones gated | 735 | 736 | **734** |
+| Keystone recipes replaced | 0 | 7 and the cell housing | 6 |
+| Water Wheel unlock recipe | 8 planks + 1 shaft | 8 tarred planks + 1 bushed hub | 8 tarred planks + 1 bushed hub |
 
-Milestones: +6 and -4, not +2 in place. Water power is the only new stage 1 milestone. The heat
-generator and enrichment chamber replacements change depths inside the Mekanism graph, so the
-generator regroups 13 Mekanism and Just Dire Things keystones: 5 milestones appear
-(`mekanism/electrolytic_core`, `laser`, `laser_amplifier`, `elite_logistical_transporter`,
-`justdirethings/gooblock_tier4`) and 4 disappear (`mekanism/elite_pressurized_tube`, `pigment_mixer`,
-`pressurized_reaction_chamber`, `teleportation_core`). The keystone set gains only the hand crank,
-and every milestone stays ok. Pack items count what milestones deliver, not the keystones'
-own recipes; the table of raw costs above covers those.
+Between the first draft and the revision only two unlocks change (`create:basin` and
+`mysticalagriculture:infusion_pedestal` leave stage 1 and are no keystone anywhere); every other
+keystone keeps its stage. The three combo recipes change no depth and no stage. Pack items count what
+milestones deliver, not the keystones' own recipes; the table of raw costs above covers those.
 
 The check bites: with the bushed hub made from a `create:mechanical_press` (a First automation
 unlock), the generator stops with `tutorial water_power: create:water_wheel needs
@@ -301,6 +412,8 @@ create:mechanical_press of the later milestone first_automation; reorder the tut
 | Each material and part recipe runs | GameTest per recipe on the formed machine, in the style of `ComponentRecipeGameTests` |
 | The Smelter and Alloy Furnace kilns run on fireboxes with no FE in the world (no stage 1 deadlock) | GameTest: wood tar and gunmetal with fireboxes only |
 | The Assembler forms with each drive block, and stops without fuel or power | GameTests: firebox with and without coal, FE port, kinetic port below and above 32 RPM |
+| No part for another mod needs Create | GameTest: thermopile, crusher jaw, crystal detector and waxed wire on a firebox Assembler in a world without Create blocks placed |
+| A combo recipe is optional | GameTest per combo: the base recipe still runs without the combo input; the combo gives its higher count |
 | The fluid fields round-trip | unit test of the `MachineRecipe` codec and stream codec with and without fluids |
 | A replacement is the only recipe of its keystone | recipe dump: one recipe per original id, with the Arffornia input |
 | The milestone lock wraps the replacement | after docs#149: datapack test with the Water Wheel gate `tutorial/water_power` |
@@ -313,18 +426,19 @@ create:mechanical_press of the later milestone first_automation; reorder the tut
 |---|---|---|---|
 | Q1 | Do the new parts get a **hand recipe** too (026 rule N3)? | A. No: Assembler only; it is ungated and buildable from vanilla items right after the tutorial. B. Yes, at twice the cost | **A.** The Assembler is the point of the chain. Completability holds without a hand route (proof above). Tradeoff: one more multiblock before the Water Wheel |
 | Q2 | Is **gunmetal** at First electricity too costly? It needs an Alloy Furnace with three kilns | A. Keep: the first three-metal alloy is a real step. B. Make it in the Smelter from a pre-mixed dust | **A** for the playtest, B if the first playtest shows a wall at milestone 4 |
-| Q3 | The kinetic port takes **Create rotation directly**, against the 2026-12-08 rule "FE only, rotation through a converter". The Assembler's outputs are not Create-only | A. Kinetic port as designed. B. A converter block instead | **A**: Brian asked for "upgraded with Create power" on 2026-12-09; the exception is in the decision log. B stays possible if the converter exists before the Assembler ships |
-| Q4 | Is the **firebox** at the energy port position of the Smelter and of each Alloy Furnace kiln the right fix for stage 1 power? Without a fix gunmetal needs FE and FE needs the heat generator, which needs gunmetal. Option A departs from the 2026-12-08 rules "Arffornia machines take FE only" and "generic Arffornia machines take FE", which the 2026-12-09 exception covers only for the Assembler | A. Yes, as designed above. B. Stage 1 recipes of the Smelter and kilns take no energy. C. An Arffornia coal boiler feeding the existing Steam Turbine | **A**: one block, the story stays coal before electricity, and the kilns are Smelter units with the same port. C is the later, bigger step |
+| Q3 | ~~Kinetic port against the "FE only" rule?~~ | | **Resolved 2026-12-09** by the owner principle: rotation is one of several sources, not an exception. The kinetic port stays optional on every Arffornia machine |
+| Q4 | ~~Firebox at the Smelter and kilns to break the gunmetal and FE cycle?~~ | | **Resolved 2026-12-09**: yes, as the neutral source of every Arffornia machine, the only Arffornia coal block, never a gate. See [Q4 resolved](#q4-resolved-the-firebox-is-the-neutral-source) |
 | Q5 | Does the **tutorial** show the Assembler? | A. One more tutorial step after the Smelter: place the Assembler's last block. B. No; the Water power milestone's guide page teaches it | **B** for now: the tutorial is long already; revisit after the first playtest |
 | Q6 | **Honeycomb** for the waxed wire needs a bee nest and a campfire | A. Keep. B. Also accept slime balls (`c:slimeballs`) as the coating | **A**, check in playtest that a nest is found within stage 1 |
+| Q7 | The tutorial milestone unlocks the **Create hand crank**, a hand tool that principle 4 would leave open | A. Keep: the tutorial needs a "deliver, unlock, use" step and every player clears it inside the tutorial, so it costs no tedium. B. Open the crank and let the tutorial unlock the Water Wheel again, dropping the Water power micro-milestone (back to 6 stage 1 milestones) | **A**: B undoes the micro-milestone decided on 2026-12-09 and puts the Smelter and Assembler inside the tutorial |
 
 ## Work breakdown
 
 | # | Title | Repo | Acceptance criteria | Issue |
 |---|---|---|---|---|
-| 1 | The twelve items (wood tar fluid included), Smelter and Alloy Furnace recipes, fluid fields in `MachineRecipe`, Smelter fluid output port, the `firebox` block, accepted by the Smelter and each Alloy Furnace kiln at the energy port position (Q4; option A until Brian answers, which also needs a log row) | Mods | Items and fluid registered with en and fr names; the Smelter recipes and gunmetal run on fireboxes with no FE source; codec round-trip test; one GameTest per material recipe | [Mods#206](https://github.com/Arffornia/Arffornia_Mods/issues/206) |
-| 2 | The Assembler: controller, kinetic input port, the firebox (from item 1) at the drive port, multiblock, menu, JEI category, Ponder, part recipes | Mods | Forms with each drive block; GameTests per drive and per part recipe; guide page en and fr | [Mods#207](https://github.com/Arffornia/Arffornia_Mods/issues/207) |
-| 3 | Stage 1 keystone replacements, the Water power milestone, the tutorial's hand crank | Mods, docs | 7 replacements at the original ids; dump shows one recipe per id; tutorial file moved to `017-progression-model/`; generator verdict `clean` on a new dump | [Mods#208](https://github.com/Arffornia/Arffornia_Mods/issues/208) |
+| 1 | The twelve items (wood tar fluid included), Smelter and Alloy Furnace recipes, fluid fields in `MachineRecipe`, Smelter fluid output port, the `firebox` block, accepted by the Smelter and each Alloy Furnace kiln at the energy port position (Q4 resolved, log 2026-12-09), the coke crucible steel combo | Mods | Items and fluid registered with en and fr names; the Smelter recipes and gunmetal run on fireboxes with no FE source; codec round-trip test; one GameTest per material recipe and per combo | [Mods#206](https://github.com/Arffornia/Arffornia_Mods/issues/206) |
+| 2 | The Assembler: controller, kinetic input port (also accepted at the Smelter and kiln energy port positions), the firebox (from item 1) at the drive port, multiblock, menu, JEI category, Ponder, part recipes and the two Assembler combos | Mods | Forms with each drive block; GameTests per drive, per part recipe and per combo; no non-Create part needs Create; guide page en and fr | [Mods#207](https://github.com/Arffornia/Arffornia_Mods/issues/207) |
+| 3 | Stage 1 keystone replacements, the Water power milestone, the tutorial's hand crank | Mods, docs | 6 replacements at the original ids (no 1k cell or cell housing replacement); basin and infusion pedestal not locked; dump shows one recipe per id; tutorial file moved to `017-progression-model/`; generator verdict `clean` on a new dump | [Mods#208](https://github.com/Arffornia/Arffornia_Mods/issues/208) |
 | 4 | Models and textures: Assembler with firebox and kinetic variants, 12 item icons, tar fluid and bucket | Assets | Storyboard first; evaluator score 6/10 or more (Brian's bar for this base) | [Assets#26](https://github.com/Arffornia/Arffornia_Assets/issues/26) |
 | 5 | `recipe_graph.py` maps `arffornia:machine` to its `machine` field | docs | Unit test: an Assembler recipe needs `assembler_controller` | [docs#155](https://github.com/Arffornia/docs/issues/155) |
 
