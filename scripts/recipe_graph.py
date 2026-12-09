@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Recipe graph and milestone completability (spec 017, initiative #28). Stdlib only.
 
-  python3 scripts/recipe_graph.py compact <dump-dir> -o graph.json
+  python3 scripts/recipe_graph.py compact <dump-dir> -o graph.json [--recipes overrides.jsonl]
   python3 scripts/recipe_graph.py check <graph.json> <model.json> [--json out.json] [--markdown out.md]
 
 `compact` reads the output of `/arffornia dump recipes` (recipes.jsonl, items.jsonl, tags.json)
@@ -22,6 +22,7 @@ import json
 import pathlib
 import re
 import sys
+from collections.abc import Iterator
 from dataclasses import dataclass, field, asdict
 
 ITEM, FLUID, CHEMICAL = 0, 1, 2
@@ -135,7 +136,18 @@ NEVER_WORLD = re.compile(r"creative|spawn_egg|command_block|barrier|structure_bl
                          r"|debug_stick|knowledge_book|^minecraft:light$")
 
 
-def compact(dump: pathlib.Path) -> dict:
+def read_recipes(dump: pathlib.Path, overrides: pathlib.Path | None = None) -> Iterator[dict]:
+    """The dump's recipes, with each line of `overrides` (same format) replacing the recipe of its id or added."""
+    extra = ({} if overrides is None else
+             {r["id"]: r for r in (json.loads(line) for line in overrides.open(encoding="utf-8") if line.strip())})
+    for line in (dump / "recipes.jsonl").open(encoding="utf-8"):
+        if line.strip():
+            r = json.loads(line)
+            yield extra.pop(r["id"], r)
+    yield from extra.values()
+
+
+def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None) -> dict:
     tags = json.loads((dump / "tags.json").read_text(encoding="utf-8"))
     items = [json.loads(line) for line in (dump / "items.jsonl").open(encoding="utf-8")]
     item_ids = {i["id"] for i in items if i["id"] != "minecraft:air"}
@@ -267,8 +279,7 @@ def compact(dump: pathlib.Path) -> dict:
     type_idx: dict[str, int] = {}
     recipes, skipped = [], []
     durations: dict[str, int] = {}
-    for line in (dump / "recipes.jsonl").open(encoding="utf-8"):
-        r = json.loads(line)
+    for r in read_recipes(dump, overrides):
         if skip_type.search(r["serializer"]) or skip_type.search(r["type"]):
             skipped.append(r["id"])
             continue
@@ -856,6 +867,8 @@ def main(argv: list[str]) -> int:
     compact_cmd = sub.add_parser("compact")
     compact_cmd.add_argument("dump", type=pathlib.Path)
     compact_cmd.add_argument("-o", "--output", type=pathlib.Path, required=True)
+    compact_cmd.add_argument("--recipes", type=pathlib.Path,
+                             help="recipes.jsonl lines that replace the dump's recipe of the same id, or add one")
     check_cmd = sub.add_parser("check")
     check_cmd.add_argument("graph", type=pathlib.Path)
     check_cmd.add_argument("model", type=pathlib.Path)
@@ -864,7 +877,7 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "compact":
-        graph = compact(args.dump)
+        graph = compact(args.dump, args.recipes)
         args.output.write_text(json.dumps(graph, separators=(",", ":")), encoding="utf-8")
         print(f"{len(graph['recipes'])} recipes, {len(graph['types'])} types, {len(graph['entries'])} entries")
         return 0

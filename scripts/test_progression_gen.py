@@ -1174,6 +1174,39 @@ class Stage1FilesTest(unittest.TestCase):
         self.assertEqual(("arffornia:relay_core", "arffornia:matrix_core"), flagships)
 
 
+class FlagshipRecipesFileTest(unittest.TestCase):
+    """The checked-in recipe overrides (owner decision D4, recommended option): from stage 2 on, each flagship takes
+    one pack item that only a keystone machine of its stage makes, so rules N2 and N7 both hold."""
+
+    def setUp(self):
+        _, self.flagships = pg.load_basics(json.loads((SPEC_017 / "basics.json").read_text(encoding="utf-8")))
+        lines = (SPEC_017 / "flagship-recipes.jsonl").read_text(encoding="utf-8").splitlines()
+        self.recipes = {r["result"]["item"]: r for r in map(json.loads, filter(None, lines))}
+
+    def test_each_flagship_from_stage_two_on_has_an_override(self):
+        # Act
+        missing = [f for stage, f in self.flagships.items() if stage >= 2 and f not in self.recipes]
+
+        # Assert
+        self.assertEqual([], missing)
+
+    def test_the_overrides_change_flagship_recipes_only(self):
+        # Act
+        others = sorted(set(self.recipes) - set(self.flagships.values()))
+
+        # Assert
+        self.assertEqual([], others)
+
+    def test_each_override_adds_the_product_of_its_stage_machine(self):
+        # Act
+        added = {item: [i[0] for i in r["ingredients"] if not i[0].startswith("arffornia:")]
+                 for item, r in self.recipes.items()}
+
+        # Assert
+        self.assertEqual({"arffornia:relay_core": ["ae2:charged_certus_quartz_crystal"],
+                          "arffornia:matrix_core": ["mekanism:clump_osmium"]}, added)
+
+
 class ModuleVerdictTest(unittest.TestCase):
     def test_the_verdict_flags_a_module_too_early(self):
         # Arrange

@@ -1,7 +1,10 @@
 import json
+import pathlib
+import tempfile
 import unittest
 
 import progression_check as pc
+import recipe_graph as rg
 from test_recipe_graph import CRAFTER, PRODUCT, graph, milestone
 
 
@@ -273,6 +276,58 @@ class ModuleTest(unittest.TestCase):
 
         # Assert
         self.assertEqual("error", doc["stages"]["2"]["badge"])
+
+
+class FlagshipOverrideTest(unittest.TestCase):
+    """Owner decision D4 (recommended option): rules N2 and N7 both hold when a flagship takes an ungated item that
+    only a keystone machine of its stage makes, given as a recipe override until the mod ships it."""
+
+    SHIPPED = {"id": "arffornia:component/core", "type": "minecraft:crafting",
+               "serializer": "minecraft:crafting_shapeless", "ingredients": [["mod:ore"]],
+               "result": {"item": "arffornia:core", "count": 1}}
+    CLUMP = {"id": "mekanism:clump", "type": "mekanism:purifying", "serializer": "mekanism:purifying", "ingredients": [],
+             "json": {"input": {"item": "mod:ore", "count": 1}, "output": {"id": "mod:clump", "count": 1}}}
+    CRAFTER = {"id": rg.CRAFTER, "type": "minecraft:crafting", "serializer": "minecraft:crafting_shapeless",
+               "ingredients": [["mod:plank"]], "result": {"item": rg.CRAFTER, "count": 1}}
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.dir = pathlib.Path(temporary.name)
+        items = ["mod:ore", "mod:plank", "mod:clump", "arffornia:core", rg.CRAFTER, "mekanism:purification_chamber"]
+        (self.dir / "tags.json").write_text("{}")
+        (self.dir / "items.jsonl").write_text("\n".join(json.dumps({"id": i}) for i in items))
+        (self.dir / "recipes.jsonl").write_text("\n".join(json.dumps(r) for r in (self.SHIPPED, self.CLUMP, self.CRAFTER)))
+        self.overrides = self.dir / "flagship-recipes.jsonl"
+        self.overrides.write_text(json.dumps({**self.SHIPPED, "ingredients": [["mod:ore"], ["mod:clump"]]}) + "\n")
+        chamber = milestone("m/chamber", 2, unlocks=[("mekanism:purification_chamber", ["mod:ore"], [])],
+                            deliver=["mod:ore"])
+        self.model = full_model(chamber)
+        self.model["stages"][1]["module"] = [{"item": "arffornia:core", "count": 32}]
+
+    def module_codes(self, doc):
+        return [f["code"] for f in doc["stages"]["2"]["findings"] if f["code"].startswith("module_")]
+
+    def test_the_shipped_flagship_made_from_ungated_items_only_is_too_early(self):
+        # Act
+        doc = pc.build(self.model, rg.compact(self.dir))
+
+        # Assert
+        self.assertEqual(["module_too_early"], self.module_codes(doc))
+
+    def test_a_flagship_override_taking_a_product_of_a_stage_machine_is_on_time(self):
+        # Act
+        doc = pc.build(self.model, rg.compact(self.dir, self.overrides))
+
+        # Assert
+        self.assertEqual([], self.module_codes(doc))
+
+    def test_the_product_the_override_adds_stays_ungated(self):
+        # Act
+        unlocked = {u["item"] for m in self.model["milestones"] for u in m["unlocks"]}
+
+        # Assert
+        self.assertNotIn("mod:clump", unlocked)
 
 
 class OutputTest(unittest.TestCase):

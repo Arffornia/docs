@@ -205,8 +205,25 @@ flagships:
 
 | Stage | Load (pack items) | Module half | Flagship | Pack items each | Module |
 |---|---|---|---|---|---|
-| 2 | 6,900 | 3,450 | Relay Core: 2 Polymer Plate, 2 Energy Lattice, 2 Machine Core Pack, 1 Growth Matrix | 54 | about 64 Relay Cores |
-| 3 | 15,900 | 7,950 | Matrix Core: Control Frame + Living Core | 44 | about 180 Matrix Cores |
+| 2 | 7,000 | 3,500 | Relay Core: 2 Polymer Plate, 2 Energy Lattice, 2 Machine Core Pack, 1 Growth Matrix, **1 charged certus quartz** | 55 | about 63 Relay Cores |
+| 3 | 16,000 | 8,000 | Matrix Core: Control Frame + Living Core + **1 osmium clump** | 45 | about 180 Matrix Cores |
+
+**Proposed for owner decision D4 (not decided).** Mods#107 ships the Relay Core and the Matrix Core
+from basic parts only, and every basic part takes only ungated inputs (N2), so both flagships are
+makeable from a fresh world and fail N7 (`module_too_early`). The proposal keeps both rules: from
+stage 2 on, a flagship also takes one item that is not gated itself but that only a keystone machine
+of its stage makes.
+
+| Flagship | Added input | Only made by | Keystone of |
+|---|---|---|---|
+| Relay Core | 1 `ae2:charged_certus_quartz_crystal` | AE2 charger or Theurgy incubator, both stage 2; the other routes open later | stage 2, `ae2/charger` |
+| Matrix Core | 1 `mekanism:clump_osmium` | Mekanism purification chamber | stage 3, `mekanism/purification_chamber` |
+
+The basic parts and the milestones that ask for them do not change, so Mods#107's reason for N2
+still holds: no milestone asks for an item it cannot reach. The flagship stays a crafting-table
+recipe (N4). Until the mod ships these recipes, [`flagship-recipes.jsonl`](017-progression-model/flagship-recipes.jsonl)
+overrides the dump's in `make progression-generate` and `make progression-check`. N7 holds only while
+the generator keeps those machines on those stages; the check proves it on every run.
 
 Stage 2 alone means about 1,000 part crafts. Without the Fabricator or another station with ports,
 all of them are by hand until stage 4. That is the main reason this spec depends on Q3 of spec 025.
@@ -222,6 +239,7 @@ The stage 2 and 3 machine recipes follow rule N3 in a later spec, once stage 1 i
 | The tutorial file may set `counts` per item and the parts to ask, per milestone | [`stage1-tutorial.json`](017-progression-model/stage1-tutorial.json), schema `arffornia.progression-tutorial/1` | the ramp |
 | `--load-base` stays 3,000 for stages 2 and up; stage 1 takes the tutorial file's counts | generator parameters | Q2 |
 | A lint `module_too_early`: the flagship of stage N must need a keystone of stage N | `progression_check.py` | N7 |
+| Recipe overrides: `recipe_graph.py compact --recipes` replaces or adds dump recipes by id; the Makefile passes [`flagship-recipes.jsonl`](017-progression-model/flagship-recipes.jsonl) (`RECIPES=` to skip) | `scripts/recipe_graph.py`, `Makefile` | N2 and N7 (D4) |
 
 ## Testing
 

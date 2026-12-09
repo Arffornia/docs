@@ -372,6 +372,36 @@ class CompactTest(unittest.TestCase):
         # Assert
         self.assertEqual({"mekanism:enriching/x": 80}, g["durations"])
 
+    def test_an_override_replaces_the_dump_recipe_of_the_same_id(self):
+        # Arrange
+        shipped = {"id": "mod:core", "type": "minecraft:crafting", "serializer": "minecraft:crafting_shapeless",
+                   "ingredients": [["mod:ore"]], "result": {"item": "mod:core", "count": 1}}
+        directory = self.dump([shipped], ["mod:ore", "mod:gem", "mod:core"])
+        overrides = directory / "overrides.jsonl"
+        overrides.write_text(json.dumps({**shipped, "ingredients": [["mod:ore"], ["mod:gem"]]}) + "\n")
+
+        # Act
+        g = rg.compact(directory, overrides)
+
+        # Assert
+        ids = [e[0] for e in g["entries"]]
+        self.assertEqual([("mod:core", ["mod:ore", "mod:gem"])],
+                         [(rid, [ids[i] for slot in inputs for i in g["alts"][slot[0]]]) for _, inputs, _, rid in g["recipes"]])
+
+    def test_an_override_with_a_new_id_adds_a_recipe(self):
+        # Arrange
+        shipped = {"id": "mod:core", "type": "minecraft:crafting", "serializer": "minecraft:crafting_shapeless",
+                   "ingredients": [["mod:ore"]], "result": {"item": "mod:core", "count": 1}}
+        directory = self.dump([shipped], ["mod:ore", "mod:gem", "mod:core"])
+        overrides = directory / "overrides.jsonl"
+        overrides.write_text(json.dumps({**shipped, "id": "mod:core_from_gem", "ingredients": [["mod:gem"]]}) + "\n")
+
+        # Act
+        g = rg.compact(directory, overrides)
+
+        # Assert
+        self.assertEqual(["mod:core", "mod:core_from_gem"], [r[3] for r in g["recipes"]])
+
 
 if __name__ == "__main__":
     unittest.main()
