@@ -24,7 +24,7 @@
       "evidence": [
         "scripts/test_recipe_graph.py CompactTest codec JSON and equivalents"
       ],
-      "pr": null
+      "pr": "https://github.com/Arffornia/docs/pull/156"
     },
     {
       "id": "S2",
@@ -37,7 +37,7 @@
       "evidence": [
         "proposal: 738 crafting unlocks, 1,064 wrappers, schema valid"
       ],
-      "pr": null
+      "pr": "https://github.com/Arffornia/docs/pull/156"
     },
     {
       "id": "S3",
@@ -50,7 +50,7 @@
       "evidence": [
         "make progression-check: 368 of 368 completable, 0 never craftable, 0 unwrapped"
       ],
-      "pr": null
+      "pr": "https://github.com/Arffornia/docs/pull/156"
     },
     {
       "id": "S3b",
@@ -63,7 +63,7 @@
       "evidence": [
         "7 items excluded or replaced, staged-equivalents.json, 0 crafter_retired"
       ],
-      "pr": null
+      "pr": "https://github.com/Arffornia/docs/pull/156"
     },
     {
       "id": "S4",

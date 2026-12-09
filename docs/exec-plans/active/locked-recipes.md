@@ -102,7 +102,7 @@ Crafter recipe of 8 planks and 1 shaft.
 - [x] (2026-12-09 UTC) Chain traced across docs, Website and Mods#180; counts measured on the
       22 Nov dump against the 9 Dec proposal
 - [x] (2026-12-09) D1 to D4 decided by the owner; the Crafter retirement is decided the same day
-- [x] (2026-12-09) Steps 1, 2, 3 and 3b in one docs PR (branch `feat/69-staged-keystones`): compact keeps the
+- [x] (2026-12-09) Steps 1, 2, 3 and 3b in one docs PR, [docs#156](https://github.com/Arffornia/docs/pull/156) (branch `feat/69-staged-keystones`): compact keeps the
       codec JSON of crafting recipes (`crafting_json`) and applies `staged-equivalents.json`; the generator emits
       `crafting` unlocks with one wrapper per original; the checker counts a wrapped original from its milestone on
       and reports `unwrapped_original` and `crafter_retired`; schema `recipes` added; D4 answered (below)
@@ -112,7 +112,7 @@ Crafter recipe of 8 planks and 1 shaft.
       wrapper example (`gate`, `title`), glossary, components/mod.md, Crafter marked retired in specs 002, 004,
       005, 021, 023, 025 and design rules R4
 - [ ] Website AGENTS.md datapack line (with step 4)
-- [ ] PR opened: this plan, docs PR (link added on push)
+- [x] PR opened: this plan (docs#149), steps 1-3b (docs#156)
 
 ## Decision log
 
