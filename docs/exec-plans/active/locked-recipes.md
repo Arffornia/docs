@@ -148,3 +148,6 @@ proposal gate modes: machine 744
   Mods#180 (`.claude/rules/recipes-progression.md`: those grids pass). A mod follow-up, not this plan.
 - `RecipeDatapackService::files()` writes bans first, then recipes at the same path map: a wrapper
   written at a banned path overwrites the ban today, but only by ordering; step 4 makes it explicit.
+- Decisions log 2026-12-09: after the tutorial, a small Create micro-milestone unlocks the Water Wheel.
+  The proposal still gives it to `tutorial/first_power`; the gate in the acceptance criteria follows
+  whatever milestone the generator assigns (spec 027 work).
