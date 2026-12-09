@@ -133,6 +133,7 @@ nav:
       - 025 Space Elevator and Builder redesign: specs/025-space-elevator-and-builder.md
       - 026 Noyau modules, stage 1: specs/026-noyau-stage-1.md
       - 027 Player paths, kits and cosmetic economy: specs/027-player-paths-kits-cosmetic-economy.md
+      - 028 First Arffornia materials and the Assembler: specs/028-first-arffornia-materials.md
   - Research:
       - specs/research.md
       - 004 In-game E2E testing: specs/004-in-game-e2e-testing.md

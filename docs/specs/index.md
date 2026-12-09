@@ -30,6 +30,7 @@ are answered, its tasks become `agent-ready` issues.
 | [025](025-space-elevator-and-builder.md) | Space Elevator and Builder redesign: cheap pad, capsule and Noyau port, growing mast, the Fabricator | M3 | Accepted | — |
 | [026](026-noyau-stage-1.md) | Noyau modules and Arffornia assembly chains, stage 1: Seed Core module, ramp, machine routes | M3 | Accepted | — |
 | [027](027-player-paths-kits-cosmetic-economy.md) | Player paths, kits and cosmetic economy: per-player paths, level kits, stage keys, Arffs shop | M3 | Accepted | — |
+| [028](028-first-arffornia-materials.md) | First Arffornia materials and the Assembler: wood tar to crystal detector, Water Wheel and stage 1 keystone recipes replaced | M3 | Proposed | — |
 
 Specs 004–006 are in an open PR ([#1](https://github.com/Arffornia/docs/pull/1)).
 
