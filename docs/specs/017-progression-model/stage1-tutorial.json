@@ -1,48 +1,61 @@
 {
  "format": "arffornia.progression-tutorial/1",
- "about": "Stage 1 tutorial (Brian, 29 Nov 2026): the only milestones of stage 1, in this order, each one teaching a basic. The player sees the whole graph; these are the ones selectable first. The deliver list is optional; a milestone cannot deliver what its own unlocks make, so each one delivers a product of the one before: without it the generator picks an item of the mod. Edit freely: the generator adds to a milestone the keystones its unlocks need, and stops with an error when a milestone needs an unlock of a later one.",
+ "about": "Stage 1 tutorial (Brian, 29 Nov 2026): the only milestones of stage 1, in this order, each one teaching a basic. The player sees the whole graph; these are the ones selectable first. The deliver list is optional; a milestone cannot deliver what its own unlocks make, so each one delivers a product of the one before: without it the generator picks an item of the mod. Edit freely: the generator adds to a milestone the keystones its unlocks need, and stops with an error when a milestone needs an unlock of a later one. Spec 026: `parts` names the Arffornia parts a milestone asks (instead of the basics in turn), `counts` fixes the count of every item it delivers (the stage 1 ramp, sized by time), and `module` is the stage 1 Noyau module.",
+ "module": {"arffornia:seed_core": 32},
  "milestones": [
   {
    "key": "first_power",
    "title": {"en": "First power", "fr": "Première énergie"},
    "teaches": {"en": "Rotational power from water: the Create water wheel.", "fr": "L'énergie de rotation par l'eau : la roue à aubes de Create."},
    "unlocks": ["create:water_wheel"],
-   "deliver": ["create:andesite_alloy"]
+   "parts": ["arffornia:drive_core"],
+   "deliver": ["create:andesite_alloy"],
+   "counts": {"arffornia:drive_core": 4, "create:andesite_alloy": 32}
   },
   {
    "key": "first_automation",
    "title": {"en": "First automation", "fr": "Première automatisation"},
    "teaches": {"en": "Machines that work for you: Create's press and mixer on a basin.", "fr": "Des machines qui travaillent à ta place : la presse et le mélangeur de Create sur un bassin."},
    "unlocks": ["create:mechanical_press", "create:mechanical_mixer", "create:basin"],
-   "deliver": ["create:shaft"]
+   "parts": ["arffornia:drive_core", "arffornia:osmium_lattice"],
+   "deliver": ["create:shaft"],
+   "counts": {"arffornia:drive_core": 8, "arffornia:osmium_lattice": 8, "create:shaft": 1}
   },
   {
    "key": "first_electricity",
    "title": {"en": "First electricity", "fr": "Première électricité"},
    "teaches": {"en": "Energy in FE from heat: the Mekanism heat generator powers the next machines.", "fr": "De l'énergie électrique à partir de chaleur : le générateur thermique de Mekanism alimente les machines suivantes."},
    "unlocks": ["mekanismgenerators:heat_generator"],
-   "deliver": ["create:iron_sheet"]
+   "parts": ["arffornia:osmium_lattice", "arffornia:charged_lens"],
+   "deliver": ["create:iron_sheet"],
+   "counts": {"arffornia:osmium_lattice": 12, "arffornia:charged_lens": 12, "create:iron_sheet": 32}
   },
   {
    "key": "ore_doubling",
    "title": {"en": "Ore doubling", "fr": "Doubler ses minerais"},
    "teaches": {"en": "Two ingots per ore: the Mekanism enrichment chamber.", "fr": "Deux lingots par minerai : la chambre d'enrichissement de Mekanism."},
    "unlocks": ["mekanism:enrichment_chamber"],
-   "deliver": ["mekanism:ingot_osmium"]
+   "parts": ["arffornia:drive_core", "arffornia:osmium_lattice"],
+   "deliver": ["mekanism:ingot_osmium"],
+   "counts": {"arffornia:drive_core": 16, "arffornia:osmium_lattice": 16, "mekanism:ingot_osmium": 64}
   },
   {
    "key": "first_storage",
    "title": {"en": "First storage network", "fr": "Premier stockage en réseau"},
    "teaches": {"en": "Items stored as data: an AE2 drive, a 1k cell and a terminal.", "fr": "Les objets rangés comme des données : un lecteur AE2, une cellule 1k et un terminal."},
    "unlocks": ["ae2:drive", "ae2:item_storage_cell_1k", "ae2:terminal"],
-   "deliver": ["mekanism:dust_osmium"]
+   "parts": ["arffornia:osmium_lattice", "arffornia:charged_lens"],
+   "deliver": ["mekanism:dust_osmium"],
+   "counts": {"arffornia:osmium_lattice": 16, "arffornia:charged_lens": 16, "mekanism:dust_osmium": 64}
   },
   {
    "key": "first_farm",
    "title": {"en": "Green thumb", "fr": "La main verte"},
    "teaches": {"en": "Growing resources: the Mystical Agriculture infusion altar makes the first seeds.", "fr": "Faire pousser ses ressources : l'autel d'infusion de Mystical Agriculture fabrique les premières graines."},
    "unlocks": ["mysticalagriculture:infusion_altar", "mysticalagriculture:infusion_pedestal"],
-   "deliver": ["mysticalagriculture:inferium_essence"]
+   "parts": ["arffornia:charged_lens", "arffornia:drive_core"],
+   "deliver": ["mysticalagriculture:inferium_essence"],
+   "counts": {"arffornia:charged_lens": 16, "arffornia:drive_core": 16, "mysticalagriculture:inferium_essence": 32}
   }
  ]
 }

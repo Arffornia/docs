@@ -200,6 +200,71 @@ class CompletabilityTest(unittest.TestCase):
                          (found["severity"], found["fixes"]))
 
 
+class ModuleTest(unittest.TestCase):
+    """Spec 026 rule N7 and work item 4: a stage's Noyau module is craftable at its stage and not before."""
+
+    FLAGSHIP = "arffornia:core"
+
+    def model_with_module(self, flagship_inputs, gear_stage=2, module_stage=2):
+        m = full_model(milestone("m/gear", gear_stage, unlocks=[("mod:gear", ["mod:ore"], [])], deliver=["mod:ore"]))
+        m["stages"][module_stage - 1]["module"] = [{"item": self.FLAGSHIP, "count": 32}]
+        g = graph([CRAFTER, ("minecraft:crafting", flagship_inputs, [self.FLAGSHIP], "core")])
+        return m, g
+
+    def stage_codes(self, doc, stage):
+        return [f["code"] for f in doc["stages"][str(stage)]["findings"] if f["code"].startswith("module_")]
+
+    def test_a_module_craftable_with_the_earlier_stages_only_is_too_early(self):
+        # Arrange
+        m, g = self.model_with_module(["mod:ore"])
+
+        # Act
+        doc = pc.build(m, g)
+
+        # Assert
+        self.assertEqual(["module_too_early"], self.stage_codes(doc, 2))
+
+    def test_a_module_that_needs_a_keystone_of_its_own_stage_is_not_too_early(self):
+        # Arrange
+        m, g = self.model_with_module(["mod:gear"])
+
+        # Act
+        doc = pc.build(m, g)
+
+        # Assert
+        self.assertEqual([], self.stage_codes(doc, 2))
+
+    def test_a_module_that_needs_a_keystone_of_a_later_stage_is_not_completable(self):
+        # Arrange
+        m, g = self.model_with_module(["mod:gear"], gear_stage=3)
+
+        # Act
+        doc = pc.build(m, g)
+
+        # Assert
+        self.assertEqual(["module_not_completable"], self.stage_codes(doc, 2))
+
+    def test_a_stage_one_module_makeable_from_a_fresh_world_is_not_too_early(self):
+        # Arrange
+        m, g = self.model_with_module(["mod:ore"], gear_stage=1, module_stage=1)
+
+        # Act
+        doc = pc.build(m, g)
+
+        # Assert
+        self.assertEqual([], self.stage_codes(doc, 1))
+
+    def test_a_module_finding_gives_the_stage_an_error_badge(self):
+        # Arrange
+        m, g = self.model_with_module(["mod:ore"])
+
+        # Act
+        doc = pc.build(m, g)
+
+        # Assert
+        self.assertEqual("error", doc["stages"]["2"]["badge"])
+
+
 class OutputTest(unittest.TestCase):
     def test_the_same_input_gives_the_same_bytes(self):
         # Arrange

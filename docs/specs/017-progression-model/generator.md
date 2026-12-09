@@ -26,9 +26,9 @@ Each one is a parameter with this default, so playtests can move it.
 | 1 | A spine per stage: the milestones of a graph on one stage form a chain | `--no-spine` turns it off |
 | 1 | Stage 1 is a tutorial of about 6 milestones that Brian picks by hand (29 Nov), see below | `--tutorial <file>` |
 | 2 | Noyau module counts are fixed, never scaled by team size | none |
-| 3 | Load: about 3,000 items at stage 1, ×2.3 per stage, about 12 million at stage 11 (replaces Q6 of the [fix batch](fix-batch-2026-11.md)). Counts follow what each mod can mass-produce: easy early, huge AFK factories late, never absurd | `--load-base`, `--load-growth`, `--module-share` |
+| 3 | Load: 3,000 × 2.3^(stage − 1) pack items, 6,900 at stage 2, about 12 million at stage 11 (replaces Q6 of the [fix batch](fix-batch-2026-11.md)). A pack item is an item of another mod or of vanilla that an Arffornia recipe consumes, counted down through every Arffornia part ([spec 026](../026-noyau-stage-1.md) Q2). Stage 1 is sized by time in the tutorial file instead, about 1,300. Counts follow what each mod can mass-produce: easy early, huge AFK factories late, never absurd | `--load-base`, `--load-growth`, `--module-share` |
 | 4 | Magic branch from stage 2: a mod tagged `magic` starts at `magic_from` (29 Nov: tags replace the magic or tech split) | `--magic-from`, `--tags` |
-| 5 | A milestone delivers 1 or 2 Arffornia basics of its stage plus 1 intermediate of its own mod | `--basics`, `--basics-per-milestone` |
+| 5 | A milestone delivers 1 or 2 Arffornia basics of its stage plus 1 intermediate of its own mod; the Noyau module asks for the stage's flagship only (spec 026 Q1) | `--basics`, `--basics-per-milestone` |
 | | Never break a mod's own mechanics: altar, ritual and infusion recipes stay as they are | none |
 | | A mod that does not fit is listed with its reason in the [register](excluded-mods.md), not forced in | `--exclude` |
 | | Pacing is not linear: a design lint pass runs after the checks, with room for the rules of the pacing research | `--design-lint` |
@@ -126,18 +126,26 @@ no tag; the report lists the graphs without an entry.
 7. **Deliveries.** A milestone asks for `basics_per_milestone` Arffornia basics of its stage, taken in
    turn from the `--basics` list, plus one intermediate of its own mod: an ungated item its
    prerequisites let the player make, a material (not a placed block) first, then an ingredient of
-   its unlocks. The stage load `load_base × load_growth^(stage − 1)` is split between the Noyau module
-   (`module_share`, only when the stage has basics) and the material deliveries, by weight: 1 for an
-   item a machine can mass-produce, 0.25 for an assembled item, 0.02 for an item made only by a
-   ritual, altar or other hand step, which is also capped at 16 (catalyst). Counts are rounded to two
-   significant digits. A placed block stays out of the split and is asked in small counts that grow
+   its unlocks. The stage load `load_base × load_growth^(stage − 1)`, in pack items, is split between
+   the Noyau module (`module_share`, when the stage has basics or a flagship) and the material
+   deliveries, by weight: 1 for an item a machine can mass-produce, 0.25 for an assembled item, 0.02
+   for an item made only by a ritual, altar or other hand step, which is also capped at 16
+   (catalyst). An item's count is its share divided by its pack items, so a Drive Core (3 pack items)
+   is asked a third as often as an item of another mod with the same share. Pack items follow the
+   hand recipe of each Arffornia part, the route every player has (spec 026 rule N3); the cheaper
+   machine routes of Arffornia_Mods#179 open during the stage. The module asks
+   `load × module_share / pack items of the flagship` flagships; stage 1 takes the module of the
+   tutorial file. A tutorial milestone may name its `parts` and fix `counts` for every item it
+   delivers; fixed counts stay and their pack items come off the stage's share first. Counts are
+   rounded to two significant digits. A placed block stays out of the split and is asked in small counts that grow
    with the stage: a machine `round(4 × stage / stages)`, another block `round(16 × stage / stages)`,
    at least 1. An item whose best machine makes less than 1 per minute (throughput register) is a
    catalyst too, 16 at most (design rules D4).
 8. **Checks.** The proposal goes through [`progression_check.py`](completability.md#editor-checks-spec-019):
    the lint of spec 017 (cycles, backward links, unknown links) and the completability check
    (every milestone deliverable with the stages open at that point, unlocks usable right after,
-   leaks, never craftable items, stage thresholds). The tool exits 1 on any error, leak, missing
+   leaks, never craftable items, stage thresholds, and each Noyau module makeable at its stage and
+   not before: `module_too_early`, `module_not_completable`). The tool exits 1 on any error, leak, missing
    link, unusable unlock, milestone without delivery or stage below its threshold.
 9. **Design lint.** Rules on the shape of the proposal, reported as warnings. Built in:
    `flat_effort`, three stages in a row whose median depth moves less than 10 %, and `graph_share`
@@ -212,15 +220,35 @@ title and description with them; tutorial milestones keep the titles of the tuto
 | `--max-per-mod` | 40 | Keystone units kept per mod |
 | `--max-per-big-mod`, `--big-mod` | 60, 80 | Units kept per mod with more than `big_mod` candidates |
 | `--weight-tier`, `--weight-reach` | 3.0, 0.5 | Weights of the power score |
-| `--load-base`, `--load-growth` | 3000, 2.3 | Items delivered on stage 1, growth per stage |
+| `--load-base`, `--load-growth` | 3000, 2.3 | Pack items delivered on stage 1 when the tutorial file does not size it, growth per stage |
 | `--module-share` | 0.5 | Share of the stage load that goes to the Noyau module |
-| `--basics` | none | JSON `{"<stage>": ["arffornia:<item>", ...]}`: the Arffornia basics of each stage; `make progression-generate` passes [basics.json](basics.json). A stage with no entry delivers only its mod intermediate |
+| `--basics` | none | JSON `{"<stage>": {"basics": ["arffornia:<item>", ...], "flagship": "arffornia:<item>"}}`: the Arffornia basics and flagship of each stage; the older `{"<stage>": [...]}` still reads, and its module splits over the basics. `make progression-generate` passes [basics.json](basics.json). A stage with no entry delivers only its mod intermediate |
 | `--basics-per-milestone` | 2 | Basics in each milestone's delivery |
 | `--exclude` | none | Namespaces that get no graph, comma-separated |
 | `--compare`, `--design-lint`, `--register` | none | Hand tree to compare with, extra design rules, register page to write |
 | `--checklist` | none | With `--compare`: JSON of each hand graph against the proposal (status, stage, reason of every hand unlock; added keystones; free machines), Markdown next to it |
 | `--design`, `--throughput` | none | Sidecar files for the design rules (below) |
 | `--names` | none | Curated names file (`arffornia.progression-names/1`); `make progression-generate` passes [milestone-names.json](milestone-names.json) |
+
+## Sample run (9 Dec 2026, spec 026)
+
+Same dump of 29 Nov 2026 (35,636 recipes; it predates the machine routes of Arffornia_Mods#179,
+which do not change the counts since pack items follow the hand recipes), default parameters,
+[basics.json](basics.json) with a flagship per stage and the [tutorial file](stage1-tutorial.json)
+with the counts of spec 026. `make progression-generate DUMP=<dir>`, 14 seconds.
+
+| | Count |
+|---|---|
+| Stage 1 deliveries | as spec 026: 44, 57, 128, 176, 192, 144 pack items per milestone |
+| Noyau modules, stages 1 to 3 | 32 Seed Cores (576 pack items), 64 Relay Cores, 180 Matrix Cores |
+| Pack items per stage, 1 to 11 | 1,317, 6,992, 15,865, 36,158, 83,807, 192,525, 442,640, 1,020,000, 2,316,013, 5,520,000, 12,540,000 |
+| Badges ok / warning / error; completable; leaks; never craftable | 356 / 0 / 0; 356 of 356; 0; 0 |
+| Noyau modules | stage 1 ok; stages 2 and 3 `module_too_early` |
+
+Verdict: `module_too_early` on stages 2 and 3. Every part of Arffornia_Mods#107 takes only ungated
+inputs (rule N2), so the Relay Core and the Matrix Core are makeable from a fresh world and need no
+keystone of their stage (rule N7). The fix belongs to the mod or to the gating of the flagship
+itself; stage 1 is not affected.
 
 ## Sample run (29 Nov 2026, with basics)
 

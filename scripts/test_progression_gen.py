@@ -767,3 +767,281 @@ class QuantityTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+SPEC_017 = SCHEMA.parent
+# The stage 1 parts of Arffornia_Mods#107 and #179: hand recipes, the cheaper Create mixer route for the Drive Core,
+# the Seed Core flagship, and two made-up flagships whose pack items match the stage 2 and 3 sketch of spec 026.
+NOYAU = graph(
+    [(HAND, ["mod:plank"], [rg.CRAFTER], "crafter"),
+     (HAND, ["mod:iron", "mod:redstone"], ["alpha:press"], "alpha:press"),
+     ("alpha:pressing", ["mod:iron"], ["alpha:plate"], "alpha:plate"),
+     (HAND, ["alpha:plate", "alpha:plate"], ["alpha:casing"], "alpha:casing"),
+     (HAND, ["alpha:casing", "mod:iron"], ["beta:mixer"], "beta:mixer"),
+     ("beta:mixing", ["mod:iron", "mod:redstone"], ["beta:alloy"], "beta:alloy"),
+     (HAND, ["mod:iron"], ["beta:basic_tank"], "beta:basic_tank"),
+     (HAND, ["beta:basic_tank", "beta:alloy"], ["beta:advanced_tank"], "beta:advanced_tank"),
+     (HAND, ["create:andesite_alloy", "create:andesite_alloy", "create:iron_sheet"], ["arffornia:drive_core"],
+      "arffornia:component/drive_core"),
+     ("create:mixing", ["create:andesite_alloy"] * 3 + ["create:iron_sheet"] * 2,
+      ["arffornia:drive_core", "arffornia:drive_core"], "arffornia:component/drive_core_from_mixing"),
+     (HAND, ["mekanism:ingot_osmium", "mekanism:ingot_osmium", "minecraft:redstone", "create:iron_sheet"],
+      ["arffornia:osmium_lattice"], "arffornia:component/osmium_lattice"),
+     (HAND, ["ae2:certus_quartz_crystal", "minecraft:redstone", "minecraft:glass", "minecraft:glass"],
+      ["arffornia:charged_lens"], "arffornia:component/charged_lens"),
+     (HAND, ["mysticalagriculture:prosperity_shard", "minecraft:redstone", "minecraft:glass", "minecraft:glass"],
+      ["arffornia:charged_lens"], "arffornia:component/charged_lens_from_prosperity_shard"),
+     ("minecraft:crafting", ["arffornia:drive_core"] * 2 + ["arffornia:osmium_lattice"] * 2 + ["arffornia:charged_lens"],
+      ["arffornia:seed_core"], "arffornia:component/seed_core"),
+     ("minecraft:crafting", ["arffornia:seed_core"] * 3, ["arffornia:relay_core"], "relay_core"),
+     ("minecraft:crafting", ["arffornia:seed_core"] * 2 + ["minecraft:redstone"] * 8, ["arffornia:matrix_core"],
+      "matrix_core")],
+    machines={"alpha:pressing": "alpha:press", "beta:mixing": "beta:mixer", "create:mixing": "beta:mixer"},
+    blocks={"alpha:press", "beta:mixer", "beta:basic_tank", "beta:advanced_tank"})
+PARTS = ["arffornia:drive_core", "arffornia:osmium_lattice", "arffornia:charged_lens"]
+
+
+def tutorial_pick(**extra):
+    return {"key": "first", "title": {"en": "First"}, "unlocks": ["beta:basic_tank"], **extra}
+
+
+class PackItemsTest(unittest.TestCase):
+    """Spec 026 rule N5: the load counts the pack items an Arffornia part consumes, all the way down."""
+
+    def test_a_part_counts_the_pack_items_of_its_hand_recipe(self):
+        # Act
+        counts = [pg.Generator(NOYAU, pg.Params()).pack_items(x) for x in PARTS]
+
+        # Assert
+        self.assertEqual([3, 4, 4], counts)
+
+    def test_a_flagship_counts_the_pack_items_of_its_parts(self):
+        # Act
+        count = pg.Generator(NOYAU, pg.Params()).pack_items("arffornia:seed_core")
+
+        # Assert
+        self.assertEqual(18, count)
+
+    def test_an_item_of_another_mod_is_one_pack_item(self):
+        # Act
+        count = pg.Generator(NOYAU, pg.Params()).pack_items("create:andesite_alloy")
+
+        # Assert
+        self.assertEqual(1, count)
+
+    def test_a_delivered_part_weighs_its_pack_items_in_the_load_split(self):
+        # Arrange
+        params = pg.Params(stage_weights=(1, 1), basics={1: ["arffornia:drive_core"]}, load_base=1000)
+
+        # Act
+        model, _, gen = pg.generate(NOYAU, params)
+
+        # Assert
+        rows = [i for m in model["milestones"] if m["stage"] == 1 for i in m["validation"]["items"]
+                if i["item"] not in gen.blocks]
+        delivered = sum(i["count"] * gen.pack_items(i["item"]) for i in rows)
+        self.assertAlmostEqual(1000 * (1 - params.module_share), delivered, delta=25)
+
+    def test_the_stage_load_is_reported_in_pack_items(self):
+        # Arrange
+        params = pg.Params(stage_weights=(1, 1), basics={1: ["arffornia:drive_core"]}, load_base=1000)
+
+        # Act
+        _, stats, _ = pg.generate(NOYAU, params)
+
+        # Assert
+        self.assertAlmostEqual(1000, stats["load"]["1"], delta=50)
+
+
+class FlagshipModuleTest(unittest.TestCase):
+    """Spec 026 rule N1 and work item 2: the Noyau module asks for the stage's flagship only."""
+
+    def test_the_basics_file_names_a_flagship_per_stage(self):
+        # Act
+        basics, flagships = pg.load_basics({"1": {"basics": PARTS, "flagship": "arffornia:seed_core"}})
+
+        # Assert
+        self.assertEqual(({1: PARTS}, {1: "arffornia:seed_core"}), (basics, flagships))
+
+    def test_the_old_list_form_of_the_basics_file_still_reads(self):
+        # Act
+        basics, flagships = pg.load_basics({"2": PARTS})
+
+        # Assert
+        self.assertEqual(({2: PARTS}, {}), (basics, flagships))
+
+    def test_a_basics_entry_without_its_basics_is_refused(self):
+        # Act, Assert
+        with self.assertRaisesRegex(ValueError, "basics"):
+            pg.load_basics({"1": {"flagship": "arffornia:seed_core"}})
+
+    def test_the_module_asks_for_the_flagship_only(self):
+        # Arrange
+        params = pg.Params(stage_weights=(1, 1), basics={2: PARTS}, flagships={2: "arffornia:seed_core"})
+
+        # Act
+        model, _, _ = pg.generate(NOYAU, params)
+
+        # Assert
+        self.assertEqual(["arffornia:seed_core"], [i["item"] for i in model["stages"][1]["module"]])
+
+    def test_the_module_divides_its_share_of_the_load_by_the_flagship_pack_items(self):
+        # Arrange: stage 2 load 6,900 and stage 3 15,870; Relay Core 54 and Matrix Core 44 pack items (spec 026 sketch).
+        params = pg.Params(stage_weights=(1, 1, 1), basics={2: PARTS, 3: PARTS},
+                           flagships={2: "arffornia:relay_core", 3: "arffornia:matrix_core"})
+
+        # Act
+        model, _, _ = pg.generate(NOYAU, params)
+
+        # Assert
+        self.assertEqual([[{"item": "arffornia:relay_core", "count": 64}], [{"item": "arffornia:matrix_core", "count": 180}]],
+                         [s["module"] for s in model["stages"][1:]])
+
+    def test_the_stage_one_module_comes_from_the_tutorial_file(self):
+        # Arrange
+        params = pg.Params(stage_weights=(1, 1), tutorial=(tutorial_pick(),), basics={1: PARTS},
+                           flagships={1: "arffornia:seed_core"},
+                           tutorial_module=({"item": "arffornia:seed_core", "count": 32},))
+
+        # Act
+        model, _, _ = pg.generate(NOYAU, params)
+
+        # Assert
+        self.assertEqual([{"item": "arffornia:seed_core", "count": 32}], model["stages"][0]["module"])
+
+
+class TutorialCountsTest(unittest.TestCase):
+    """Spec 026 work item 3: the tutorial file sets the parts and counts of each milestone (the ramp)."""
+
+    def test_a_tutorial_milestone_delivers_the_parts_and_counts_of_the_file(self):
+        # Arrange
+        pick = tutorial_pick(parts=["arffornia:drive_core"], deliver=["mod:iron"],
+                             counts={"arffornia:drive_core": 4, "mod:iron": 32})
+        params = pg.Params(stage_weights=(1, 1), tutorial=(pick,), basics={1: PARTS})
+
+        # Act
+        model, _, _ = pg.generate(NOYAU, params)
+
+        # Assert
+        self.assertEqual([{"item": "arffornia:drive_core", "count": 4}, {"item": "mod:iron", "count": 32}],
+                         unlocked(model)["beta:basic_tank"]["validation"]["items"])
+
+    def test_a_count_for_an_item_the_milestone_does_not_deliver_is_refused(self):
+        # Arrange
+        pick = tutorial_pick(parts=["arffornia:drive_core"], counts={"arffornia:drive_core": 4, "mod:gold": 32})
+
+        # Act, Assert
+        with self.assertRaisesRegex(ValueError, "mod:gold"):
+            pg.load_tutorial({"format": "arffornia.progression-tutorial/1", "milestones": [pick]})
+
+    def test_a_delivered_item_without_a_count_is_refused_once_the_milestone_sets_counts(self):
+        # Arrange
+        pick = tutorial_pick(parts=["arffornia:drive_core"], deliver=["mod:iron"], counts={"arffornia:drive_core": 4})
+
+        # Act, Assert
+        with self.assertRaisesRegex(ValueError, "mod:iron"):
+            pg.load_tutorial({"format": "arffornia.progression-tutorial/1", "milestones": [pick]})
+
+    def test_a_count_below_one_is_refused(self):
+        # Arrange
+        pick = tutorial_pick(deliver=["mod:iron"], counts={"mod:iron": 0})
+
+        # Act, Assert
+        with self.assertRaisesRegex(ValueError, "mod:iron"):
+            pg.load_tutorial({"format": "arffornia.progression-tutorial/1", "milestones": [pick]})
+
+    def test_another_format_is_refused(self):
+        # Act, Assert
+        with self.assertRaisesRegex(ValueError, "format"):
+            pg.load_tutorial({"format": "arffornia.progression-tutorial/2", "milestones": []})
+
+    def test_a_milestone_without_counts_keeps_the_computed_split(self):
+        # Arrange
+        params = pg.Params(stage_weights=(1, 1), tutorial=(tutorial_pick(deliver=["mod:iron"]),), basics={1: PARTS})
+
+        # Act
+        model, _, _ = pg.generate(NOYAU, params)
+
+        # Assert
+        counts = [i["count"] for i in unlocked(model)["beta:basic_tank"]["validation"]["items"]]
+        self.assertTrue(all(c > 32 for c in counts), counts)
+
+
+class Stage1FilesTest(unittest.TestCase):
+    """Snapshot of spec 026 "Stage 1 numbers": the checked-in tutorial and basics files give the page's deliveries."""
+
+    EXPECTED = [
+        ("first_power", {"arffornia:drive_core": 4, "create:andesite_alloy": 32}, 44),
+        ("first_automation", {"arffornia:drive_core": 8, "arffornia:osmium_lattice": 8, "create:shaft": 1}, 57),
+        ("first_electricity", {"arffornia:osmium_lattice": 12, "arffornia:charged_lens": 12, "create:iron_sheet": 32}, 128),
+        ("ore_doubling", {"arffornia:drive_core": 16, "arffornia:osmium_lattice": 16, "mekanism:ingot_osmium": 64}, 176),
+        ("first_storage", {"arffornia:osmium_lattice": 16, "arffornia:charged_lens": 16, "mekanism:dust_osmium": 64}, 192),
+        ("first_farm", {"arffornia:charged_lens": 16, "arffornia:drive_core": 16,
+                        "mysticalagriculture:inferium_essence": 32}, 144),
+    ]
+
+    def setUp(self):
+        raw = json.loads((SPEC_017 / "stage1-tutorial.json").read_text(encoding="utf-8"))
+        self.milestones, self.module = pg.load_tutorial(raw)
+        self.basics, self.flagships = pg.load_basics(json.loads((SPEC_017 / "basics.json").read_text(encoding="utf-8")))
+        self.gen = pg.Generator(NOYAU, pg.Params())
+
+    def test_each_milestone_asks_the_parts_and_counts_of_the_spec(self):
+        # Act
+        asked = [(m["key"], m["counts"]) for m in self.milestones]
+
+        # Assert
+        self.assertEqual([(key, counts) for key, counts, _ in self.EXPECTED], asked)
+
+    def test_each_milestone_costs_the_pack_items_of_the_spec(self):
+        # Act
+        costs = [sum(n * self.gen.pack_items(x) for x, n in m["counts"].items()) for m in self.milestones]
+
+        # Assert
+        self.assertEqual([cost for _, _, cost in self.EXPECTED], costs)
+
+    def test_the_module_is_32_seed_cores_the_flagship_of_stage_one(self):
+        # Act
+        module = (self.module, self.flagships[1])
+
+        # Assert
+        self.assertEqual(([{"item": "arffornia:seed_core", "count": 32}], "arffornia:seed_core"), module)
+
+    def test_stage_one_costs_about_1300_pack_items(self):
+        # Act
+        total = (sum(n * self.gen.pack_items(x) for m in self.milestones for x, n in m["counts"].items())
+                 + sum(i["count"] * self.gen.pack_items(i["item"]) for i in self.module))
+
+        # Assert
+        self.assertEqual(1317, total)
+
+    def test_stages_two_and_three_name_their_flagships(self):
+        # Act
+        flagships = (self.flagships.get(2), self.flagships.get(3))
+
+        # Assert
+        self.assertEqual(("arffornia:relay_core", "arffornia:matrix_core"), flagships)
+
+
+class ModuleVerdictTest(unittest.TestCase):
+    def test_the_verdict_flags_a_module_too_early(self):
+        # Arrange
+        finding = {"severity": "error", "code": "module_too_early", "message": "x"}
+        checks = {"summary": {"by_code": {}}, "stages": {"2": {"badge": "error", "findings": [finding]}}}
+
+        # Act
+        problems = pg.verdict(checks)
+
+        # Assert
+        self.assertEqual(["module_too_early: stage 2"], problems)
+
+    def test_the_verdict_still_names_a_stage_below_its_threshold(self):
+        # Arrange
+        finding = {"severity": "error", "code": "threshold_unreachable", "message": "x"}
+        checks = {"summary": {"by_code": {}}, "stages": {"3": {"badge": "error", "findings": [finding]}}}
+
+        # Act
+        problems = pg.verdict(checks)
+
+        # Assert
+        self.assertEqual(["stages below their threshold: 3"], problems)

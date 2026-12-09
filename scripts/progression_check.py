@@ -170,6 +170,18 @@ def _completability(model, graph, by_key, per_milestone, per_stage, pack_level) 
                 "error", "threshold_unreachable",
                 f"{completable} of {len(rows)} milestones are completable, below the {stage['threshold']:.0%} threshold"))
 
+    for row in report["modules"]:
+        if row["status"] == "too_early":
+            per_stage[row["stage"]].append(finding(
+                "error", "module_too_early",
+                f"the Noyau module asks for {row['item']}, which the milestones of stages before {row['stage']} already "
+                f"let a player make: it must need a keystone of stage {row['stage']}", item=row["item"]))
+        elif row["status"] == "not_completable":
+            per_stage[row["stage"]].append(finding(
+                "error", "module_not_completable",
+                f"the Noyau module asks for {row['item']}, which cannot be made with the milestones of stages up to "
+                f"{row['stage']}: {_explain(row['missing'])}", item=row["item"], missing=row["missing"]))
+
     if report["guessed_machines"]:
         pack_level.append(finding("info", "guessed_machines",
                                   f"{len(report['guessed_machines'])} recipe types matched to a machine by name",
