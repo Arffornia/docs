@@ -61,6 +61,7 @@ converted tree, these changes give 0 backward links and `tier_4`, `again_and_aga
 | Unlock check | Separate from completability, as a warning: an unlock the player cannot make right after its milestone is a useless reward |
 | Strict check | Only the milestone's own prerequisites are done |
 | Relaxed check | Its prerequisites and every milestone of its stage and earlier stages are done, except its own descendants (optimistic: ignores the 80 % threshold and the Noyau module) |
+| Noyau module | Each item of a stage's module must be makeable once every milestone of that stage and the earlier ones is done, and, from stage 2 on, not with the milestones of the earlier stages only: it needs a keystone of its own stage ([spec 026](../026-noyau-stage-1.md) rule N7). Stage 1 is only checked for being makeable: with no earlier stage, "too early" would mean "makeable from a fresh world", which rule N3 asks for. This exemption awaits an owner decision |
 | Missing items | Greedy, depth-limited search for a small set of gated items that explains the failure. Not always minimal |
 | Proposed links | Milestones of the relaxed set added one at a time until the strict check passes |
 
@@ -111,6 +112,8 @@ changes it. A finding may carry `fixes`, actions the editor can offer or show as
 | `never_craftable` | error | Unlocks an item no player can make, even with every milestone done |
 | `unknown_item` | error | An unlock or delivery is not in the recipe dump |
 | `threshold_unreachable` | error (stage) | Fewer completable milestones than the stage threshold |
+| `module_too_early` | error (stage) | The Noyau module of stage N is makeable with the milestones of stages before N: it needs no keystone of its own stage (spec 026 rule N7) |
+| `module_not_completable` | error (stage) | The Noyau module cannot be made with the milestones of its stage and the earlier ones done, with the items that block it |
 | `missing_link` | warning | Completable only through a milestone it does not require |
 | `unlock_unusable` | warning | An unlock cannot be made right after the milestone, at its stage; fix: move the milestone |
 | `leak` | warning | A recipe that is not banned still makes the gated item |

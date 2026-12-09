@@ -363,6 +363,9 @@ class Pack:
 
         self.gated: dict[int, list[str]] = collections.defaultdict(list)
         banned: set[str] = set()
+        for stage in model.get("stages", []):
+            for asked in stage.get("module") or []:
+                self._item(asked["item"])
         for m in model["milestones"]:
             if (m.get("validation") or {}).get("type") == "deliver":
                 for delivered in m["validation"]["items"]:
@@ -662,6 +665,28 @@ def propose_links(pack: Pack, milestone: dict, strict: frozenset[str], relaxed: 
     return sorted(links), not blockers
 
 
+def check_modules(pack: Pack, model: dict) -> list[dict]:
+    """Spec 026 rule N7: the Noyau module of stage N is makeable once the milestones of stages up to N are done
+    (`not_completable` otherwise) and not with those of the earlier stages only (`too_early`). Stage 1 is only checked
+    for `not_completable`: with no earlier stage, `too_early` would ask it to be unmakeable from a fresh world, which
+    rule N3 contradicts (owner decision pending)."""
+    rows = []
+    for stage in sorted(model.get("stages", []), key=lambda s: s["number"]):
+        n = stage["number"]
+        before = frozenset(m["key"] for m in model["milestones"] if m["stage"] < n)
+        upto = frozenset(m["key"] for m in model["milestones"] if m["stage"] <= n)
+        for asked in stage.get("module") or []:
+            x = pack._item(asked["item"])
+            if not pack.reach(upto)[x]:
+                status, missing = "not_completable", _missing(pack, [x], upto)[asked["item"]]
+            elif n > 1 and pack.reach(before)[x]:
+                status, missing = "too_early", []
+            else:
+                status, missing = "ok", []
+            rows.append({"stage": n, "item": asked["item"], "status": status, "missing": [asdict(b) for b in missing]})
+    return rows
+
+
 def check(graph: dict, model: dict) -> dict:
     pack = Pack(graph, model)
     anc = pack.ancestors
@@ -725,6 +750,7 @@ def check(graph: dict, model: dict) -> dict:
                              "requires_stage": parent_row["stage"], "needed": parent in blocking, "fix": fix,
                              "fix_action": action})
 
+    modules = check_modules(pack, model)
     rows = list(results.values())
     return {
         "summary": {
@@ -747,6 +773,7 @@ def check(graph: dict, model: dict) -> dict:
         "unusable_unlocks": unusable,
         "leaks": leaks,
         "never_craftable": never,
+        "modules": modules,
         "unknown_items": sorted(pack.unknown_items),
         "unresolved_fluid_tags": sorted(pack.unresolved_fluid_tags),
         "guessed_machines": pack.guessed_machines,
@@ -798,6 +825,13 @@ def markdown(report: dict) -> str:
     if report["never_craftable"]:
         lines += ["### Never craftable", "", "| Item | Unlocked by |", "|---|---|"]
         lines += [f"| `{n['item']}` | {', '.join(f'`{k}`' for k in n['unlocked_by'])} |" for n in report["never_craftable"]]
+        lines.append("")
+    if report["modules"]:
+        status = {"ok": "ok", "too_early": "too early: no keystone of its stage needed",
+                  "not_completable": "not completable with its stage open"}
+        lines += ["### Noyau modules", "", "| Stage | Item | Status | Missing |", "|---|---|---|---|"]
+        lines += [f"| {m['stage']} | `{m['item']}` | {status[m['status']]} | {_blockers(m['missing']) if m['missing'] else ''} |"
+                  for m in report["modules"]]
         lines.append("")
     if report["leaks"]:
         lines += ["### Leaks", "", "| Item | Recipe still active |", "|---|---|"]

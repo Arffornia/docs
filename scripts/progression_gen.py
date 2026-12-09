@@ -92,6 +92,8 @@ class Params:
     module_share: float = 0.5
     basics_per_milestone: int = 2
     basics: dict[int, list[str]] = field(default_factory=dict)
+    flagships: dict[int, str] = field(default_factory=dict)
+    tutorial_module: tuple[dict, ...] = ()
     exclude: frozenset[str] = frozenset()
     tags: dict[str, tuple[str, ...]] = field(default_factory=dict)
     names: dict[str, dict] = field(default_factory=dict)
@@ -101,8 +103,68 @@ class Params:
         return len(self.stage_weights)
 
     def load(self, stage: int) -> float:
-        """Items delivered over a whole stage, milestones and Noyau module together (Brian, 28 Nov 2026)."""
+        """Pack items delivered over a whole stage, milestones and Noyau module together (Brian, 28 Nov 2026;
+        spec 026 Q2: the unit is the pack item)."""
         return self.load_base * self.load_growth ** (stage - 1)
+
+    def has_module(self, stage: int) -> bool:
+        return bool(self.basics.get(stage) or self.flagships.get(stage) or (stage == 1 and self.tutorial_module))
+
+
+TUTORIAL_FORMAT = "arffornia.progression-tutorial/1"
+
+
+def load_basics(raw: dict) -> tuple[dict[int, list[str]], dict[int, str]]:
+    """The basics file: `{"<stage>": {"basics": [...], "flagship": "<item>"}}`, or the older `{"<stage>": [...]}`."""
+    basics, flagships = {}, {}
+    for key, entry in raw.items():
+        stage = int(key)
+        if isinstance(entry, list):
+            basics[stage] = entry
+            continue
+        if not isinstance(entry, dict) or not isinstance(entry.get("basics"), list):
+            raise ValueError(f"basics file, stage {key}: expected a list or an object with a basics list")
+        basics[stage] = entry["basics"]
+        if entry.get("flagship"):
+            flagships[stage] = entry["flagship"]
+    return basics, flagships
+
+
+def load_tutorial(raw: dict) -> tuple[tuple[dict, ...], list[dict]]:
+    """The stage 1 tutorial file: its milestones and its Noyau module. A milestone may name the `parts` it asks
+    (instead of the basics in turn) and fix `counts` per item. A milestone with counts states both `parts` and
+    `deliver` (either may be empty) and delivers exactly those items, so the generator adds no basic or
+    intermediate the counts do not cover."""
+    if raw.get("format") != TUTORIAL_FORMAT:
+        raise ValueError(f"tutorial file: format {raw.get('format')!r}, expected {TUTORIAL_FORMAT}")
+    for m in raw["milestones"]:
+        if "counts" not in m:
+            continue
+        counts = m["counts"]
+        where = f"tutorial {m.get('key')}"
+        if not isinstance(counts, dict):
+            raise ValueError(f"{where}: counts must be an object of item to count")
+        for name in ("parts", "deliver"):
+            if not isinstance(m.get(name), list) or not all(isinstance(x, str) for x in m[name]):
+                raise ValueError(f"{where}: a milestone with counts needs a {name} list of item ids (it may be empty)")
+        if not m["parts"] and not m["deliver"]:
+            raise ValueError(f"{where}: a milestone with counts must deliver at least one item")
+        wrong = sorted(set(counts) ^ (set(m["parts"]) | set(m["deliver"]))) + _bad_counts(counts)
+        if wrong:
+            raise ValueError(f"{where}: counts must give a whole count of at least 1 for every item it "
+                             f"delivers and nothing else: {', '.join(wrong)}")
+    module = raw.get("module") or {}
+    if not isinstance(module, dict):
+        raise ValueError("tutorial module: must be an object of item to count")
+    wrong = _bad_counts(module)
+    if wrong:
+        raise ValueError(f"tutorial module: counts must be whole and at least 1: {', '.join(wrong)}")
+    return tuple(raw["milestones"]), [{"item": x, "count": n} for x, n in module.items()]
+
+
+def _bad_counts(counts: dict) -> list[str]:
+    # JSON true is a Python int: only a real integer is a count.
+    return sorted(x for x, n in counts.items() if type(n) is not int or n < 1)
 
 
 @dataclass
@@ -234,11 +296,56 @@ class Generator:
         self.tags = {mod: tuple(sorted(tags)) for mod, tags in params.tags.items()}
         self.tags.update((mod, ("magic",)) for mod in self.untagged)
         self.magic = {mod for mod, tags in self.tags.items() if "magic" in tags}
+        self._pack_items: dict[str, float] = {}
         self.producers: dict[str, list[list]] = collections.defaultdict(list)
         for row in graph["recipes"]:
             for out in row[2]:
                 for o in self.alts[out[0]]:
                     self.producers[o].append(row)
+
+    def pack_items(self, item: str, visiting: frozenset[str] = frozenset()) -> float:
+        """Spec 026 rule N5: items of other mods or vanilla an Arffornia item consumes, counted down through every
+        Arffornia part, per item made. The hand recipe sets it: it is the route every player has (rule N3), while
+        the cheaper machine routes open during the stage. A recipe that loops back to an item being priced (a
+        storage block and its unpacking) is no route; an item with no recipe counts as one pack item."""
+        if mod_of(item) != "arffornia":
+            return 1
+        if not visiting and item in self._pack_items:
+            return self._pack_items[item]
+        rows = self.producers.get(item, [])
+        if not rows:
+            return 1
+        inside = visiting | {item}
+        assembly = [r for r in rows if self.types[r[0]] in ASSEMBLY_TYPES]
+        machine = [r for r in rows if self.types[r[0]] not in ASSEMBLY_TYPES]
+        # When every hand route loops back (an ingot whose only crafting recipe unpacks its own block), the machine
+        # routes price it.
+        value = self._route_cost(item, assembly, inside)
+        if math.isinf(value):
+            value = self._route_cost(item, machine, inside)
+        if not visiting:
+            # Inside a recipe walk, an item whose every recipe loops back stays infinite: it is no cheaper route.
+            # Priced on its own, such an item counts as one pack item, like an item no recipe makes.
+            value = 1 if math.isinf(value) else value
+            self._pack_items[item] = value
+        return value
+
+    def _route_cost(self, item: str, rows: list[list], inside: frozenset[str]) -> float:
+        """Cheapest pack items per item made over `rows`; infinite when none of them is a route."""
+        best = math.inf
+        for _, inputs, outputs, _ in rows:
+            made = sum(o[1] for o in outputs if item in self.alts[o[0]]) or 1
+            cost = 0.0
+            for slot in inputs:
+                options = [x for x in self.alts[slot[0]] if x not in inside]
+                if not options:
+                    cost = math.inf
+                    break
+                # A fluid or chemical slot states millibuckets: it counts as one pack item, like the dust behind it.
+                count = slot[1] if slot[2] == rg.ITEM else 1
+                cost += count * min(self.pack_items(x, inside) for x in options)
+            best = min(best, cost / made)
+        return best
 
     def excluded(self, mod: str) -> bool:
         return mod in EXCLUDED_MODS or mod in DECORATIVE_MODS or mod in self.params.exclude
@@ -667,7 +774,7 @@ class Generator:
         for i, x in enumerate(self.pack.ids):
             self.by_mod[mod_of(x)].append(i)
         seen_in_stage: collections.Counter = collections.Counter()
-        out, graphs = [], {}
+        out, graphs, fixed = [], {}, set()
         for key, graph, chunk in rows:
             pick = picked_by.get(key)
             lead = keystones[pick["unlocks"][0]] if pick else chunk[0]
@@ -676,10 +783,12 @@ class Generator:
             basics = self.params.basics.get(stage, [])
             picked = [basics[(seen_in_stage[stage] + i) % len(basics)]
                       for i in range(min(self.params.basics_per_milestone, len(basics)))]
+            if pick and "parts" in pick:
+                picked = list(pick["parts"])
             seen_in_stage[stage] += 1
             allowed = {self.pack.index[(rg.ITEM, k.item)] for a in ancestors[key] for k in chunk_of[a]}
-            if pick and pick.get("deliver"):
-                deliver = list(dict.fromkeys(picked + pick["deliver"]))
+            if pick and ("counts" in pick or pick.get("deliver")):
+                deliver = list(dict.fromkeys(picked + pick.get("deliver", [])))
             else:
                 intermediate = self._intermediate(chunk, allowed, lead.mod)
                 deliver = list(dict.fromkeys(picked + ([intermediate] if intermediate else [])))
@@ -691,7 +800,8 @@ class Generator:
                 "description": {lang: (text + " " if text else "") + "Unlocks " + ", ".join(k.item for k in chunk) + "."
                                 for lang, text in ((pick or {}).get("teaches") or {"en": ""}).items()},
                 "requires": sorted(requires[key]),
-                "validation": {"type": "deliver", "items": [{"item": x, "count": 1} for x in deliver]} if deliver else None,
+                "validation": {"type": "deliver", "items": [{"item": x, "count": (pick or {}).get("counts", {}).get(x, 1)}
+                                                            for x in deliver]} if deliver else None,
                 "unlocks": [unlock(k) for k in chunk],
                 "effort": None,
                 "power": {"score": round(max(k.score for k in chunk), 2), "depth": max(k.depth for k in chunk),
@@ -700,7 +810,8 @@ class Generator:
                           "keystones": {k.item: k.reasons for k in chunk}},
                 "source": "tool",
             })
-        self._counts(out)
+            fixed.update((key, x) for x in (pick or {}).get("counts", {}))
+        self._counts(out, fixed)
         self.graph_names: dict[str, str] = {}
         graph_rows = []
         for graph, (mod, icon) in sorted(graphs.items()):
@@ -735,23 +846,30 @@ class Generator:
                  if (rg.ITEM, x) in pack.index and ok(pack.index[(rg.ITEM, x)], 0)]
         return max(other)[1] if other else ""
 
-    def _counts(self, milestones: list[dict]) -> None:
+    def _counts(self, milestones: list[dict], fixed_rows: set[tuple[str, str]] = frozenset()) -> None:
         """Splits each stage's milestone load over its material deliveries by weight: mass-producible items get
         large counts, assembled ones a quarter of that, items made by hand or ritual steps a sliver. Placed blocks
         are asked in small counts outside the split: a machine 1 to MACHINE_MAX, another block up to PLACED_MAX,
         growing with the stage. An item one machine makes below 1 per minute is a catalyst (design rules D4), at most
-        CATALYST_MAX."""
+        CATALYST_MAX. Counts the tutorial file fixes (`fixed_rows`, milestone key and item) stay, and their pack items
+        come off the stage's share first."""
         rates = {x: row["rate"] for x, row in throughput(self)["items"].items()}
         by_stage: dict[int, list[dict]] = collections.defaultdict(list)
+        fixed: dict[int, float] = collections.defaultdict(float)
         for m in milestones:
-            by_stage[m["stage"]] += (m["validation"] or {}).get("items", [])
+            for r in (m["validation"] or {}).get("items", []):
+                if fixed_rows and (m["key"], r["item"]) in fixed_rows:
+                    fixed[m["stage"]] += r["count"] * self.pack_items(r["item"])
+                else:
+                    by_stage[m["stage"]].append(r)
         for stage, rows in by_stage.items():
-            share = 1 - self.params.module_share if self.params.basics.get(stage) else 1
+            share = 1 - self.params.module_share if self.params.has_module(stage) else 1
+            budget = max(0.0, self.params.load(stage) * share - fixed[stage])
             materials = [r for r in rows if r["item"] not in self.blocks]
             weights = [self._weight(r["item"]) for r in materials]
             total = sum(weights)
             for r, w in zip(materials, weights):
-                r["count"] = nice(self.params.load(stage) * share * w / total)
+                r["count"] = nice(budget * w / total / self.pack_items(r["item"]))
                 if w == WEIGHT_HAND:
                     r["count"] = min(r["count"], CATALYST_MAX)
             for r in rows:
@@ -884,13 +1002,22 @@ def names_lint(model: dict, names: dict) -> list[dict]:
     return findings
 
 
-def modules(params: Params) -> dict[int, list[dict]]:
-    """Fixed counts, never scaled by team size: the module's share of the stage load, split over the basics."""
+def modules(params: Params, gen: Generator) -> dict[int, list[dict]]:
+    """Fixed counts, never scaled by team size. The module asks for the stage's flagship only (spec 026 rule N1):
+    the module's share of the stage load divided by the flagship's pack items. Stage 1 takes the tutorial file's
+    module when it sets one (Q2: stage 1 is sized by time). A stage with basics and no flagship splits the share
+    over its basics, as before flagships."""
     out = {}
-    for stage, basics in params.basics.items():
-        if basics and 1 <= stage <= params.stages:
-            each = nice(params.load(stage) * params.module_share / len(basics))
-            out[stage] = [{"item": b, "count": each} for b in basics]
+    for stage in range(1, params.stages + 1):
+        share = params.load(stage) * params.module_share
+        if stage == 1 and params.tutorial_module:
+            out[stage] = [dict(row) for row in params.tutorial_module]
+        elif params.flagships.get(stage):
+            flagship = params.flagships[stage]
+            out[stage] = [{"item": flagship, "count": nice(share / gen.pack_items(flagship))}]
+        elif params.basics.get(stage):
+            basics = params.basics[stage]
+            out[stage] = [{"item": b, "count": nice(share / len(basics) / gen.pack_items(b))} for b in basics]
     return out
 
 
@@ -901,7 +1028,7 @@ def generate(graph: dict, params: Params, source: str = "") -> tuple[dict, dict,
     gen.place(keystones)
     milestones, graphs = gen.milestones(keystones)
     names = apply_names(milestones, params.names)
-    module = modules(params)
+    module = modules(params, gen)
     stages = [{"number": n, "name": {"en": f"Stage {n}"}, "threshold": progression.DEFAULT_THRESHOLD,
                "module": module.get(n, [])} for n in range(1, params.stages + 1)]
     model = {"schema_version": 1, "version": 0, "status": "draft", "source": source,
@@ -918,8 +1045,10 @@ def generate(graph: dict, params: Params, source: str = "") -> tuple[dict, dict,
                                                      for r in k.reasons).items())),
         "per_stage": {str(n): sum(m["stage"] == n for m in milestones) for n in range(1, params.stages + 1)},
         "cross_graph_links": sum(any(p.split("/")[0] != m["graph"] for p in m["requires"]) for m in milestones),
-        "load": {str(n): sum(i["count"] for m in milestones if m["stage"] == n for i in (m["validation"] or {}).get("items", []))
-                 + sum(i["count"] for i in module.get(n, [])) for n in range(1, params.stages + 1)},
+        "load": {str(n): round(sum(i["count"] * gen.pack_items(i["item"]) for m in milestones if m["stage"] == n
+                                   for i in (m["validation"] or {}).get("items", []))
+                               + sum(i["count"] * gen.pack_items(i["item"]) for i in module.get(n, [])))
+                 for n in range(1, params.stages + 1)},
         "names": names,
     }
     gen.keystones = keystones
@@ -1274,9 +1403,15 @@ def verdict(checks: dict) -> list[str]:
                  "unknown_item", "leak", "missing_link", "unlock_unusable", "no_validation"):
         if by_code.get(code):
             problems.append(f"{code}: {by_code[code]}")
-    stage_errors = [n for n, st in checks["stages"].items() if st["badge"] == "error"]
-    if stage_errors:
-        problems.append(f"stages below their threshold: {', '.join(stage_errors)}")
+    stage_errors: dict[str, list[str]] = collections.defaultdict(list)
+    for n, st in checks["stages"].items():
+        for code in sorted({f["code"] for f in st["findings"] if f["severity"] == "error"}):
+            stage_errors[code].append(n)
+    for code, stages in sorted(stage_errors.items()):
+        if code != "threshold_unreachable":
+            problems.append(f"{code}: stage {', '.join(stages)}")
+    if stage_errors.get("threshold_unreachable"):
+        problems.append(f"stages below their threshold: {', '.join(stage_errors['threshold_unreachable'])}")
     return problems
 
 
@@ -1292,7 +1427,7 @@ def report(stats: dict, checks: dict, problems: list[str], design: list[dict], c
              f"| Milestones with a cross-graph link | {stats['cross_graph_links']} |",
              f"| Badges: ok / warning / error | {s['ok']} / {s['warning']} / {s['error']} |", ""]
     lines += ["| Keystone reason | Count |", "|---|---|"] + [f"| {k} | {v} |" for k, v in stats["by_reason"].items()]
-    lines += ["", "| Stage | Milestones | Items delivered |", "|---|---|---|"]
+    lines += ["", "| Stage | Milestones | Pack items delivered |", "|---|---|---|"]
     lines += [f"| {k} | {v} | {stats['load'][k]:,} |" for k, v in stats["per_stage"].items()]
     lines += ["", "| Check code | Findings |", "|---|---|"] + [f"| `{k}` | {v} |" for k, v in s["by_code"].items()]
     if design:
@@ -1323,7 +1458,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--names", type=pathlib.Path,
                         help="curated milestone names file (arffornia.progression-names/1); mechanical names otherwise")
     parser.add_argument("--basics", type=pathlib.Path,
-                        help='JSON {"<stage>": ["arffornia:<item>", ...]}: the Arffornia basics of each stage')
+                        help='JSON {"<stage>": {"basics": ["arffornia:<item>", ...], "flagship": "arffornia:<item>"}}: '
+                             'the Arffornia basics and flagship of each stage (the older {"<stage>": [...]} still reads)')
     defaults = Params()
     parser.add_argument("--stage-weights", default=",".join(f"{w:g}" for w in defaults.stage_weights),
                         help="relative milestone share per stage; their count is the number of stages")
@@ -1336,9 +1472,14 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--exclude", default="", help="comma-separated namespaces that get no graph")
     args = parser.parse_args(argv)
 
-    basics = json.loads(args.basics.read_text(encoding="utf-8")) if args.basics else {}
     tags = json.loads(args.tags.read_text(encoding="utf-8"))["mods"] if args.tags else {}
-    tutorial = json.loads(args.tutorial.read_text(encoding="utf-8"))["milestones"] if args.tutorial else []
+    try:
+        basics, flagships = load_basics(json.loads(args.basics.read_text(encoding="utf-8"))) if args.basics else ({}, {})
+        tutorial, tutorial_module = (load_tutorial(json.loads(args.tutorial.read_text(encoding="utf-8")))
+                                     if args.tutorial else ((), []))
+    except ValueError as error:
+        print(f"progression_gen: {error}", file=sys.stderr)
+        return 2
     names = json.loads(args.names.read_text(encoding="utf-8"))["milestones"] if args.names else {}
     params = Params(stage_weights=tuple(float(w) for w in args.stage_weights.split(",")), tutorial=tuple(tutorial),
                     spine=not args.no_spine, magic_from=args.magic_from, max_unlocks=args.max_unlocks,
@@ -1346,7 +1487,7 @@ def main(argv: list[str]) -> int:
                     big_mod=args.big_mod, tags={mod: tuple(t) for mod, t in tags.items()}, weight_tier=args.weight_tier,
                     weight_reach=args.weight_reach, load_base=args.load_base, load_growth=args.load_growth,
                     module_share=args.module_share, basics_per_milestone=args.basics_per_milestone,
-                    basics={int(k): v for k, v in basics.items()}, names=names,
+                    basics=basics, flagships=flagships, tutorial_module=tuple(tutorial_module), names=names,
                     exclude=frozenset(x for x in args.exclude.split(",") if x))
     graph = json.loads(args.graph.read_text(encoding="utf-8"))
     try:

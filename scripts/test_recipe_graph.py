@@ -193,6 +193,28 @@ class CheckTest(unittest.TestCase):
         # Assert
         self.assertEqual([{"item": "mod:controller", "unlocked_by": ["m/line"]}], never)
 
+    def test_a_noyau_module_missing_from_the_dump_is_not_completable(self):
+        # Arrange
+        m = {"stages": [{"number": 1, "module": [{"item": "arffornia:missing_core", "count": 32}]}],
+             "milestones": [milestone("m/a", 1, deliver=["mod:ore"])]}
+
+        # Act
+        modules = rg.check(graph([CRAFTER]), m)["modules"]
+
+        # Assert
+        self.assertEqual(["not_completable"], [row["status"] for row in modules])
+
+    def test_the_page_lists_each_noyau_module_with_its_status(self):
+        # Arrange
+        m = {"stages": [{"number": 1, "module": [{"item": "mod:gem", "count": 32}]}],
+             "milestones": [milestone("m/a", 1, deliver=["mod:ore"])]}
+
+        # Act
+        page = rg.markdown(rg.check(graph([CRAFTER]), m))
+
+        # Assert
+        self.assertIn("| 1 | `mod:gem` | ok |", page)
+
 
 class SinglePathTest(unittest.TestCase):
     def test_a_milestone_without_deliveries_is_never_completed_by_its_unlock(self):
