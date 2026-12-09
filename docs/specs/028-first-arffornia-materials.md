@@ -6,7 +6,7 @@
 | **Milestone** | M3 · Gameplay foundations; board 4, Jalon Bêta 2 |
 | **Repos** | Arffornia_Mods (items, fluid, Assembler, recipes), Arffornia_Assets (models, textures), docs (generator data) |
 | **Related** | [017](017-progression-model/spec.md) (stages, keystones) · [generator](017-progression-model/generator.md) · [026](026-noyau-stage-1.md) (stage 1 parts and module) · [025](025-space-elevator-and-builder.md) · locked-recipes plan ([docs#149](https://github.com/Arffornia/docs/pull/149), [docs#69](https://github.com/Arffornia/docs/issues/69)) · milestone lock [Mods#180](https://github.com/Arffornia/Arffornia_Mods/pull/180) · [proof data](028-first-arffornia-materials/recipes.jsonl) |
-| **Issues** | Mods: items and fluid [Mods#205](https://github.com/Arffornia/Arffornia_Mods/issues/205) · Assembler [Mods#206](https://github.com/Arffornia/Arffornia_Mods/issues/206) · keystone recipes [Mods#207](https://github.com/Arffornia/Arffornia_Mods/issues/207) · Assets: models and textures [Assets#24](https://github.com/Arffornia/Arffornia_Assets/issues/24) |
+| **Issues** | Mods: items and fluid [Mods#206](https://github.com/Arffornia/Arffornia_Mods/issues/206) · Assembler [Mods#207](https://github.com/Arffornia/Arffornia_Mods/issues/207) · keystone recipes [Mods#208](https://github.com/Arffornia/Arffornia_Mods/issues/208) · Assets: models and textures [Assets#26](https://github.com/Arffornia/Arffornia_Assets/issues/26) |
 
 ## Summary
 
@@ -312,10 +312,10 @@ create:mechanical_press of the later milestone first_automation; reorder the tut
 
 | # | Title | Repo | Acceptance criteria | Issue |
 |---|---|---|---|---|
-| 1 | The twelve items and the wood tar fluid, Smelter and Alloy Furnace recipes, fluid fields in `MachineRecipe`, Smelter fluid output port | Mods | Items and fluid registered with en and fr names; codec round-trip test; one GameTest per material recipe | [Mods#205](https://github.com/Arffornia/Arffornia_Mods/issues/205) |
-| 2 | The Assembler: controller, firebox, kinetic input port, multiblock, menu, JEI category, Ponder, part recipes | Mods | Forms with each drive block; GameTests per drive and per part recipe; guide page en and fr | [Mods#206](https://github.com/Arffornia/Arffornia_Mods/issues/206) |
-| 3 | Stage 1 keystone replacements, the Water power milestone, the tutorial's hand crank | Mods, docs | 7 replacements at the original ids; dump shows one recipe per id; tutorial file moved to `017-progression-model/`; generator verdict `clean` on a new dump | [Mods#207](https://github.com/Arffornia/Arffornia_Mods/issues/207) |
-| 4 | Models and textures: Assembler with firebox and kinetic variants, 12 item icons, tar fluid and bucket | Assets | Storyboard first; evaluator score 6/10 or more (Brian's bar for this base) | [Assets#24](https://github.com/Arffornia/Arffornia_Assets/issues/24) |
+| 1 | The twelve items and the wood tar fluid, Smelter and Alloy Furnace recipes, fluid fields in `MachineRecipe`, Smelter fluid output port | Mods | Items and fluid registered with en and fr names; codec round-trip test; one GameTest per material recipe | [Mods#206](https://github.com/Arffornia/Arffornia_Mods/issues/206) |
+| 2 | The Assembler: controller, firebox, kinetic input port, multiblock, menu, JEI category, Ponder, part recipes | Mods | Forms with each drive block; GameTests per drive and per part recipe; guide page en and fr | [Mods#207](https://github.com/Arffornia/Arffornia_Mods/issues/207) |
+| 3 | Stage 1 keystone replacements, the Water power milestone, the tutorial's hand crank | Mods, docs | 7 replacements at the original ids; dump shows one recipe per id; tutorial file moved to `017-progression-model/`; generator verdict `clean` on a new dump | [Mods#208](https://github.com/Arffornia/Arffornia_Mods/issues/208) |
+| 4 | Models and textures: Assembler with firebox and kinetic variants, 12 item icons, tar fluid and bucket | Assets | Storyboard first; evaluator score 6/10 or more (Brian's bar for this base) | [Assets#26](https://github.com/Arffornia/Arffornia_Assets/issues/26) |
 | 5 | `recipe_graph.py` maps `arffornia:machine` to its `machine` field | docs | Unit test: an Assembler recipe needs `assembler_controller` | with item 3 |
 
 Order: 1, then 2 and 4 in parallel, then 3 (it needs the items in a dump). The locked-recipes plan
