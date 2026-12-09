@@ -4,9 +4,9 @@
   "tasks": [
     {
       "id": "D",
-      "title": "Owner decides D1-D4 (gate mode, meaning of always craftable, unlock shape, unwrappable keystones)",
+      "title": "Owner decides D1-D3 (gate mode, meaning of always craftable, unlock shape) and retires the Crafter (D4 answer left to agents)",
       "status": "done",
-      "verify": "Decision log rows dated and signed by the maintainer",
+      "verify": "Decision log rows of 2026-12-09",
       "depends_on": [],
       "evidence": [
         "decision log rows of 2026-12-09 in locked-recipes.md"
@@ -47,6 +47,17 @@
       "pr": null
     },
     {
+      "id": "S3b",
+      "title": "D4: unwrappable originals are not keystones or get a staged equivalent; reported",
+      "status": "todo",
+      "verify": "make progression-check DUMP=<dir> MODEL=/tmp/arffornia-proposal.json: 0 unwrapped, 0 Crafter unlocks",
+      "depends_on": [
+        "S2"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
       "id": "S4",
       "title": "Website stores wrappers and the datapack emits arffornia:staged at the original path",
       "status": "todo",
@@ -65,6 +76,17 @@
       "depends_on": [
         "S3",
         "S4"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "S6",
+      "title": "Mods: retire the Crafter, worlds with Crafters still load, tutorials replayed",
+      "status": "todo",
+      "verify": "make check, GameTests, make playthrough TUT=new_player|first_steps NO_SKIP=1",
+      "depends_on": [
+        "D"
       ],
       "evidence": [],
       "pr": null
