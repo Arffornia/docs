@@ -12,7 +12,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 | Date | Decision | Source |
 |---|---|---|
 | 2026-12-09 | Once the night deliverables are done, agents continue the board in order (Smelter S1/S3, generated graph, rewards tested), at most 5 in progress. | owner, chat |
-| 2026-12-09 | Craft grids of other mods (backpack, Refined Storage, AE2 terminal) respect the milestone lock. AE2 pattern encoding stays free, as in G1. | owner, chat |
+| 2026-12-09 | Craft grids of other mods (backpack, Refined Storage, AE2 terminal) respect the milestone lock. AE2 pattern encoding stays free. | owner, chat |
 | 2026-12-08 | Priority is a solid base first: tutorial, then stage 1 end to end (milestones, Space Elevator, Noyau module, first machines, rewards), validated in game by the owner, then derive many milestones. Max 5-6 active chantiers, all serving the base. | owner, chat |
 | 2026-12-08 | Goal-cost tuning: the `first_power` cost is fine, quantities are tuned later. | owner, chat |
 | 2026-12-08 | Automated crafts pass the milestone lock. Keystones such as the Water Wheel are always craftable. | owner, chat |
@@ -142,7 +142,6 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
-| 2026-12-09 | The current station may be placed on arcane (test server) for the night, arcane only, never production. Rollback is recorded in the handoff. | owner, chat |
 | 2026-12-08 | Agent automations (weekly brief, harness and review feedback) run at the start of a work session when due, never on timers: the PC is often off and some weeks have no work. | owner, chat |
 | 2026-12-08 | Agents may merge their own PR after green CI and an `/arffornia:review` stamp. Tags, releases and production changes stay the owner's; infra is never merged by agents (main syncs to production). Amends ADR 0008. | owner, chat (2026-11-07, confirmed 2026-11-28) |
 | 2026-12-08 | The station is not placed on prod until the owner validates the model. A staging or test server is needed first. | owner, chat |
@@ -161,6 +160,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Question | Context |
 |---|---|
+| Where to place the current station so stage crates can be tested? | Arcane is production and the 2026-12-08 row keeps the station off prod until the model is validated. The 2026-12-09 yes was given to a question that wrongly called arcane a test server, so it does not count. A staging or test server is needed. |
 | Which spawn to use? | The owner is searching. |
 | Fox pet silhouette, then the sparrow, in Blockbench at P1. | Waiting on the owner. |
 | Stripe account with Managed Payments, terms of sale, and when to create the micro-enterprise. | Needed before regular sales. |
