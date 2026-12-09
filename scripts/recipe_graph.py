@@ -667,8 +667,9 @@ def propose_links(pack: Pack, milestone: dict, strict: frozenset[str], relaxed: 
 
 def check_modules(pack: Pack, model: dict) -> list[dict]:
     """Spec 026 rule N7: the Noyau module of stage N is makeable once the milestones of stages up to N are done
-    (`not_completable` otherwise) and not with those of the earlier stages only (`too_early`). Stage 1 has no earlier
-    stage: its parts must be makeable from a fresh world (rule N3)."""
+    (`not_completable` otherwise) and not with those of the earlier stages only (`too_early`). Stage 1 is only checked
+    for `not_completable`: with no earlier stage, `too_early` would ask it to be unmakeable from a fresh world, which
+    rule N3 contradicts (owner decision pending)."""
     rows = []
     for stage in sorted(model.get("stages", []), key=lambda s: s["number"]):
         n = stage["number"]

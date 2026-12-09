@@ -61,7 +61,7 @@ converted tree, these changes give 0 backward links and `tier_4`, `again_and_aga
 | Unlock check | Separate from completability, as a warning: an unlock the player cannot make right after its milestone is a useless reward |
 | Strict check | Only the milestone's own prerequisites are done |
 | Relaxed check | Its prerequisites and every milestone of its stage and earlier stages are done, except its own descendants (optimistic: ignores the 80 % threshold and the Noyau module) |
-| Noyau module | Each item of a stage's module must be makeable once every milestone of that stage and the earlier ones is done, and, from stage 2 on, not with the milestones of the earlier stages only: it needs a keystone of its own stage ([spec 026](../026-noyau-stage-1.md) rule N7). Stage 1 has no earlier stage; its parts are makeable from a fresh world (rule N3) |
+| Noyau module | Each item of a stage's module must be makeable once every milestone of that stage and the earlier ones is done, and, from stage 2 on, not with the milestones of the earlier stages only: it needs a keystone of its own stage ([spec 026](../026-noyau-stage-1.md) rule N7). Stage 1 is only checked for being makeable: with no earlier stage, "too early" would mean "makeable from a fresh world", which rule N3 asks for. This exemption awaits an owner decision |
 | Missing items | Greedy, depth-limited search for a small set of gated items that explains the failure. Not always minimal |
 | Proposed links | Milestones of the relaxed set added one at a time until the strict check passes |
 

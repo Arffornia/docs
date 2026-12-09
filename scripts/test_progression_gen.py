@@ -765,11 +765,10 @@ class QuantityTest(unittest.TestCase):
         self.assertEqual(["placed_bulk"], [f["code"] for f in findings])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 SPEC_017 = SCHEMA.parent
+STAGE1_UNLOCKS = [u for m in json.loads((SPEC_017 / "stage1-tutorial.json").read_text(encoding="utf-8"))["milestones"]
+                  for u in m["unlocks"]]
 # The stage 1 parts of Arffornia_Mods#107 and #179: hand recipes, the cheaper Create mixer route for the Drive Core,
 # the Seed Core flagship, and two made-up flagships whose pack items match the stage 2 and 3 sketch of spec 026.
 NOYAU = graph(
@@ -794,8 +793,12 @@ NOYAU = graph(
      ("minecraft:crafting", ["arffornia:drive_core"] * 2 + ["arffornia:osmium_lattice"] * 2 + ["arffornia:charged_lens"],
       ["arffornia:seed_core"], "arffornia:component/seed_core"),
      ("minecraft:crafting", ["arffornia:seed_core"] * 3, ["arffornia:relay_core"], "relay_core"),
+     (HAND, ["arffornia:plate_block"], ["arffornia:plate"] * 9, "plate_from_block"),
+     (HAND, ["mod:iron"] * 4, ["arffornia:plate"], "plate"),
+     ("minecraft:crafting", ["arffornia:plate"] * 9, ["arffornia:plate_block"], "plate_block"),
      ("minecraft:crafting", ["arffornia:seed_core"] * 2 + ["minecraft:redstone"] * 8, ["arffornia:matrix_core"],
-      "matrix_core")],
+      "matrix_core")]
+    + [(HAND, ["mod:plank", "mod:iron"], [x], x) for x in STAGE1_UNLOCKS],
     machines={"alpha:pressing": "alpha:press", "beta:mixing": "beta:mixer", "create:mixing": "beta:mixer"},
     blocks={"alpha:press", "beta:mixer", "beta:basic_tank", "beta:advanced_tank"})
 PARTS = ["arffornia:drive_core", "arffornia:osmium_lattice", "arffornia:charged_lens"]
@@ -828,6 +831,13 @@ class PackItemsTest(unittest.TestCase):
 
         # Assert
         self.assertEqual(1, count)
+
+    def test_a_recipe_loop_through_a_storage_block_does_not_lower_the_count(self):
+        # Act
+        counts = [pg.Generator(NOYAU, pg.Params()).pack_items(x) for x in ("arffornia:plate", "arffornia:plate_block")]
+
+        # Assert
+        self.assertEqual([4, 36], counts)
 
     def test_a_delivered_part_weighs_its_pack_items_in_the_load_split(self):
         # Arrange
@@ -897,6 +907,16 @@ class FlagshipModuleTest(unittest.TestCase):
         self.assertEqual([[{"item": "arffornia:relay_core", "count": 64}], [{"item": "arffornia:matrix_core", "count": 180}]],
                          [s["module"] for s in model["stages"][1:]])
 
+    def test_the_module_count_is_rounded_to_two_significant_digits(self):
+        # Arrange: stage 3 load 15,870, half of it over 18 pack items is 440.8.
+        params = pg.Params(stage_weights=(1, 1, 1), basics={3: PARTS}, flagships={3: "arffornia:seed_core"})
+
+        # Act
+        model, _, _ = pg.generate(NOYAU, params)
+
+        # Assert
+        self.assertEqual([{"item": "arffornia:seed_core", "count": 440}], model["stages"][2]["module"])
+
     def test_the_stage_one_module_comes_from_the_tutorial_file(self):
         # Arrange
         params = pg.Params(stage_weights=(1, 1), tutorial=(tutorial_pick(),), basics={1: PARTS},
@@ -928,7 +948,7 @@ class TutorialCountsTest(unittest.TestCase):
 
     def test_a_count_for_an_item_the_milestone_does_not_deliver_is_refused(self):
         # Arrange
-        pick = tutorial_pick(parts=["arffornia:drive_core"], counts={"arffornia:drive_core": 4, "mod:gold": 32})
+        pick = tutorial_pick(parts=["arffornia:drive_core"], deliver=[], counts={"arffornia:drive_core": 4, "mod:gold": 32})
 
         # Act, Assert
         with self.assertRaisesRegex(ValueError, "mod:gold"):
@@ -944,7 +964,7 @@ class TutorialCountsTest(unittest.TestCase):
 
     def test_a_count_below_one_is_refused(self):
         # Arrange
-        pick = tutorial_pick(deliver=["mod:iron"], counts={"mod:iron": 0})
+        pick = tutorial_pick(parts=[], deliver=["mod:iron"], counts={"mod:iron": 0})
 
         # Act, Assert
         with self.assertRaisesRegex(ValueError, "mod:iron"):
@@ -954,6 +974,60 @@ class TutorialCountsTest(unittest.TestCase):
         # Act, Assert
         with self.assertRaisesRegex(ValueError, "format"):
             pg.load_tutorial({"format": "arffornia.progression-tutorial/2", "milestones": []})
+
+    def test_fixed_counts_come_off_the_stage_share_first(self):
+        # Arrange: stage 1 load 1,000, module share 0.5; the first milestone fixes 4 Drive Cores and 32 iron (44 pack
+        # items), so the second milestone's only material shares the other 456.
+        fixed = tutorial_pick(parts=["arffornia:drive_core"], deliver=["mod:iron"],
+                              counts={"arffornia:drive_core": 4, "mod:iron": 32})
+        free = {"key": "second", "title": {"en": "Second"}, "unlocks": ["beta:mixer"], "parts": [],
+                "deliver": ["mod:redstone"]}
+        params = pg.Params(stage_weights=(1, 1), tutorial=(fixed, free), load_base=1000,
+                           tutorial_module=({"item": "arffornia:seed_core", "count": 32},))
+
+        # Act
+        model, _, _ = pg.generate(NOYAU, params)
+
+        # Assert
+        self.assertEqual([{"item": "mod:redstone", "count": 460}], unlocked(model)["beta:mixer"]["validation"]["items"])
+
+    def test_counts_without_parts_are_refused(self):
+        # Arrange
+        pick = tutorial_pick(deliver=["mod:iron"], counts={"mod:iron": 32})
+
+        # Act, Assert
+        with self.assertRaisesRegex(ValueError, "parts"):
+            pg.load_tutorial({"format": "arffornia.progression-tutorial/1", "milestones": [pick]})
+
+    def test_counts_without_a_deliver_list_are_refused(self):
+        # Arrange
+        pick = tutorial_pick(parts=["arffornia:drive_core"], counts={"arffornia:drive_core": 4})
+
+        # Act, Assert
+        with self.assertRaisesRegex(ValueError, "deliver"):
+            pg.load_tutorial({"format": "arffornia.progression-tutorial/1", "milestones": [pick]})
+
+    def test_a_count_that_is_not_a_whole_number_is_refused(self):
+        # Arrange
+        pick = tutorial_pick(parts=[], deliver=["mod:iron"], counts={"mod:iron": True})
+
+        # Act, Assert
+        with self.assertRaisesRegex(ValueError, "mod:iron"):
+            pg.load_tutorial({"format": "arffornia.progression-tutorial/1", "milestones": [pick]})
+
+    def test_counts_given_as_a_list_are_refused(self):
+        # Arrange
+        pick = tutorial_pick(parts=[], deliver=["mod:iron"], counts=[{"item": "mod:iron", "count": 32}])
+
+        # Act, Assert
+        with self.assertRaisesRegex(ValueError, "counts"):
+            pg.load_tutorial({"format": "arffornia.progression-tutorial/1", "milestones": [pick]})
+
+    def test_a_module_given_as_a_list_is_refused(self):
+        # Act, Assert
+        with self.assertRaisesRegex(ValueError, "module"):
+            pg.load_tutorial({"format": "arffornia.progression-tutorial/1", "milestones": [],
+                              "module": [{"item": "arffornia:seed_core", "count": 32}]})
 
     def test_a_milestone_without_counts_keeps_the_computed_split(self):
         # Arrange
@@ -1015,6 +1089,21 @@ class Stage1FilesTest(unittest.TestCase):
         # Assert
         self.assertEqual(1317, total)
 
+    def test_the_generated_stage_one_delivers_the_table_of_the_spec(self):
+        # Arrange
+        params = pg.Params(stage_weights=(1, 1), tutorial=self.milestones, tutorial_module=tuple(self.module),
+                           basics=self.basics, flagships=self.flagships)
+
+        # Act
+        model, stats, _ = pg.generate(NOYAU, params)
+
+        # Assert
+        generated = [(m["key"], {i["item"]: i["count"] for i in m["validation"]["items"]})
+                     for m in model["milestones"] if m["stage"] == 1]
+        self.assertEqual(([(f"tutorial/{key}", counts) for key, counts, _ in self.EXPECTED],
+                          [{"item": "arffornia:seed_core", "count": 32}], 1317),
+                         (generated, model["stages"][0]["module"], stats["load"]["1"]))
+
     def test_stages_two_and_three_name_their_flagships(self):
         # Act
         flagships = (self.flagships.get(2), self.flagships.get(3))
@@ -1045,3 +1134,7 @@ class ModuleVerdictTest(unittest.TestCase):
 
         # Assert
         self.assertEqual(["stages below their threshold: 3"], problems)
+
+
+if __name__ == "__main__":
+    unittest.main()

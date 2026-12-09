@@ -132,24 +132,37 @@ def load_basics(raw: dict) -> tuple[dict[int, list[str]], dict[int, str]]:
 
 def load_tutorial(raw: dict) -> tuple[tuple[dict, ...], list[dict]]:
     """The stage 1 tutorial file: its milestones and its Noyau module. A milestone may name the `parts` it asks
-    (instead of the basics in turn) and fix `counts` per item; once it sets counts, they cover exactly what it
-    delivers: its parts and its `deliver` list."""
+    (instead of the basics in turn) and fix `counts` per item. A milestone with counts states both `parts` and
+    `deliver` (either may be empty) and delivers exactly those items, so the generator adds no basic or
+    intermediate the counts do not cover."""
     if raw.get("format") != TUTORIAL_FORMAT:
         raise ValueError(f"tutorial file: format {raw.get('format')!r}, expected {TUTORIAL_FORMAT}")
     for m in raw["milestones"]:
         counts = m.get("counts")
         if counts is None:
             continue
-        delivered = set(m.get("parts", [])) | set(m.get("deliver", []))
-        wrong = sorted(set(counts) ^ delivered) + sorted(x for x, n in counts.items() if not isinstance(n, int) or n < 1)
+        where = f"tutorial {m.get('key')}"
+        if not isinstance(counts, dict):
+            raise ValueError(f"{where}: counts must be an object of item to count")
+        for name in ("parts", "deliver"):
+            if not isinstance(m.get(name), list) or not all(isinstance(x, str) for x in m[name]):
+                raise ValueError(f"{where}: a milestone with counts needs a {name} list of item ids (it may be empty)")
+        wrong = sorted(set(counts) ^ (set(m["parts"]) | set(m["deliver"]))) + _bad_counts(counts)
         if wrong:
-            raise ValueError(f"tutorial {m['key']}: counts must give a whole count of at least 1 for every item it "
+            raise ValueError(f"{where}: counts must give a whole count of at least 1 for every item it "
                              f"delivers and nothing else: {', '.join(wrong)}")
     module = raw.get("module") or {}
-    wrong = sorted(x for x, n in module.items() if not isinstance(n, int) or n < 1)
+    if not isinstance(module, dict):
+        raise ValueError("tutorial module: must be an object of item to count")
+    wrong = _bad_counts(module)
     if wrong:
         raise ValueError(f"tutorial module: counts must be whole and at least 1: {', '.join(wrong)}")
     return tuple(raw["milestones"]), [{"item": x, "count": n} for x, n in module.items()]
+
+
+def _bad_counts(counts: dict) -> list[str]:
+    # JSON true is a Python int: only a real integer is a count.
+    return sorted(x for x, n in counts.items() if type(n) is not int or n < 1)
 
 
 @dataclass
@@ -291,7 +304,8 @@ class Generator:
     def pack_items(self, item: str, visiting: frozenset[str] = frozenset()) -> float:
         """Spec 026 rule N5: items of other mods or vanilla an Arffornia item consumes, counted down through every
         Arffornia part, per item made. The hand recipe sets it: it is the route every player has (rule N3), while
-        the cheaper machine routes open during the stage."""
+        the cheaper machine routes open during the stage. A recipe that loops back to an item being priced (a
+        storage block and its unpacking) is no route; an item with no recipe counts as one pack item."""
         if mod_of(item) != "arffornia":
             return 1
         if not visiting and item in self._pack_items:
@@ -311,8 +325,11 @@ class Generator:
                 cost += count * min(self.pack_items(x, inside) for x in options)
             else:
                 costs.append(cost / made)
-        value = min(costs) if costs else 1
+        value = min(costs, default=math.inf if rows else 1)
         if not visiting:
+            # Inside a recipe walk, an item whose every recipe loops back stays infinite: it is no cheaper route.
+            # Priced on its own, such an item counts as one pack item, like an item no recipe makes.
+            value = 1 if math.isinf(value) else value
             self._pack_items[item] = value
         return value
 
@@ -756,8 +773,8 @@ class Generator:
                 picked = list(pick["parts"])
             seen_in_stage[stage] += 1
             allowed = {self.pack.index[(rg.ITEM, k.item)] for a in ancestors[key] for k in chunk_of[a]}
-            if pick and pick.get("deliver"):
-                deliver = list(dict.fromkeys(picked + pick["deliver"]))
+            if pick and ("counts" in pick or pick.get("deliver")):
+                deliver = list(dict.fromkeys(picked + pick.get("deliver", [])))
             else:
                 intermediate = self._intermediate(chunk, allowed, lead.mod)
                 deliver = list(dict.fromkeys(picked + ([intermediate] if intermediate else [])))

@@ -135,8 +135,9 @@ no tag; the report lists the graphs without an entry.
    hand recipe of each Arffornia part, the route every player has (spec 026 rule N3); the cheaper
    machine routes of Arffornia_Mods#179 open during the stage. The module asks
    `load × module_share / pack items of the flagship` flagships; stage 1 takes the module of the
-   tutorial file. A tutorial milestone may name its `parts` and fix `counts` for every item it
-   delivers; fixed counts stay and their pack items come off the stage's share first. Counts are
+   tutorial file. A tutorial milestone may name its `parts` and fix `counts`; a milestone with
+   counts states both `parts` and `deliver` (either may be empty), delivers exactly those items, and
+   gives each a whole count of at least 1, or the generator stops. Fixed counts stay and their pack items come off the stage's share first. Counts are
    rounded to two significant digits. A placed block stays out of the split and is asked in small counts that grow
    with the stage: a machine `round(4 × stage / stages)`, another block `round(16 × stage / stages)`,
    at least 1. An item whose best machine makes less than 1 per minute (throughput register) is a

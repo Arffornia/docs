@@ -224,6 +224,16 @@ class ModuleTest(unittest.TestCase):
         # Assert
         self.assertEqual(["module_too_early"], self.stage_codes(doc, 2))
 
+    def test_a_module_that_needs_only_a_keystone_of_the_previous_stage_is_too_early(self):
+        # Arrange
+        m, g = self.model_with_module(["mod:gear"], gear_stage=1, module_stage=2)
+
+        # Act
+        doc = pc.build(m, g)
+
+        # Assert
+        self.assertEqual(["module_too_early"], self.stage_codes(doc, 2))
+
     def test_a_module_that_needs_a_keystone_of_its_own_stage_is_not_too_early(self):
         # Arrange
         m, g = self.model_with_module(["mod:gear"])
