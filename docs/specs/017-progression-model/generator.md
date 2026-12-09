@@ -55,7 +55,8 @@ Brian's hand Mekanism graph against the generated one showed five defects of the
 | Cap undecided | 60 for mods with more than 80 keystones, 40 for the rest, by default | none |
 
 The tutorial file names the unlocks of each milestone, a title per locale, what it teaches, and
-optionally what it delivers. A milestone cannot deliver what its own unlocks make, so each one
+what it delivers: optional without counts, required with them (spec 026: `parts`, `deliver` and
+`counts` together, delivering exactly those items, at least one). A milestone cannot deliver what its own unlocks make, so each one
 delivers a product of the one before (an andesite alloy, a shaft, an iron sheet, osmium ingots,
 osmium dust, inferium essence). The generator adds to a tutorial milestone the keystones its picks
 need (the enrichment chamber brings the metallurgic infuser and the steel casing; the AE2 drive brings

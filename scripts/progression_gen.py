@@ -147,6 +147,8 @@ def load_tutorial(raw: dict) -> tuple[tuple[dict, ...], list[dict]]:
         for name in ("parts", "deliver"):
             if not isinstance(m.get(name), list) or not all(isinstance(x, str) for x in m[name]):
                 raise ValueError(f"{where}: a milestone with counts needs a {name} list of item ids (it may be empty)")
+        if not m["parts"] and not m["deliver"]:
+            raise ValueError(f"{where}: a milestone with counts must deliver at least one item")
         wrong = sorted(set(counts) ^ (set(m["parts"]) | set(m["deliver"]))) + _bad_counts(counts)
         if wrong:
             raise ValueError(f"{where}: counts must give a whole count of at least 1 for every item it "

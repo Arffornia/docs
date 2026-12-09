@@ -853,6 +853,18 @@ class PackItemsTest(unittest.TestCase):
         # Assert
         self.assertEqual([1, 6, 23], counts)
 
+    def test_items_made_only_from_each_other_and_an_item_without_recipe_count_one_pack_item(self):
+        # Arrange: a plate made only from its block, the block only from 9 plates; b takes an orphan and an iron.
+        g = graph([(HAND, ["arffornia:a_block"], ["arffornia:a"] * 9, "a"),
+                   ("minecraft:crafting", ["arffornia:a"] * 9, ["arffornia:a_block"], "a_block"),
+                   (HAND, ["arffornia:orphan", "mod:iron"], ["arffornia:b"], "b")])
+
+        # Act
+        counts = [pg.Generator(g, pg.Params()).pack_items(x) for x in ("arffornia:a", "arffornia:a_block", "arffornia:b")]
+
+        # Assert
+        self.assertEqual([1, 1, 2], counts)
+
     def test_a_delivered_part_weighs_its_pack_items_in_the_load_split(self):
         # Arrange
         params = pg.Params(stage_weights=(1, 1), basics={1: ["arffornia:drive_core"]}, load_base=1000)
@@ -1035,6 +1047,34 @@ class TutorialCountsTest(unittest.TestCase):
 
         # Act, Assert
         with self.assertRaisesRegex(ValueError, "counts"):
+            pg.load_tutorial({"format": "arffornia.progression-tutorial/1", "milestones": [pick]})
+
+    def test_a_milestone_with_counts_and_an_empty_deliver_list_delivers_only_its_counted_parts(self):
+        # Arrange
+        pick = tutorial_pick(parts=["arffornia:drive_core"], deliver=[], counts={"arffornia:drive_core": 4})
+        params = pg.Params(stage_weights=(1, 1), tutorial=(pick,), basics={1: PARTS})
+
+        # Act
+        model, _, _ = pg.generate(NOYAU, params)
+
+        # Assert
+        self.assertEqual([{"item": "arffornia:drive_core", "count": 4}],
+                         unlocked(model)["beta:basic_tank"]["validation"]["items"])
+
+    def test_counts_that_deliver_nothing_are_refused(self):
+        # Arrange
+        pick = tutorial_pick(parts=[], deliver=[], counts={})
+
+        # Act, Assert
+        with self.assertRaisesRegex(ValueError, "at least one item"):
+            pg.load_tutorial({"format": "arffornia.progression-tutorial/1", "milestones": [pick]})
+
+    def test_a_part_that_is_not_an_item_id_is_refused(self):
+        # Arrange
+        pick = tutorial_pick(parts=[{"item": "arffornia:drive_core"}], deliver=[], counts={"arffornia:drive_core": 4})
+
+        # Act, Assert
+        with self.assertRaisesRegex(ValueError, "parts"):
             pg.load_tutorial({"format": "arffornia.progression-tutorial/1", "milestones": [pick]})
 
     def test_null_counts_are_refused(self):
