@@ -11,6 +11,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-09 | Noyau N2/N7 conflict: keep both rules; Relay Core gains 1 crushed raw osmium (Create crushing wheels, stage 2 keystone), Matrix Core gains 1 osmium clump (Mekanism purification chamber, stage 3 keystone). Owner: Brian. | [docs#150](https://github.com/Arffornia/docs/pull/150) |
 | 2026-12-09 | Craft grids of other mods (backpack, Refined Storage, AE2 terminal) respect the milestone lock. AE2 pattern encoding stays free. | owner, chat |
 | 2026-12-08 | Priority is a solid base first: tutorial, then stage 1 end to end (milestones, Space Elevator, Noyau module, first machines, rewards), validated in game by the owner, then derive many milestones. Max 5-6 active chantiers, all serving the base. Superseded 2026-12-09 for the cap only (5). | owner, chat |
 | 2026-12-08 | Goal-cost tuning: the `first_power` cost is fine, quantities are tuned later. | owner, chat |

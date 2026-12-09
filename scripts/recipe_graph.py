@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Recipe graph and milestone completability (spec 017, initiative #28). Stdlib only.
 
-  python3 scripts/recipe_graph.py compact <dump-dir> -o graph.json
+  python3 scripts/recipe_graph.py compact <dump-dir> -o graph.json [--recipes overrides.jsonl]
   python3 scripts/recipe_graph.py check <graph.json> <model.json> [--json out.json] [--markdown out.md]
 
 `compact` reads the output of `/arffornia dump recipes` (recipes.jsonl, items.jsonl, tags.json)
@@ -22,6 +22,7 @@ import json
 import pathlib
 import re
 import sys
+from collections.abc import Iterator
 from dataclasses import dataclass, field, asdict
 
 ITEM, FLUID, CHEMICAL = 0, 1, 2
@@ -135,7 +136,27 @@ NEVER_WORLD = re.compile(r"creative|spawn_egg|command_block|barrier|structure_bl
                          r"|debug_stick|knowledge_book|^minecraft:light$")
 
 
-def compact(dump: pathlib.Path) -> dict:
+def read_overrides(path: pathlib.Path | None) -> dict[str, dict]:
+    """Recipe lines in the dump's format, by id: each replaces the dump's recipe of its id or is added."""
+    if path is None:
+        return {}
+    return {r["id"]: r for r in (json.loads(line) for line in path.open(encoding="utf-8") if line.strip())}
+
+
+def read_recipes(dump: pathlib.Path, overrides: dict[str, dict], replaced: list[str]) -> Iterator[dict]:
+    extra = dict(overrides)
+    for line in (dump / "recipes.jsonl").open(encoding="utf-8"):
+        if line.strip():
+            r = json.loads(line)
+            if r["id"] in extra:
+                replaced.append(r["id"])
+            yield extra.pop(r["id"], r)
+    yield from extra.values()
+
+
+def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None) -> dict:
+    replacements = read_overrides(overrides)
+    replaced: list[str] = []
     tags = json.loads((dump / "tags.json").read_text(encoding="utf-8"))
     items = [json.loads(line) for line in (dump / "items.jsonl").open(encoding="utf-8")]
     item_ids = {i["id"] for i in items if i["id"] != "minecraft:air"}
@@ -267,8 +288,7 @@ def compact(dump: pathlib.Path) -> dict:
     type_idx: dict[str, int] = {}
     recipes, skipped = [], []
     durations: dict[str, int] = {}
-    for line in (dump / "recipes.jsonl").open(encoding="utf-8"):
-        r = json.loads(line)
+    for r in read_recipes(dump, replacements, replaced):
         if skip_type.search(r["serializer"]) or skip_type.search(r["type"]):
             skipped.append(r["id"])
             continue
@@ -318,7 +338,8 @@ def compact(dump: pathlib.Path) -> dict:
         type_rows.append([t, [index[(ITEM, m)] for m in machines], source])
     blocks = sorted(i["id"] for i in items if str(i.get("name_key", "")).startswith("block.") and i["id"] in item_ids)
     return {"entries": entries, "alts": alts_tab, "types": type_rows, "recipes": recipes, "tags": tags,
-            "blocks": blocks, "durations": durations, "skipped_recipes": sorted(skipped)}
+            "blocks": blocks, "durations": durations, "skipped_recipes": sorted(skipped),
+            "overrides": {"replaced": sorted(replaced), "added": sorted(set(replacements) - set(replaced))}}
 
 
 def _fits_inventory(recipe: dict) -> bool:
@@ -856,6 +877,8 @@ def main(argv: list[str]) -> int:
     compact_cmd = sub.add_parser("compact")
     compact_cmd.add_argument("dump", type=pathlib.Path)
     compact_cmd.add_argument("-o", "--output", type=pathlib.Path, required=True)
+    compact_cmd.add_argument("--recipes", type=pathlib.Path,
+                             help="recipes.jsonl lines that replace the dump's recipe of the same id, or add one")
     check_cmd = sub.add_parser("check")
     check_cmd.add_argument("graph", type=pathlib.Path)
     check_cmd.add_argument("model", type=pathlib.Path)
@@ -864,9 +887,12 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "compact":
-        graph = compact(args.dump)
+        graph = compact(args.dump, args.recipes)
         args.output.write_text(json.dumps(graph, separators=(",", ":")), encoding="utf-8")
         print(f"{len(graph['recipes'])} recipes, {len(graph['types'])} types, {len(graph['entries'])} entries")
+        for how, ids in graph["overrides"].items():
+            if ids:
+                print(f"recipes {how} from {args.recipes}: {', '.join(ids)}")
         return 0
 
     report = check(json.loads(args.graph.read_text(encoding="utf-8")), json.loads(args.model.read_text(encoding="utf-8")))

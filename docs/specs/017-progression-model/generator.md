@@ -232,6 +232,23 @@ title and description with them; tutorial milestones keep the titles of the tuto
 | `--design`, `--throughput` | none | Sidecar files for the design rules (below) |
 | `--names` | none | Curated names file (`arffornia.progression-names/1`); `make progression-generate` passes [milestone-names.json](milestone-names.json) |
 
+## Sample run (9 Dec 2026, flagship recipe overrides, owner decision of 9 Dec 2026)
+
+Same dump and parameters as the run below, plus [`flagship-recipes.jsonl`](flagship-recipes.jsonl),
+given as `RECIPES=docs/specs/017-progression-model/flagship-recipes.jsonl` to `make
+progression-generate` and `make progression-check` (off by default). It adds a crushed raw osmium to
+the Relay Core and an osmium
+clump to the Matrix Core (spec 026, stages 2 and 3 sketch). Keystones and stages are unchanged.
+
+| | Count |
+|---|---|
+| Noyau modules, stages 1 to 3 | 32 Seed Cores, 63 Relay Cores (55 pack items each), 180 Matrix Cores (45) |
+| Pack items, stages 1 to 3 | 1,317, 7,001, 16,045 |
+| Badges ok / warning / error; completable | 356 / 0 / 0; 356 of 356 |
+| Noyau modules | stages 1, 2 and 3 ok |
+
+Verdict: clean.
+
 ## Sample run (9 Dec 2026, spec 026)
 
 Same dump of 29 Nov 2026 (35,636 recipes; it predates the machine routes of Arffornia_Mods#179,
