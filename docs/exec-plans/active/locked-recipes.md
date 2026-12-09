@@ -1,0 +1,136 @@
+# Keystone recipes reach the game as milestone-locked crafting recipes
+
+Status: active, waiting on decisions D1 to D4 · Owner: agent session, docs#69 · Started: 2026-12-09 ·
+Issue: https://github.com/Arffornia/docs/issues/69
+Spec / ADR: [spec 017 generator](../../specs/017-progression-model/generator.md) step 3 and
+[spec 001](../../specs/001-recipes-datapack.md) "Stage-locked wrapper" - today the generator still
+specifies `gate_mode: machine`; the owner decisions of 2026-12-08 point elsewhere.
+
+## Goal
+
+A generated keystone (the Water Wheel first) keeps its own crafting-table recipe in game, wrapped by
+the mod's `arffornia:staged` milestone lock (L2, Arffornia_Mods#180), instead of being banned and
+replaced by a Crafter Block recipe. The proposal stays proven completable with the locks applied.
+
+Out of scope: the ingredient swap (Arffornia parts in keystone recipes, layer L1 of the machines
+plan) beyond what D1 decides, the Crafter Block retirement itself, the mod's handling of other mods'
+craft grids (owner decision 2026-12-09, a mod change), any deploy or import to staging.
+
+## Context
+
+The chain, as it is on `main` of each repo on 2026-12-09:
+
+| Link | Where | Today | Missing |
+|---|---|---|---|
+| 1. Recipe dump | Arffornia_Mods `graph/RecipeGraphDump.java` | Every recipe with its id, type, serializer and full codec JSON (`json`) | Nothing. 13 iron jetpack upgrade recipes have no JSON |
+| 2. Compact graph | docs `scripts/recipe_graph.py compact` | Ingredients and results only; the JSON is dropped | The original JSON of a keystone's recipes |
+| 3. Generator | docs `scripts/progression_gen.py` (`unlock_row`, line ~942) | Every unlock is `gate_mode: machine`: bans the originals, adds one shapeless Crafter recipe `arffornia:<slug>_recipe` | Emitting `crafting` unlocks with the wrapped originals |
+| 4. Completability check | docs `scripts/progression_check.py` | Treats the Crafter recipe as the way to make a keystone | Treat a wrapped original as enabled once its milestone is done |
+| 5. Site import | Website `app/Progression/DraftWriter.php::unlocks` | Stores `gate_mode`, `recipes_to_ban` and one `Recipe` row (`type`, `machine`, `ingredients`, `result`) | A place for one opaque recipe body per wrapped original id |
+| 6. Datapack | Website `app/Services/RecipeDatapackService.php`, `GET /api/progression/datapack` | `neoforge:false` at every banned path, `arffornia:machine` Crafter recipes gated `arffornia:milestone/<key>` | Writing `arffornia:staged` at the original's path instead of the ban |
+| 7. Mod lock | Arffornia_Mods#180 `recipe/staged/` | `arffornia:staged` with `gate` and optional `title` `{en, fr}` wraps any crafting recipe; a craft without a player passes (D8 / G1) | Nothing for this plan |
+
+So the missing links are 2 to 6: docs (compact graph, generator, checker, schema, spec text) and
+Website (import, storage, datapack). No mod change is needed. The mod rule that matters: a staged
+recipe must replace **every** original under the original's id, or the copy left in place still
+crafts (`.claude/rules/recipes-progression.md` in Arffornia_Mods).
+
+Measured on the full-pack dump of 22 Nov (35,619 recipes) against the proposal of 9 Dec
+(356 milestones, 744 unlocks, all `machine`):
+
+| What | Count |
+|---|---|
+| Keystones whose originals are all `minecraft:crafting` type (wrappable by `arffornia:staged`) | 739 of 744 |
+| Keystones with an Immersive Engineering blueprint or a Create mechanical crafting original | 5 |
+| Original recipes to wrap | 1,077: 613 shaped, 272 shapeless, 192 custom crafting serializers (Mekanism `mek_data` 69, AE2 cell upgrade 60, Sophisticated upgrades 22, ...) |
+| Originals with no codec JSON in the dump | 13 (Iron Jetpacks tier upgrades) |
+
+The Water Wheel today: milestone `tutorial/first_power`, ban `create:crafting/kinetics/water_wheel`,
+Crafter recipe of 8 planks and 1 shaft.
+
+## Acceptance criteria
+
+- [ ] The generator emits, for each wrappable keystone, `gate_mode: crafting` with one wrapper per
+      original id (shape decided in D3), the inner recipe verbatim from the dump
+- [ ] The schema and spec 017 generator step 3, spec 001 wrapper example (`gate`, not `stage`) match
+- [ ] `make progression-check` on the regenerated proposal: every milestone completable, no new
+      `never_craftable`, a wrapped keystone counts as craftable from its own milestone on
+- [ ] No keystone is left without any way to be crafted once its milestone is done (D4 cases)
+- [ ] The Website stores and serves the wrapper: the datapack has `arffornia:staged` at
+      `data/create/recipe/crafting/kinetics/water_wheel.json` with gate
+      `arffornia:milestone/tutorial/first_power`, and no `neoforge:false` at that path
+- [ ] `make check` green in docs; `make check` green in Website with a datapack feature test
+
+## Plan
+
+1. docs: keep the codec JSON of keystone recipes. `recipe_graph.py compact` stores `json` for
+   recipes of type `minecraft:crafting` (or the generator reads `recipes.jsonl` beside the compact
+   graph) - verify: `make test-scripts`, a new test that a compact graph round-trips a shaped
+   recipe's JSON; ships with step 2.
+2. docs: generator emits `crafting` unlocks (shape per D3, title from the milestone name, gate
+   `arffornia:milestone/<key>`), schema updated, generator.md step 3 rewritten - verify:
+   `make test-scripts` (tests written first from this plan, shown failing), then
+   `make progression-generate DUMP=<dir>`: Water Wheel unlock is `crafting` with one wrapper for
+   `create:crafting/kinetics/water_wheel`; one PR.
+3. docs: completability checker treats a wrapped original as enabled after its milestone, a
+   wrapper with a missing or unwrapped original as an error (`unwrapped_original`) - verify:
+   `make progression-check DUMP=<dir> MODEL=/tmp/arffornia-proposal.json` reports 0 not
+   completable, 0 never craftable, 0 unwrapped; same PR as step 2 or the next.
+4. Website: migration adds a nullable JSON body to `recipes` (or a `staged_recipes` table, D3);
+   `DraftWriter` stores the wrappers; `ModelSerializer` and `ModelDiff` round-trip them;
+   `RecipeDatapackService` writes the body at the original's path, validated (type
+   `arffornia:staged`, gate matches the milestone, inner type `minecraft:crafting_*` or a known
+   crafting serializer, resource ids per `isResourceId`), and never writes the ban at a wrapped
+   path - verify: `make check`, a feature test `DatapackStagedRecipeTest` building the zip from an
+   imported Water Wheel unlock; one PR.
+5. Proof before owner test: import the regenerated proposal into a local site, fetch the datapack,
+   load it on a local server with Mods#180 merged, try the Water Wheel before and after
+   `/arffornia progression add` (owner runs or grants the game run).
+
+## Progress
+
+- [x] (2026-12-09 UTC) Chain traced across docs, Website and Mods#180; counts measured on the
+      22 Nov dump against the 9 Dec proposal
+- [ ] D1 to D4 decided by the owner
+- [ ] Step 1-3 docs PR
+- [ ] Step 4 Website PR
+- [ ] Step 5 proof
+- [ ] Docs, AGENTS.md and rules updated: spec 017 generator step 3, spec 001 wrapper example,
+      Website AGENTS.md datapack line
+- [ ] PR opened: this plan, docs PR (link added on push)
+
+## Decision log
+
+| Date | Decision | Options considered | Why | Decided by |
+|---|---|---|---|---|
+| 2026-12-09 | Plan instead of code: the spec still says `machine`, and the options below change what players can craft | implement now / plan first | Brief rule: do not implement when the spec leaves a real choice open | agent (reversible) |
+| pending | **D1. Gate mode of keystones in the next proposal.** | (a) `crafting` for every wrappable keystone now: original recipe, L2 lock only; no Arffornia part needed. (b) `ingredient` + wrapper now: swap one input for a stage part (machines plan v2 section 1.2), L1 and L2; only stages 1 to 3 have parts (`basics.json`), so stages 4 to 11 have no part to swap. (c) (a) now, (b) per stage once its parts exist | **(c)**. (a) is the smallest change that makes the real Water Wheel change, uses the lock just built and drops the Crafter from the generated pack. Its cost: until L1 lands, a team with a Create mechanical crafter or AE2 autocrafting can make any keystone early (decision 2026-12-08 accepted this leak because L1 bounds it; under (a) nothing bounds it yet) | maintainer, pending |
+| pending | **D2. What "keystones are always craftable" means.** | (a) A player is locked until the milestone; automation passes (Mods#180 today). (b) A keystone a milestone needs to deliver is never locked for players | **(a)**, as the mod implements it. Under (b) the Water Wheel would never be locked, which undoes the tutorial's first unlock | maintainer, pending |
+| pending | **D3. Shape of a wrapped unlock in the snapshot and on the site.** | (a) `recipe` becomes a list `recipes: [{"id": <original id>, "body": {"type": "arffornia:staged", "gate": ..., "title": ..., "recipe": <verbatim>}}]`, stored as a JSON body per row in `recipes`. (b) Unlock keeps only `recipes_to_ban`; the site fetches the originals' JSON from an uploaded dump at datapack build. (c) The mod wraps by id at load time from a list of ids and gates (mod change) | **(a)**. The snapshot stays the single input of the datapack (spec 017: "the datapack is generated from the same snapshot"); (b) adds a dump upload to production; (c) moves work into the mod, outside this plan | maintainer, pending |
+| pending | **D4. Keystones that cannot be wrapped** (5 non-crafting originals, 13 jetpacks without JSON) | (a) Keep `machine` mode for them while the Crafter exists. (b) Drop them from keystones (generator reports them). (c) Re-dump with fixed codecs for the jetpacks, (a) for the 5 others | **(a)** now, (b) when the Crafter is retired. 18 of 1,077 recipes; the Crafter stays until its retirement plan anyway | maintainer, pending |
+
+## Verification evidence
+
+```text
+$ python3 (read-only) over recipes.jsonl of the 22 Nov dump and /tmp/arffornia-proposal.json of 9 Dec
+dump recipes 35619
+per keystone: crafting_only 738, IE blueprint 4, Create mechanical_crafting 1, IE blueprint + crafting 1
+serializers of the 1,077 originals: crafting_shaped 613, crafting_shapeless 272, mekanism:mek_data 69,
+  ae2:storage_cell_upgrade 60, sophisticatedcore:upgrade_next_tier 22, computercraft:impostor_shaped 12,
+  ironjetpacks:crafting_jetpack_upgrade 12, immersiveengineering:blueprint 5
+originals without codec JSON: 13 (ironjetpacks)
+proposal gate modes: machine 744
+```
+
+- Tests added: none yet (plan only).
+- Manual / e2e evidence: none yet.
+
+## Surprises and follow-ups
+
+- The lock design (L1/L2, ingredient swap) lives in an ops draft (`ops/morning-2026-12-08/machines-plan-v2.md`),
+  not in a spec; spec 017 generator step 3 still says `machine`. Step 2 rewrites it.
+- Spec 001's wrapper example uses `"stage"`; the mod reads `"gate"` and `"title"`. Step 2 fixes the example.
+- Owner decision 2026-12-09 (other mods' craft grids respect the lock) contradicts the current rule in
+  Mods#180 (`.claude/rules/recipes-progression.md`: those grids pass). A mod follow-up, not this plan.
+- `RecipeDatapackService::files()` writes bans first, then recipes at the same path map: a wrapper
+  written at a banned path overwrites the ban today, but only by ordering; step 4 makes it explicit.
