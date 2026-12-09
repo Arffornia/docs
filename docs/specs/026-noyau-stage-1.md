@@ -221,11 +221,9 @@ of its stage makes.
 
 The basic parts and the milestones that ask for them do not change, so Mods#107's reason for N2
 still holds: no milestone asks for an item it cannot reach. The flagship stays a crafting-table
-recipe (N4). Until the mod ships these recipes, [`flagship-recipes.jsonl`](017-progression-model/flagship-recipes.jsonl)
-overrides the dump's when `make progression-generate` or `make progression-check` gets
-`RECIPES=docs/specs/017-progression-model/flagship-recipes.jsonl`; `compact` then prints the replaced
-and added ids. N7 holds only while the generator keeps those machines on those stages; the check proves it on
-every run with the overrides.
+recipe (N4). The mod ships these recipes since [Mods#201](https://github.com/Arffornia/Arffornia_Mods/pull/201).
+N7 holds only while the generator keeps those machines on those stages; the check proves it on every
+run against a dump that has them.
 
 Stage 2 alone means about 1,000 part crafts. Without the Fabricator or another station with ports,
 all of them are by hand until stage 4. That is the main reason this spec depends on Q3 of spec 025.
@@ -241,7 +239,7 @@ The stage 2 and 3 machine recipes follow rule N3 in a later spec, once stage 1 i
 | The tutorial file may set `counts` per item and the parts to ask, per milestone | [`stage1-tutorial.json`](017-progression-model/stage1-tutorial.json), schema `arffornia.progression-tutorial/1` | the ramp |
 | `--load-base` stays 3,000 for stages 2 and up; stage 1 takes the tutorial file's counts | generator parameters | Q2 |
 | A lint `module_too_early`: the flagship of stage N must need a keystone of stage N | `progression_check.py` | N7 |
-| Recipe overrides: `recipe_graph.py compact --recipes` replaces or adds dump recipes by id; the Makefile passes [`flagship-recipes.jsonl`](017-progression-model/flagship-recipes.jsonl) (`RECIPES=<file>`, off by default) | `scripts/recipe_graph.py`, `Makefile` | N2 and N7 (D4) |
+| Recipe overrides: `recipe_graph.py compact --recipes` replaces or adds dump recipes by id, to try recipes before the mod ships them (`RECIPES=<file>`, off by default) | `scripts/recipe_graph.py`, `Makefile` | N2 and N7 (D4) |
 
 ## Testing
 
