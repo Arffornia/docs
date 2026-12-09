@@ -1175,7 +1175,7 @@ class Stage1FilesTest(unittest.TestCase):
 
 
 class FlagshipRecipesFileTest(unittest.TestCase):
-    """The checked-in recipe overrides (owner decision D4, recommended option): from stage 2 on, each flagship takes
+    """The checked-in recipe overrides (status-page decision D4, recommended option): from stage 2 on, each flagship takes
     one pack item that only a keystone machine of its stage makes, so rules N2 and N7 both hold."""
 
     def setUp(self):
@@ -1203,7 +1203,7 @@ class FlagshipRecipesFileTest(unittest.TestCase):
                  for item, r in self.recipes.items()}
 
         # Assert
-        self.assertEqual({"arffornia:relay_core": ["ae2:charged_certus_quartz_crystal"],
+        self.assertEqual({"arffornia:relay_core": ["create:crushed_raw_osmium"],
                           "arffornia:matrix_core": ["mekanism:clump_osmium"]}, added)
 
 

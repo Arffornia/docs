@@ -136,10 +136,15 @@ NEVER_WORLD = re.compile(r"creative|spawn_egg|command_block|barrier|structure_bl
                          r"|debug_stick|knowledge_book|^minecraft:light$")
 
 
-def read_recipes(dump: pathlib.Path, overrides: pathlib.Path | None = None) -> Iterator[dict]:
-    """The dump's recipes, with each line of `overrides` (same format) replacing the recipe of its id or added."""
-    extra = ({} if overrides is None else
-             {r["id"]: r for r in (json.loads(line) for line in overrides.open(encoding="utf-8") if line.strip())})
+def read_overrides(path: pathlib.Path | None) -> dict[str, dict]:
+    """Recipe lines in the dump's format, by id: each replaces the dump's recipe of its id or is added."""
+    if path is None:
+        return {}
+    return {r["id"]: r for r in (json.loads(line) for line in path.open(encoding="utf-8") if line.strip())}
+
+
+def read_recipes(dump: pathlib.Path, overrides: dict[str, dict]) -> Iterator[dict]:
+    extra = dict(overrides)
     for line in (dump / "recipes.jsonl").open(encoding="utf-8"):
         if line.strip():
             r = json.loads(line)
@@ -148,6 +153,7 @@ def read_recipes(dump: pathlib.Path, overrides: pathlib.Path | None = None) -> I
 
 
 def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None) -> dict:
+    replacements = read_overrides(overrides)
     tags = json.loads((dump / "tags.json").read_text(encoding="utf-8"))
     items = [json.loads(line) for line in (dump / "items.jsonl").open(encoding="utf-8")]
     item_ids = {i["id"] for i in items if i["id"] != "minecraft:air"}
@@ -279,7 +285,7 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None) -> dict:
     type_idx: dict[str, int] = {}
     recipes, skipped = [], []
     durations: dict[str, int] = {}
-    for r in read_recipes(dump, overrides):
+    for r in read_recipes(dump, replacements):
         if skip_type.search(r["serializer"]) or skip_type.search(r["type"]):
             skipped.append(r["id"])
             continue
@@ -329,7 +335,8 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None) -> dict:
         type_rows.append([t, [index[(ITEM, m)] for m in machines], source])
     blocks = sorted(i["id"] for i in items if str(i.get("name_key", "")).startswith("block.") and i["id"] in item_ids)
     return {"entries": entries, "alts": alts_tab, "types": type_rows, "recipes": recipes, "tags": tags,
-            "blocks": blocks, "durations": durations, "skipped_recipes": sorted(skipped)}
+            "blocks": blocks, "durations": durations, "skipped_recipes": sorted(skipped),
+            "overrides": sorted(replacements)}
 
 
 def _fits_inventory(recipe: dict) -> bool:
@@ -880,6 +887,8 @@ def main(argv: list[str]) -> int:
         graph = compact(args.dump, args.recipes)
         args.output.write_text(json.dumps(graph, separators=(",", ":")), encoding="utf-8")
         print(f"{len(graph['recipes'])} recipes, {len(graph['types'])} types, {len(graph['entries'])} entries")
+        if graph["overrides"]:
+            print(f"recipes overridden from {args.recipes}: {', '.join(graph['overrides'])}")
         return 0
 
     report = check(json.loads(args.graph.read_text(encoding="utf-8")), json.loads(args.model.read_text(encoding="utf-8")))

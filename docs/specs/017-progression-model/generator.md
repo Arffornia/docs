@@ -232,11 +232,12 @@ title and description with them; tutorial milestones keep the titles of the tuto
 | `--design`, `--throughput` | none | Sidecar files for the design rules (below) |
 | `--names` | none | Curated names file (`arffornia.progression-names/1`); `make progression-generate` passes [milestone-names.json](milestone-names.json) |
 
-## Sample run (9 Dec 2026, flagship recipe overrides, owner decision D4 pending)
+## Sample run (9 Dec 2026, flagship recipe overrides, status-page decision D4 pending)
 
 Same dump and parameters as the run below, plus [`flagship-recipes.jsonl`](flagship-recipes.jsonl),
-which `make progression-generate` and `make progression-check` pass to `recipe_graph.py compact
---recipes` (`RECIPES=` turns it off). It adds a charged certus quartz to the Relay Core and an osmium
+given as `RECIPES=docs/specs/017-progression-model/flagship-recipes.jsonl` to `make
+progression-generate` and `make progression-check` (off by default). It adds a crushed raw osmium to
+the Relay Core and an osmium
 clump to the Matrix Core (spec 026, stages 2 and 3 sketch). Keystones and stages are unchanged.
 
 | | Count |

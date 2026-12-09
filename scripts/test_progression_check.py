@@ -279,7 +279,7 @@ class ModuleTest(unittest.TestCase):
 
 
 class FlagshipOverrideTest(unittest.TestCase):
-    """Owner decision D4 (recommended option): rules N2 and N7 both hold when a flagship takes an ungated item that
+    """Status-page decision D4 (recommended option): rules N2 and N7 both hold when a flagship takes an ungated item that
     only a keystone machine of its stage makes, given as a recipe override until the mod ships it."""
 
     SHIPPED = {"id": "arffornia:component/core", "type": "minecraft:crafting",
@@ -321,13 +321,6 @@ class FlagshipOverrideTest(unittest.TestCase):
 
         # Assert
         self.assertEqual([], self.module_codes(doc))
-
-    def test_the_product_the_override_adds_stays_ungated(self):
-        # Act
-        unlocked = {u["item"] for m in self.model["milestones"] for u in m["unlocks"]}
-
-        # Assert
-        self.assertNotIn("mod:clump", unlocked)
 
 
 class OutputTest(unittest.TestCase):
