@@ -64,8 +64,7 @@
    },
    "unlocks": [
     "create:mechanical_press",
-    "create:mechanical_mixer",
-    "create:basin"
+    "create:mechanical_mixer"
    ],
    "parts": [
     "arffornia:drive_core",
@@ -171,8 +170,7 @@
     "fr": "Faire pousser ses ressources : l'autel d'infusion de Mystical Agriculture fabrique les premières graines."
    },
    "unlocks": [
-    "mysticalagriculture:infusion_altar",
-    "mysticalagriculture:infusion_pedestal"
+    "mysticalagriculture:infusion_altar"
    ],
    "parts": [
     "arffornia:charged_lens",
