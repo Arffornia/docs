@@ -224,7 +224,7 @@ still holds: no milestone asks for an item it cannot reach. The flagship stays a
 recipe (N4). Until the mod ships these recipes, [`flagship-recipes.jsonl`](017-progression-model/flagship-recipes.jsonl)
 overrides the dump's when `make progression-generate` or `make progression-check` gets
 `RECIPES=docs/specs/017-progression-model/flagship-recipes.jsonl`; `compact` then prints the replaced
-ids. N7 holds only while the generator keeps those machines on those stages; the check proves it on
+and added ids. N7 holds only while the generator keeps those machines on those stages; the check proves it on
 every run with the overrides.
 
 Stage 2 alone means about 1,000 part crafts. Without the Fabricator or another station with ports,

@@ -402,19 +402,20 @@ class CompactTest(unittest.TestCase):
         # Assert
         self.assertEqual(["mod:core", "mod:core_from_gem"], [r[3] for r in g["recipes"]])
 
-    def test_the_graph_lists_the_overridden_recipe_ids(self):
+    def test_the_graph_tells_replaced_from_added_overrides(self):
         # Arrange
         shipped = {"id": "mod:core", "type": "minecraft:crafting", "serializer": "minecraft:crafting_shapeless",
                    "ingredients": [["mod:ore"]], "result": {"item": "mod:core", "count": 1}}
         directory = self.dump([shipped], ["mod:ore", "mod:gem", "mod:core"])
         overrides = directory / "overrides.jsonl"
-        overrides.write_text(json.dumps({**shipped, "ingredients": [["mod:gem"]]}) + "\n")
+        overrides.write_text(json.dumps({**shipped, "ingredients": [["mod:gem"]]}) + "\n"
+                             + json.dumps({**shipped, "id": "mod:typo", "ingredients": [["mod:gem"]]}) + "\n")
 
         # Act
         g = rg.compact(directory, overrides)
 
         # Assert
-        self.assertEqual(["mod:core"], g["overrides"])
+        self.assertEqual({"replaced": ["mod:core"], "added": ["mod:typo"]}, g["overrides"])
 
 
 if __name__ == "__main__":

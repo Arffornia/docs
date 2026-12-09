@@ -1206,6 +1206,14 @@ class FlagshipRecipesFileTest(unittest.TestCase):
         self.assertEqual({"arffornia:relay_core": ["create:crushed_raw_osmium"],
                           "arffornia:matrix_core": ["mekanism:clump_osmium"]}, added)
 
+    def test_each_override_states_the_same_ingredients_in_its_recipe_json(self):
+        # Act
+        mismatched = [item for item, r in self.recipes.items()
+                      if [i[0] for i in r["ingredients"]] != [i["item"] for i in r["json"]["ingredients"]]]
+
+        # Assert
+        self.assertEqual([], mismatched)
+
 
 class ModuleVerdictTest(unittest.TestCase):
     def test_the_verdict_flags_a_module_too_early(self):
