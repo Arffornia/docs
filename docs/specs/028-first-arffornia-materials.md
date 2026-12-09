@@ -299,6 +299,7 @@ create:mechanical_press of the later milestone first_automation; reorder the tut
 | Check | How |
 |---|---|
 | Each material and part recipe runs | GameTest per recipe on the formed machine, in the style of `ComponentRecipeGameTests` |
+| The Smelter and Alloy Furnace kilns run on fireboxes with no FE in the world (no stage 1 deadlock) | GameTest: wood tar and gunmetal with fireboxes only |
 | The Assembler forms with each drive block, and stops without fuel or power | GameTests: firebox with and without coal, FE port, kinetic port below and above 32 RPM |
 | The fluid fields round-trip | unit test of the `MachineRecipe` codec and stream codec with and without fluids |
 | A replacement is the only recipe of its keystone | recipe dump: one recipe per original id, with the Arffornia input |
@@ -321,8 +322,8 @@ create:mechanical_press of the later milestone first_automation; reorder the tut
 
 | # | Title | Repo | Acceptance criteria | Issue |
 |---|---|---|---|---|
-| 1 | The twelve items (wood tar fluid included), Smelter and Alloy Furnace recipes, fluid fields in `MachineRecipe`, Smelter fluid output port | Mods | Items and fluid registered with en and fr names; codec round-trip test; one GameTest per material recipe | [Mods#206](https://github.com/Arffornia/Arffornia_Mods/issues/206) |
-| 2 | The Assembler: controller, firebox, kinetic input port, multiblock, menu, JEI category, Ponder, part recipes | Mods | Forms with each drive block; GameTests per drive and per part recipe; guide page en and fr | [Mods#207](https://github.com/Arffornia/Arffornia_Mods/issues/207) |
+| 1 | The twelve items (wood tar fluid included), Smelter and Alloy Furnace recipes, fluid fields in `MachineRecipe`, Smelter fluid output port, the `firebox` block, accepted by the Smelter and each Alloy Furnace kiln at the energy port position | Mods | Items and fluid registered with en and fr names; gunmetal runs on kilns fired by fireboxes with no FE source; codec round-trip test; one GameTest per material recipe | [Mods#206](https://github.com/Arffornia/Arffornia_Mods/issues/206) |
+| 2 | The Assembler: controller, kinetic input port, the firebox (from item 1) at the drive port, multiblock, menu, JEI category, Ponder, part recipes | Mods | Forms with each drive block; GameTests per drive and per part recipe; guide page en and fr | [Mods#207](https://github.com/Arffornia/Arffornia_Mods/issues/207) |
 | 3 | Stage 1 keystone replacements, the Water power milestone, the tutorial's hand crank | Mods, docs | 7 replacements at the original ids; dump shows one recipe per id; tutorial file moved to `017-progression-model/`; generator verdict `clean` on a new dump | [Mods#208](https://github.com/Arffornia/Arffornia_Mods/issues/208) |
 | 4 | Models and textures: Assembler with firebox and kinetic variants, 12 item icons, tar fluid and bucket | Assets | Storyboard first; evaluator score 6/10 or more (Brian's bar for this base) | [Assets#26](https://github.com/Arffornia/Arffornia_Assets/issues/26) |
 | 5 | `recipe_graph.py` maps `arffornia:machine` to its `machine` field | docs | Unit test: an Assembler recipe needs `assembler_controller` | [docs#155](https://github.com/Arffornia/docs/issues/155) |
