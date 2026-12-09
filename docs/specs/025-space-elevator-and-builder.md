@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted. The owner answered all six questions on 2026-12-05 (see Decisions). Amended on 2026-12-08: big tower, three build phases, no Fabricator, G1 and G2 decided, futuristic pylon look (see [Amendment 2026-12-08](#amendment-2026-12-08)) |
+| **Status** | Accepted. The owner answered all six questions on 2026-12-05 (see Decisions). Amended on 2026-12-08: big tower, three build phases, no Fabricator, G1 and G2 decided, futuristic pylon look (see [Amendment 2026-12-08](#amendment-2026-12-08)) · The Crafter Block is retired (owner decision 2026-12-09, [decisions log](../decisions/log.md)): its mentions below are historical |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods (blocks, screens, delivery, Fabricator), Arffornia_Assets (models, animations), docs |
 | **Related** | [023](023-tutorials.md) (D3, D9 and the follow-up that asks for this spec) · [ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) (one completion path) · [017](017-progression-model/spec.md) (stages, Noyau module, rule 8) · [022](022-spectacular-multiblocks.md) (caps rule) · [002](002-machine-framework.md) (templates, part blocks, hologram) · [003](003-machine-tier-plan.md) (tier 1 "Space Elevator phase 1") · [018](018-ui-framework.md) (native screens) · [024](024-achievements-and-badges.md) (Elevator achievements) · Initiatives [#27](https://github.com/Arffornia/docs/issues/27), [#30](https://github.com/Arffornia/docs/issues/30) · Noyau stage 1 proposal, spec 026 ([docs#105](https://github.com/Arffornia/docs/pull/105)) |

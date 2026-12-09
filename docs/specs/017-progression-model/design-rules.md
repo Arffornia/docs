@@ -245,7 +245,7 @@ Target share of hand work in `T(n)`: `H(n) = sum of hand(line) on the expected p
 | R1 | No random gate | `random_source` | a delivery item made only by loot, chance outputs or structures, asked above **4**, or whose expected tries exceed **20** | error | F15, F21 |
 | R2 | Nothing expires, nothing is daily, nothing is lost while away | (rule, no lint) | the model has no time field; any proposal adding one needs an ADR | | F16 |
 | R3 | Progress is honest: the stage bar counts real milestones; no pre-filled or bonus progress | (rule, no lint) | | | F13 used honestly |
-| R4 | A mod's own crafting mechanic is never replaced | `replaces_mod_mechanic` | an unlock gives a Crafter recipe for an item whose original recipe type is in the mod's own-mechanic list (register column) | error | Brian, F19 |
+| R4 | A mod's own crafting mechanic is never replaced | `replaces_mod_mechanic` | an unlock gives a machine recipe (or a staged equivalent) for an item whose original recipe type is in the mod's own-mechanic list (register column) | error | Brian, F19 |
 | R5 | Exploration targets come with a way to find them | `no_locator` | an `exploration` milestone whose target structure or biome is not findable with a locator item open at its stage (Nature's Compass, Structure Compass, Explorer's Compass and mod maps in the pack) | warning | F21 |
 | R6 | No vanilla bulk | `vanilla_bulk` | more than **256** of a vanilla natural item (dirt, cobblestone, seeds, logs) in one line | warning | personas newcomer, F20 |
 | R7 | The same ask is not repeated | `repeat_ask` | the same item asked by 3 or more milestones of one graph | info | F18 |
@@ -293,7 +293,7 @@ warning it keeps needs a one-line justification in the milestone's `reason` or t
 | 3 | Does it extend or duplicate a full mod? | Addon or alternative |
 | 4 | What is the sustainable rate of its signature output at stage 3 with `N_ref`? At least 1 per second: bulk. Below 1 per minute or only by ritual, boss, loot: catalyst | Bulk goes on; catalyst stops here |
 | 5 | How many distinct capability steps does it have, counting new functions, not tier numbers? 3 or more: full. 1 or 2: partial in a host graph | |
-| 6 | Does it own a crafting mechanic (altar, ritual, infusion, multiblock, forge)? | Record the recipe types in the register: R4 forbids a Crafter recipe for them; gate with `wrap` or `lock` (spec 001) |
+| 6 | Does it own a crafting mechanic (altar, ritual, infusion, multiblock, forge)? | Record the recipe types in the register: R4 forbids a replacement recipe for them (the Crafter is retired, 2026-12-09); gate with `wrap` or `lock` (spec 001) |
 
 Also flag **exploit risk**: a mod that makes a gated item or a component input trivially (infinite
 generators, duplication, cheap mob-loot simulation). It is not excluded; the check bans the leaking

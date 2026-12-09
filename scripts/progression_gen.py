@@ -51,6 +51,10 @@ MACHINE_MAX, PLACED_MAX = 4, 16
 # Curated names sit under icons in the viewer (milestone-names.json).
 NAME_MAX, DESCRIPTION_MAX = 28, 90
 NUMBERED = re.compile(r"^(?:t|tier|mk|lvl|level)(\d+)$")
+STAGED = "arffornia:staged"
+# Why an original has no codec JSON, by namespace, for the report.
+NO_JSON = {"ironjetpacks": "Iron Jetpacks builds its recipes in code (Cucumber's DynamicRecipeManager, after the datapack "
+                           "recipes), so a wrapper at the same id would duplicate the recipe key"}
 
 
 # A mod without an entry in the tags file is tagged magic when it owns a recipe type named like a ritual, an altar
@@ -172,7 +176,7 @@ class Keystone:
     item: str
     mod: str
     reasons: list[str]
-    bans: list[str]
+    originals: list[str]
     recipe: str = ""
     ingredients: list[tuple[str, int]] = field(default_factory=list)
     depth: int = 0
@@ -291,6 +295,11 @@ class Generator:
             self.tag_of.setdefault(frozenset(members), tag)
         self.capped: dict[str, tuple[int, int]] = {}
         self.why_not: dict[str, str] = {}
+        if "crafting_json" not in graph:
+            raise ValueError("the recipe graph has no crafting_json: compact the dump again with this recipe_graph.py")
+        self.crafting_json: dict[str, dict] = graph["crafting_json"]
+        self.mod_namespaces = {mod_of(x) for x, kind in zip(self.ids, self.kind) if kind == rg.ITEM} | {"minecraft"}
+        self.unwrappable: list[dict] = []
         ritual_mods = {mod_of(t) for t in self.types if MAGIC_TYPE.search(t.split(":", 1)[-1])}
         self.untagged = sorted(ritual_mods - set(params.tags))
         self.tags = {mod: tuple(sorted(tags)) for mod, tags in params.tags.items()}
@@ -420,7 +429,14 @@ class Generator:
         for x, k in candidates.items():
             if not k.reasons:
                 self.why_not[x] = "no role: not a machine, builds no other mod's block, too few of its own, no tier step"
-        found = {x: k for x, k in candidates.items() if k.reasons}
+                continue
+            why = self._unwrappable(self.producers[x])
+            if why and k.tutorial:
+                raise ValueError(f"tutorial {k.tutorial}: {x} cannot be a tutorial unlock: {why}")
+            if why:
+                self.why_not[x] = "the milestone lock cannot wrap it: " + why
+                self.unwrappable.append({"item": x, "reasons": k.reasons, "why": why})
+        found = {x: k for x, k in candidates.items() if k.reasons and x not in self.why_not}
         by_mod: dict[str, list[Keystone]] = collections.defaultdict(list)
         for k in found.values():
             by_mod[k.mod].append(k)
@@ -453,11 +469,31 @@ class Generator:
         self._choose_recipes(kept, base)
         for x, k in kept.items():
             if not k.ingredients:
-                self.why_not[x] = "no recipe to copy for the Crafter"
+                self.why_not[x] = "no original recipe whose ingredients a player can reach"
         return {x: k for x, k in kept.items() if k.ingredients}
 
+    def _unwrappable(self, rows: list[list]) -> str:
+        """Why the `arffornia:staged` lock cannot keep every original of an item, '' when it can. It wraps crafting
+        recipes only (a mechanical crafter or a blueprint has no player to lock), and needs the original's codec
+        JSON to write it verbatim."""
+        for type_idx, _, _, recipe_id in sorted(rows, key=lambda row: row[3]):
+            rtype = self.types[type_idx]
+            if rtype not in rg.CRAFTING:
+                return f"original {recipe_id} is a {rtype} recipe; the lock wraps crafting recipes only"
+            if recipe_id not in self.crafting_json:
+                why = NO_JSON.get(mod_of(recipe_id))
+                return f"original {recipe_id} has no codec JSON in the dump" + (f": {why}" if why else "")
+            if str(self.crafting_json[recipe_id].get("type", "")).startswith("kubejs:"):
+                return (f"original {recipe_id} is added by a KubeJS script after the datapack recipes, so a wrapper "
+                        "at its id would not hold")
+            if mod_of(recipe_id) not in self.mod_namespaces:
+                return (f"original {recipe_id} sits under a namespace no mod owns, so a KubeJS script or another "
+                        "datapack adds it and a wrapper at its id would race it")
+        return ""
+
     def _choose_recipes(self, keystones: dict[str, Keystone], base: rg.Pack) -> None:
-        """The Crafter recipe of a keystone copies the ingredients of its shallowest original recipe."""
+        """The ingredients of a keystone's shallowest original recipe: the milestone's intermediate delivery is
+        picked among them."""
         depth, _ = routes(base)
 
         def item_depth(x: str) -> int:
@@ -485,7 +521,8 @@ class Generator:
 
     def gated_model(self, keystones: dict[str, Keystone]) -> dict:
         return {"milestones": [{"key": "all", "graph": "all", "stage": 1, "requires": [], "validation": None,
-                                "unlocks": [unlock(k) for k in sorted(keystones.values(), key=lambda k: k.item)]}]}
+                                "unlocks": [unlock(k, "all", self.crafting_json)
+                                            for k in sorted(keystones.values(), key=lambda k: k.item)]}]}
 
     def score(self, keystones: dict[str, Keystone]) -> rg.Pack:
         """Drops keystones that gating makes unreachable, then fills depth, needs, reach, tier and score."""
@@ -802,7 +839,7 @@ class Generator:
                 "requires": sorted(requires[key]),
                 "validation": {"type": "deliver", "items": [{"item": x, "count": (pick or {}).get("counts", {}).get(x, 1)}
                                                             for x in deliver]} if deliver else None,
-                "unlocks": [unlock(k) for k in chunk],
+                "unlocks": [unlock(k, key, self.crafting_json) for k in chunk],
                 "effort": None,
                 "power": {"score": round(max(k.score for k in chunk), 2), "depth": max(k.depth for k in chunk),
                           "reach": sum(k.reach for k in chunk), "tier": max(k.tier for k in chunk),
@@ -936,13 +973,21 @@ def nice(value: float) -> int:
     return round(value / scale) * scale
 
 
-def unlock(k: Keystone) -> dict:
-    ingredients = [{"item": name, "count": count} for name, count in k.ingredients]
-    ingredients += [None] * (9 - len(ingredients))
-    return {"item": k.item, "gate_mode": "machine", "recipes_to_ban": k.bans,
-            "recipe": {"type": f"arffornia:{progression.slug(k.item)}_recipe", "ingredients": ingredients,
-                       "result": [{"item": k.item, "count": 1}], "energy": 0, "time": 0},
+def unlock(k: Keystone, key: str, bodies: dict[str, dict]) -> dict:
+    """Owner decisions 2026-12-09 (locked-recipes R1 to R4): every original stays at its id, wrapped by the mod's
+    `arffornia:staged` lock with the milestone's gate; the inner recipe is the dump's codec JSON, verbatim. The title is
+    set once the curated names are applied (`generate`)."""
+    return {"item": k.item, "gate_mode": "crafting", "recipes_to_ban": [], "recipe": None,
+            "recipes": [{"id": rid, "body": {"type": STAGED, "gate": f"arffornia:milestone/{key}", "title": None,
+                                             "recipe": bodies[rid]}} for rid in k.originals],
             "shop_price": None}
+
+
+def title_wrappers(milestones: list[dict]) -> None:
+    for m in milestones:
+        for u in m["unlocks"]:
+            for wrapper in u.get("recipes") or []:
+                wrapper["body"]["title"] = dict(m["title"])
 
 
 def graph_key(mod: str) -> str:
@@ -1028,6 +1073,7 @@ def generate(graph: dict, params: Params, source: str = "") -> tuple[dict, dict,
     gen.place(keystones)
     milestones, graphs = gen.milestones(keystones)
     names = apply_names(milestones, params.names)
+    title_wrappers(milestones)
     module = modules(params, gen)
     stages = [{"number": n, "name": {"en": f"Stage {n}"}, "threshold": progression.DEFAULT_THRESHOLD,
                "module": module.get(n, [])} for n in range(1, params.stages + 1)]
@@ -1050,6 +1096,9 @@ def generate(graph: dict, params: Params, source: str = "") -> tuple[dict, dict,
                                + sum(i["count"] * gen.pack_items(i["item"]) for i in module.get(n, [])))
                  for n in range(1, params.stages + 1)},
         "names": names,
+        "unwrappable": sorted(gen.unwrappable, key=lambda row: row["item"]),
+        "equivalents": [{"recipe": w["id"], "item": u["item"], "milestone": m["key"]} for m in milestones
+                        for u in m["unlocks"] for w in u.get("recipes") or [] if w["id"] in graph.get("equivalents", [])],
     }
     gen.keystones = keystones
     return model, stats, gen
@@ -1194,7 +1243,7 @@ def stage_gap(model: dict) -> list[dict]:
 def late_entry(model: dict) -> list[dict]:
     """Pacing per mod: an entry machine (tier 0, waiting for nothing after the stage its graph opens) sits on that
     stage or the next one. What it waits for: the milestones that unlock the keystones on its route
-    (`power.needs`, else its Crafter ingredients), and its prerequisites outside its own graph's stage (the spine
+    (`power.needs`, else its machine recipe's ingredients), and its prerequisites outside its own graph's stage (the spine
     only orders a stage)."""
     first = {graph: stages[0] for graph, stages in graph_stages(model).items()}
     by_key = {m["key"]: m for m in model["milestones"]}
@@ -1213,7 +1262,7 @@ def late_entry(model: dict) -> list[dict]:
                 continue
             needs = (m.get("power") or {}).get("needs")
             if needs is None:
-                needs = [i["item"] for i in u["recipe"]["ingredients"] if i]
+                needs = [i["item"] for i in (u.get("recipe") or {}).get("ingredients") or [] if i]
             inputs = [unlocked_on.get(x, 0) for x in needs]
             if max(hard + inputs, default=0) <= first[m["graph"]] < m["stage"] - 1:
                 late.append(u["item"])
@@ -1400,7 +1449,8 @@ def verdict(checks: dict) -> list[str]:
     problems = []
     by_code = checks["summary"]["by_code"]
     for code in ("cycle", "requires_later_stage", "not_completable", "delivers_own_unlock", "never_craftable",
-                 "unknown_item", "leak", "missing_link", "unlock_unusable", "no_validation"):
+                 "unknown_item", "leak", "missing_link", "unlock_unusable", "no_validation", "unwrapped_original",
+                 "crafter_retired"):
         if by_code.get(code):
             problems.append(f"{code}: {by_code[code]}")
     stage_errors: dict[str, list[str]] = collections.defaultdict(list)
@@ -1432,6 +1482,14 @@ def report(stats: dict, checks: dict, problems: list[str], design: list[dict], c
     lines += ["", "| Check code | Findings |", "|---|---|"] + [f"| `{k}` | {v} |" for k, v in s["by_code"].items()]
     if design:
         lines += ["", "| Design lint | Message |", "|---|---|"] + [f"| `{f['code']}` | {f['message']} |" for f in design]
+    lines += ["", f"Not keystones, as the milestone lock cannot wrap them (locked-recipes R4): {len(stats['unwrappable'])}"]
+    if stats["unwrappable"]:
+        lines += ["", "| Item | Role | Why |", "|---|---|---|"]
+        lines += [f"| `{row['item']}` | {', '.join(row['reasons'])} | {row['why']} |" for row in stats["unwrappable"]]
+    lines += ["", f"Originals replaced by a staged equivalent (staged-equivalents.json): {len(stats['equivalents'])}"]
+    if stats["equivalents"]:
+        lines += ["", "| Recipe | Item | Milestone |", "|---|---|---|"]
+        lines += [f"| `{row['recipe']}` | `{row['item']}` | `{row['milestone']}` |" for row in stats["equivalents"]]
     if comparison:
         lines += ["", f"Hand tree comparison: {comparison['also_gated']} of {comparison['hand_unlocks']} hand-made "
                       f"unlocks of the same mods are keystones here (recall {comparison['recall']})."]

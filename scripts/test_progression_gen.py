@@ -34,7 +34,12 @@ def graph(recipes, machines=None, blocks=()):
             types.append([rtype, [entry(machines[rtype])] if rtype in machines else [], "table"])
         rows.append([type_idx[rtype], [[alt([i]), 1, rg.ITEM] for i in inputs], [[alt([o]), 1, rg.ITEM] for o in outputs],
                      rid])
-    return {"entries": entries, "alts": alts, "types": types, "recipes": rows, "tags": {}, "blocks": sorted(blocks)}
+    # Every crafting recipe of a dump carries its codec JSON; a stand-in body is enough for the generator.
+    crafting_json = {rid: {"type": "minecraft:crafting_shapeless", "ingredients": [{"item": i} for i in inputs],
+                           "result": {"id": outputs[0], "count": 1}}
+                     for rtype, inputs, outputs, rid in recipes if rtype in (HAND, "minecraft:crafting")}
+    return {"entries": entries, "alts": alts, "types": types, "recipes": rows, "tags": {}, "blocks": sorted(blocks),
+            "crafting_json": crafting_json}
 
 
 # Two mods. alpha's press makes plates; plates make casings; beta's mixer needs an alpha casing; beta's
@@ -78,19 +83,112 @@ class KeystoneTest(unittest.TestCase):
         # Assert
         self.assertFalse({"alpha:plate", "alpha:dense_plate", "beta:alloy"} & set(unlocked(model)))
 
-    def test_bans_every_original_recipe_of_a_keystone(self):
+    PRESS = [(HAND, ["mod:iron"], ["alpha:press"], "alpha:press"),
+             (HAND, ["mod:gold"], ["alpha:press"], "alpha:press_from_gold"),
+             ("alpha:pressing", ["mod:iron"], ["alpha:plate"], "alpha:plate")]
+
+    def test_wraps_every_original_recipe_of_a_keystone_with_the_milestone_lock(self):
         # Arrange
-        g = graph([(HAND, ["mod:plank"], [rg.CRAFTER], "crafter"),
-                   (HAND, ["mod:iron"], ["alpha:press"], "alpha:press"),
-                   (HAND, ["mod:gold"], ["alpha:press"], "alpha:press_from_gold"),
-                   ("alpha:pressing", ["mod:iron"], ["alpha:plate"], "alpha:plate")],
-                  machines={"alpha:pressing": "alpha:press"})
+        g = graph(self.PRESS, machines={"alpha:pressing": "alpha:press"})
 
         # Act
         model, _, _ = pg.generate(g, PARAMS)
 
         # Assert
-        self.assertEqual(["alpha:press", "alpha:press_from_gold"], unlocked(model)["alpha:press"]["unlocks"][0]["recipes_to_ban"])
+        m = unlocked(model)["alpha:press"]
+        u = m["unlocks"][0]
+        self.assertEqual(
+            ("crafting", [], None, [{"id": rid, "body": {"type": "arffornia:staged", "gate": f"arffornia:milestone/{m['key']}",
+                                                         "title": m["title"], "recipe": g["crafting_json"][rid]}}
+                                    for rid in ("alpha:press", "alpha:press_from_gold")]),
+            (u["gate_mode"], u["recipes_to_ban"], u["recipe"], u["recipes"]))
+
+    def test_no_unlock_uses_the_crafter(self):
+        # Act
+        model, _, _ = pg.generate(TWO_MODS, PARAMS)
+
+        # Assert
+        self.assertEqual([], [u["item"] for m in model["milestones"] for u in m["unlocks"]
+                              if u["gate_mode"] == "machine" or u.get("recipe")])
+
+    def test_the_wrapper_title_is_the_curated_milestone_name(self):
+        # Arrange
+        g = graph(self.PRESS, machines={"alpha:pressing": "alpha:press"})
+        key = unlocked(pg.generate(g, PARAMS)[0])["alpha:press"]["key"]
+        names = {key: {"name": "Pressing", "name_fr": "Presse", "description": "d", "description_fr": "d"}}
+
+        # Act
+        model, _, _ = pg.generate(g, pg.Params(stage_weights=(1, 1, 1, 1), names=names))
+
+        # Assert
+        self.assertEqual({"en": "Pressing", "fr": "Presse"},
+                         unlocked(model)["alpha:press"]["unlocks"][0]["recipes"][0]["body"]["title"])
+
+    def test_an_item_with_an_original_the_lock_cannot_wrap_is_not_a_keystone(self):
+        # Arrange: a second original runs in Create's mechanical crafter, which has no player to lock.
+        g = graph(self.PRESS + [("create:mechanical_crafting", ["mod:iron"], ["alpha:press"], "alpha:press_mechanical")],
+                  machines={"alpha:pressing": "alpha:press"})
+
+        # Act
+        model, _, gen = pg.generate(g, PARAMS)
+
+        # Assert
+        self.assertEqual((False, True), ("alpha:press" in unlocked(model),
+                                         "create:mechanical_crafting" in gen.why_not["alpha:press"]))
+
+    def test_an_item_with_an_original_without_codec_json_is_not_a_keystone(self):
+        # Arrange: Iron Jetpacks builds its recipes in code, so the dump has no JSON to wrap.
+        g = graph(self.PRESS, machines={"alpha:pressing": "alpha:press"})
+        del g["crafting_json"]["alpha:press_from_gold"]
+
+        # Act
+        model, _, gen = pg.generate(g, PARAMS)
+
+        # Assert
+        self.assertEqual((False, True), ("alpha:press" in unlocked(model),
+                                         "no codec JSON" in gen.why_not["alpha:press"]))
+
+    def test_an_item_with_an_original_a_kubejs_script_adds_is_not_a_keystone(self):
+        # Arrange: KubeJS adds its recipes after the datapack ones, so a wrapper at the same id never holds.
+        g = graph(self.PRESS, machines={"alpha:pressing": "alpha:press"})
+        g["crafting_json"]["alpha:press_from_gold"]["type"] = "kubejs:shapeless"
+
+        # Act
+        model, _, gen = pg.generate(g, PARAMS)
+
+        # Assert
+        self.assertEqual((False, True), ("alpha:press" in unlocked(model), "KubeJS" in gen.why_not["alpha:press"]))
+
+    def test_an_item_with_an_original_under_a_namespace_no_mod_owns_is_not_a_keystone(self):
+        # Arrange: a KubeJS script or a datapack adds it (ftb:, dw20:); a second file at its id would race the lock.
+        g = graph(self.PRESS + [(HAND, ["mod:copper"], ["alpha:press"], "ftb:shaped/alpha_press")],
+                  machines={"alpha:pressing": "alpha:press"})
+
+        # Act
+        model, _, gen = pg.generate(g, PARAMS)
+
+        # Assert
+        self.assertEqual((False, True), ("alpha:press" in unlocked(model), "no mod owns" in gen.why_not["alpha:press"]))
+
+    def test_a_graph_compacted_without_crafting_json_is_refused(self):
+        # Arrange
+        g = graph(self.PRESS, machines={"alpha:pressing": "alpha:press"})
+        del g["crafting_json"]
+
+        # Act / Assert
+        with self.assertRaises(ValueError):
+            pg.generate(g, PARAMS)
+
+    def test_the_report_lists_the_items_the_lock_cannot_wrap(self):
+        # Arrange
+        g = graph(self.PRESS, machines={"alpha:pressing": "alpha:press"})
+        del g["crafting_json"]["alpha:press_from_gold"]
+
+        # Act
+        _, stats, _ = pg.generate(g, PARAMS)
+
+        # Assert
+        self.assertEqual(["alpha:press"], [row["item"] for row in stats["unwrappable"]])
 
     def test_a_decorative_mod_gets_no_graph(self):
         # Arrange

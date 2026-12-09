@@ -1,6 +1,6 @@
 {
   "plan": "locked-recipes",
-  "updated": "2026-12-09T12:00:00Z",
+  "updated": "2026-12-09T18:00:00Z",
   "tasks": [
     {
       "id": "D",
@@ -16,45 +16,53 @@
     {
       "id": "S1",
       "title": "Compact graph keeps the codec JSON of crafting recipes",
-      "status": "todo",
+      "status": "in_progress",
       "verify": "make test-scripts",
       "depends_on": [
         "D"
       ],
-      "evidence": [],
+      "evidence": [
+        "scripts/test_recipe_graph.py CompactTest codec JSON and equivalents"
+      ],
       "pr": null
     },
     {
       "id": "S2",
       "title": "Generator emits crafting unlocks with staged wrappers; schema and spec 017/001 updated",
-      "status": "todo",
+      "status": "in_progress",
       "verify": "make test-scripts && make progression-generate DUMP=<dir>",
       "depends_on": [
         "S1"
       ],
-      "evidence": [],
+      "evidence": [
+        "proposal: 738 crafting unlocks, 1,064 wrappers, schema valid"
+      ],
       "pr": null
     },
     {
       "id": "S3",
       "title": "Completability checker understands wrapped originals",
-      "status": "todo",
+      "status": "in_progress",
       "verify": "make progression-check DUMP=<dir> MODEL=/tmp/arffornia-proposal.json: 0 not completable, 0 never craftable, 0 unwrapped",
       "depends_on": [
         "S2"
       ],
-      "evidence": [],
+      "evidence": [
+        "make progression-check: 368 of 368 completable, 0 never craftable, 0 unwrapped"
+      ],
       "pr": null
     },
     {
       "id": "S3b",
       "title": "D4: unwrappable originals are not keystones or get a staged equivalent; reported",
-      "status": "todo",
+      "status": "in_progress",
       "verify": "make progression-check DUMP=<dir> MODEL=/tmp/arffornia-proposal.json: 0 unwrapped, 0 Crafter unlocks",
       "depends_on": [
         "S2"
       ],
-      "evidence": [],
+      "evidence": [
+        "7 items excluded or replaced, staged-equivalents.json, 0 crafter_retired"
+      ],
       "pr": null
     },
     {

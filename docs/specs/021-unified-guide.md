@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft: needs decisions |
+| **Status** | Draft: needs decisions · The Crafter Block is retired (owner decision 2026-12-09, [decisions log](../decisions/log.md)): its mentions below are historical |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods (guide source, datagen), Arffornia_Website (`/wiki`), docs |
 | **Related** | [002](002-machine-framework.md) (multiblock templates) · [017](017-progression-model/spec.md) (snapshot) · [018](018-ui-framework.md) (one visual identity) · initiative [#31](https://github.com/Arffornia/docs/issues/31) |
