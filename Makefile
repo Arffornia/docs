@@ -49,7 +49,7 @@ progression-lint: ## convert the current tree (spec 017) and lint it
 MODEL ?= /tmp/arffornia-model-v1.json
 PROGRESSION := docs/specs/017-progression-model
 # Off by default so a run shows the shipped mod. RECIPES=$(PROGRESSION)/flagship-recipes.jsonl applies the
-# flagship recipes proposed for status-page decision D4 (spec 026) over the dump.
+# flagship recipes of the 2026-12-09 decision (spec 026) over the dump, until the mod ships them.
 RECIPES ?=
 progression-check: ## completability against a recipe dump (DUMP=dir of /arffornia dump recipes; MODEL=snapshot JSON, default the 31 Jul tree); editor checks in /tmp/arffornia-checks.json
 	@test -n "$(DUMP)" || { echo "usage: make progression-check DUMP=<dump dir> [MODEL=<snapshot.json>]"; exit 2; }

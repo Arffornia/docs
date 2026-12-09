@@ -208,9 +208,9 @@ flagships:
 | 2 | 7,000 | 3,500 | Relay Core: 2 Polymer Plate, 2 Energy Lattice, 2 Machine Core Pack, 1 Growth Matrix, **1 crushed raw osmium** | 55 | about 63 Relay Cores |
 | 3 | 16,000 | 8,000 | Matrix Core: Control Frame + Living Core + **1 osmium clump** | 45 | about 180 Matrix Cores |
 
-**Proposed for owner decision D4 of the status page, not decided** (not the 017 D4 of N8). Mods#107 ships the Relay Core and the Matrix Core
+**Decided by the owner on 2026-12-09** (status-page D4, not the 017 D4 of N8; [decision log](../decisions/log.md)). Mods#107 ships the Relay Core and the Matrix Core
 from basic parts only, and every basic part takes only ungated inputs (N2), so both flagships are
-makeable from a fresh world and fail N7 (`module_too_early`). The proposal keeps both rules: from
+makeable from a fresh world and fail N7 (`module_too_early`). The decision keeps both rules: from
 stage 2 on, a flagship also takes one item that is not gated itself but that only a keystone machine
 of its stage makes.
 

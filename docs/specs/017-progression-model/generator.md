@@ -232,7 +232,7 @@ title and description with them; tutorial milestones keep the titles of the tuto
 | `--design`, `--throughput` | none | Sidecar files for the design rules (below) |
 | `--names` | none | Curated names file (`arffornia.progression-names/1`); `make progression-generate` passes [milestone-names.json](milestone-names.json) |
 
-## Sample run (9 Dec 2026, flagship recipe overrides, status-page decision D4 pending)
+## Sample run (9 Dec 2026, flagship recipe overrides, owner decision of 9 Dec 2026)
 
 Same dump and parameters as the run below, plus [`flagship-recipes.jsonl`](flagship-recipes.jsonl),
 given as `RECIPES=docs/specs/017-progression-model/flagship-recipes.jsonl` to `make
