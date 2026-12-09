@@ -11,11 +11,14 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-09 | Keystone recipes are replaced, not only locked: the original recipe is swapped for one using Arffornia items. Start with a small base of 10-15 Arffornia items telling a coherent technology story: no generic tier 1/2/3, real uncommon technologies, each the logical next step of the previous one. Add an Assembler machine. Validate end to end before deriving more. Until the items exist, locking the original recipe with `arffornia:staged` is the interim (locked-recipes R1 = c). | owner, chat |
+| 2026-12-09 | "Keystones always craftable" means: players are locked until the milestone, and automated crafts pass the lock (locked-recipes R2 = a). The tutorial is the first stage. A small Create micro-milestone then unlocks the Water Wheel, whose recipe will use Arffornia items. Supersedes 2026-12-08 "Keystones such as the Water Wheel are always craftable". | owner, chat |
+| 2026-12-09 | The progression snapshot carries the wrapped recipe body (locked-recipes R3 = a). | owner, chat |
 | 2026-12-09 | Noyau N2/N7 conflict: keep both rules; Relay Core gains 1 crushed raw osmium (Create crushing wheels, stage 2 keystone), Matrix Core gains 1 osmium clump (Mekanism purification chamber, stage 3 keystone). Owner: Brian. | [docs#150](https://github.com/Arffornia/docs/pull/150) |
 | 2026-12-09 | Craft grids of other mods (backpack, Refined Storage, AE2 terminal) respect the milestone lock. AE2 pattern encoding stays free. | owner, chat |
 | 2026-12-08 | Priority is a solid base first: tutorial, then stage 1 end to end (milestones, Space Elevator, Noyau module, first machines, rewards), validated in game by the owner, then derive many milestones. Max 5-6 active chantiers, all serving the base. Superseded 2026-12-09 for the cap only (5). | owner, chat |
 | 2026-12-08 | Goal-cost tuning: the `first_power` cost is fine, quantities are tuned later. | owner, chat |
-| 2026-12-08 | Automated crafts pass the milestone lock. Keystones such as the Water Wheel are always craftable. | owner, chat |
+| 2026-12-08 | Automated crafts pass the milestone lock. Keystones such as the Water Wheel are always craftable. Superseded 2026-12-09 for the keystone part only (players are locked until the milestone). | owner, chat |
 | 2026-12-08 | A `skip_if` condition counts as done. | owner, chat |
 | 2026-11-30 | Achievement points: bronze 1, silver 3, gold 10, diamond 25. | owner, chat |
 | 2026-11-29 | About a third of milestone names are funny or referential. Family-friendly only: no sexual, drug, alcohol, politics or religion references. | owner, chat |
@@ -41,8 +44,11 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-09 | Smelter: one targeted pass, then merge. Idle and working differ by colour and visible flames on every side. Textures follow the Refinery approach and palette. The smoke is like the launcher and website Smelter animation. The owner judges the result in game. | owner, chat |
+| 2026-12-09 | Retire the Crafter now, without breaking any craft. Supersedes locked-recipes R4 "keep machine mode while the Crafter exists", and supersedes 2026-12-08 "The Crafter Block is likely retired". | owner, chat |
+| 2026-12-09 | Arffornia machines belong to a team (D9). Another team cannot use them, build with them, launch them or contribute to them. Item gifts between teams are not controlled. | owner, chat |
 | 2026-12-08 | Arffornia components come from machines or from the vanilla crafting table. Machines (smelter, alloy furnace) make Arffornia metals, combined in a crafting table into parts. | owner, chat |
-| 2026-12-08 | The Crafter Block is likely retired. No special workbench. A giant crafting table is a maybe-later. | owner, chat |
+| 2026-12-08 | The Crafter Block is likely retired. No special workbench. A giant crafting table is a maybe-later. Superseded 2026-12-09 for the Crafter only (retired now). | owner, chat |
 | 2026-12-08 | Never replace pack machines such as the Mekanism 5x5 smelter. Gate them: their recipes require Arffornia components, available by stage. Supersedes parts of spec 026. | owner, chat |
 | 2026-12-08 | Arffornia machines take FE only, never Create rotation directly. Create rotation goes through a converter block. | owner, chat |
 | 2026-12-08 | Several energy types may be plugged into machines. No mod is forced on everyone. A machine needs Create power only when it makes components for Create content, same for magic. Generic Arffornia machines take FE. | owner, chat |
@@ -63,6 +69,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-09 | Model pass: the mast is about a third taller. The current ring count is kept, spread over the new length. Accent rings at regular intervals mark the larger sections so the mast is not ultra-regular. Then textures. Small details come later. | owner, chat |
 | 2026-12-09 | If the Blockbench model's P2 shape (from the r8 A3 look) fails its last allowed review loop, the orchestrator picks the option the evaluator scored best and continues. The other options go on the status page so the owner can switch. | owner, chat |
 | 2026-12-08 | Look picked: r8 A3 (white and graphite lattice mast, purple rings, 3-leg tripod, purple injection bay) for stage 1. Later stages add floating illuminated rings. Rings light bottom to top. Launch animation. Supersedes 2026-12-08 stone and metal look (r6 rejected). | owner, chat |
 | 2026-12-08 | Deliveries open after the foundation (G2 = A). | owner, chat |
@@ -107,9 +114,10 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-09 | Pets (fox, sparrow): agents own the models end to end through the code-written GeckoLib pipeline. The owner does not model by hand. The 2026-12-08 note "silhouette drawn by Brian in Blockbench" was a misunderstanding and is superseded. Fox feedback: the head is too big, and too flat and square on top. | owner, chat |
 | 2026-12-08 | Cosmetics and pets follow the same phased standard as machines: Blockbench files, physics checks per phase. | owner, chat |
 | 2026-12-08 | Pet and cosmetic quality bar: at least the level of reference cosmetic and pet mods (detail, colour variety, texture density), not above, to protect the lag budget. | owner, chat |
-| 2026-12-08 | Fox pet silhouette is hand-drawn by the owner in Blockbench, P1 only. Other pets follow the same standard. | owner, chat |
+| 2026-12-08 | Fox pet silhouette is hand-drawn by the owner in Blockbench, P1 only. Other pets follow the same standard. Superseded 2026-12-09: a misunderstanding, agents model the pets. | owner, chat |
 | 2026-12-08 | No Mekanism Robit. Build our own pet pipeline. Pets have small abilities matching their animal (speed, jump, no fall damage), never OP. | owner, chat |
 | 2026-12-08 | Cosmetic ownership lives in the website database, not LuckPerms. | owner, chat |
 | 2026-12-08 | Emotes come from an existing mod, not made by us. | owner, chat |
@@ -142,6 +150,10 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-09 | The Station is tested on the playtest slot, not on production (D1). Answers the open question on placing the station. | owner, chat |
+| 2026-12-09 | Homelab memory (infra#198): not now (D8). | owner, chat |
+| 2026-12-09 | Production (arcane) is unused for now. Agents may stop its Minecraft Java process, keeping the saves, to free RAM for a second test slot during tests. Amends 2026-12-08 production rule for this one action. Production stays otherwise the owner's. | owner, chat |
+| 2026-12-09 | In-game owner tests are batched into one larger patch test with detailed steps (slot, actions, what to check), not many small ones. | owner, chat |
 | 2026-12-09 | When the agreed deliverables of a work session are done, agents continue board 4 top-down (Smelter machine, generated graph, rewards tested in game) with at most 5 items in progress. Supersedes 2026-12-08 "max 5-6 active chantiers". | owner, chat |
 | 2026-12-08 | Agent automations (weekly brief, harness and review feedback) run at the start of a work session when due, never on timers: the PC is often off and some weeks have no work. | owner, chat |
 | 2026-12-08 | Agents may merge their own PR after green CI and an `/arffornia:review` stamp. Tags, releases and production changes stay the owner's; infra is never merged by agents (main syncs to production). Amends ADR 0008. | owner, chat (2026-11-07, confirmed 2026-11-28) |
@@ -161,7 +173,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Question | Context |
 |---|---|
-| Place the current station on the playtest slot (ADR 0016, test.arffornia.com:25566) so stage crates can be tested? | On 2026-12-09 the owner said yes to placing it on arcane, but the agent's question called arcane a test server; arcane is production and the 2026-12-08 row keeps the station off prod, so that yes is withdrawn. The playtest slot is the test server to use. |
+| Resolved 2026-12-09: place the current station on the playtest slot (ADR 0016, test.arffornia.com:25566) so stage crates can be tested? | On 2026-12-09 the owner said yes to placing it on arcane, but the agent's question called arcane a test server; arcane is production and the 2026-12-08 row keeps the station off prod, so that yes is withdrawn. The playtest slot is the test server to use. Resolved: the owner decided the Station is tested on the playtest slot, not on production (D1). |
 | Which spawn to use? | The owner is searching. |
-| Fox pet silhouette, then the sparrow, in Blockbench at P1. | Waiting on the owner. |
+| Resolved 2026-12-09: fox pet silhouette, then the sparrow, in Blockbench at P1. | Resolved: agents own the pet models end to end, the owner does not model by hand. |
 | Stripe account with Managed Payments, terms of sale, and when to create the micro-enterprise. | Needed before regular sales. |
