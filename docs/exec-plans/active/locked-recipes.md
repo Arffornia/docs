@@ -1,6 +1,6 @@
 # Keystone recipes reach the game as milestone-locked crafting recipes
 
-Status: active, waiting on decisions D1 to D4 · Owner: agent session, docs#69 · Started: 2026-12-09 ·
+Status: active, decisions D1 to D4 taken 2026-12-09 · Owner: agent session, docs#69 · Started: 2026-12-09 ·
 Issue: https://github.com/Arffornia/docs/issues/69
 Spec / ADR: [spec 017 generator](../../specs/017-progression-model/generator.md) step 3 and
 [spec 001](../../specs/001-recipes-datapack.md) "Stage-locked wrapper" - today the generator still
@@ -13,8 +13,9 @@ the mod's `arffornia:staged` milestone lock (L2, Arffornia_Mods#180), instead of
 replaced by a Crafter Block recipe. The proposal stays proven completable with the locks applied.
 
 Out of scope: the ingredient swap (Arffornia parts in keystone recipes, layer L1 of the machines
-plan) beyond what D1 decides, the Crafter Block retirement itself, the mod's handling of other mods'
-craft grids (owner decision 2026-12-09, a mod change), any deploy or import to staging.
+plan, spec 027), the mod's handling of other mods' craft grids (owner decision 2026-12-09, a mod
+change), any deploy or import to staging. The Crafter Block is retired in the same lot of work
+(owner decision 2026-12-09), so no keystone may still depend on a Crafter recipe.
 
 ## Context
 
@@ -91,7 +92,7 @@ Crafter recipe of 8 planks and 1 shaft.
 
 - [x] (2026-12-09 UTC) Chain traced across docs, Website and Mods#180; counts measured on the
       22 Nov dump against the 9 Dec proposal
-- [ ] D1 to D4 decided by the owner
+- [x] (2026-12-09) D1 to D4 decided by the owner; the Crafter retirement is decided the same day
 - [ ] Step 1-3 docs PR
 - [ ] Step 4 Website PR
 - [ ] Step 5 proof
@@ -104,10 +105,14 @@ Crafter recipe of 8 planks and 1 shaft.
 | Date | Decision | Options considered | Why | Decided by |
 |---|---|---|---|---|
 | 2026-12-09 | Plan instead of code: the spec still says `machine`, and the options below change what players can craft | implement now / plan first | Brief rule: do not implement when the spec leaves a real choice open | agent (reversible) |
-| pending | **D1. Gate mode of keystones in the next proposal.** | (a) `crafting` for every wrappable keystone now: original recipe, L2 lock only; no Arffornia part needed. (b) `ingredient` + wrapper now: swap one input for a stage part (machines plan v2 section 1.2), L1 and L2; only stages 1 to 3 have parts (`basics.json`), so stages 4 to 11 have no part to swap. (c) (a) now, (b) per stage once its parts exist | **(c)**. (a) is the smallest change that makes the real Water Wheel change, uses the lock just built and drops the Crafter from the generated pack. Its cost: until L1 lands, a team with a Create mechanical crafter or AE2 autocrafting can make any keystone early (decision 2026-12-08 accepted this leak because L1 bounds it; under (a) nothing bounds it yet) | maintainer, pending |
-| pending | **D2. What "keystones are always craftable" means.** | (a) A player is locked until the milestone; automation passes (Mods#180 today). (b) A keystone a milestone needs to deliver is never locked for players | **(a)**, as the mod implements it. Under (b) the Water Wheel would never be locked, which undoes the tutorial's first unlock | maintainer, pending |
-| pending | **D3. Shape of a wrapped unlock in the snapshot and on the site.** | (a) `recipe` becomes a list `recipes: [{"id": <original id>, "body": {"type": "arffornia:staged", "gate": ..., "title": ..., "recipe": <verbatim>}}]`, stored as a JSON body per row in `recipes`. (b) Unlock keeps only `recipes_to_ban`; the site fetches the originals' JSON from an uploaded dump at datapack build. (c) The mod wraps by id at load time from a list of ids and gates (mod change) | **(a)**. The snapshot stays the single input of the datapack (spec 017: "the datapack is generated from the same snapshot"); (b) adds a dump upload to production; (c) moves work into the mod, outside this plan | maintainer, pending |
-| pending | **D4. Keystones that cannot be wrapped** (5 non-crafting originals, 13 jetpacks without JSON) | (a) Keep `machine` mode for them while the Crafter exists. (b) Drop them from keystones (generator reports them). (c) Re-dump with fixed codecs for the jetpacks, (a) for the 5 others | **(a)** now, (b) when the Crafter is retired. 18 of 1,077 recipes; the Crafter stays until its retirement plan anyway | maintainer, pending |
+| 2026-12-09 | **D1 = (c).** Lock the original recipe with `arffornia:staged` now; swap in Arffornia ingredients per stage later (spec 027) | options in the rows below | Smallest change that uses the lock already built | maintainer |
+| 2026-12-09 | **D2 = (a).** A player is locked until the milestone; automation passes | options below | As Mods#180 implements it | maintainer |
+| 2026-12-09 | **D3 = (a).** The snapshot carries the wrapped recipe body: `recipes: [{id, body}]` per unlock | options below | The snapshot stays the single input of the datapack | maintainer |
+| 2026-12-09 | **D4: the Crafter is retired now**, so (a) is gone. The agents pick the answer for the 18 unwrappable recipes and report it in this plan | options below | "The Crafter can be removed now, it is no longer the meta we want; just make sure no craft breaks" | maintainer |
+| 2026-12-09 (options) | **D1. Gate mode of keystones in the next proposal.** | (a) `crafting` for every wrappable keystone now: original recipe, L2 lock only; no Arffornia part needed. (b) `ingredient` + wrapper now: swap one input for a stage part (machines plan v2 section 1.2), L1 and L2; only stages 1 to 3 have parts (`basics.json`), so stages 4 to 11 have no part to swap. (c) (a) now, (b) per stage once its parts exist | **(c)**. (a) is the smallest change that makes the real Water Wheel change, uses the lock just built and drops the Crafter from the generated pack. Its cost: until L1 lands, a team with a Create mechanical crafter or AE2 autocrafting can make any keystone early (decision 2026-12-08 accepted this leak because L1 bounds it; under (a) nothing bounds it yet) | maintainer, decided above |
+| 2026-12-09 (options) | **D2. What "keystones are always craftable" means.** | (a) A player is locked until the milestone; automation passes (Mods#180 today). (b) A keystone a milestone needs to deliver is never locked for players | **(a)**, as the mod implements it. Under (b) the Water Wheel would never be locked, which undoes the tutorial's first unlock | maintainer, decided above |
+| 2026-12-09 (options) | **D3. Shape of a wrapped unlock in the snapshot and on the site.** | (a) `recipe` becomes a list `recipes: [{"id": <original id>, "body": {"type": "arffornia:staged", "gate": ..., "title": ..., "recipe": <verbatim>}}]`, stored as a JSON body per row in `recipes`. (b) Unlock keeps only `recipes_to_ban`; the site fetches the originals' JSON from an uploaded dump at datapack build. (c) The mod wraps by id at load time from a list of ids and gates (mod change) | **(a)**. The snapshot stays the single input of the datapack (spec 017: "the datapack is generated from the same snapshot"); (b) adds a dump upload to production; (c) moves work into the mod, outside this plan | maintainer, decided above |
+| 2026-12-09 (options) | **D4. Keystones that cannot be wrapped** (5 non-crafting originals, 13 jetpacks without JSON) | (a) Keep `machine` mode for them while the Crafter exists. (b) Drop them from keystones (generator reports them). (c) Re-dump with fixed codecs for the jetpacks, (a) for the 5 others | **(a)** now, (b) when the Crafter is retired. 18 of 1,077 recipes; the Crafter stays until its retirement plan anyway | maintainer, decided above |
 
 ## Verification evidence
 
