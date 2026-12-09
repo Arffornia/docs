@@ -839,6 +839,20 @@ class PackItemsTest(unittest.TestCase):
         # Assert
         self.assertEqual([4, 36], counts)
 
+    def test_a_machine_route_prices_an_item_whose_only_hand_route_unpacks_its_own_block(self):
+        # Arrange: the ingot is smelted from ore; its only crafting recipe unpacks a block made of 9 ingots.
+        g = graph([("minecraft:smelting", ["mod:ore"], ["arffornia:ingot"], "ingot_smelt"),
+                   (HAND, ["arffornia:ingot_block"], ["arffornia:ingot"] * 9, "ingot_from_block"),
+                   ("minecraft:crafting", ["arffornia:ingot"] * 9, ["arffornia:ingot_block"], "ingot_block"),
+                   (HAND, ["arffornia:ingot"] * 2 + ["mod:gold"] * 4, ["arffornia:part"], "part"),
+                   ("minecraft:crafting", ["arffornia:part"] * 3 + ["mod:gem"] * 5, ["arffornia:flag"], "flag")])
+
+        # Act
+        counts = [pg.Generator(g, pg.Params()).pack_items(x) for x in ("arffornia:ingot", "arffornia:part", "arffornia:flag")]
+
+        # Assert
+        self.assertEqual([1, 6, 23], counts)
+
     def test_a_delivered_part_weighs_its_pack_items_in_the_load_split(self):
         # Arrange
         params = pg.Params(stage_weights=(1, 1), basics={1: ["arffornia:drive_core"]}, load_base=1000)
@@ -1018,6 +1032,14 @@ class TutorialCountsTest(unittest.TestCase):
     def test_counts_given_as_a_list_are_refused(self):
         # Arrange
         pick = tutorial_pick(parts=[], deliver=["mod:iron"], counts=[{"item": "mod:iron", "count": 32}])
+
+        # Act, Assert
+        with self.assertRaisesRegex(ValueError, "counts"):
+            pg.load_tutorial({"format": "arffornia.progression-tutorial/1", "milestones": [pick]})
+
+    def test_null_counts_are_refused(self):
+        # Arrange
+        pick = tutorial_pick(parts=[], deliver=["mod:iron"], counts=None)
 
         # Act, Assert
         with self.assertRaisesRegex(ValueError, "counts"):

@@ -138,9 +138,9 @@ def load_tutorial(raw: dict) -> tuple[tuple[dict, ...], list[dict]]:
     if raw.get("format") != TUTORIAL_FORMAT:
         raise ValueError(f"tutorial file: format {raw.get('format')!r}, expected {TUTORIAL_FORMAT}")
     for m in raw["milestones"]:
-        counts = m.get("counts")
-        if counts is None:
+        if "counts" not in m:
             continue
+        counts = m["counts"]
         where = f"tutorial {m.get('key')}"
         if not isinstance(counts, dict):
             raise ValueError(f"{where}: counts must be an object of item to count")
@@ -311,27 +311,39 @@ class Generator:
         if not visiting and item in self._pack_items:
             return self._pack_items[item]
         rows = self.producers.get(item, [])
-        rows = [r for r in rows if self.types[r[0]] in ASSEMBLY_TYPES] or rows
-        inside, costs = visiting | {item}, []
-        for _, inputs, outputs, _ in rows:
-            made = sum(o[1] for o in outputs if item in self.alts[o[0]]) or 1
-            cost = 0.0
-            for slot in inputs:
-                options = [x for x in self.alts[slot[0]] if x not in inside]
-                if not options:
-                    break
-                # A fluid or chemical slot states millibuckets: it counts as one pack item, like the dust behind it.
-                count = slot[1] if slot[2] == rg.ITEM else 1
-                cost += count * min(self.pack_items(x, inside) for x in options)
-            else:
-                costs.append(cost / made)
-        value = min(costs, default=math.inf if rows else 1)
+        if not rows:
+            return 1
+        inside = visiting | {item}
+        assembly = [r for r in rows if self.types[r[0]] in ASSEMBLY_TYPES]
+        machine = [r for r in rows if self.types[r[0]] not in ASSEMBLY_TYPES]
+        # When every hand route loops back (an ingot whose only crafting recipe unpacks its own block), the machine
+        # routes price it.
+        value = self._route_cost(item, assembly, inside)
+        if math.isinf(value):
+            value = self._route_cost(item, machine, inside)
         if not visiting:
             # Inside a recipe walk, an item whose every recipe loops back stays infinite: it is no cheaper route.
             # Priced on its own, such an item counts as one pack item, like an item no recipe makes.
             value = 1 if math.isinf(value) else value
             self._pack_items[item] = value
         return value
+
+    def _route_cost(self, item: str, rows: list[list], inside: frozenset[str]) -> float:
+        """Cheapest pack items per item made over `rows`; infinite when none of them is a route."""
+        best = math.inf
+        for _, inputs, outputs, _ in rows:
+            made = sum(o[1] for o in outputs if item in self.alts[o[0]]) or 1
+            cost = 0.0
+            for slot in inputs:
+                options = [x for x in self.alts[slot[0]] if x not in inside]
+                if not options:
+                    cost = math.inf
+                    break
+                # A fluid or chemical slot states millibuckets: it counts as one pack item, like the dust behind it.
+                count = slot[1] if slot[2] == rg.ITEM else 1
+                cost += count * min(self.pack_items(x, inside) for x in options)
+            best = min(best, cost / made)
+        return best
 
     def excluded(self, mod: str) -> bool:
         return mod in EXCLUDED_MODS or mod in DECORATIVE_MODS or mod in self.params.exclude
