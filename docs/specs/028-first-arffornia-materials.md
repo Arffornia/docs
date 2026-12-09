@@ -22,8 +22,8 @@ This spec designs that base for the first segment, from the tutorial to the end 
    and the crystal detector.
 2. **Twelve items**: one fluid and four materials from the Smelter and the Alloy Furnace, seven parts
    from the Assembler.
-3. **The Assembler**: a 3 x 2 x 3 multiblock. Like every Arffornia machine it takes any of three
-   drives: a coal firebox (neutral, vanilla fuel), FE from any mod, or Create rotation. None is
+3. **The Assembler**: a 3 x 2 x 3 multiblock. Like the Smelter and the Alloy Furnace kilns it takes any of
+   three drives: a coal firebox (neutral, vanilla fuel), FE from any mod, or Create rotation. None is
    required.
 4. **Six keystone recipes replaced**, the Water Wheel first. A new micro-milestone, Water power,
    unlocks the Water Wheel just after the tutorial.
@@ -102,7 +102,7 @@ Energy: every recipe above carries `energy: 2000` (10 FE per tick), used when th
 FE. With a firebox, fuel replaces it; with the kinetic port, rotation does ("Power" below). Every
 machine of this spec takes all three at its drive position: the Assembler at its drive port, the
 Smelter and each Alloy Furnace kiln at their energy port position. The firebox is what keeps stage 1
-open without forcing a mod ([Q4](#power-and-locks-the-owner-principle-of-2026-12-09)). The checker
+open without forcing a mod ([Q4](#q4-resolved-the-firebox-is-the-neutral-source)). The checker
 does not model power. Times follow the "no buff over vanilla" rule (2026-12-08): 200 ticks, the
 vanilla furnace.
 
@@ -138,14 +138,14 @@ the parts that their recipes now ask for.
 
 The **drive port** is one position of the structure. The player chooses the block in it, and can
 swap it at any time; the structure re-forms with the Wrench. The same three blocks fit the energy
-port position of the Smelter and of each Alloy Furnace kiln: one power rule for every Arffornia
-machine (owner principle of 2026-12-09: several sources or a neutral one, never another mod's flux).
+port position of the Smelter and of each Alloy Furnace kiln: one power rule for the three
+production machines of this spec (owner principle of 2026-12-09: several sources or a neutral one, never another mod's flux).
 
 | Drive block | When | How it powers a craft | Why it is there |
 |---|---|---|---|
 | `arffornia:firebox` (new) | from stage 1 | burns any furnace fuel at the vanilla rate while a craft runs: 1 coal = 1,600 ticks = 8 crafts of 200 ticks. The fire shows through the door, smoke leaves the chimney | the **neutral** source: vanilla fuel belongs to no mod. It gates nothing: vanilla recipe, never locked |
 | `arffornia:energy_input_port` (exists) | any time | the recipe's `energy` in FE, as the Smelter. Stage 1 recipes: 2,000 FE per craft (10 FE/t) | FE from any mod: Mekanism, Immersive Engineering, Powah, Oritech... |
-| `arffornia:kinetic_input_port` (new) | after Water power: it needs a steel gear | a Create shaft at 32 RPM or more; stress impact 4 SU per RPM (128 SU at 32 RPM: half of one Water Wheel's 256 SU). Same craft time, no fuel | an option for Create players, never a requirement: no part made for Mekanism, AE2 or Mystical Agriculture needs a Create item or Create power |
+| `arffornia:kinetic_input_port` (new) | after Water power: it needs a steel gear | a Create shaft at 32 RPM or more; stress impact 4 SU per RPM (128 SU at 32 RPM: half of one Water Wheel's 256 SU). Same craft time, no fuel | an option for Create players, never a requirement: no part made for Mekanism, AE2 or Mystical Agriculture needs Create power or a Create machine. Their only Create-made input is gunmetal's zinc, a `c:ingots/zinc` ore ingot that Railcraft also provides (the proof names `create:zinc_ingot` because the dump's tag lacks it) |
 
 The three give the same craft time (no buff, 2026-12-08); they differ only in what they cost. Coal
 burns, FE is drawn, rotation is free once a wheel turns. Magic sources can join as a fourth block when
@@ -247,7 +247,9 @@ condition. The site's datapack then wraps that body in `arffornia:staged` (the m
 | `mekanismgenerators:heat_generator` | First electricity | `mekanismgenerators:generator/heat` | `III / WOW / TFT`: thermopile in place of copper |
 | `mekanism:enrichment_chamber` | Ore doubling | `mekanism:enrichment_chamber` | `ACA / JXJ / ACA`: crusher jaw in place of iron |
 | `ae2:drive` | First storage network | `ae2:network/blocks/storage_drive` | `aba / cdc / aba`: crystal detector in the empty middle |
-Not replaced, milestone lock only: the AE2 inscriber, cable, terminal, 1k component and 1k cell, the
+
+Not replaced, milestone lock only: the AE2 inscriber, cable, terminal, annihilation and formation
+cores, 1k component and 1k cell, the
 Mekanism infuser and steel casing, the Mystical Agriculture altar. The drive carries the Arffornia
 part of the storage network, so the 1k cell and its housing keep AE2's recipes (one replacement fewer
 than the first draft, and no second route to patch). The Green thumb milestone is magic, which waits
@@ -298,7 +300,7 @@ vanilla fuel is the only one no mod owns.
 
 | Choice | Why |
 |---|---|
-| Keep **one** coal block, the firebox, as the neutral drive of every Arffornia machine (Smelter, Alloy Furnace kilns, Assembler) | It breaks the cycle: gunmetal is made on coal, then the heat generator gives FE. It is a power block, not a gate: vanilla recipe, never locked, vanilla burn rate. It follows the art rule "power from separate generator blocks" (2026-11-08) |
+| Keep **one** coal block, the firebox, as the neutral drive of the stage 1 Arffornia machines (Smelter, Alloy Furnace kilns, Assembler) | It breaks the cycle: gunmetal is made on coal, then the heat generator gives FE. It is a power block, not a gate: vanilla recipe, never locked, vanilla burn rate. It follows the art rule "power from separate generator blocks" (2026-11-08) |
 | Add **no** other Arffornia coal machine | The pack's coal and hand paths stay open and untouched: bronze, coke, steel, hammer dusts, electrum. Arffornia makes only its own materials (tar, blister and crucible steel, gunmetal, galena), which no other mod makes |
 | FE and Create rotation are **alternatives** at the same position | Principle 2: any player picks the power they like; none is forced |
 | Rejected: stage 1 recipes with no energy (old option B) | A machine that needs nothing teaches nothing and breaks "process visible" |
@@ -321,7 +323,8 @@ The interesting keystones: an energy or an evolved machine, each a real step for
 | 8 | `mysticalagriculture:infusion_altar` | Green thumb | lock only | The entry to resource farming (magic) |
 
 The generator still pulls the parts these need on their route (Mekanism steel casing, AE2 cable,
-1k component, 1k cell, terminal: 6 more) because its rules make them keystones; dropping one from the
+annihilation and formation cores, 1k component, 1k cell, terminal: 7 more, 17 locks in all with the
+hand crank) because its rules make them keystones; dropping one from the
 tutorial file moves it to a later stage instead of opening it (tried: without the 1k cell in the file
 it went to stage 5; without the terminal, the AE2 annihilation and formation cores went to stage 5). Opening them needs a generator rule ("a part pulled by a tutorial pick stays
 open"), a follow-up for [docs#155](https://github.com/Arffornia/docs/issues/155).
@@ -349,7 +352,7 @@ with or without them.
 |---|---|---|---|---|
 | `arffornia:smelter/crucible_steel_coke` | Arffornia + Immersive Engineering or Railcraft (coke oven) | 2 blister steel + 1 clay → 2 crucible steel | 2 blister steel + 1 clay + 1 coal coke (`c:coal_coke`) → **3** | Huntsman fired his crucibles with coke: hotter, cleaner melt, less loss |
 | `arffornia:assembler/thermopile_constantan` | Arffornia + Immersive Engineering (constantan) | 2 waxed wire + 1 iron + 1 gunmetal → 1 thermopile | 2 waxed wire + 1 constantan (`c:ingots/constantan`) + 1 gunmetal → **2** | Iron-constantan is the type J thermocouple: about three times the voltage of copper-iron (52 against 17 µV per kelvin) |
-| `arffornia:assembler/crystal_detector_certus` | Arffornia + AE2 (charged certus, from the charger or the crank) | 1 galena + 1 waxed wire + 1 gunmetal → 1 detector | 1 charged certus quartz + 1 waxed wire + 1 gunmetal → **2** | Pickard's silicon detector (1906) was steadier than galena: no hunting for a "hot spot" |
+| `arffornia:assembler/crystal_detector_certus` | Arffornia + AE2 (charged certus from the charger, stage 2; the AE2 crank can power it) | 1 galena + 1 waxed wire + 1 gunmetal → 1 detector | 1 charged certus quartz + 1 waxed wire + 1 gunmetal → **2** | Pickard's silicon detector (1906) was steadier than galena: no hunting for a "hot spot" |
 
 More combos follow the same rule: an Arffornia recipe that also accepts another mod's product, with
 a yield bonus of at most +100 %, never a speed bonus (2026-12-08).
@@ -426,8 +429,8 @@ create:mechanical_press of the later milestone first_automation; reorder the tut
 |---|---|---|---|
 | Q1 | Do the new parts get a **hand recipe** too (026 rule N3)? | A. No: Assembler only; it is ungated and buildable from vanilla items right after the tutorial. B. Yes, at twice the cost | **A.** The Assembler is the point of the chain. Completability holds without a hand route (proof above). Tradeoff: one more multiblock before the Water Wheel |
 | Q2 | Is **gunmetal** at First electricity too costly? It needs an Alloy Furnace with three kilns | A. Keep: the first three-metal alloy is a real step. B. Make it in the Smelter from a pre-mixed dust | **A** for the playtest, B if the first playtest shows a wall at milestone 4 |
-| Q3 | ~~Kinetic port against the "FE only" rule?~~ | | **Resolved 2026-12-09** by the owner principle: rotation is one of several sources, not an exception. The kinetic port stays optional on every Arffornia machine |
-| Q4 | ~~Firebox at the Smelter and kilns to break the gunmetal and FE cycle?~~ | | **Resolved 2026-12-09**: yes, as the neutral source of every Arffornia machine, the only Arffornia coal block, never a gate. See [Q4 resolved](#q4-resolved-the-firebox-is-the-neutral-source) |
+| Q3 | ~~Kinetic port against the "FE only" rule?~~ | | **Resolved 2026-12-09** by the owner principle: rotation is one of several sources, not an exception. The kinetic port stays optional on the Smelter, kilns and Assembler |
+| Q4 | ~~Firebox at the Smelter and kilns to break the gunmetal and FE cycle?~~ | | **Resolved 2026-12-09**: yes, as the neutral source of the Smelter, kilns and Assembler, the only Arffornia coal block, never a gate. See [Q4 resolved](#q4-resolved-the-firebox-is-the-neutral-source) |
 | Q5 | Does the **tutorial** show the Assembler? | A. One more tutorial step after the Smelter: place the Assembler's last block. B. No; the Water power milestone's guide page teaches it | **B** for now: the tutorial is long already; revisit after the first playtest |
 | Q6 | **Honeycomb** for the waxed wire needs a bee nest and a campfire | A. Keep. B. Also accept slime balls (`c:slimeballs`) as the coating | **A**, check in playtest that a nest is found within stage 1 |
 | Q7 | The tutorial milestone unlocks the **Create hand crank**, a hand tool that principle 4 would leave open | A. Keep: the tutorial needs a "deliver, unlock, use" step and every player clears it inside the tutorial, so it costs no tedium. B. Open the crank and let the tutorial unlock the Water Wheel again, dropping the Water power micro-milestone (back to 6 stage 1 milestones) | **A**: B undoes the micro-milestone decided on 2026-12-09 and puts the Smelter and Assembler inside the tutorial |
