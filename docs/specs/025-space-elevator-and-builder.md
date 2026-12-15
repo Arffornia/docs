@@ -279,6 +279,7 @@ belt, and presses **Build**. The structure rises at each phase.
 | 3 Launch ring | 8 iron blocks, 64 smooth stone, 32 glass, 1 redstone block | the launch ring and the mast, 32 high | the Noyau module (G2) |
 
 Total: 32 iron blocks, 16 copper blocks, 320 stone bricks, 64 smooth stone, 32 glass, 1 redstone block.
+These costs are not scaled with the 19x19x55 resize (owner decision 2026-12-15, decisions log).
 Taking the controller down removes the built phases and gives back the kit and every material paid, so a
 team can move its base.
 
