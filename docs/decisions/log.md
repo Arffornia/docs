@@ -74,6 +74,8 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-15 | Space Elevator costs stay as they are after the resize to 19x19x55 (Mods#217), not scaled with size. The first build of a tier-1 structure must stay affordable, so a cost out of proportion to its size is fine, as with the Factory. Costs still follow a logic (iron, then copper, then redstone) and stay reachable. Total: 32 iron blocks, 16 copper blocks, 320 stone bricks, 64 smooth stone, 32 glass, 1 redstone block. Refines the 2026-12-08 row "Proportional to its size". Later-tier upgrade as a quest is an undecided idea: [docs#160](https://github.com/Arffornia/docs/issues/160). | owner, chat |
+| 2026-12-15 | Idea, not decided: upgrading the Space Elevator at later tiers could be a quest or milestone with higher costs. Manual or automatic on tier unlock is open ([docs#160](https://github.com/Arffornia/docs/issues/160)). | owner, chat |
 | 2026-12-09 | Model pass: the mast is about a third taller. The current ring count is kept, spread over the new length. Accent rings at regular intervals mark the larger sections so the mast is not ultra-regular. Then textures. Small details come later. | owner, chat |
 | 2026-12-09 | If the Blockbench model's P2 shape (from the r8 A3 look) fails its last allowed review loop, the orchestrator picks the option the evaluator scored best and continues. The other options go on the status page so the owner can switch. | owner, chat |
 | 2026-12-08 | Look picked: r8 A3 (white and graphite lattice mast, purple rings, 3-leg tripod, purple injection bay) for stage 1. Later stages add floating illuminated rings. Rings light bottom to top. Launch animation. Supersedes 2026-12-08 stone and metal look (r6 rejected). | owner, chat |
@@ -155,6 +157,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-15 | Staging: agents may deploy to staging without asking. Production stays the owner's. | owner, chat |
 | 2026-12-09 | The Station is tested on the playtest slot, not on production (D1). Answers the open question on placing the station. | owner, chat |
 | 2026-12-09 | Homelab memory (infra#198): not now (D8). | owner, chat |
 | 2026-12-09 | Production (arcane) is unused for now. Agents may stop its Minecraft Java process, keeping the saves, to free RAM for a second test slot during tests. Amends 2026-12-08 production rule for this one action. Production stays otherwise the owner's. | owner, chat |
