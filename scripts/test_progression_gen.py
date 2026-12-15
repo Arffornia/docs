@@ -963,6 +963,31 @@ class PackItemsTest(unittest.TestCase):
         # Assert
         self.assertEqual([1, 1, 2], counts)
 
+    def test_an_item_built_from_a_closed_cycle_prices_the_cycle_as_one_pack_item(self):
+        # Arrange: p and q are only made from each other, no outside input; the flag takes p and 5 gems.
+        g = graph([(HAND, ["arffornia:q"], ["arffornia:p"], "p"),
+                   (HAND, ["arffornia:p"], ["arffornia:q"], "q"),
+                   (HAND, ["arffornia:p"] + ["mod:gem"] * 5, ["arffornia:flag"], "flag")])
+
+        # Act
+        counts = [pg.Generator(g, pg.Params()).pack_items(x) for x in ("arffornia:p", "arffornia:q", "arffornia:flag")]
+
+        # Assert
+        self.assertEqual([1, 1, 6], counts)
+
+    def test_an_outside_recipe_prices_an_item_before_a_closed_cycle_does(self):
+        # Arrange: the flag has a cycle route (p + 5 gems) and an outside route of 20 gems.
+        g = graph([(HAND, ["arffornia:q"], ["arffornia:p"], "p"),
+                   (HAND, ["arffornia:p"], ["arffornia:q"], "q"),
+                   (HAND, ["arffornia:p"] + ["mod:gem"] * 5, ["arffornia:flag"], "flag"),
+                   (HAND, ["mod:gem"] * 20, ["arffornia:flag"], "flag_from_gems")])
+
+        # Act
+        count = pg.Generator(g, pg.Params()).pack_items("arffornia:flag")
+
+        # Assert
+        self.assertEqual(20, count)
+
     def test_a_delivered_part_weighs_its_pack_items_in_the_load_split(self):
         # Arrange
         params = pg.Params(stage_weights=(1, 1), basics={1: ["arffornia:drive_core"]}, load_base=1000)
