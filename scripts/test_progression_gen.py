@@ -988,6 +988,20 @@ class PackItemsTest(unittest.TestCase):
         # Assert
         self.assertEqual(20, count)
 
+    def test_a_part_under_a_closed_cycle_keeps_its_own_price(self):
+        # Arrange: the ingot is smelted from ore and coal and unpacks from its block; p and q loop, p also takes an ingot.
+        g = graph([("minecraft:smelting", ["mod:ore", "mod:coal"], ["arffornia:ingot"], "ingot_smelt"),
+                   (HAND, ["arffornia:ingot_block"], ["arffornia:ingot"] * 9, "ingot_from_block"),
+                   ("minecraft:crafting", ["arffornia:ingot"] * 9, ["arffornia:ingot_block"], "ingot_block"),
+                   (HAND, ["arffornia:q", "arffornia:ingot"], ["arffornia:p"], "p"),
+                   (HAND, ["arffornia:p"], ["arffornia:q"], "q")])
+
+        # Act
+        count = pg.Generator(g, pg.Params()).pack_items("arffornia:p")
+
+        # Assert
+        self.assertEqual(3, count)
+
     def test_a_delivered_part_weighs_its_pack_items_in_the_load_split(self):
         # Arrange
         params = pg.Params(stage_weights=(1, 1), basics={1: ["arffornia:drive_core"]}, load_base=1000)

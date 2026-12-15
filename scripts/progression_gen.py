@@ -353,7 +353,7 @@ class Generator:
                 # A fluid or chemical slot states millibuckets: it counts as one pack item, like the dust behind it.
                 count = slot[1] if slot[2] == rg.ITEM else 1
                 if options:
-                    cost += count * min(self.pack_items(x, inside, closed) for x in options)
+                    cost += count * min(self._input_cost(x, inside, closed) for x in options)
                 elif closed:
                     cost += count
                 else:
@@ -361,6 +361,12 @@ class Generator:
                     break
             best = min(best, cost / made)
         return best
+
+    def _input_cost(self, x: str, inside: frozenset[str], closed: bool) -> float:
+        # Only the cycle itself is priced loosely: an input with a real route keeps it, or a storage block loop
+        # below the cycle would come out cheaper than its machine route.
+        value = self.pack_items(x, inside)
+        return self.pack_items(x, inside, closed=True) if closed and math.isinf(value) else value
 
     def excluded(self, mod: str) -> bool:
         return mod in EXCLUDED_MODS or mod in DECORATIVE_MODS or mod in self.params.exclude
