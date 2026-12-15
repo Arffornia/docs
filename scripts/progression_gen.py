@@ -312,11 +312,13 @@ class Generator:
                 for o in self.alts[out[0]]:
                     self.producers[o].append(row)
 
-    def pack_items(self, item: str, visiting: frozenset[str] = frozenset()) -> float:
+    def pack_items(self, item: str, visiting: frozenset[str] = frozenset(), closed: bool = False) -> float:
         """Spec 026 rule N5: items of other mods or vanilla an Arffornia item consumes, counted down through every
         Arffornia part, per item made. The hand recipe sets it: it is the route every player has (rule N3), while
         the cheaper machine routes open during the stage. A recipe that loops back to an item being priced (a
-        storage block and its unpacking) is no route; an item with no recipe counts as one pack item."""
+        storage block and its unpacking) is no route; an item with no recipe counts as one pack item. When no
+        route is left, the item hangs on a closed cycle (items made only from each other): the walk is redone with
+        `closed`, where an input that loops back counts as one pack item, like an item with no recipe."""
         if mod_of(item) != "arffornia":
             return 1
         if not visiting and item in self._pack_items:
@@ -329,17 +331,18 @@ class Generator:
         machine = [r for r in rows if self.types[r[0]] not in ASSEMBLY_TYPES]
         # When every hand route loops back (an ingot whose only crafting recipe unpacks its own block), the machine
         # routes price it.
-        value = self._route_cost(item, assembly, inside)
+        value = self._route_cost(item, assembly, inside, closed)
         if math.isinf(value):
-            value = self._route_cost(item, machine, inside)
+            value = self._route_cost(item, machine, inside, closed)
         if not visiting:
-            # Inside a recipe walk, an item whose every recipe loops back stays infinite: it is no cheaper route.
-            # Priced on its own, such an item counts as one pack item, like an item no recipe makes.
-            value = 1 if math.isinf(value) else value
+            # Inside a strict walk, an item whose every recipe loops back stays infinite: it is no cheaper route.
+            if math.isinf(value):
+                # Rounded: a cycle through a storage block divides by 9 then multiplies back (1.0000000000000002).
+                value = round(self.pack_items(item, frozenset({item}), closed=True), 9)
             self._pack_items[item] = value
         return value
 
-    def _route_cost(self, item: str, rows: list[list], inside: frozenset[str]) -> float:
+    def _route_cost(self, item: str, rows: list[list], inside: frozenset[str], closed: bool) -> float:
         """Cheapest pack items per item made over `rows`; infinite when none of them is a route."""
         best = math.inf
         for _, inputs, outputs, _ in rows:
@@ -347,14 +350,23 @@ class Generator:
             cost = 0.0
             for slot in inputs:
                 options = [x for x in self.alts[slot[0]] if x not in inside]
-                if not options:
-                    cost = math.inf
-                    break
                 # A fluid or chemical slot states millibuckets: it counts as one pack item, like the dust behind it.
                 count = slot[1] if slot[2] == rg.ITEM else 1
-                cost += count * min(self.pack_items(x, inside) for x in options)
+                if options:
+                    cost += count * min(self._input_cost(x, inside, closed) for x in options)
+                elif closed:
+                    cost += count
+                else:
+                    cost = math.inf
+                    break
             best = min(best, cost / made)
         return best
+
+    def _input_cost(self, x: str, inside: frozenset[str], closed: bool) -> float:
+        # Only the cycle itself is priced loosely: an input with a real route keeps it, or a storage block loop
+        # below the cycle would come out cheaper than its machine route.
+        value = self.pack_items(x, inside)
+        return self.pack_items(x, inside, closed=True) if closed and math.isinf(value) else value
 
     def excluded(self, mod: str) -> bool:
         return mod in EXCLUDED_MODS or mod in DECORATIVE_MODS or mod in self.params.exclude
