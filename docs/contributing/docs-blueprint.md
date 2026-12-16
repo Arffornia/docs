@@ -7,7 +7,7 @@ status: proposed
 
 | | |
 |---|---|
-| **Status** | Proposed, 2026-12-17. Revised after two independent reviews (Review notes at the end). Open point 4 is decided (owner, 2026-12-16); the others wait for Brian. The first slice (landing, nav, C4 context and containers) is [docs#186](https://github.com/Arffornia/docs/pull/186); the rest follows the rollout (section 11). |
+| **Status** | Proposed, 2026-12-17. Revised after two independent reviews (Review notes at the end). Open point 4 is decided (owner, 2026-12-16) and point 6 moves to spec 029; points 1, 2, 3 and 5 wait for Brian. The first slice (landing, nav, C4 context and containers) is [docs#186](https://github.com/Arffornia/docs/pull/186); the rest follows the rollout (section 11). |
 | **Owner** | Brian (decides), docs agents (build) |
 | **Inputs** | Docs state-of-the-art study and docs inventory of burst 2026-12-16 (`ops/burst-2026-12-16/docs-sota.md`, `docs-inventory.md`), the [decision log](../decisions/log.md), the [diagrams guide](diagrams.md), [spec 021](../specs/021-unified-guide.md), the playable-slice plan (docs PR #183) |
 | **Replaces** | Nothing. Once the new nav ships, this page becomes the docs style guide's "why" page. |
@@ -58,7 +58,7 @@ after the pinned data and before contributor infrastructure.
 
 | Audience | Who | Comes with | Language | Lands on |
 |---|---|---|---|---|
-| **Player** | Someone who plays or might play on Arffornia, alone or with friends | "How do I join, what do I do tonight, which machines do I need for my play style?" | FR and EN | Start here / Player, then the in-game guide and website wiki (spec 021) once they exist |
+| **Player** | Someone who plays or might play on Arffornia, alone or with friends | "How do I join, what do I do tonight, which machines do I need for my play style?" | FR and EN | Start here / Player, then the website `/wiki` (live: the in-game guide's pages with item recipes) and the in-game guide (spec 021) |
 | **Admin** | Brian and future staff running the server, and the operator of the cluster | "How do I change the progression, give a reward, deploy, roll back, see what broke?" | EN | Start here / Admin |
 | **Contributor** | A human who changes code, content, art or docs | "Where do I commit, how does X flow, how do I test, how do I add a machine?" | EN | Start here / Contributor |
 | **Agent** | An AI agent with a ticket in one repo | "What are the rules, where is the truth, what proves I am done?" | EN | Start here / Agent, then the repo `AGENTS.md` |
@@ -74,8 +74,9 @@ section 12 serve each one.
 **Player docs live where players are.** The project docs stay English ([ADR-0002](../decisions/0002-english-codebase-bilingual-players.md)).
 Spec 021 owns the player guide: GuideME Markdown in Arffornia_Mods, generated pages from Mods
 datagen, the same files rendered on the website `/wiki`. **This blueprint does not write guide
-pages.** The docs site Player path is short and English. It links to the guide once spec 021 ships
-and to fallback pages on this site until then (section 5.1).
+pages.** The docs site Player path is short and English. It links to the website `/wiki`, which is live
+(`routes/web.php:55`, `WikiController`), and to fallback pages on this site for what the guide does
+not cover yet (section 5.1).
 
 **What the docs add beyond the in-game recipe browser (EMI/JEI).** EMI shows one recipe at a time.
 The Game reference adds why each machine exists and what it is never used for, which categories a
@@ -151,7 +152,7 @@ arc42 is the checklist of questions the Architecture and Game design sections mu
 | arc42 | Arffornia page | Today |
 |---|---|---|
 | 1 Goals | Home "Why" + Game design / Vision | partly |
-| 2 Constraints | Game design / Rules we never break: power and locks (log 2026-12-09: never force a mod, never force another mod's flux), art and GUI rules (log 2026-12-16: no glow, no conveyor belts in machine models, nothing tall and busy on top, vanilla grey GUI frame), platform (NeoForge 1.21.1, one-workstation budget) | no |
+| 2 Constraints | Game design / Rules we never break: power and locks (log 2026-12-09: never force a mod; amended 2026-12-16: never another mod's energy in a base recipe, allowed in an alternative), art rules (log 2026-12-16: no glow, no conveyor belts in tier-1 machines, nothing tall and busy on top; machine screens: direction A with B's glass tank gauge, owner 2026-12-17, [docs#190](https://github.com/Arffornia/docs/pull/190)), platform (NeoForge 1.21.1, one-workstation budget) | no |
 | 3 Context | Architecture / Context (A1) | no |
 | 4 Solution strategy | Architecture / index "Key properties" | yes |
 | 5 Building blocks | Containers (A2), Components, Repositories (A6) | yes, stale |
@@ -193,7 +194,7 @@ check, never "can say what X is".
 | 3 | Pick a play style: tech, magic plus farming, or the playable slice; see the route and the power each stage uses | Game reference / Routes per play style + Start here / Playable slice |
 | 4 | Play as a team: split roles by category, who builds which multiblock, what fits in one evening | How-to / Play as a team |
 | 5 | Which mods are in which category, and why combining them pays | Game reference / Categories + Alternative recipes |
-| 6 | Where to read in game and on the web | in-game guide and website `/wiki` once spec 021 ships; until then the fallback pages above, and the step says "coming with spec 021" with no dead link |
+| 6 | Where to read in game and on the web | the website `/wiki` (live) and the in-game guide; the fallback pages above for what they do not cover yet |
 | 7 | Where to ask and how to report a bug | community links, crash report flow |
 
 Done when: the reader joined the server and delivered milestone 1 (checked in a playtest by the
@@ -291,16 +292,17 @@ docs/game-data/<date>/
 | Mod categories | `docs/specs/017-progression-model/mod-tags.json`, read as is. |
 
 **Precedence for Arffornia recipes.** The mod's shipped data recipes, as found in the dump, win.
-Spec 028 `items.jsonl` / `recipes.jsonl` are input only for items the dump does not contain yet,
-through the existing `RECIPES=` override of the `Makefile`. Each generated page names the source it
+Spec 028 `items.jsonl` / `recipes.jsonl` are input only for items the dump does not contain yet.
+The existing `RECIPES=` override replaces a dump recipe of the same id, so gamedoc filters the spec
+file to ids absent from the dump before passing it. Each generated page names the source it
 used per recipe ("dump" or "spec 028 proposal"); a spec-sourced recipe renders with the `planned` badge.
 
 ### 6.2 Machine metadata (to be specified)
 
 The fields that explain a machine do not exist in code yet. `MachineType` in Arffornia_Mods carries
 the id, slot layout, energy capacity, max receive and title key. It has no accepted power sources,
-footprint, physical process or process steps, and the direction C animated GUI process (log
-2026-12-16) is not built.
+footprint, physical process or process steps. The machine screen direction is direction A with B's glass tank gauge, owner 2026-12-17, [docs#190](https://github.com/Arffornia/docs/pull/190);
+direction C was superseded.
 
 Proposal, owned by Arffornia_Mods (a mod spec issue opened in rollout step 1):
 `data/arffornia/machine_info/<id>.json`
@@ -318,8 +320,7 @@ Proposal, owned by Arffornia_Mods (a mod spec issue opened in rollout step 1):
 ```
 
 Values in this example are illustrative, not data. Until the file exists, B4, B8 and B9 are
-`planned`, and the matching infobox fields render "non vérifié". The GUI animation of direction C
-and the B9 diagram both read `process_steps`, so they cannot drift.
+`planned`, and the matching infobox fields render "non vérifié". The machine screen and the B9 diagram both read `process_steps`, so they cannot drift.
 
 ### 6.3 Outputs
 
@@ -353,15 +354,15 @@ energy field shows "non vérifié".
 `recipe_graph.py check --style <name>` filters recipes to the style's mods and drops machines whose
 `machine_info.power` has no allowed kind. A milestone that fails for a style is not a CI failure
 (not every milestone must suit every style) but it lands on `game/routes.md` as a gap. The
-rule "never force another mod's flux" (log 2026-12-09) is checked: an Arffornia machine whose power
-list holds only one mod's flux fails CI.
+rule "never another mod's energy in a base recipe" (log 2026-12-09, amended 2026-12-16) is checked:
+an Arffornia machine whose base recipes need one mod's energy fails CI; its alternatives may.
 
 **Balance** (`recipe_graph.py balance`), so alternatives stay "rewarded, not overpowered":
 
 | Check | Fails when |
 |---|---|
 | No loop | A cycle of recipes, counted with item amounts, returns more of an item than it consumes. |
-| Gain cap | An alternative's yield exceeds its base by more than the cap. Spec 029 owns the bands (gain 1.15 to 1.5 for one extra currency, 1.5 to 2.0 for two or more, cap 2.0 in raw cost per output, no speed gain; its D2, open) and `scripts/alternatives.py` lints them; this check reuses that code rather than a second cap file. |
+| Gain cap | An alternative's yield exceeds its base by more than the cap. Spec 029 ([docs#185](https://github.com/Arffornia/docs/pull/185), not merged) owns the bands (gain 1.15 to 1.5 for one extra currency, 1.5 to 2.0 for two or more, cap 2.0 in raw cost per output, no speed gain; its D2, open) and its `scripts/alternatives.py` ([docs#187](https://github.com/Arffornia/docs/pull/187), not merged) lints them; this check reuses that code rather than a second cap file. |
 | Category not made pointless | An alternative makes the base output of a whole category's machine cheaper than that machine's own cheapest route, at the same stage. Warning, reviewed by a person. |
 | Never the only route | Removing all alternatives leaves every milestone completable (already the base-path proof). |
 
@@ -528,7 +529,7 @@ written; every connection and badge in the view cites one of them in `model.yaml
 | A4 | `player-login` | What happens when a player signs in and joins? | sequence | Launcher `src/main` auth (msmc), `Arffornia_Proxy` source, website auth routes | exists, check |
 | A5 | `vote-and-reward` | How does a vote become items in game? | sequence | `Arffornia_Website/routes/api.php:150-153`; `Arffornia_Mods/.../shop/` and reward claim code; infra commit "give the Minecraft service account the reward_service role (#180)" | exists, **stale** (Postgres read) |
 | A6 | `repositories` | Where do I commit to change X? Repo map with the "I want to change… commit in…" card. | topology (Noodle repository-map recipe) | GitHub org repo list; each repo `AGENTS.md`; `architecture/repositories.md` | page exists, diagram new |
-| A7 | `progression-data-path` | How does a progression go from the editor to a locked recipe in game and back to the viewer? Draft, validate, publish; datapack and model served; mod loads them; `arffornia:staged` lock; delivery in the Space Elevator; state synced to the team and shown on the website. | sequence (numbered request path, lettered background sync) | `Arffornia_Website/routes/api.php:36-49,78-88` (`progression/model`, `progression/datapack`, drafts, state, embed); `Arffornia_Mods/.../recipe/pack/`, `recipe/staged/`, `progression/` (`Progressions` refresh/sync); ADR-0006; ADR-0017; spec 017 | new, highest priority of the A list |
+| A7 | `progression-data-path` | How does a progression go from the editor to a locked recipe in game and back to the viewer? Draft, validate, publish; datapack and model served; mod loads them; `arffornia:staged` lock; delivery in the Space Elevator; state synced to the team and shown on the website. | sequence (numbered request path, lettered background sync) | `Arffornia_Website/routes/api.php:45-54,108-127` (`progression/model`, `progression/datapack`, drafts, state, embed); `Arffornia_Mods/.../recipe/pack/`, `recipe/staged/`, `progression/` (`Progressions` refresh/sync); ADR-0006; ADR-0017; spec 017 | new, highest priority of the A list |
 | A8 | `progression-proof` | How do we prove the graph is completable and balanced? Dump recipes, pin in `game-data/`, compact, check per play style, balance, report, CI gate, docs reference. | topology, pipeline band (in `arffornia-delivery`) | `Arffornia_Mods/.../graph/DumpCommand.java`; `docs/scripts/recipe_graph.py`, `progression_gen.py`, `progression_check.py`; `docs/Makefile` `progression-check`; spec 017 `completability.md`, `generator.md` | new |
 | A9 | `shop-and-crates` | How do a shop purchase, a crate key and a reward claim share one flow? | sequence | `Arffornia_Website/app/Http/Controllers/{WalletController,PaymentApiController}.php`; rewards routes; `Arffornia_Mods/.../crate/`, `shop/`; specs 008, 020; ADR-0018 | new |
 | A10 | `release-flow` | From a merged PR to players: who builds, signs and ships the mod jar, the modpack, the website image and the launcher, and which step is Brian's? | topology, pipeline band (in `arffornia-delivery`) | `Arffornia_Mods/.github/workflows/{build,prerelease}.yml`; `Arffornia_Provisioning/config/server/modList.json` (mod `tag: latest`), `BASE_URL` default `main`; `Arffornia_Website/.github/workflows/build-and-push-images.yml`, `preview-images.yml`; `infra/k8s/config/arffornia/website/values.yaml` (image tag), staging Image Updater in `staging.yaml`; `Arffornia_Launcher_V.5.2/.github/workflows/{release,beta}.yml` (electron-updater); ADR-0013, ADR-0015; root `CLAUDE.md` (tags and prod are Brian's) | new |
@@ -556,7 +557,7 @@ work, ports as badges, planned items hatched with a target.
 | B6 | `alternative/<id>` | Base recipe left, alternative right: which mods and energies it combines, the gain, the balance result, and proof the base path still works. | recipes + completability and balance report | **planned**; hand-drawn proposal until the alternative-recipe spec exists (6.4) |
 | B7 | `alternatives-overview` | Across all alternatives, which mod pairs are rewarded, and is any mod forced? Mods by machines, dashed edges for optional inputs. | recipes | **planned**, same dependency as B6 |
 | B8 | `power-sources` | Which power each Arffornia machine accepts, under the 2026-12-09 rule "never force another mod's flux"; one column per play style. | `machine_info` | **planned** until `machine_info` exists |
-| B9 | `machine-process/<id>` | What happens inside the machine, step by step? The same steps as the animated GUI (direction C, 2026-12-16), static frames here. | `machine_info.process_steps` | **planned**, one per machine |
+| B9 | `machine-process/<id>` | What happens inside the machine, step by step? The same steps the machine screen shows (direction A with B's glass tank gauge, owner 2026-12-17, [docs#190](https://github.com/Arffornia/docs/pull/190)), static frames here. | `machine_info.process_steps` | **planned**, one per machine |
 | B10 | `machine-structure/<id>` | How do I build the multiblock, layer by layer, with block counts? | structure templates in the mod (spec 021 layer grids) | new |
 | B11 | `elevator-and-noyau` | How milestones, Noyau modules and the Space Elevator relate, and in which order a team does them. | specs 025, 026; ADR-0017 | new |
 | B12 | `player-journey` | What a new player does in the first two hours, one lane per persona. | specs 023, 027; `personas-and-playthroughs.md` | new |
@@ -592,7 +593,7 @@ PR as its first diagram, and `make check` rebuilds it.
 | Cards | Material grid cards for Home paths and for reference infoboxes. |
 | Code | Commands in fenced blocks with copy; one command per line; no prompts (`$`). |
 | Screenshots | Real game or real page, light theme by default, GUI scale 2, cropped to the subject, alt text says what the reader should see. |
-| Machine renders | Owner art rules apply: no glow or emissive light, no conveyor belts in machine models, nothing tall and busy on top, vanilla grey GUI frame. A render that breaks a rule does not ship in docs. |
+| Machine renders | Owner art rules apply: no glow or emissive light, no conveyor belts in tier-1 machines, nothing tall and busy on top. A render that breaks a rule does not ship in docs. |
 | Links | Relative links checked by `mkdocs build --strict`; external links listed per page under "Sources" when they back a claim. |
 
 ### 9.2 One palette for the docs
@@ -681,15 +682,16 @@ Two rounds below 7/10 on the same path: change the page structure, not the wordi
 Point 4 is decided: "Roadmap" and "Chantiers" leave the docs top menu (owner, 2026-12-16,
 [decision log](../decisions/log.md)). The others are **open, for Brian**, each with a recommendation.
 
-1. Spoiler policy (6.5): show everything on the public site and fold later stages, rather than hide.
-   Recommendation: yes; a static page cannot know a player's unlocks.
+1. Spoiler policy (6.5): alternatives are already decided visible to all (owner, 2026-12-16). Open: fold
+   later stages on the public site rather than hide them. Recommendation: yes; a static page cannot know a
+   player's unlocks.
 2. Category colours: confirm the table in 9.2 for the docs; website and graph reuse later.
    Recommendation: yes, with icons so colour never carries meaning alone.
 3. OK to move implemented specs to Records / Archive once their reference page exists (content
    kept, nav moved)? Recommendation: yes; URLs do not change.
 4. **Decided 2026-12-16.** Roadmap and chantiers out of the top nav, with project 4 as the plan.
 5. A short French summary at the top of the Player path until spec 021 ships, as the one exception
-   to English on this site? Recommendation: yes; players read French first (ADR-0002 is about code).
+   to English on this site? Recommendation: yes; players read French first (it needs an exception to ADR-0002, which makes docs English).
 6. Balance cap for alternatives: superseded by spec 029 D2 (gain bands, cap 2.0 in raw cost per
    output). Recommendation: answer it there, not here.
 
@@ -698,9 +700,9 @@ Point 4 is decided: "Roadmap" and "Chantiers" leave the docs top menu (owner, 20
 Two independent reviews of the first draft (player value 4/10; implementability 5/10). All their
 findings were applied except the parts below.
 
-- **Recipe explorer "already on the website".** Not found: `Arffornia_Website/routes/` has no
-  recipe-browsing route (only `progression/datapack`), so there is nothing to link to. The explorer
-  is dropped from the rollout anyway (section 11) and returns only if the optimiser evaluation needs it.
+- **Recipe explorer "already on the website".** Partly right: the website `/wiki` shows each item's
+  recipe and uses (`WikiController`), and the Player path links to it. A cross-mod recipe explorer is
+  dropped from the rollout (section 11) and returns only if the optimiser evaluation needs it.
 - **Ship the playable-slice page right after the stage map.** Applied, but the page ships
   hand-written in step 2, before the stage map, because it depends on the slice plan, not on
   gamedoc. It becomes generated in step 6.
@@ -718,7 +720,7 @@ findings were applied except the parts below.
   Supabase, Vercel, Factorio wiki, Create Ponder, GuideME, Diataxis, C4, arc42; sources listed there).
 - `ops/burst-2026-12-16/docs-inventory.md` (stale and missing pages, with file:line evidence).
 - [Decision log](../decisions/log.md): 2026-12-09 power and locks principle and spec 028 combos;
-  2026-12-15 staging for agents; 2026-12-16 machine GUI direction C, no conveyor belts, no glow.
+  2026-12-15 staging for agents; 2026-12-16 machine screens rejected (direction C superseded), no conveyor belts in tier-1 machines, no glow.
 - [Spec 021](../specs/021-unified-guide.md) (guide source in Arffornia_Mods, one source per page);
   [spec 028](../specs/028-first-arffornia-materials.md) items and recipes;
   spec 017 `completability.md` (counts and energy ignored by the proof).
