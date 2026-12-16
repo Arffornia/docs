@@ -154,7 +154,9 @@ dislikes Mekanism keeps the firebox or the water wheel.
 
 ### Structure, sketch
 
-Three wide, two deep, three high. Front row faces the player.
+Three wide, two deep, three high. Front row faces the player. This sketch is provisional: the
+footprint, the height and the top layer follow the Assembler process sheet once the owner picks it
+(decision log 2026-12-16: low silhouette, nothing busy on top).
 
 ```text
 Layer 1 (floor)     Layer 2               Layer 3 (top)
@@ -171,14 +173,11 @@ C C C               D F C    (back)       R R R
 | D | drive port: firebox, energy input port, or kinetic input port | 1 |
 | R | `minecraft:iron_bars`, the top frame | 6 |
 
-Layer 3 is provisional: the owner wants a low silhouette with nothing busy on top (decision log
-2026-12-16), so the height and the top blocks follow the Assembler process sheet once picked.
-
 Process visible from outside (art direction 2026-11-08): the formed model shows three stations:
 a tar dip tank, a press head that rivets, and a bench where the part leaves by the output chute.
-Their layout (a line or a ring) comes with the transfer. No conveyor belts and no overhead shaft (decision log 2026-12-16): the part moves
-between stations by the mechanical transfer of the Assembler process sheet, pending the owner's pick
-(the rotary carousel is liked). Low silhouette, nothing busy on top, no glow. The drive end shows the
+Their layout (a line or a ring) comes with the transfer. No conveyor belts (decision log
+2026-12-16) and no overhead line shaft: the part moves between stations by the visible mechanical
+transfer of the Assembler process sheet, pending the owner's pick (the rotary carousel is liked). Low silhouette, nothing busy on top, no glow. The drive end shows the
 firebox and a short chimney, or the Create shaft coupling. The model and textures are an Assets
 issue; the "process storyboard first" lesson (agent-kit#21) applies.
 
