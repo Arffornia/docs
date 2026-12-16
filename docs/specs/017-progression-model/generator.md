@@ -271,6 +271,34 @@ the unlocked items: the viewer shows them with their display names.
 | `--design`, `--throughput` | none | Sidecar files for the design rules (below) |
 | `--names` | none | Curated names file (`arffornia.progression-names/1`); `make progression-generate` passes [milestone-names.json](milestone-names.json) |
 
+## Sample run (16 Dec 2026, fresh dump after the spec 028 stage 1 keystones)
+
+Full-pack dedicated server (Provisioning server lock, 326 mods) with the mod of Arffornia_Mods `main`
+at f9a94ae (after Mods#230, #232, #234 and #236), no website pack: 35,812 recipes, 29,596 items,
+3,460 tags, `pack.loaded=false`. `make progression-generate DUMP=<dir>` then `make progression-check`
+on docs `main` at 8bf26f5, against the dump of 16 Dec taken before those merges (the Mods#208 branch, also 35,812 recipes).
+
+| | Before | After |
+|---|---|---|
+| Milestones, keystones | 370, 735 | 370, 735 |
+| Completable with own prerequisites | 370 of 370 | 370 of 370 |
+| Leaks, never craftable, unwrapped originals, mod locks | 0, 0, 0, 0 | 0, 0, 0, 0 |
+| Pack items per stage, 1 to 11 | 1,337, 6,881, 16,052, 35,596, 84,594, 192,427, 437,836, 1,026,012, 2,320,000, 5,380,000, 12,540,000 | same |
+| `progression:import-draft` | Errors 0 | Errors 0 |
+
+No milestone moved stage or delivery. Five Refined Storage unlocks differ only in the order of
+alternatives inside a recipe. The seven stage 1 keystone ids of spec 028 come out wrapped at their tutorial milestones. Six carry
+the recipe the mod ships: the Water Wheel (tarred plank, bushed hub) at `tutorial/water_power`, the
+mechanical press and mixer (steel gear) at `tutorial/first_automation`, the heat generator
+(thermopile) at `tutorial/first_electricity`, the enrichment chamber (crusher jaw) at
+`tutorial/ore_doubling` and the ME Drive (crystal detector) at `tutorial/first_storage`. The hand
+crank keeps its original recipe, locked at `tutorial/first_power`.
+
+On 16 Dec, website packs built before this run overrode those ids. Loaded on the same server, the
+staging pack of 15 Dec wrote the six ids that have a new recipe with their old one, the Water Wheel
+at `tutorial/first_power`. The production pack of that day banned the same six (`neoforge:false`).
+The proposal of this run was published on staging as version 6, whose pack carries the new recipes.
+
 ## Sample run (9 Dec 2026, locked keystones, Crafter retired)
 
 Dump of 29 Nov 2026 (35,636 recipes) with the flagship overrides of the run below (`RECIPES=<file>`),
