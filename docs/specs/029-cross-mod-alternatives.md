@@ -93,7 +93,7 @@ recipes (spec 028 combos), no field in the model, no proof and no display. This 
 ## Player experience
 
 **Lina, newcomer, plays Create only.** She builds the Assembler with a firebox. JEI shows the
-thermopile's base recipe first, labelled "Works for everyone", with a line "2 alternatives →" under
+thermopile's base recipe first, labelled "Works for everyone", with a line "1 alternative →" under
 it. The next page shows an alternative greyed out: "Saves 33 % materials · needs Immersive
 Engineering (Energy) · opens at stage N", N being the stage where IE constantan is reachable. Nothing tells her she plays wrong; the greyed page says
 when it becomes useful. Her stage 1 cost is priced on her route: 1,337 pack items on the 16 Dec dump with the real
@@ -109,7 +109,7 @@ once and it pays every craft.
 **A team of four.** Théo runs Create rotation into the Assembler's kinetic port. At its next craft the
 Assembler switches to the quenched steel gear: the status tab reads "Alternative recipe: Quenched
 steel gear · saves 42 %", and the process diagram shows the cam hammer and the oil pot stations
-working. Inès keeps cogwheels for a Create contraption, so she sets the machine to "Base only" in the
+working. Inès keeps her plant oil for a Create fuel line, so she sets the machine to "Base only" in the
 status tab; the recent-crafts list shows what the machine made in its last five crafts. The Routes panel's
 "by category" view says which player's mods feed which alternative, so they split the work.
 
@@ -478,7 +478,7 @@ would crowd the spine.
 | Place | What it shows | Part |
 |---|---|---|
 | JEI, Arffornia machine categories | The base recipe first, labelled "Works for everyone", with "N alternatives →" under it. Alternatives on the following pages with a dashed frame, the recipe name, "Saves 33 % materials", source mod names with category glyphs, and the power condition ("Needs Create rotation, 64 RPM"). JEI shows every recipe; the category's `draw` method greys an alternative and prints "Opens at stage N" when the client's synced progression state says its currency is not reachable yet | a |
-| Machine screen (vanilla grey frame, animated process diagram, 2026-12-16) | Status tab: mode buttons (Auto, Base only, Pinned), "Alternative recipe: Quenched steel gear · saves 42 %" or "Base recipe", last 5 crafts | a |
+| Machine screen (layout of the game screens direction, [docs#190](https://github.com/Arffornia/docs/pull/190): direction A with B's glass tank gauge, owner 2026-12-17) | Status tab: mode buttons (Auto, Base only, Pinned), "Alternative recipe: Quenched steel gear · saves 42 %" or "Base recipe", last 5 crafts | a |
 | Process diagram and sound | Stations used by the running recipe animate; distinct sound cue for an alternative. No glow, no emissive | b |
 | Component tooltip (Shift) | "Works for everyone: Assembler. Alternatives: Immersive Engineering saves 33 %" (thermopile; waxed wire would read "Ars Nouveau saves 17 %") | a |
 | In-game graph (CEF) and launcher | Same as the website | a, b |
@@ -546,7 +546,7 @@ whose only extra currencies are Magic or Agriculture: E4 and E5 qualify.
 Exploit checks on the examples: E5 excludes stripped logs, so the bark of the very logs it consumes
 cannot ride along for free; its bark is priced at the byproduct floor, not 0. Tag inputs (E1 coke, E2
 constantan, E6 plant oil) are re-priced at the pack's cheapest fillers, duplicators included, by
-`alt_cheap_filler`. E6 consumes two cogwheels per craft, which a team can protect with "Base only".
+`alt_cheap_filler`. E6 spends plant oil and needs the 64 RPM drive; a team that keeps its oil for something else sets "Base only" (the cogwheels per gear are the same on both routes).
 
 ## Testing
 
@@ -627,7 +627,7 @@ D1 and "alternatives are visible to every player from the start" (X10) are logge
 | D10 | **Open, for Brian.** Breadth saving targets | A. Components 10 % to 40 % (target 25 %) and whole stage at least 5 % (target 8 %). B. Higher, 30 % to 60 % | **A.** Felt but not mandatory. A higher saving makes the alternatives the real game and the base a trap |
 | D11 | **Open, for Brian, first.** Decides whether "never forced" holds at stage 1: today `assembler/steel_gear` needs `create:cogwheel` (and loads only with Create), `galena_crystal` needs lead, gunmetal needs tin. Base recipes of shared components and the 026 basics | A. Keep 2026-11-08 and 026 N2: bases take inputs from several mods, limited to mods open at that stage and decided inputs; move the hand basics into machines. B. Make every shared base fully neutral (vanilla and Arffornia inputs only), superseding 2026-11-08, 026 N2/N3 and the 2026-12-09 osmium rows | **A.** It keeps every logged decision. B would make "never forced" literal but removes the multi-mod chains Brian asked for and changes gunmetal, the Relay Core and the Matrix Core |
 | D12 | **Open, for Brian.** Default recipe mode of a new machine | A. Auto. B. Base only | **A.** The reward is visible without a menu; teams switch to Base only when they protect stock. Tradeoff: one player's drive can redirect a shared machine until someone sets the mode |
-| D13 | **Open, for Brian.** Split the spec | A. 029a for the slice, 029b after the playtest. B. One block | **A.** The slice needs fields, processor, proof, gains and E1-E7 (E7 B on hold); categories, Source drive and coverage lints can wait for playtest feedback |
+| D13 | **Open, for Brian.** Split the spec | A. 029a for the slice, 029b after the playtest. B. One block | **A.** The slice needs fields, processor, proof, gains and the examples the slice mods can run: E3 (AE2), E4 (Ars Nouveau), E5 and E7 A (Farmer's Delight). E1, E2, E6 and E7 B need Immersive Engineering, Create Crafts & Additions or Industrial Foregoing and ship with the full pack; categories, Source drive and coverage lints can wait for playtest feedback |
 
 ## Work breakdown
 
