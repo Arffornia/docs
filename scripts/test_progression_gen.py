@@ -333,6 +333,35 @@ class RulesOf28NovTest(unittest.TestCase):
         # Assert
         self.assertEqual({"en": "First", "fr": "Premier"}, unlocked(model)["beta:basic_tank"]["title"])
 
+    def test_a_milestone_description_is_the_teaching_text_alone_in_each_language(self):
+        # Arrange
+        tutorial = ({"key": "first", "title": {"en": "First", "fr": "Premier"}, "unlocks": ["beta:basic_tank"],
+                     "teaches": {"en": "Store fluids.", "fr": "Stocke les fluides."}},)
+
+        # Act
+        model, _, _ = pg.generate(TWO_MODS, pg.Params(stage_weights=(1, 1), tutorial=tutorial))
+
+        # Assert
+        self.assertEqual({"en": "Store fluids.", "fr": "Stocke les fluides."},
+                         unlocked(model)["beta:basic_tank"]["description"])
+
+    def test_a_milestone_without_teaching_text_has_no_description(self):
+        # Act
+        model, _, _ = pg.generate(TWO_MODS, pg.Params(stage_weights=(1, 1)))
+
+        # Assert
+        self.assertEqual([], [m["key"] for m in model["milestones"] if "description" in m])
+
+    def test_no_generated_description_names_an_item_id(self):
+        # Act
+        model, _, _ = pg.generate(TWO_MODS, pg.Params(stage_weights=(1, 1)))
+
+        # Assert
+        items = {u["item"] for m in model["milestones"] for u in m["unlocks"]}
+        leaks = [(m["key"], text) for m in model["milestones"] for text in m.get("description", {}).values()
+                 if "Unlocks" in text or any(item in text for item in items)]
+        self.assertEqual([], leaks)
+
     def test_a_tutorial_pick_that_needs_a_later_pick_is_refused(self):
         # Arrange
         tutorial = ({"key": "one", "title": {"en": "One"}, "unlocks": ["beta:mixer"]},
