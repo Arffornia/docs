@@ -374,6 +374,13 @@ class AlternativeLintTest(unittest.TestCase):
         self.assertIn("machine_forces_mod", codes(analyse([BASE_PART], catalogue=forcing), ASSEMBLER))
         self.assertNotIn("machine_forces_mod", codes(analyse([BASE_PART], catalogue=catalogue), ASSEMBLER))
 
+    def test_fe_is_neutral_only_at_stages_after_the_one_that_reaches_two_fe_mods(self):
+        cases = [("same stage", 1, 1, False), ("next stage", 2, 1, True), ("no fe stage", 3, None, False),
+                 ("no machine stage", None, 1, False)]
+        for name, stage, fe_stage, expected in cases:
+            with self.subTest(name):
+                self.assertEqual(alt.fe_neutral_at(stage, fe_stage), expected)
+
     def test_ingredient_role_mismatch_flags_a_role_the_source_mod_cannot_fill(self):
         mod_tags = {"categories": {"magic": {"tags": ["magic"]}, "storage": {"tags": ["storage"]}},
                     "mods": {"othermod": ["magic"]}}

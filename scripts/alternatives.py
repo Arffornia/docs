@@ -596,19 +596,29 @@ def machine_findings(ctx: Context, book: Book, fe_stage: int | None, with_model:
         if book.item(controller) is None:
             out.append(finding("error", "machine_unmapped", f"controller {controller} of {m} is not in the dump", m))
     for m, spec in sorted(ctx.machines.items()):
+        controller = spec["controller"]
+        if m not in used and with_model and book.item(controller) is None:
+            out.append(finding("error", "machine_unmapped", f"controller {controller} of {m} is not in the dump", m))
         drives = set(spec.get("drives", []))
         if not drives or "firebox" in drives:
             continue
-        if drives == {"fe"} and "exotic" in spec.get("processes", []):
-            continue
         if drives == {"fe"} and not with_model:
             continue
-        if drives == {"fe"} and fe_stage is not None and spec.get("stage") is not None and spec["stage"] >= fe_stage:
+        if drives == {"fe"} and spec.get("stage") is None:
+            out.append(finding("info", "machine_stage_unset", f"{m} takes FE only and has no stage yet: not checked", m))
             continue
-        why = (f"takes FE only and FE is neutral from stage {fe_stage}, after its stage {spec.get('stage')}"
+        if drives == {"fe"} and fe_neutral_at(spec["stage"], fe_stage):
+            continue
+        why = (f"takes FE only and FE is neutral only after stage {fe_stage}, not at its stage {spec.get('stage')}"
                if drives == {"fe"} else f"takes only {', '.join(sorted(drives))}: no neutral drive")
         out.append(finding("error", "machine_forces_mod", f"{m} {why}", m))
     return out
+
+
+def fe_neutral_at(stage: int | None, fe_stage: int | None) -> bool:
+    """FE is neutral at a stage only when two mods' generators run with every earlier stage done: a player who
+    starts that stage already has it. `fe_stage` is the first stage that reaches them by its end."""
+    return stage is not None and fe_stage is not None and stage > fe_stage
 
 
 def base_findings(ctx: Context, rid: str, route: dict, opens: dict[str, int], fe_stage: int | None,
@@ -616,7 +626,7 @@ def base_findings(ctx: Context, rid: str, route: dict, opens: dict[str, int], fe
     out = []
     drive = route.get("drive")
     stage = opens.get(rid)
-    fe_neutral = drive == "drive:fe" and fe_stage is not None and stage is not None and stage >= fe_stage
+    fe_neutral = drive == "drive:fe" and fe_neutral_at(stage, fe_stage)
     if drive and drive not in NEUTRAL_DRIVES and not fe_neutral:
         out.append(finding("error", "base_needs_drive", f"base recipe needs {drive}: only alternatives may ask for a drive", rid))
     if model is None:
