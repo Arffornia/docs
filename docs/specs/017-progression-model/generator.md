@@ -270,6 +270,33 @@ the unlocked items: the viewer shows them with their display names.
 | `--checklist` | none | With `--compare`: JSON of each hand graph against the proposal (status, stage, reason of every hand unlock; added keystones; free machines), Markdown next to it |
 | `--design`, `--throughput` | none | Sidecar files for the design rules (below) |
 | `--names` | none | Curated names file (`arffornia.progression-names/1`); `make progression-generate` passes [milestone-names.json](milestone-names.json) |
+| `--emit-029` | off | Writes the spec 029 fields: top-level `machines` and `components` (asked by a milestone or module, or consumed behind an unlock), `machines` per milestone, `categories` per graph (the tutorial graph loses its `mod_id`). Off until the website and launcher readers accept them |
+| `--catalogue` | [machines.json](machines.json) | Machine catalogue (`arffornia.machine-catalogue/1`) |
+
+## Cross-mod alternatives (spec 029)
+
+`scripts/alternatives.py` reads the `routes` that `recipe_graph.py compact` keeps for every
+`arffornia:machine` recipe (route, drive, process, roles) and prices them with the raw cost `R`.
+`progression_check.py` and the generator call it whenever the graph has an alternative.
+
+| Topic | Rule in the code |
+|---|---|
+| Pricing of counts | Pack items of a component skip its alternatives (X12): the base route sets the counts |
+| Raw cost | Raw item or world resource 1 (1 per 1,000 mB), water, lava and drives 0, a made item its cheapest recipe less byproduct credits, per item, floored at 0. An item only ever made as a byproduct costs the floor (0.25). Cut at depth 8 or on a cycle (counts as raw). Multiplier recipes (more of a resource family out than in, Mystical Agriculture essence) only in the cheap-filler price |
+| Guards | A byproduct pays for at most half a craft (`CREDIT_CAP`), and a recipe with more than 4 outputs (a lossy read of sequenced assembly or loot) prices nothing. Without them, recycling and ore lines of the full pack credit each other around cycles until every price is 0 |
+| Gain | `R_base / R_alt` of the component, inputs priced without alternatives. Extra currencies: mod items, mod-only tags, fluid tags no fluid of the pack matches, and a drive other than the firebox |
+| Opening stage | First stage where the recipe, its drive and its controller are reachable with every milestone of that stage and earlier done; `first_milestone` is the milestone of that stage that opens it |
+| Breadth | Per stage, `L_base` and `L_best` over the counts its milestones and module ask, components only and whole stage |
+| `alt_loop` | Linear program (scipy) per strongly connected component holding an alternative. Only a loop the alternatives add is reported: the full pack already has loops of its own (AE2 sky stone and quartz blocks) |
+| CI | `make progression-alt-check`, part of `make check`: the 028 recipes and the E1 to E7 examples of spec 029 in [scripts/fixtures/029-alternatives](https://github.com/Arffornia/docs/tree/main/scripts/fixtures/029-alternatives) |
+
+Lints in code: `alt_only_route`, `base_needs_drive`, `base_forces_mod`, `alt_handcraft`,
+`alt_same_currency`, `alt_gain_band`, `alt_gain_tier`, `alt_gain_mismatch`, `alt_cheap_filler`,
+`alt_speed`, `alt_random_output`, `alt_loop`, `alt_why_missing`, `alt_earlier_than_base`,
+`alt_chain_gain`, `breadth_reward_band`, `breadth_stage_share`, `machine_unmapped`,
+`machine_forces_mod`, `machine_process_mismatch`, and from part b `ingredient_role_mismatch` and
+`alt_crowded`. Not yet: `machine_single_category`, `category_no_component`, `alt_coverage`,
+`alt_native_magic_agri` and the skip-one-mod report.
 
 ## Sample run (16 Dec 2026, fresh dump after the spec 028 stage 1 keystones)
 

@@ -4,7 +4,8 @@
   python3 scripts/progression_check.py <model.json> [--graph recipe-graph.json] [-o checks.json] [--markdown out.md]
 
 <model.json> is a spec 017 snapshot or a website stages backup (converted on the fly). Runs the lint
-of progression.py, then, with --graph (recipe_graph.py compact), the completability check, and
+of progression.py, then, with --graph (recipe_graph.py compact), the completability check (twice when the graph has
+alternative recipes: the second pass without them, spec 029) and the alternative lints of alternatives.py, and
 merges both into one document keyed by milestone key: a badge (ok, warning, error) and findings
 with the reason and a machine-readable fix. Same input, same bytes out. Exit code 1 on any error.
 """
@@ -16,6 +17,7 @@ import json
 import pathlib
 import sys
 
+import alternatives
 import progression
 import recipe_graph as rg
 
@@ -205,6 +207,52 @@ def _completability(model, graph, by_key, per_milestone, per_stage, pack_level) 
         pack_level.append(finding("info", "guessed_machines",
                                   f"{len(report['guessed_machines'])} recipe types matched to a machine by name",
                                   subject="recipe graph"))
+
+    if any(r.get("kind") == "alternative" for r in graph.get("routes", {}).values()):
+        _base_only(model, graph, report, per_milestone, per_stage)
+    if graph.get("routes"):
+        _alternatives(model, graph, per_stage, pack_level)
+
+
+def _base_only(model, graph, report, per_milestone, per_stage) -> None:
+    """Spec 029 X1: the same check without the alternative recipes. What passes only with them is `alt_only_route`."""
+    base = rg.check(graph, model, base_only=True)
+    full = {row["key"]: row["status"] for row in report["milestones"]}
+    alternatives = {rid: r for rid, r in graph["routes"].items() if r.get("kind") == "alternative"}
+    for row in base["milestones"]:
+        if full.get(row["key"]) in ("ok", "needs_link") and row["status"] == "unreachable":
+            items = sorted(row["blockers"])
+            relied = _relied_on(alternatives, row["blockers"])
+            per_milestone[row["key"]].append(finding(
+                "error", "alt_only_route",
+                f"completable only through alternative recipes ({', '.join(relied) or 'see items'}): "
+                f"no base route makes {', '.join(items)}", items=items, recipes=relied))
+    full_modules = {(m["stage"], m["item"]): m["status"] for m in report["modules"]}
+    for row in base["modules"]:
+        if full_modules.get((row["stage"], row["item"])) != "not_completable" and row["status"] == "not_completable":
+            blockers = {row["item"]: row["missing"]}
+            per_stage[row["stage"]].append(finding(
+                "error", "alt_only_route",
+                f"the Noyau module asks for {row['item']}, which only alternative recipes make by stage {row['stage']}",
+                item=row["item"], recipes=_relied_on(alternatives, blockers)))
+
+
+def _relied_on(alternatives: dict[str, dict], blockers: dict[str, list[dict]]) -> list[str]:
+    """The alternatives that make an item the base-only pass misses."""
+    missing = set(blockers) | {b["item"] for found in blockers.values() for b in found}
+    return sorted(rid for rid, r in alternatives.items()
+                  if {o.get("item") or o.get("fluid") for o in r["results"]} & missing)
+
+
+def _alternatives(model, graph, per_stage, pack_level) -> None:
+    """Spec 029 gains and lints (alternatives.py): stage findings on their stage, the rest on the pack."""
+    report = alternatives.analyse(graph, model)
+    for f in report["findings"]:
+        subject = f.pop("subject")
+        if subject.startswith("stage ") and subject[6:].isdigit():
+            per_stage[int(subject[6:])].append(f)
+        else:
+            pack_level.append({**f, "subject": subject})
 
 
 def _explain(blockers: list[dict]) -> str:

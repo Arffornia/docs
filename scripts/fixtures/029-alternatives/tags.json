@@ -1,0 +1,39 @@
+{
+ "c:coal_coke": [
+  "immersiveengineering:coal_coke"
+ ],
+ "c:ingots/constantan": [
+  "immersiveengineering:ingot_constantan"
+ ],
+ "c:ingots/copper": [
+  "minecraft:copper_ingot"
+ ],
+ "c:ingots/iron": [
+  "minecraft:iron_ingot"
+ ],
+ "c:ingots/lead": [
+  "mekanism:ingot_lead"
+ ],
+ "c:ingots/nickel": [
+  "immersiveengineering:ingot_nickel"
+ ],
+ "c:ingots/tin": [
+  "mekanism:ingot_tin"
+ ],
+ "c:ingots/zinc": [
+  "create:zinc_ingot"
+ ],
+ "c:plates/iron": [
+  "immersiveengineering:plate_iron"
+ ],
+ "c:stripped_logs": [
+  "minecraft:stripped_oak_log"
+ ],
+ "c:tools/axe": [
+  "minecraft:iron_axe"
+ ],
+ "minecraft:logs": [
+  "minecraft:oak_log",
+  "minecraft:stripped_oak_log"
+ ]
+}
