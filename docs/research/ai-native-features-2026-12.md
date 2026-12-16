@@ -70,6 +70,8 @@ Wow and feasibility on a 1-5 scale, score = W x F. Feasibility is on our stack: 
 
 ### 4.1 Discovery Bench: first team to run an alternate gets its name on it
 
+Issue: [docs#176](https://github.com/Arffornia/docs/issues/176).
+
 **Player experience.** In JEI and the graph, the Arffornia Press shows a dashed route to *precision gear set* with a "+50 %" badge and two category chips, *motion* (Create) and *binding* (magic). The inputs show as "?". The player reasons: Create rotation into the press, and something magic as a binder. They try a source-gem slurry. It works. Chat says *"Team Renard discovered the Cold-Pressed Gear Set"*; the route now shows its inputs for everyone, with the team's name, in JEI, the graph and on the website.
 
 **Design.**
@@ -104,6 +106,8 @@ Wow and feasibility on a 1-5 scale, score = W x F. Feasibility is on our stack: 
 
 ### 4.2 Factory Inspector: the wrench explains your production line
 
+Issue: [docs#177](https://github.com/Arffornia/docs/issues/177).
+
 **Player experience.** Sneak-click the Arffornia wrench on a slow line. After a 60 s measurement a clipboard opens: *"The Assembler waits on gaskets 62 % of the time. Your kiln has one firebox and runs at half speed. A second kiln, or Create rotation on the Assembler, would double output."* Markers float over the two culprits. Measured numbers sit next to the text.
 
 **Design.** A deterministic scan walks connected inventories, pipes and machines in a bounded radius, samples working, idle and blocked ticks for 60 s, and builds a small JSON graph (machine, recipe, rate, idle reason, buffer fill). The model only ranks the measured facts and writes the explanation in the player's language and level, choosing at most two fixes from a fixed list of fix types, one of which is "an alternate route exists in machine X with mod Y". Unknown blocks show as "black box".
@@ -117,6 +121,8 @@ Wow and feasibility on a 1-5 scale, score = W x F. Feasibility is on our stack: 
 **Decision needed.** Accept runtime AI calls through a website gateway with equal quotas (blocks ideas 2, 5, 8, 9).
 
 ### 4.3 Rival Consortium: a simulated company racing the server
+
+Issue: [docs#178](https://github.com/Arffornia/docs/issues/178).
 
 **Player experience.** Every morning the board shows a dispatch from the *Helion Consortium*, a fictional rival company: it reached stage 2 yesterday, it is short on osmium, it offers a contract. An active team can beat it to the first stage 3 launch and earn a title.
 
@@ -132,6 +138,8 @@ Wow and feasibility on a 1-5 scale, score = W x F. Feasibility is on our stack: 
 
 ### 4.4 Black-box accident reports
 
+Issue: [docs#179](https://github.com/Arffornia/docs/issues/179).
+
 **Player experience.** The accelerator beam was misaligned and broke a wall. Next morning the team mailbox holds a report from the *Bureau of Industrial Incidents*: timeline, root cause (*detector 7 sat one block off after a chunk reload*), three contributing factors, one dry joke. The team pins it on the base wall.
 
 **Design.** A black-box recorder keeps the last N seconds of structured events near an incident: misaligned beam breaks (owner decision 2026-11-29), Elevator launch failures, machine overheats or explosions from other mods' events, a player caught in a Create saw. A batch job turns the log into a blameless report in aviation-investigation style, in the player's language, delivered as a vanilla written book and a website page. One call per incident, deduplicated, capped per team per day.
@@ -145,6 +153,8 @@ Wow and feasibility on a 1-5 scale, score = W x F. Feasibility is on our stack: 
 **Decision needed.** Go for the docs prototype; if it pleases, decide book, website or both.
 
 ### 4.5 Graph Pathfinder: say what you want, see the path
+
+Issue: [docs#180](https://github.com/Arffornia/docs/issues/180).
 
 **Player experience.** In the graph's Ctrl+K box the player types *jetpack* or *je veux voler*. The graph highlights the three milestones still needed, the machines on the way, and a dashed alternate route through another mod. No prose answer.
 
