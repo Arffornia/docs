@@ -119,7 +119,7 @@ flowchart LR
 
 | Step | Rule |
 |---|---|
-| Seed | `sha256(date, player uuid, slot, reroll)`: the same inputs give the same order, so support can replay it |
+| Seed | `sha256(date, player uuid, slot, reroll)`. Replay also needs the player's 14-day history and the content facts version, both stored on the order row |
 | Template | A curated list. Each has a trigger, a target selector (by path mods, tag, item class), a count formula and a size |
 | Target | Drawn from `obtainable.json`: earliest stage at or below the **team's current stage**. Gated targets carry the `team_has` condition by construction |
 | Count | From recipe depth and the template's size, rounded to a stack-friendly number |
@@ -131,12 +131,17 @@ Templates per kind:
 | Kind | Trigger | Example (EN · FR) |
 |---|---|---|
 | Craft | `item_crafted` | "Craft 16 andesite alloy" · « Fabrique 16 alliages d'andésite » |
-| Produce | `machine_output` | "Run 200 items through any Arffornia machine" |
-| Cook | `item_crafted` (Farmer's Delight meals) | "Cook 4 different soups" |
+| Produce | `machine_output` with an `item` argument (**new**: today the event carries only `machine`) | "Make 64 steel ingots in any machine" |
+| Cook | `item_crafted` of one meal (cooking pot output firing `ItemCraftedEvent` is non vérifié) | "Cook 4 beef stews" |
 | Hunt | `entity_killed` (mobs of biomes the team reached) | "Defeat 5 Blazes" |
-| Explore | `biomes_explored` delta, `structure_entered` (new, 027) | "Visit 2 biomes you have never seen" |
+| Explore | `biomes_explored` against a baseline stored on the order (**new**: the trigger carries the absolute Adventuring Time count), `structure_entered` (planned in 027) | "Visit 2 biomes you have never seen" |
 | Deliver | `market_delivered` (new, 027) | "Bring 64 carrots to the market bin" |
 | Place | `place_block` with `distinct_positions: true` | "Place 4 source jars" |
+
+**Criteria extensions needed** (Mods, before the orders runtime). `TriggerArgs` matches exact strings
+and `min_` values and skips arrays. Orders need: an `item` field on `machine_output`, a stored baseline
+for `biomes_explored`, any-of lists or tags, and a contract counter that counts a `machine_output` once per
+team (today `TriggerBus.fireForProgression` fires it for every online member).
 
 `item_obtained` counters are never used: drop-and-pickup loops count. `place_block` and `break_block` need
 `distinct_positions` (024 anti-abuse).
@@ -145,7 +150,7 @@ Templates per kind:
 
 | Risk | Rule |
 |---|---|
-| Alts farming orders | Orders need a linked Minecraft account and 10 minutes played that day, like the login Arffs |
+| Alts farming orders | Orders need a linked Minecraft account and 10 minutes played that day, counted by the mod (the login Arffs endpoint has no such check today) |
 | Forged completions | Only the game server role posts completions. XP and Arffs come from the stored order row, not the caller |
 | Double grant | Idempotency key `order:<order id>`; `UNIQUE (user, date, slot, reroll)` on `daily_orders` |
 | Tutorial plot, creative, spectator | Ignored (024) |
@@ -163,7 +168,8 @@ Templates per kind:
 | `POST /api/players/{uuid}/orders/{id}/complete` | game server. Idempotent |
 | `POST /api/players/{uuid}/orders/{id}/reroll`, `/abandon` | game server, owner |
 | `POST /api/teams/{id}/contract/progress` | game server, batched every 60 s from the mod |
-| Mod | Orders are quests with `source: order`. Same runtime as 027 item 7: cache, `TriggerBus`, outbox (`AchievementOutbox` pattern) |
+| Mod | Orders are quests with `source: order`, built on 027 item 7 but with a **per-player** cache (027 caches one catalogue), offline behaviour and `TriggerBus.listens()` indexing. Outbox on the `AchievementOutbox` pattern |
+| `path_xp_events.source` | gains `order` and `contract` |
 | `config/orders.php` | per-day count, saved cap, XP, Arffs, reroll cap, contract rewards, `enabled` |
 
 ## Part 2. Event catalogue
@@ -189,13 +195,13 @@ economy, moderation). **QW** = quick win, about a week with what is merged.
 
 | # | Idea | Type | What happens | I | E | R | QW |
 |---|---|---|---|---|---|---|---|
-| 1 | **Winter Lights 2026** · *Lumières d'hiver* | seasonal | Light your base: place 20 lanterns, craft a festive meal, visit the decorated Station. Seasonal achievements with `available`, a dated badge and an `event_only` hat | 3 | 1 | 1 | QW |
-| 2 | **Station treasure hunt** · *Chasse au trésor de la Station* | hunt | 12 hidden chests around spawn, FR/EN riddles, crate keys inside, a badge at 12 | 3 | 1 | 1 | QW |
+| 1 | **Winter Lights 2026** · *Lumières d'hiver* | seasonal | Light your base: place 20 lanterns (`distinct_positions`), craft a cake, deliver a milestone during the window. Seasonal achievements with `available` (website data, no mod release), a dated badge and a key. Station decor built by hand. A hat comes in a later edition, once cosmetics render | 3 | 1 | 1 | QW |
+| 2 | **Station treasure hunt** · *Chasse au trésor de la Station* | hunt | 12 hidden chests around spawn, FR/EN riddles, crate keys inside, a badge at 12. Each chest sits on a block no player can obtain (reinforced deepslate): the achievement is `interact_block` on a chest with `block_nearby` and `distinct_positions`, so other chests do not count | 3 | 1 | 1 | QW |
 | 3 | **Build contest** · *Concours de construction* | contest | A theme, two weeks, entries in the player's own claim, screenshot on the website, Discord poll, `event_result` badges | 4 | 2 | 2 | QW |
-| 4 | **Boss Night** · *Nuit du boss* | raid | A Cataclysm or Twilight boss in an arena built with `mc-zone-build`. Open all week to any group. Normal mode: a loaner kit at the door, taken back at the exit, so no gear gate. Heroic mode: own gear, scaled health, threshold badges ("no deaths", "under 10 minutes"), never a ranking. Two hosted evenings | 4 | 2 | 3 | QW |
+| 4 | **Boss Night** · *Nuit du boss* | raid | **v0 (QW):** two hosted evenings against an early Twilight boss (Naga, Lich) with own gear; an admin enters participants with `event_result`. **v1:** an arena built with `mc-zone-build`, open all week to any group. Normal mode with a loaner kit (a new `ArenaLoan` attachment reusing `SavedInventory`, keep-inventory in the arena), Heroic mode with own gear and scaled health, threshold badges ("no deaths", "under 10 minutes"), never a ranking | 4 | 2 | 3 | QW (v0) |
 | 5 | **Founders Monument** · *Monument des fondateurs* | story | Statues of closed-beta players at spawn and a site page, frozen at the end of the beta (#111) | 3 | 1 | 1 | QW |
-| 6 | **Launch Night** · *Nuit des lancements* | community_goal | Every team times an Elevator delivery in a 2-hour window; fireworks at the Station; a `milestone_delivered` achievement with a 2-hour window | 3 | 1 | 1 | QW |
-| 7 | **Double Arffs weekend** · *Week-end double Arffs* | market | Market and order Arffs x2 inside a window from config. Login Arffs stay x1: the bonus is earned by playing, not by logging in | 2 | 1 | 2 | QW |
+| 6 | **Launch Night** · *Nuit des lancements* | community_goal | Teams that want to deliver to their Elevator in a 2-hour window; fireworks at the Station; a `milestone_delivered` achievement with that window. Optional: nobody should hold deliveries for it (P2) | 3 | 1 | 1 | QW |
+| 7 | **Double Arffs weekend** · *Week-end double Arffs* | market | Market and order Arffs x2 inside a window from config. Login Arffs stay x1. Waits until the mod earns Arffs at all: today nothing in the mod calls `wallet/earn` | 2 | 1 | 2 | |
 | 8 | **Pack quiz night** · *Quiz du pack* | story | A Discord quiz, questions drafted by AI from the recipe dump, checked by a human; prizes by admin grant | 2 | 1 | 1 | QW |
 | 9 | **Orbital Directive** · *Directive orbitale* | community_goal | Weekly server goal delivered on a Directive pad, a target type that never completes milestones; scales to 7-day actives; global tiers unlock Station decor (#116) | 5 | 3 | 2 | |
 | 10 | **Feed the Station** · *Nourrir la Station* | community_goal | Server-wide market-bin target; each tier dresses the Station market | 3 | 2 | 1 | |
@@ -203,7 +209,7 @@ economy, moderation). **QW** = quick win, about a week with what is merged.
 | 12 | **Siege of the Station** · *Siège de la Station* | raid | Mob waves on a fenced event zone; players defend with pack turrets | 4 | 4 | 3 | |
 | 13 | **Contraption parade** · *Parade des machines* | contest | Create trains and contraptions on a server rail loop, one evening, vote | 4 | 3 | 3 | |
 | 14 | **Cook-off** · *Concours de cuisine* | contest | Plate a Farmer's Delight dish on a display; vote; Grower spotlight | 3 | 2 | 1 | |
-| 15 | **Photo safari** · *Safari photo* | contest | Screenshots per biome category, uploaded to the website, moderated | 3 | 2 | 2 | |
+| 15 | **Photo safari** · *Safari photo* | contest | Screenshots per biome category. v0 in a moderated Discord thread, participants entered with `event_result`; v1 uploaded to the website | 3 | 1 | 2 | QW (v0) |
 | 16 | **Factory Olympics** · *Olympiades de l'usine* | contest | Throughput per team on a set chain, measured by the mod's counters. Medals per threshold, no ranking | 3 | 4 | 3 | |
 | 17 | **Lost Expedition caches** · *Caches de l'expédition perdue* | hunt | AI writes riddle maps to real generated structures; Lootr chests with an expedition log | 4 | 3 | 2 | |
 | 18 | **Ghost Signal** · *Signal fantôme* | hunt | CC:Tweaked terminals at spawn receive coded transmissions each night. The chain is solved with in-game computers and ends at coordinates, then in orbit with a Stellaris rocket | 5 | 3 | 2 | |
@@ -225,20 +231,24 @@ economy, moderation). **QW** = quick win, about a week with what is merged.
 
 ### Quick wins
 
-Each one runs on merged systems: seasonal achievements with `available` and `event_result` (024), the
-reward ledger, crates and keys (020), admin wallet and XP grants (027), news on the website and in the
-launcher, zones (`ZonePlacer`, `mc-zone-build`), FTB Chunks claims.
+Each one runs on merged systems, with no mod release: seasonal achievements with `available` (website
+catalogue, honoured by `Achievements.inWindow` and `UnlockService`, retired automatically), the
+`event_result` admin page and API (`/admin/achievements/events`), the reward ledger, crates and keys
+(020), admin wallet and XP grants (027), news on the website and in the launcher. Discord posts are made by
+hand until the webhook job exists. Mod-side work (zones, `in_zone`, loaner kit) moves an idea out of this list.
 
 | QW | Event | Needs | Days | First date |
 |---|---|---|---|---|
-| 1 | Winter Lights 2026 | 4 seasonal achievements, 1 `event_only` hat, Station decor zone, news FR/EN | 3 | 20 December to 4 January |
-| 2 | Station treasure hunt | 12 chests placed with a zone, riddles, keys in the loot, a badge | 3 | January |
-| 3 | Build contest | Theme, news, entry form (Discord thread first), `event_result` for participants and podium | 3 | January |
-| 4 | Boss Night | Arena zone, loaner kit (the tutorial plot's inventory save and restore, **to verify** that it can be reused), `entity_killed` achievement with a 3-hour window | 5 | February |
-| 5 | Founders Monument | Statues and a page; list of beta accounts | 2 | End of beta |
-| 6 | Launch Night | `milestone_delivered` achievement with a 2-hour window, fireworks at the Station, Discord countdown | 2 | Once 3 teams have an Elevator |
-| 7 | Double Arffs weekend | A multiplier with a window in `config/economy.php` for `login` and `market`, and a test | 2 | Any weekend |
+| 1 | Winter Lights 2026 | 3 seasonal achievements (window with an offset, `+01:00`), decor by hand, news FR/EN. Go/no-go on 19 December | 2 | 20 December to 4 January |
+| 2 | Station treasure hunt | 12 chests on marker blocks, riddles, keys in the loot, one achievement | 3 | January |
+| 3 | Build contest | Theme, news, Discord thread for entries, `event_result` for participants and podium (exists) | 2 | January |
+| 4 | Boss Night v0 | Two hosted evenings, Twilight boss, `event_result` for participants | 1 | January |
+| 5 | Founders Monument | Statues placed by hand and a page; list of beta accounts | 2 | End of beta |
+| 6 | Launch Night | `milestone_delivered` achievement with a 2-hour window, fireworks by hand | 1 | Once 3 teams have an Elevator |
+| 7 | Photo safari v0 | Discord thread, categories, `event_result` | 1 | February |
 | 8 | Pack quiz night | Questions drafted from the recipe dump, admin grants | 1 | Any evening |
+
+Keys from these events count against 024's key budget (EV6).
 
 ### Top crazy ideas
 
@@ -287,7 +297,7 @@ One folder per event in the Website repo: `resources/events/<key>/`.
   "status": "draft",
   "name": {"en": "Winter Lights", "fr": "Lumières d'hiver"},
   "pitch": {"en": "Light up your base and the Station.", "fr": "Illumine ta base et la Station."},
-  "window": {"from": "2026-12-20T18:00", "until": "2027-01-04T23:59", "tz": "Europe/Paris"},
+  "window": {"from": "2026-12-20T18:00:00+01:00", "until": "2027-01-04T23:59:00+01:00"},
   "goals": [
     {"key": "lanterns", "scope": "player",
      "criteria": {"trigger": "place_block", "block": "minecraft:lantern", "count": 20, "distinct_positions": true}},
@@ -332,11 +342,11 @@ The rules extend `app/Content/ContentLint` of Website#279. Errors block the merg
 | EV3 Not gated | A goal target's earliest stage is above 1 without a per-stage variant. A server event must be playable by a team at stage 1. **Stretch tiers** (`"stretch": true`) may need a higher stage; they pay cosmetics or badges only and are exempt from EV8 |
 | EV4 Reachable for all stages | A `scope: server` goal has no way for a stage 1 team to add to it |
 | EV5 Never a milestone | A goal or reward completes a milestone, or names a keystone (P5) |
-| EV6 Economy bounds | Per player per event: Arffs above 1,500, path XP above 600, keys above 2, or a reward item gated above stage 1 |
+| EV6 Economy bounds | Per player per event: Arffs above 1,500, path XP above 600, keys above 2, or a reward item gated above stage 1. Event keys and achievement keys share one yearly cap with 024's budget (today 14 of 15 used by achievements, so 024's cap must rise or event rewards use cosmetics) |
 | EV7 Cosmetics | A cosmetic reward is missing from the catalogue, or is not `event_only` while being event-exclusive |
-| EV8 Effort | The player goal costs more than an evening, by recipe depth x count (024: "less than an evening") |
+| EV8 Effort | The player goal costs more than an evening, by recipe depth x count (024: "less than an evening"). Needs recipe depth in the content facts (not in Website#279); until then a manual review line on the Brian card |
 | EV9 Loops | Counters on `place_block`, `break_block` without `distinct_positions`, or on `item_obtained` |
-| EV10 Window | Window under 48 hours for non-raid events; a raid with fewer than 2 sessions; two `major` events overlapping |
+| EV10 Window | Window under 48 hours for non-raid events; a raid with fewer than 2 sessions; two events with `"major": true` overlapping |
 | EV11 Texts | Name, pitch, lore or news missing in `en` or `fr` |
 | EV12 Kill switch and keys | No `kill_switch`; reward idempotency keys not derivable (`event:<key>:<goal>:<tier>:<user>`) |
 | EV13 Competition | A `contest` with a reward other than cosmetics or badges, or any ranking on resources or speed (P1). Threshold badges ("under 10 minutes") are allowed |
@@ -375,7 +385,8 @@ date, or no.
 | `/arffornia event list`, `status <key>` | Live events, goal progress, players in the zone |
 | `/arffornia event pause <key>`, `resume <key>` | Goals stop counting, no grants, announcement in chat |
 | `/arffornia event end <key>` | Ends now, pays reached tiers |
-| `/arffornia event kill` | **Kill switch.** All events stop at once in the mod, without the website. Then the website flag `events.enabled=false` stops them everywhere |
+| `/arffornia event kill` | **Kill switch.** All events stop at once in the mod, without the website, and the kill is saved so it survives a restart. The website flag `events.enabled` is a database setting (no redeploy); while off, the website refuses grants with `source = event`, so the outbox drains to nothing |
+| Achievement-based events | The quick wins run on seasonal achievements, outside the event runtime: they stop by retiring the achievement from the admin page |
 | `/arffornia event grant <player> <tier>` | Manual grant with a reason, logged (027 "Admin mistakes") |
 | Website admin page | Same actions, plus `event_result` entry and grant revoke (ledger reason `event_revoke`) |
 | Alerts | Grafana alert if grants per minute exceed 10 x the rehearsal rate, or TPS under 15 in an event zone |
@@ -464,20 +475,23 @@ Effort: S under a day, M one to three days, L about a week.
 | # | Title | Repo | Acceptance | Effort | After |
 |---|---|---|---|---|---|
 | 1 | This spec | docs | Brian answers D1 to D6 | S | |
-| 2 | QW1 Winter Lights 2026 | Website + Mods (zone) | Achievements live on 20 December; GameTest fires each; news FR/EN | M | |
-| 3 | QW7 Double Arffs weekend multiplier | Website | Feature test: x2 inside the window, x1 outside, cap doubled | S | |
-| 4 | QW2, QW3, QW5, QW8 | Website, Mods zones | Each through the rehearsal checklist by hand | M each | 2 |
-| 5 | QW4 Boss Night with loaner kit | Mods | GameTest: kit given at the door, removed at the exit, nothing kept | L | |
-| 6 | `PostToDiscord` job and `/events` page from the news model | Website | Feature tests; announcement preview | M | |
-| 7 | Order templates, generator and `content:check` order rules | Website | Determinism test; 500 generated orders per path and stage pass the check | L | Website#279 |
-| 8 | Orders runtime: fetch, evaluate, outbox, Orders tab | Mods | GameTest: an order completes once; reroll; saved orders | L | 027 item 7 |
-| 9 | Team contracts | Website + Mods | Contribution batches idempotent; payout once per member | M | 8 |
-| 10 | Event file schema, `events` table, `events:tick`, EV1 to EV13 | Website | One failing fixture per rule | L | Website#279 |
-| 11 | Mod event runtime and admin commands, kill switch | Mods | GameTest: pause stops counting; kill stops everything without the website | L | 10 |
-| 12 | Event board block at the Station | Mods | `mc-ui-check` FR/EN; `ux-evaluator` | M | 11 |
-| 13 | Event metrics and review template | Website, docs | Counters exported; review drafted after the first event | M | 11 |
-| 14 | Orbital Directive (#116) | Mods + Website | Directive target never completes a milestone (GameTest) | L | 11 |
-| 15 | First AI-built event: Ghost Signal or Meteor shower | all | Solver proves the chain; rehearsal passes | L | 11, 13 |
+| 2 | QW1 Winter Lights 2026 | Website (achievement data) | Achievements seeded before 20 December; each criterion checked by `AchievementLint`; news FR/EN | S | |
+| 3 | QW2 to QW8 | Website data, admin, hand builds | Each through the rehearsal checklist by hand | S each | 2 |
+| 4 | `in_zone` condition backed by `PlacedZones`, and a `zone_entered` trigger | Mods | GameTest: inside counts, outside does not | M | |
+| 5 | Boss Night v1: `ArenaLoan` attachment, keep-inventory in the arena | Mods | GameTest: kit given at the door, removed at the exit and on death, nothing kept; teleports still allowed | L | 4 |
+| 6 | `PostToDiscord` job with an events webhook, and the `/events` page | Website + Provisioning (sops secret; infra is Brian's) | Feature tests; announcement preview | M | |
+| 7 | Criteria extensions: `item` on `machine_output`, `biomes_explored` baseline, any-of lists or tags, one team count per output | Mods | GameTests per extension; trigger registry updated | M | |
+| 8 | Content facts: recipe depth and earliest stage per item, mobs per biome | Website (`FactsBuilder`) or docs scripts | Determinism test; facts from the live model, not the proposal | M | Website#279 |
+| 9 | Order templates, generator and `content:check` order rules | Website | Determinism test; 500 generated orders per path and stage pass the check | L | 8 |
+| 10 | Orders runtime: per-player cache, evaluate, outbox, Orders tab, Rerolls, saved orders | Mods | GameTest: an order completes once; reroll; saved orders; offline replay | L | 027 item 7, 7 |
+| 11 | Double Arffs multiplier for market and orders | Website | Feature test: x2 inside the window, x1 outside, cap doubled | S | the mod earning Arffs |
+| 12 | Team contracts with tiers and membership snapshot | Website + Mods | Contribution batches idempotent; payout once per member and tier; 5 % floor | M | 10 |
+| 13 | Event file schema, `events` table, `events:tick`, EV1 to EV14, DB flag `events.enabled` | Website | One failing fixture per rule; grants refused while disabled | L | 8 |
+| 14 | Mod event runtime and admin commands, persistent kill switch | Mods | GameTest: pause stops counting; kill stops everything without the website and survives a restart | L | 13 |
+| 15 | Event board block and Events tab | Mods | `mc-ui-check` FR/EN; `ux-evaluator` | M | 14 |
+| 16 | Event metrics and review template | Website, docs | Counters exported; review drafted after the first event | M | 14 |
+| 17 | Orbital Directive (#116) | Mods + Website | Directive target never completes a milestone (GameTest) | L | 14 |
+| 18 | First AI-built event: Ghost Signal or Meteor shower | all | Solver proves the chain; rehearsal passes | L | 14, 16 |
 
 ## Research appendix
 
