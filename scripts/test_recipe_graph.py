@@ -524,6 +524,23 @@ class CompactTest(unittest.TestCase):
         # Assert
         self.assertEqual({"mod:wheel": body}, g["crafting_json"])
 
+    def test_a_recipe_the_mod_ships_locked_keeps_its_inner_recipe_as_the_crafting_json(self):
+        # Arrange
+        inner = {"key": {"T": {"item": "arffornia:tarred_plank"}, "H": {"item": "arffornia:bushed_hub"}},
+                 "pattern": ["TTT", "THT", "TTT"], "result": {"id": "create:water_wheel", "count": 1},
+                 "category": "misc", "type": "minecraft:crafting_shaped"}
+        shipped = {"id": "create:crafting/kinetics/water_wheel", "type": "minecraft:crafting", "serializer": "arffornia:staged",
+                   "ingredients": [["arffornia:tarred_plank"]] * 4 + [["arffornia:bushed_hub"]] + [["arffornia:tarred_plank"]] * 4,
+                   "result": {"item": "create:water_wheel", "count": 1},
+                   "json": {"type": "arffornia:staged", "gate": "arffornia:milestone/tutorial/water_power", "recipe": inner}}
+        directory = self.dump([shipped], ["arffornia:tarred_plank", "arffornia:bushed_hub", "create:water_wheel"])
+
+        # Act
+        g = json.loads(json.dumps(rg.compact(directory)))
+
+        # Assert
+        self.assertEqual({"create:crafting/kinetics/water_wheel": inner}, g["crafting_json"])
+
     def test_a_staged_equivalent_replaces_a_mechanical_original_at_its_id(self):
         # Arrange
         original = {"id": "create:mechanical_crafting/wheel", "type": "create:mechanical_crafting",

@@ -1241,10 +1241,12 @@ class TutorialCountsTest(unittest.TestCase):
 
 
 class Stage1FilesTest(unittest.TestCase):
-    """Snapshot of spec 026 "Stage 1 numbers": the checked-in tutorial and basics files give the page's deliveries."""
+    """Snapshot of spec 026 "Stage 1 numbers" with spec 028's Water power: the checked-in tutorial and basics files give
+    the pages' deliveries."""
 
     EXPECTED = [
         ("first_power", {"arffornia:drive_core": 4, "create:andesite_alloy": 32}, 44),
+        ("water_power", {"arffornia:tarred_plank": 16, "create:shaft": 4}, 20),
         ("first_automation", {"arffornia:drive_core": 8, "arffornia:osmium_lattice": 8, "create:shaft": 1}, 57),
         ("first_electricity", {"arffornia:osmium_lattice": 12, "arffornia:charged_lens": 12, "create:iron_sheet": 32}, 128),
         ("ore_doubling", {"arffornia:drive_core": 16, "arffornia:osmium_lattice": 16, "mekanism:ingot_osmium": 64}, 176),
@@ -1286,7 +1288,7 @@ class Stage1FilesTest(unittest.TestCase):
                  + sum(i["count"] * self.gen.pack_items(i["item"]) for i in self.module))
 
         # Assert
-        self.assertEqual(1317, total)
+        self.assertEqual(1337, total)
 
     def test_the_generated_stage_one_delivers_the_table_of_the_spec(self):
         # Arrange
@@ -1300,7 +1302,7 @@ class Stage1FilesTest(unittest.TestCase):
         generated = [(m["key"], {i["item"]: i["count"] for i in m["validation"]["items"]})
                      for m in model["milestones"] if m["stage"] == 1]
         self.assertEqual(([(f"tutorial/{key}", counts) for key, counts, _ in self.EXPECTED],
-                          [{"item": "arffornia:seed_core", "count": 32}], 1317),
+                          [{"item": "arffornia:seed_core", "count": 32}], 1337),
                          (generated, model["stages"][0]["module"], stats["load"]["1"]))
 
     def test_stages_two_and_three_name_their_flagships(self):

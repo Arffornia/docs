@@ -361,10 +361,10 @@ a yield bonus of at most +100 %, never a speed bonus (2026-12-08).
 
 | Piece | Today | With this spec |
 |---|---|---|
-| Recipe dump (Mods#59) | Every recipe with its JSON | Carries the replacements once the mod ships them, under the original ids. Until then, [`recipes.jsonl`](028-first-arffornia-materials/recipes.jsonl) holds them in dump format for `compact --recipes` (`RECIPES=`) |
+| Recipe dump (Mods#59) | Every recipe with its JSON | Carries the replacements under the original ids since Mods#208, each inside the mod's own `arffornia:staged` lock; `compact` reads such a line as its inner recipe. [`recipes.jsonl`](028-first-arffornia-materials/recipes.jsonl) held them in dump format before that (`compact --recipes`, `RECIPES=`). A dump taken after Mods#208 no longer needs it. Passing it would put its lines over the shipped ones. |
 | Compact graph (`recipe_graph.py`) | Guesses a machine from the recipe type name; `arffornia:machine` would map to `machine_casing` | Map `arffornia:machine` to its `machine` field (`assembler` → `assembler_controller`, `smelter` → `smelter_controller`, `alloy_furnace` → `alloy_crucible`). The proof data gives each machine its own type until then |
 | Generator (`progression_gen.py`) | `gate_mode: machine`, a Crafter recipe that copies the shallowest original's inputs | The locked-recipes plan (docs#149, D1 option (c)): wrap the original verbatim. A wrapped body with an `arffornia:` input is emitted as **`gate_mode: ingredient`** (an Arffornia input plus the milestone lock); one without, `crafting`. No new generator input: the replacement is the original in the dump |
-| Tutorial file | 6 milestones, `first_power` unlocks the Water Wheel | The 7 milestones of [`stage1-tutorial.json`](028-first-arffornia-materials/stage1-tutorial.json); it moves to `017-progression-model/` when the mod ships the items, since the generator refuses unknown items |
+| Tutorial file | 6 milestones, `first_power` unlocks the Water Wheel | The 7 milestones of [`stage1-tutorial.json`](017-progression-model/stage1-tutorial.json), moved there from this spec's folder when the mod shipped the items (Mods#208) |
 | Milestone lock (Mods#180) | `arffornia:staged` wraps a crafting recipe, gate `arffornia:milestone/<key>` | Unchanged. The Water Wheel's gate becomes `arffornia:milestone/tutorial/water_power` |
 | Stage gate | `MachineRecipe.stage` | Unset for these recipes; stage 1 is open |
 | Mod tutorial | `new_player` step `use_unlock`: make a Water Wheel in the Crafter | Make a hand crank at the crafting table; `arffornia_tutorial_milestone/tutorial/first_power.json` unlocks `create:hand_crank` |
@@ -378,10 +378,12 @@ Matrix Core of Mods#201 as overrides in every run. "028" adds the 18 new items a
 recipes, the replacements, the two flagships, three blocks the dump predates; 28 as first merged, 29
 after the revision: two cell replacements out, three combos in), and the tutorial file.
 
+The commands of that proof, on a dump taken before the mod shipped the items and recipes:
+
 ```sh
 cat $DUMP/items.jsonl docs/specs/028-first-arffornia-materials/items.jsonl > $NEW/items.jsonl   # recipes.jsonl, tags.json linked
 python3 -B scripts/recipe_graph.py compact $NEW -o graph.json --equivalents docs/specs/017-progression-model/staged-equivalents.json --recipes docs/specs/028-first-arffornia-materials/recipes.jsonl
-python3 -B scripts/progression_gen.py graph.json ... --tutorial docs/specs/028-first-arffornia-materials/stage1-tutorial.json --basics docs/specs/017-progression-model/basics.json
+python3 -B scripts/progression_gen.py graph.json ... --tutorial docs/specs/017-progression-model/stage1-tutorial.json --basics docs/specs/017-progression-model/basics.json
 python3 -B scripts/progression_check.py proposal.json --graph graph.json
 ```
 

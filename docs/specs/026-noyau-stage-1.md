@@ -59,6 +59,11 @@ Six milestones, from [`stage1-tutorial.json`](017-progression-model/stage1-tutor
 generator run of 29 Nov 2026 (`make progression-generate` with [`basics.json`](017-progression-model/basics.json))
 gives them these deliveries. Every milestone is completable (356 of 356).
 
+This table is the run of 29 Nov. [Spec 028](028-first-arffornia-materials.md) has changed the file since
+(Mods#208): 7 milestones. First power unlocks the Create hand crank, and a new Water power milestone unlocks the
+water wheel. The basin and the infusion pedestal are no longer locked. With the counts below plus Water power
+(20 pack items), all 7 milestones and the module sum to 1,337 pack items.
+
 | # | Milestone | Unlocks | Delivers today |
 |---|---|---|---|
 | 1 | First power | Create water wheel | 47 Drive Core, 47 Osmium Lattice, 190 andesite alloy |
@@ -184,7 +189,8 @@ recipe dump see them like any other recipe.
 | | **Noyau module** | **32 Seed Core** (64 Drive Core, 64 Osmium Lattice, 32 Charged Lens) | **576** by hand, 448 by machine |
 | | **Stage 1** | 5 of 6 milestones (threshold 0.8, Q5) plus the module | **about 1,300** |
 
-The intermediates keep the tutorial file's choices; only the counts change.
+The intermediates keep the tutorial file's choices; only the counts change. Spec 028 adds a Water power
+milestone after First power (16 tarred planks and 4 shafts, 20 pack items), not shown in this table.
 
 What the module asks from the world: about 160 iron ingots, 130 osmium ingots, 100 redstone,
 32 certus, 64 sand and 256 andesite. That is about 160 ores with ore doubling.

@@ -149,11 +149,16 @@ def read_overrides(path: pathlib.Path | None) -> dict[str, dict]:
 
 def read_recipes(dump: pathlib.Path, overrides: dict[str, dict], replaced: list[str],
                  shadowed: dict[str, dict] | None = None) -> Iterator[dict]:
-    """`shadowed` collects the dump's lines that an override replaced, by id."""
+    """`shadowed` collects the dump's lines that an override replaced, by id. A recipe the mod ships inside its own
+    `arffornia:staged` lock (a stage 1 keystone, spec 028) reads as its inner recipe: that is the body the generator
+    wraps again with the milestone's gate, and a lock inside a lock does not load."""
     extra = dict(overrides)
     for line in (dump / "recipes.jsonl").open(encoding="utf-8"):
         if line.strip():
             r = json.loads(line)
+            inner = (r.get("json") or {}).get("recipe")
+            if r["serializer"] == "arffornia:staged" and isinstance(inner, dict):
+                r = {**r, "serializer": inner.get("type", r["serializer"]), "json": inner}
             if r["id"] in extra:
                 replaced.append(r["id"])
                 if shadowed is not None:
