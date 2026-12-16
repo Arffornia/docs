@@ -224,6 +224,11 @@ flowchart LR
 **Purpose.** Players see which kind of mod (tech, magic, farming...) each milestone and alt recipe belongs to, so they
 can follow their play style and spot routes that use more mods.
 
+**Exists today (Website `main`).** The `/mods` page has tag chips and a search filter (`resources/js/mods.ts`), and
+the graph viewer has a tag filter bar and groups rows by a graph's main tag (`packages/progression-graph/src/tags.ts`),
+both built from `mod-tags.json`. **Missing:** chips on graph nodes, categories on alt recipes in game, EN and FR
+category names, and a tag on every pack mod. Spec 029 (display categories) and the machine catalogue cover these.
+
 ```mermaid
 flowchart LR
     tags["mod-tags.json"] --> snap["Graph snapshot"] --> viewer["Graph viewer:<br/>chips on nodes"]

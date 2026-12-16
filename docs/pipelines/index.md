@@ -121,7 +121,7 @@ recorded under "Last verified"; an unverified A is capped at B and marked "(A cl
 | M10 | Feature ideation and innovation loop | none | E | n/a | parked | [Missing](missing.md#m10-feature-ideation-and-innovation) |
 | M11 | Player feedback loop | none | E | n/a | parked | [Missing](missing.md#m11-player-feedback-loop) |
 | M12 | Sound and particles | none | E | n/a | parked | [Missing](missing.md#m12-sound-and-particles) |
-| M13 | Mod categories shown to players | `mod-tags.json` in the snapshot (viewer filters only) | E | n/a | yes | [Missing](missing.md#m13-mod-categories-shown-to-players) |
+| M13 | Mod categories shown to players | Website `/mods` tag chips and filter (`resources/js/mods.ts`); graph viewer tag filter bar and rows grouped by tag (`packages/progression-graph/src/tags.ts`); both from `mod-tags.json` | B (filter exists; node chips, alt tooltips and category names missing) | 2026-12-17: code read on Website `origin/main` | yes | [Missing](missing.md#m13-mod-categories-shown-to-players) |
 
 Counts (milestones, GameTests) are not written here on purpose: each `make check` reports them.
 
@@ -141,17 +141,17 @@ X1 to X6 are harness hygiene: no player value, no slice slot. X7 is the gap the 
 
 ## Owner decisions needed
 
-Ready to copy to the "à décider" list of the status page. Nothing here is decided.
+D6 is decided (owner, 2026-12-16, [decision log](../decisions/log.md)). The others are open for Brian; each has a recommendation.
 
 | # | Question | Options | Recommendation |
 |---|---|---|---|
-| D1 | Machine count. 2026-12-08 says "many big machines at many points of the graph"; the 2026-12-16 vision says "few shared machines". | (a) few distinct kinds (cap 6 to 8 for Bêta 1), each placed at many points; (b) a new row superseding 2026-12-08 | (a): both rows hold; log the cap |
-| D2 | No-glow rule (2026-12-16) against live rows: Space Elevator lit rings, Smelter flames, tutorial particle trail. | (a) all superseded; (b) vanilla fire and functional lights exempt via a lint allowlist; (c) per row | (b): flames are fire, not glow; ask about the rings separately |
-| D3 | Energy exchange rates for `cost_units.json`. | (a) derived from the pack's own generators (1 coal = X FE = Y SU·s = Z source); (b) hand-set | (a), with the owner checking the table once |
-| D4 | Alt cost band and reward ceiling. | (a) cost ratio 0.6-0.85, no yield cap; (b) 0.7-0.9 with a yield cap; (c) set after the first persona sim | (c), with (a) as the starting proposal |
-| D5 | Product-class enum (see [M1](missing.md#m1-machine-and-component-roster)). | (a) the seven proposed classes; (b) fewer, merged | (a) |
-| D6 | Slice mods. | (a) Create + AE2 + Ars Nouveau + Farmer's Delight; (b) Botania as the magic mod; (c) other | (a): distinct first tags `magic` and `farming` |
-| D7 | Progression scope for groups and Discovery Bench credit. | (a) per team; (b) server-wide | (a), matching team-owned machines (2026-12-09) |
+| D1 | **Open, for Brian.** Machine count. 2026-12-08 says "many big machines at many points of the graph"; the 2026-12-16 vision says "few shared machines". | (a) few distinct kinds (cap 6 to 8 for Bêta 1), each placed at many points; (b) a new row superseding 2026-12-08 | (a): both rows hold; log the cap |
+| D2 | **Open, for Brian.** No-glow rule (2026-12-16) against live rows: Space Elevator lit rings, Smelter flames, tutorial particle trail. | (a) all superseded; (b) vanilla fire and functional lights exempt via a lint allowlist; (c) per row | (b): flames are fire, not glow; ask about the rings separately |
+| D3 | **Open, for Brian.** Energy exchange rates for `cost_units.json`. | (a) derived from the pack's own generators (1 coal = X FE = Y SU·s = Z source); (b) hand-set | (a), with the owner checking the table once |
+| D4 | **Open, for Brian.** Alt cost band and reward ceiling. Spec 029 proposes the bands (its D2): gain 1.15 to 1.5 for one extra currency, 1.5 to 2.0 for two or more, cap 2.0, measured in raw cost per output | (a) 029's bands; (b) set after the first persona sim | (a), the checker of spec 029 already lints them |
+| D5 | **Open, for Brian.** Product-class enum (see [M1](missing.md#m1-machine-and-component-roster)). | (a) the seven proposed classes; (b) fewer, merged | (a) |
+| D6 | **Decided 2026-12-16: (a).** Slice mods. | (a) Create + AE2 + Ars Nouveau + Farmer's Delight; (b) Botania as the magic mod; (c) other | The first playable slice uses Create, AE2, Ars Nouveau and Farmer's Delight |
+| D7 | **Open, for Brian.** Progression scope for groups and Discovery Bench credit. | (a) per team; (b) server-wide | (a), matching team-owned machines (2026-12-09) |
 
 ## Pages
 
