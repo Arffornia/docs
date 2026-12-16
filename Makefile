@@ -69,12 +69,19 @@ progression-alt-check: ## spec 029 gains and lints on the 028 recipes and the 02
 	python3 -B scripts/alternatives.py /tmp/arffornia-alt-graph.json --tags $(PROGRESSION)/mod-tags.json -o /tmp/arffornia-alternatives.json --markdown /tmp/arffornia-alternatives.md
 
 PROOF_DUMP ?= scripts/fixtures/pack-2026-12-16/nopack.tar.xz
-PROOF_DIR  := /tmp/arffornia-proof
-progression-proof: ## generate the tree from the committed full-pack dump and fail on any completability, milestone or machine error (CI)
-	rm -rf $(PROOF_DIR) && mkdir -p $(PROOF_DIR)/dump && tar -xJf $(PROOF_DUMP) -C $(PROOF_DIR)/dump
-	python3 -B scripts/recipe_graph.py compact $(PROOF_DIR)/dump -o $(PROOF_DIR)/graph.json --equivalents $(PROGRESSION)/staged-equivalents.json
-	python3 -B scripts/progression_gen.py $(PROOF_DIR)/graph.json -o $(PROOF_DIR)/proposal.json --report $(PROOF_DIR)/proposal.md --tags $(PROGRESSION)/mod-tags.json --tutorial $(PROGRESSION)/stage1-tutorial.json --names $(PROGRESSION)/milestone-names.json --basics $(PROGRESSION)/basics.json > /dev/null
-	python3 -B scripts/recipe_graph.py check $(PROOF_DIR)/graph.json $(PROOF_DIR)/proposal.json --json $(PROOF_DIR)/completability.json > /dev/null
-	python3 -B scripts/progression_check.py $(PROOF_DIR)/proposal.json --graph $(PROOF_DIR)/graph.json -o $(PROOF_DIR)/checks.json > /dev/null
-	python3 -B scripts/alternatives.py $(PROOF_DIR)/graph.json --tags $(PROGRESSION)/mod-tags.json --model $(PROOF_DIR)/proposal.json -o $(PROOF_DIR)/alternatives.json > /dev/null
-	@python3 -c "import json,sys; c=json.load(open(sys.argv[1]))['summary']; a=json.load(open(sys.argv[2]))['summary']; print(f\"proof: {c['milestones']} milestones, {c['ok']} ok, {c['error']} error; machine routes {a['routes']}, {a['error']} error, {a['warning']} warning\")" $(PROOF_DIR)/checks.json $(PROOF_DIR)/alternatives.json
+PROOF_ALTS ?= scripts/fixtures/029-alternatives/recipes.jsonl
+# One directory per run, so two worktrees running make check at once do not share files. A failing step prints its
+# own report.
+progression-proof: ## generate the tree from the committed full-pack dump and fail on any completability, milestone or machine error; then the same pack with the spec 029 examples, so the base-only pass runs (CI)
+	@set -e; D=$$(mktemp -d "$${TMPDIR:-/tmp}/arffornia-proof.XXXXXX"); trap 'rm -rf "$$D"' EXIT; \
+	run() { log="$$D/step.log"; "$$@" > "$$log" 2>&1 || { cat "$$log"; echo "progression-proof failed: $$*"; exit 1; }; }; \
+	mkdir "$$D/dump"; tar -xJf $(PROOF_DUMP) -C "$$D/dump"; \
+	run python3 -B scripts/recipe_graph.py compact "$$D/dump" -o "$$D/graph.json" --equivalents $(PROGRESSION)/staged-equivalents.json; \
+	run python3 -B scripts/progression_gen.py "$$D/graph.json" -o "$$D/proposal.json" --report "$$D/proposal.md" --tags $(PROGRESSION)/mod-tags.json --tutorial $(PROGRESSION)/stage1-tutorial.json --names $(PROGRESSION)/milestone-names.json --basics $(PROGRESSION)/basics.json; \
+	run python3 -B scripts/recipe_graph.py check "$$D/graph.json" "$$D/proposal.json" --json "$$D/completability.json"; \
+	run python3 -B scripts/progression_check.py "$$D/proposal.json" --graph "$$D/graph.json" -o "$$D/checks.json"; \
+	run python3 -B scripts/alternatives.py "$$D/graph.json" --tags $(PROGRESSION)/mod-tags.json --model "$$D/proposal.json" -o "$$D/alternatives.json"; \
+	run python3 -B scripts/recipe_graph.py compact "$$D/dump" -o "$$D/graph-alts.json" --equivalents $(PROGRESSION)/staged-equivalents.json --recipes $(PROOF_ALTS); \
+	run python3 -B scripts/progression_check.py "$$D/proposal.json" --graph "$$D/graph-alts.json" -o "$$D/checks-alts.json"; \
+	run python3 -B scripts/alternatives.py "$$D/graph-alts.json" --tags $(PROGRESSION)/mod-tags.json --model "$$D/proposal.json" -o "$$D/alternatives-alts.json"; \
+	python3 -c "import json,sys; L=lambda p: json.load(open(p))['summary']; c,a,b=L(sys.argv[1]),L(sys.argv[2]),L(sys.argv[3]); print(f\"proof: {c['milestones']} milestones, {c['ok']} ok, {c['error']} error; machine routes {a['routes']}, {a['error']} error, {a['warning']} warning; with the 029 examples {b['alternatives']} alternatives, {b['error']} error\")" "$$D/checks.json" "$$D/alternatives.json" "$$D/alternatives-alts.json"

@@ -381,6 +381,29 @@ class AlternativeLintTest(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(alt.fe_neutral_at(stage, fe_stage), expected)
 
+    def machine_codes(self, drives, opens_at, fe_stage, controllers=CONTROLLERS):
+        catalogue = {"machines": {ASSEMBLER: {"controller": CONTROLLER, "processes": ["joining"], "stage": None,
+                                              "drives": drives}}}
+        graph = compact(controllers + [BASE_PART], catalogue=catalogue)
+        ctx = alt.Context(graph, {"milestones": []}, None, catalogue)
+        opens = {} if opens_at is None else {"arffornia:assembler/part": opens_at}
+        return [f["code"] for f in alt.machine_findings(ctx, alt.Book(graph), fe_stage, True, opens)]
+
+    def test_machine_forces_mod_uses_the_stage_where_the_machine_recipes_open(self):
+        cases = [("fe only, opens at the fe stage", ["fe"], 1, 1, ["machine_forces_mod"]),
+                 ("fe only, opens after the fe stage", ["fe"], 2, 1, []),
+                 ("fe and rotation, opens at the fe stage", ["fe", "rotation"], 1, 1, ["machine_forces_mod"]),
+                 ("fe and rotation, opens after the fe stage", ["fe", "rotation"], 2, 1, []),
+                 ("rotation only", ["rotation"], 3, 1, ["machine_forces_mod"]),
+                 ("passive structure", [], 1, 1, []),
+                 ("fe only, no recipe stage and no catalogue stage", ["fe"], None, 1, ["machine_stage_unset"])]
+        for name, drives, opens_at, fe_stage, expected in cases:
+            with self.subTest(name):
+                self.assertEqual(self.machine_codes(drives, opens_at, fe_stage), expected)
+
+    def test_machine_unmapped_flags_a_catalogue_controller_missing_from_the_full_pack(self):
+        self.assertEqual(self.machine_codes(["firebox"], 1, 1, controllers=[]), ["machine_unmapped"])
+
     def test_ingredient_role_mismatch_flags_a_role_the_source_mod_cannot_fill(self):
         mod_tags = {"categories": {"magic": {"tags": ["magic"]}, "storage": {"tags": ["storage"]}},
                     "mods": {"othermod": ["magic"]}}

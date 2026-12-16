@@ -554,7 +554,7 @@ def analyse(graph: dict, model: dict | None = None, mod_tags: dict | None = None
     else:
         skipped.append("stages: no model (opening stages, breadth, base_forces_mod, alt_earlier_than_base, FE-only machines)")
 
-    findings += machine_findings(ctx, book, fe_stage, model is not None)
+    findings += machine_findings(ctx, book, fe_stage, model is not None, opens)
     rows = []
     for rid, route in sorted(ctx.routes.items()):
         process = route.get("process")
@@ -586,32 +586,40 @@ def analyse(graph: dict, model: dict | None = None, mod_tags: dict | None = None
             "findings": findings}
 
 
-def machine_findings(ctx: Context, book: Book, fe_stage: int | None, with_model: bool) -> list[dict]:
-    """M1: every machine of a recipe is in the catalogue, its controller exists, and it runs on a neutral drive."""
+def machine_findings(ctx: Context, book: Book, fe_stage: int | None, with_model: bool,
+                     opens: dict[str, int] | None = None) -> list[dict]:
+    """M1: every catalogue machine's controller is in the dump (with a model: the full pack), every machine of a recipe is in the catalogue, and a
+    machine runs on a neutral drive: the firebox, FE once FE is neutral, or no drive at all (a passive structure). The
+    stage of a machine is the earliest stage its recipes open, else its catalogue stage."""
     out = [finding("error", "machine_unmapped", f"{m} runs recipes but is not in the machine catalogue", m)
            for m in ctx.graph.get("unmapped_machines", [])]
-    used = {r.get("machine") for r in ctx.routes.values()} - {None}
-    for m in sorted(used & set(ctx.machines)):
-        controller = ctx.machines[m]["controller"]
-        if book.item(controller) is None:
-            out.append(finding("error", "machine_unmapped", f"controller {controller} of {m} is not in the dump", m))
+    opens = opens or {}
+    first_open: dict[str, int] = {}
+    for rid, route in ctx.routes.items():
+        if route.get("machine") and rid in opens:
+            first_open[route["machine"]] = min(first_open.get(route["machine"], opens[rid]), opens[rid])
     for m, spec in sorted(ctx.machines.items()):
         controller = spec["controller"]
-        if m not in used and with_model and book.item(controller) is None:
+        used = m in {r.get("machine") for r in ctx.routes.values()}
+        if (used or with_model) and book.item(controller) is None:
             out.append(finding("error", "machine_unmapped", f"controller {controller} of {m} is not in the dump", m))
         drives = set(spec.get("drives", []))
         if not drives or "firebox" in drives:
             continue
-        if drives == {"fe"} and not with_model:
+        if "fe" not in drives:
+            out.append(finding("error", "machine_forces_mod", f"{m} takes only {', '.join(sorted(drives))}: no neutral drive", m))
             continue
-        if drives == {"fe"} and spec.get("stage") is None:
-            out.append(finding("info", "machine_stage_unset", f"{m} takes FE only and has no stage yet: not checked", m))
+        if not with_model:
             continue
-        if drives == {"fe"} and fe_neutral_at(spec["stage"], fe_stage):
+        stage = first_open.get(m, spec.get("stage"))
+        if stage is None:
+            out.append(finding("info", "machine_stage_unset", f"{m} needs FE or another mod's drive, has no recipe in "
+                                                              "the dump and no stage yet: not checked", m))
             continue
-        why = (f"takes FE only and FE is neutral only after stage {fe_stage}, not at its stage {spec.get('stage')}"
-               if drives == {"fe"} else f"takes only {', '.join(sorted(drives))}: no neutral drive")
-        out.append(finding("error", "machine_forces_mod", f"{m} {why}", m))
+        if not fe_neutral_at(stage, fe_stage):
+            out.append(finding("error", "machine_forces_mod",
+                               f"{m} needs FE or another mod's drive at stage {stage}, and FE is neutral only after "
+                               f"stage {fe_stage}", m, stage=stage))
     return out
 
 
