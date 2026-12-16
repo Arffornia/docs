@@ -153,8 +153,8 @@ def mod_recipes(dump: pathlib.Path, pack: dict[str, list[str]]) -> Iterator[dict
 
     - A lock the pack wrote (`from_pack` with `staged_gate`) reads as its inner recipe: the website wrapped the body
       of an earlier dump, as the game loads it. Its gate is the pack's, so it is dropped; the mod's own lock under it,
-      if any, comes back from `pack_original`. That original also stands in when a staged equivalent sits at the id
-      (`read_recipes`).
+      if any, comes back from `pack_original`. When the inner recipe is of another type than that original, it is a
+      staged equivalent (a crafting recipe over a machine one), and the original stands in.
     - Any other row the pack wrote gives way to `pack_original`, or to nothing when the pack added it (the model's own
       unlock recipes stand for those).
     - A recipe the pack banned (`banned.jsonl`) comes back from `pack_original`; the model's `recipes_to_ban` bans it
@@ -168,7 +168,7 @@ def mod_recipes(dump: pathlib.Path, pack: dict[str, list[str]]) -> Iterator[dict
                 if r.get("from_pack"):
                     pack["written"].append(r["id"])
                     original = r.get("pack_original")
-                    if r.get("staged_gate"):
+                    if r.get("staged_gate") and (original is None or original.get("type") == r.get("type")):
                         r = {k: v for k, v in r.items() if k not in ("from_pack", "staged_gate")}
                         if original and original.get("staged_gate"):
                             r["staged_gate"] = original["staged_gate"]
@@ -234,6 +234,11 @@ def read_equivalents(path: pathlib.Path | None, tags: dict) -> dict[str, dict]:
 
 
 def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalents: pathlib.Path | None = None) -> dict:
+    """`staged_gates` are kept only from a dump that says what the website pack changed (`pack` in summary.json,
+    Arffornia_Mods#231): in an older dump taken with the pack loaded, the website's locks cannot be told from the
+    mod's own."""
+    summary = dump / "summary.json"
+    tells_pack = summary.exists() and "pack" in json.loads(summary.read_text(encoding="utf-8"))
     replacements = read_overrides(overrides)
     replaced: list[str] = []
     tags = json.loads((dump / "tags.json").read_text(encoding="utf-8"))
@@ -413,7 +418,7 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
             skipped.append(r["id"])
             continue
         recipes.append(row)
-        if r.get("staged_gate"):
+        if tells_pack and r.get("staged_gate"):
             staged_gates[r["id"]] = r["staged_gate"]
         j = r.get("json") or {}
         if r["type"] == "minecraft:crafting" and j:
@@ -864,7 +869,8 @@ def check_modules(pack: Pack, model: dict) -> list[dict]:
 
 def unwrapped_originals(pack: Pack, graph: dict, model: dict) -> list[dict]:
     """A wrapper must sit on a recipe of the dump (`not_in_dump`), and a `crafting` unlock must wrap or ban every
-    recipe that makes its item: a copy of the original left in place still crafts with no lock (`left_active`)."""
+    recipe that makes its item: a copy of the original left in place still crafts with no lock, or with the mod's own
+    lock of another milestone (`left_active`)."""
     in_dump = {row[3] for row in graph["recipes"]} | set(graph.get("skipped_recipes", []))
     from_dump = {row[3] for row in graph["recipes"]}
     rows = list(pack.wrapped_twice)
@@ -877,7 +883,8 @@ def unwrapped_originals(pack: Pack, graph: dict, model: dict) -> list[dict]:
                 continue
             x = pack.index.get((ITEM, unlock["item"]))
             active = sorted({pack.recipe_ids[r] for r in (pack.producers[x] if x is not None else ())
-                             if pack.owner[r] is None and pack.recipe_ids[r] in from_dump})
+                             if pack.recipe_ids[r] in from_dump and (pack.owner[r] is None or (
+                                 pack.recipe_ids[r] in pack.mod_locked and pack.owner[r] != m["key"]))})
             rows += [{"milestone": m["key"], "item": unlock["item"], "recipe": rid, "reason": "left_active"}
                      for rid in active]
     return rows

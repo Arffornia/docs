@@ -226,6 +226,19 @@ class ModLockTest(unittest.TestCase):
         # Assert
         self.assertEqual(1, reach[pack.index[(rg.ITEM, "mod:gear")]])
 
+    def test_a_recipe_the_mod_locks_at_another_milestone_than_the_unlock_is_left_active(self):
+        # Arrange
+        g = self.gear_graph(gate="arffornia:milestone/early")
+        late = milestone("late", 2)
+        late["unlocks"] = [{"item": "mod:gear", "gate_mode": "crafting", "recipes_to_ban": [], "recipe": None, "recipes": []}]
+
+        # Act
+        report = rg.check(g, model(milestone("early", 1), late))
+
+        # Assert
+        self.assertEqual([{"milestone": "late", "item": "mod:gear", "recipe": "gear", "reason": "left_active"}],
+                         report["unwrapped_originals"])
+
     def test_a_gate_that_is_not_a_milestone_key_stops_the_check(self):
         # Arrange
         g = self.gear_graph(gate="arffornia:stage/2")
@@ -444,7 +457,7 @@ class ReviewRegressionTest(unittest.TestCase):
 
 
 class CompactTest(unittest.TestCase):
-    def dump(self, recipes, items, banned=None):
+    def dump(self, recipes, items, banned=None, summary=None):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         directory = pathlib.Path(temporary.name)
@@ -453,6 +466,8 @@ class CompactTest(unittest.TestCase):
             json.dumps({"id": i, "mod": i.split(":")[0], "name_key": ("block." if "chamber" in i else "item.") + i})
             for i in items))
         (directory / "recipes.jsonl").write_text("\n".join(json.dumps(r) for r in recipes))
+        if summary is not None:
+            (directory / "summary.json").write_text(json.dumps(summary))
         if banned is not None:
             (directory / "banned.jsonl").write_text("\n".join(json.dumps(r) for r in banned))
         return directory
@@ -649,8 +664,6 @@ class CompactTest(unittest.TestCase):
             rg.compact(directory, equivalents=equivalents)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 class PackDumpTest(CompactTest):
     """A dump taken with the website recipe pack loaded (Arffornia_Mods#231) reads as the pack the mods ship."""
@@ -675,7 +688,7 @@ class PackDumpTest(CompactTest):
         added = {"id": "arffornia:m/gems", "type": "arffornia:machine", "serializer": "arffornia:machine",
                  "ingredients": [["mod:stone"]], "result": {"item": "mod:gem", "count": 1}, "from_pack": True}
         gear = {**self.GEAR, "staged_gate": "arffornia:milestone/m/gears", "from_pack": True, "pack_original": self.GEAR}
-        return self.dump([staged, added, gear], self.ITEMS,
+        return self.dump([staged, added, gear], self.ITEMS, summary={"pack": {"loaded": True}},
                          banned=[{"id": self.GEM["id"], "reason": "banned", "pack_original": self.GEM},
                                  {"id": "mod:nothing", "reason": "banned"}])
 
@@ -688,7 +701,7 @@ class PackDumpTest(CompactTest):
     def test_reads_the_same_graph_as_a_dump_without_the_pack(self):
         # Arrange
         with_pack = self.pack_dump()
-        without = self.dump([self.MECHANICAL, self.GEAR, self.GEM], self.ITEMS)
+        without = self.dump([self.MECHANICAL, self.GEAR, self.GEM], self.ITEMS, summary={"pack": {"loaded": False}})
 
         # Act
         a = rg.compact(with_pack, equivalents=self.equivalents(with_pack))
@@ -755,3 +768,29 @@ class PackDumpTest(CompactTest):
         ids = [e[0] for e in g["entries"]]
         inputs = sorted(ids[i] for slot in g["recipes"][0][1] for i in g["alts"][slot[0]])
         self.assertEqual((["mod:ore"], {}), (inputs, g["staged_gates"]))
+
+    def test_a_pack_lock_over_a_staged_equivalent_reads_as_the_original_without_the_equivalents_file(self):
+        # Arrange
+        directory = self.pack_dump()
+
+        # Act
+        g = rg.compact(directory)
+
+        # Assert
+        row = next(r for r in g["recipes"] if r[3] == self.MECHANICAL["id"])
+        self.assertEqual(("create:mechanical_crafting", False),
+                         (g["types"][row[0]][0], self.MECHANICAL["id"] in g["crafting_json"]))
+
+    def test_a_dump_that_does_not_say_what_the_pack_changed_keeps_no_staged_gate(self):
+        # Arrange: a dump from before Arffornia_Mods#231, taken with the pack loaded: the gate may be the website's.
+        directory = self.dump([self.GEAR], self.ITEMS, summary={"recipes": 1})
+
+        # Act
+        g = rg.compact(directory)
+
+        # Assert
+        self.assertEqual({}, g["staged_gates"])
+
+
+if __name__ == "__main__":
+    unittest.main()
