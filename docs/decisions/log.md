@@ -50,6 +50,9 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-16 | Assembler: all six round-1 directions are rejected. The design starts from function: a process sheet with stations, real-world logic and a visible mechanical transfer between them, no magic. Low silhouette, nothing busy on top. The rotary idea is liked (A2, L1 carousel). Spec 028 transport follows the process sheet once the owner picks it. | owner, chat |
+| 2026-12-16 | Machine GUIs: v1 was too simple. Use the vanilla GUI frame like other mods, with side tabs and an animated process diagram in the centre that shows the steps. | owner, chat |
+| 2026-12-16 | Standing rule: no conveyor belts in tier-1 machines. | owner, chat |
 | 2026-12-09 | Smelter: one targeted pass, then merge. Idle and working differ by colour and visible flames on every side. Textures follow the Refinery approach and palette. The smoke is like the launcher and website Smelter animation. The owner judges the result in game. | owner, chat |
 | 2026-12-09 | Retire the Crafter now, without breaking any craft. Supersedes locked-recipes R4 "keep machine mode while the Crafter exists", and supersedes 2026-12-08 "The Crafter Block is likely retired". | owner, chat |
 | 2026-12-09 | Arffornia machines belong to a team (D9). Another team cannot use them, build with them, launch them or contribute to them. Item gifts between teams are not controlled. | owner, chat |
@@ -126,6 +129,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-16 | Pets: the robot fox is approved. The puff sparrow is approved once the dark bar under the beak and the dark rings around the eyes are removed; the owner read them as an unhappy, almost scary face. | owner, chat |
 | 2026-12-09 | Pets (fox, sparrow): agents own the models end to end through the code-written GeckoLib pipeline. The owner does not model by hand. The 2026-12-08 note "silhouette drawn by Brian in Blockbench" was a misunderstanding and is superseded. Fox feedback: the head is too big, and too flat and square on top. | owner, chat |
 | 2026-12-08 | Cosmetics and pets follow the same phased standard as machines: Blockbench files, physics checks per phase. | owner, chat |
 | 2026-12-08 | Pet and cosmetic quality bar: at least the level of reference cosmetic and pet mods (detail, colour variety, texture density), not above, to protect the lag budget. | owner, chat |
@@ -180,6 +184,8 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-16 | Item icons: set I1 is chosen. | owner, chat |
+| 2026-12-16 | Standing rule: no glow or lighting effects in visuals (models, textures, icons, renders). Extends the 2026-12-15 rule for in-game UI panels. | owner, chat |
 | 2026-12-08 | Spawn: the current model is too weak and the capsule idea is kept for later. The owner searches for an open-source spawn. | owner, chat |
 | 2026-11-08 | Machines: process visible and readable from outside, power from separate generator blocks, mechanics proven by deterministic checks, explicit ports per role, footprint variety. A machine shows the mods it consumes. | owner, chat |
 | 2026-11-07 | Quality bar: Oritech, Create or Immersive Engineering level with multiblocks and real animations. "Middle" is not enough. | owner, chat |
