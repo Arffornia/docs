@@ -15,7 +15,7 @@ docs/assets/diagrams/<view>.{dark,light}.{png,svg}   exports used by this site
 ## Change a diagram
 
 ```bash
-S=architecture/arffornia; V=runtime
+S=architecture/arffornia; V=containers
 noodle render $S -view $V                 # check + lint, fix every finding
 make diagrams                             # renders every view, both themes, PNG + SVG
 ```

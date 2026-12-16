@@ -48,14 +48,27 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Start here:
+      - start/index.md
+      - Player: start/player.md
+      - Admin: start/admin.md
+      - Contributor: start/contributor.md
+      - Agent: start/agent.md
+  - Learn:
+      - learn/index.md
+  - Game design:
+      - game-design/index.md
+  - Game reference:
+      - game/index.md
   - Architecture:
       - architecture/index.md
-      - Runtime: architecture/runtime.md
+      - System context: architecture/context.md
+      - Containers: architecture/containers.md
       - Content delivery: architecture/content-delivery.md
-      - Flows: architecture/flows.md
+      - Data flows: architecture/flows.md
       - Tech stack: architecture/tech-stack.md
       - Repositories: architecture/repositories.md
-      - Preview environments (planned): architecture/previews.md
+      - Preview environments (superseded): architecture/previews.md
       - Discoveries log: architecture/discoveries.md
   - Components:
       - components/index.md
@@ -66,86 +79,89 @@ nav:
       - Provisioning: components/provisioning.md
       - Nexus libraries: components/nexus-libs.md
       - Infrastructure: components/infra.md
-  - Contributing:
-      - contributing/index.md
+  - How-to:
+      - howto/index.md
+      - Contributing ground rules: contributing/index.md
       - Development setup (Linux, macOS): contributing/dev-setup.md
       - Workflow: contributing/workflow.md
       - Operating model: contributing/operating-model.md
       - Standards: contributing/standards.md
       - Working with AI agents: contributing/ai-agents.md
-      - Diagrams: contributing/diagrams.md
+      - Draw a diagram: contributing/diagrams.md
       - Docs blueprint: contributing/docs-blueprint.md
       - Translations: contributing/i18n.md
   - Runbooks:
+      - runbooks/index.md
       - Rewards and progression prod rollout: runbooks/rewards-progression-prod-rollout.md
       - Closed beta observability: runbooks/beta-observability.md
-  - Decisions:
-      - decisions/index.md
-      - Decision log: decisions/log.md
-      - 0001 Record decisions: decisions/0001-record-decisions.md
-      - 0002 English codebase, bilingual players: decisions/0002-english-codebase-bilingual-players.md
-      - 0003 Keep the owner's libraries: decisions/0003-keep-owner-libraries.md
-      - 0004 GitHub issues as tracker: decisions/0004-github-issues-as-tracker.md
-      - 0005 Docs as code: decisions/0005-docs-as-code.md
-      - 0006 Recipes as a datapack: decisions/0006-recipes-as-datapack.md
-      - 0007 Preview environments: decisions/0007-preview-environments.md
-      - 0008 Chantiers and board projection: decisions/0008-chantiers-and-board-projection.md
-      - 0009 Player text in data and APIs: decisions/0009-player-text-in-data-and-apis.md
-      - 0010 Open-source licences: decisions/0010-open-source-licences.md
-      - 0011 Two identity planes: decisions/0011-two-identity-planes.md
-      - 0012 Keep Laravel, outbox events: decisions/0012-keep-laravel-add-outbox-events.md
-      - 0013 Modpack lockfile: decisions/0013-modpack-lockfile.md
-      - 0014 Localize per player: decisions/0014-localize-per-player.md
-      - 0015 Free signing and updates: decisions/0015-free-signing-and-updates.md
-      - 0016 Playtest slots: decisions/0016-playtest-slots.md
-      - 0017 Space Elevator completion: decisions/0017-milestones-complete-in-the-space-elevator.md
-      - 0018 Sell the cosmetic currency: decisions/0018-sell-cosmetic-currency-only.md
-      - Template: decisions/template.md
-  - Specs:
-      - specs/index.md
-      - 001 Recipes as a datapack: specs/001-recipes-datapack.md
-      - 002 Machine framework: specs/002-machine-framework.md
-      - 003 Machine tier plan: specs/003-machine-tier-plan.md
-      - 007 Loading and title screen: specs/007-loading-and-title-screen.md
-      - 008 Economy and rewards: specs/008-economy-and-rewards.md
-      - 009 Ranks, roles and permissions: specs/009-ranks-roles-permissions.md
-      - 010 Vote sites: specs/010-vote-sites.md
-      - 011 Mod intake: specs/011-mod-intake.md
-      - 012 Legal and compliance: specs/012-legal-compliance.md
-      - 013 Arffornia ID: specs/013-arffornia-id.md
-      - 014 Modpack lockfile and compatibility: specs/014-modpack-lockfile-and-compatibility.md
-      - 015 Launcher Play speed: specs/015-launcher-play-speed.md
-      - 016 Testable build: specs/016-testable-build/spec.md
-      - 017 Progression model: specs/017-progression-model/spec.md
-      - 017 Completability of the current tree: specs/017-progression-model/completability.md
-      - 017 Fix batch, Nov 2026: specs/017-progression-model/fix-batch-2026-11.md
-      - 017 Personas and playthroughs: specs/017-progression-model/personas-and-playthroughs.md
-      - 017 Design rules: specs/017-progression-model/design-rules.md
-      - 017 Graph generator: specs/017-progression-model/generator.md
-      - 017 Excluded or partial mods: specs/017-progression-model/excluded-mods.md
-      - 018 UI framework: specs/018-ui-framework.md
-      - 018 Stage band prototype report: specs/018-ui-framework/prototype-report.md
-      - 019 Progression editor and statistics: specs/019-progression-editor-and-stats.md
-      - 020 Crates and keys: specs/020-crates-and-keys.md
-      - 021 Unified guide: specs/021-unified-guide.md
-      - 022 Spectacular multiblocks: specs/022-spectacular-multiblocks.md
-      - 023 Tutorials: specs/023-tutorials.md
-      - 024 Achievements and badges: specs/024-achievements-and-badges.md
-      - 025 Space Elevator and Builder redesign: specs/025-space-elevator-and-builder.md
-      - 026 Noyau modules, stage 1: specs/026-noyau-stage-1.md
-      - 027 Player paths, kits and cosmetic economy: specs/027-player-paths-kits-cosmetic-economy.md
-      - 028 First Arffornia materials and the Assembler: specs/028-first-arffornia-materials.md
-      - 030 Daily orders and live events: specs/030-daily-orders-and-live-events.md
-  - Research:
-      - specs/research.md
-      - 004 In-game E2E testing: specs/004-in-game-e2e-testing.md
-      - 005 3D model pipeline: specs/005-3d-model-pipeline.md
-      - Cosmetics and pets: research/cosmetics-and-pets.md
-      - Game onboarding: research/onboarding.md
-      - Achievement design: research/achievements.md
-      - Large multiblocks: research/multiblock-state-of-the-art.md
-      - Opportunity landscape 2026-12: research/opportunity-landscape-2026-12/SYNTHESIS.md
-      - Visual quality pipeline 2026-12: research/visual-quality-pipeline-2026-12.md
-  - Chantiers: chantiers.md
-  - Roadmap: roadmap.md
+  - Records:
+      - records/index.md
+      - Decisions:
+          - decisions/index.md
+          - Decision log: decisions/log.md
+          - 0001 Record decisions: decisions/0001-record-decisions.md
+          - 0002 English codebase, bilingual players: decisions/0002-english-codebase-bilingual-players.md
+          - 0003 Keep the owner's libraries: decisions/0003-keep-owner-libraries.md
+          - 0004 GitHub issues as tracker: decisions/0004-github-issues-as-tracker.md
+          - 0005 Docs as code: decisions/0005-docs-as-code.md
+          - 0006 Recipes as a datapack: decisions/0006-recipes-as-datapack.md
+          - 0007 Preview environments: decisions/0007-preview-environments.md
+          - 0008 Chantiers and board projection: decisions/0008-chantiers-and-board-projection.md
+          - 0009 Player text in data and APIs: decisions/0009-player-text-in-data-and-apis.md
+          - 0010 Open-source licences: decisions/0010-open-source-licences.md
+          - 0011 Two identity planes: decisions/0011-two-identity-planes.md
+          - 0012 Keep Laravel, outbox events: decisions/0012-keep-laravel-add-outbox-events.md
+          - 0013 Modpack lockfile: decisions/0013-modpack-lockfile.md
+          - 0014 Localize per player: decisions/0014-localize-per-player.md
+          - 0015 Free signing and updates: decisions/0015-free-signing-and-updates.md
+          - 0016 Playtest slots: decisions/0016-playtest-slots.md
+          - 0017 Space Elevator completion: decisions/0017-milestones-complete-in-the-space-elevator.md
+          - 0018 Sell the cosmetic currency: decisions/0018-sell-cosmetic-currency-only.md
+          - Template: decisions/template.md
+      - Specs:
+          - specs/index.md
+          - 001 Recipes as a datapack: specs/001-recipes-datapack.md
+          - 002 Machine framework: specs/002-machine-framework.md
+          - 003 Machine tier plan: specs/003-machine-tier-plan.md
+          - 007 Loading and title screen: specs/007-loading-and-title-screen.md
+          - 008 Economy and rewards: specs/008-economy-and-rewards.md
+          - 009 Ranks, roles and permissions: specs/009-ranks-roles-permissions.md
+          - 010 Vote sites: specs/010-vote-sites.md
+          - 011 Mod intake: specs/011-mod-intake.md
+          - 012 Legal and compliance: specs/012-legal-compliance.md
+          - 013 Arffornia ID: specs/013-arffornia-id.md
+          - 014 Modpack lockfile and compatibility: specs/014-modpack-lockfile-and-compatibility.md
+          - 015 Launcher Play speed: specs/015-launcher-play-speed.md
+          - 016 Testable build: specs/016-testable-build/spec.md
+          - 017 Progression model: specs/017-progression-model/spec.md
+          - 017 Completability of the current tree: specs/017-progression-model/completability.md
+          - 017 Fix batch, Nov 2026: specs/017-progression-model/fix-batch-2026-11.md
+          - 017 Personas and playthroughs: specs/017-progression-model/personas-and-playthroughs.md
+          - 017 Design rules: specs/017-progression-model/design-rules.md
+          - 017 Graph generator: specs/017-progression-model/generator.md
+          - 017 Excluded or partial mods: specs/017-progression-model/excluded-mods.md
+          - 018 UI framework: specs/018-ui-framework.md
+          - 018 Stage band prototype report: specs/018-ui-framework/prototype-report.md
+          - 019 Progression editor and statistics: specs/019-progression-editor-and-stats.md
+          - 020 Crates and keys: specs/020-crates-and-keys.md
+          - 021 Unified guide: specs/021-unified-guide.md
+          - 022 Spectacular multiblocks: specs/022-spectacular-multiblocks.md
+          - 023 Tutorials: specs/023-tutorials.md
+          - 024 Achievements and badges: specs/024-achievements-and-badges.md
+          - 025 Space Elevator and Builder redesign: specs/025-space-elevator-and-builder.md
+          - 026 Noyau modules, stage 1: specs/026-noyau-stage-1.md
+          - 027 Player paths, kits and cosmetic economy: specs/027-player-paths-kits-cosmetic-economy.md
+          - 028 First Arffornia materials and the Assembler: specs/028-first-arffornia-materials.md
+      - Research:
+          - specs/research.md
+          - 004 In-game E2E testing: specs/004-in-game-e2e-testing.md
+          - 005 3D model pipeline: specs/005-3d-model-pipeline.md
+          - Cosmetics and pets: research/cosmetics-and-pets.md
+          - Game onboarding: research/onboarding.md
+          - Achievement design: research/achievements.md
+          - Large multiblocks: research/multiblock-state-of-the-art.md
+          - Opportunity landscape 2026-12: research/opportunity-landscape-2026-12/SYNTHESIS.md
+          - Visual quality pipeline 2026-12: research/visual-quality-pipeline-2026-12.md
+      - Roadmap: roadmap.md
+      - Chantiers: chantiers.md
   - Glossary: glossary.md

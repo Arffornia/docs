@@ -6,6 +6,9 @@ kind: Model
 #   infra@b1e7bdc (k8s/config, k8s/apps, terraform), Arffornia_Provisioning@235d0b8,
 #   Arffornia_Mods@a72e114, Arffornia_Proxy@1fcb8d0, Arffornia_Website (routes, services),
 #   Arffornia_Launcher_V.5.2@215a845, Nexus_Mods@ddcd22b, minecraft-oauth.
+# Refreshed for the context and containers views, 2026-12-16: infra@66962ae,
+#   Arffornia_Website@ddab672 (prod image v0.4.5), Arffornia_Mods@a7a8513 (prod release v1.0.34),
+#   Arffornia_Proxy@177950e, Arffornia_Provisioning@d37008a, Arffornia_Launcher_V.5.2@ff15f16.
 # Kubernetes objects come from `kustomize build --enable-helm` of the Arffornia overlays,
 # discovered into discovered/ (scripts/discover.sh) and linked with `matches`.
 
@@ -18,7 +21,7 @@ elements:
   - {id: z-home, kind: region, color: amber, icon: rack, title: "HOME NETWORK", sub: "dc_ip"}
   - {id: z-nas, kind: region, color: violet, icon: rack, title: "NAS", sub: "192.168.1.49 · RAID5"}
   - {id: z-cluster, kind: region, color: cyan, icon: kubernetes, title: "KUBERNETES · HOMELAB", sub: "Cilium · Argo CD app-of-apps on infra@HEAD"}
-  - {id: z-github, kind: region, color: slate, icon: github, title: "GITHUB", sub: "github.com/Arffornia"}
+  - {id: z-github, kind: region, color: slate, icon: github, title: "GITHUB", sub: "github.com"}
   - {id: z-downloads, kind: region, color: amber, icon: globe, title: "DOWNLOADS"}
   - {id: z-microsoft, kind: region, color: sky, icon: microsoft, title: "MICROSOFT · MOJANG"}
   - {id: z-saas, kind: region, color: slate, icon: globe, title: "THIRD-PARTY SAAS"}
@@ -31,6 +34,7 @@ elements:
   - {id: g-secrets, kind: group, parent: z-cluster, color: violet, icon: vault, title: "SECRETS", sub: "ns vault · vault-secrets-operator"}
   - {id: g-gitops, kind: group, parent: z-cluster, color: rose, icon: argo, title: "GITOPS", sub: "ns argocd"}
   - {id: g-data, kind: group, parent: z-cluster, color: slate, icon: postgresql, title: "DATA", sub: "ns postgres · garage-s3"}
+  - {id: g-identity, kind: group, parent: z-cluster, color: rose, icon: keycloak, title: "IDENTITY", sub: "ns keycloak"}
   - {id: g-apps, kind: group, parent: z-cluster, color: indigo, icon: k8s-ns, title: "ARFFORNIA", sub: "4 namespaces arffornia-*"}
   - {id: g-proxy, kind: group, parent: g-apps, color: sky, icon: k8s-ns, title: "PROXY", sub: "ns arffornia-proxy-velocity",
      matches: ['k8s:arffornia-proxy-velocity/namespace/arffornia-proxy-velocity']}
@@ -49,7 +53,7 @@ elements:
     parent: z-player-pc
     icon: electron
     title: "Arffornia launcher"
-    tech: "[Electron 38 · Vue 3 · v0.1.15]"
+    tech: "[Electron 45 · Vue 3 · v0.1.19]"
     desc: "Login, Java, mods, launch"
   - id: game-dir
     kind: database
@@ -74,6 +78,7 @@ elements:
     title: "Vote sites"
     tech: "[Votifier client]"
     desc: "Notify a player's vote"
+    ports: [{name: https, protocol: TCP, port: 443}]
 
   # ── Edge and home network ──────────────────────────────────────────────────
   - id: cf-edge
@@ -111,7 +116,7 @@ elements:
     parent: g-gateway
     icon: envoy-gateway
     title: "Envoy shared-gateway"
-    tech: "[ns gateway-infra, LB .84]"
+    tech: "[ns gateway-infra · LB .241]"
     desc: "TLS *.arffornia.com, routes"
     ports: [{name: https, protocol: TCP, port: 443}]
     matches: ['k8s:gateway-infra/gateway/shared-gateway']
@@ -178,6 +183,15 @@ elements:
     desc: "WAL-G base backups, keep 90"
     ports: [{name: s3, protocol: TCP, port: 3900}]
 
+  - id: keycloak
+    kind: security
+    parent: g-identity
+    icon: keycloak
+    title: "Keycloak · Arffornia ID"
+    tech: "[keycloakx 26.5 · arffornia]"
+    desc: "Staff sign-in: Argo CD, Vault"
+    ports: [{name: http, protocol: TCP, port: 80}]
+
   # ── Arffornia workloads ────────────────────────────────────────────────────
   - id: velocity
     kind: backend
@@ -198,7 +212,7 @@ elements:
     parent: g-server
     icon: k8s-deploy
     title: "Server arcane"
-    tech: "[itzg · NeoForge 21.1 · 12G]"
+    tech: "[NeoForge 21.1 · mod 1.0.34]"
     desc: "Arffornia mod, BlueMap, bot"
     ports:
       - {name: minecraft, protocol: TCP, port: 25565}
@@ -238,8 +252,8 @@ elements:
     parent: g-web
     icon: laravel
     title: "Website + API"
-    tech: "[Laravel 12, nginx + php-fpm]"
-    desc: "Shop, votes, progression API"
+    tech: "[Laravel 13 · PHP 8.5 · v0.4.5]"
+    desc: "Shop, votes, rewards, game API"
     ports: [{name: http, protocol: TCP, port: 80}]
     matches:
       - 'k8s:arffornia-website/deployment/arffornia-website-chart'
@@ -252,7 +266,7 @@ elements:
     title: "BlueMap web"
     tech: "[nginx 1.27 · map.*]"
     desc: "Tiles from NAS, proxies live"
-    ports: [{name: http, protocol: TCP, port: 80}]
+    ports: [{name: http, protocol: TCP, port: 8080}]
     matches:
       - 'k8s:arffornia-bluemap-web/deployment/bluemap-web'
       - 'k8s:arffornia-bluemap-web/service/bluemap-web-service'
@@ -516,6 +530,79 @@ elements:
     status: planned
     target: M3
 
+  # ── System context (C4 level 1): Arffornia's homelab side as one box, and the outside
+  #    systems it depends on. Sources: fact-finder inventory 2026-12-16 (see view context). ──
+  - {id: z-arffornia, kind: region, color: indigo, icon: rack, title: "ARFFORNIA SERVICES", sub: "homelab Kubernetes · arffornia.com"}
+  - id: sys-services
+    kind: backend
+    parent: z-arffornia
+    icon: kubernetes
+    title: "Arffornia services"
+    tech: "[website · Velocity proxy · game server · BlueMap · Arffornia ID]"
+    desc: "Accounts, shop, votes and rewards, progression, the game world"
+    ports:
+      - {name: https, protocol: TCP, port: 443}
+      - {name: minecraft, protocol: TCP, port: 25565}
+      - {name: nuvotifier, protocol: TCP, port: 8192}
+  - {id: staff, kind: frontend, parent: z-team, shape: actor, icon: user, title: "Staff", desc: "Brian, admins"}
+  - {id: contributor, kind: frontend, parent: z-team, shape: actor, icon: user, title: "Contributor", desc: "human or AI agent"}
+  - id: ms-identity
+    kind: security
+    parent: z-microsoft
+    icon: microsoft
+    title: "Microsoft sign-in"
+    tech: "[login.live.com · Xbox Live]"
+    desc: "Account and game ownership"
+    ports: [{name: https, protocol: TCP, port: 443}]
+  - id: mod-hosts
+    kind: external
+    parent: z-downloads
+    icon: curseforge
+    title: "Mod hosts"
+    tech: "[api.curse.tools · Modrinth]"
+    desc: "Mod metadata and jars"
+    ports: [{name: https, protocol: TCP, port: 443}]
+  - id: runtime-downloads
+    kind: external
+    parent: z-downloads
+    icon: openjdk
+    title: "Java and game files"
+    tech: "[Azul · NeoForge · Mojang]"
+    desc: "JRE, installer, libraries"
+    ports: [{name: https, protocol: TCP, port: 443}]
+  - id: github
+    kind: external
+    parent: z-github
+    icon: github
+    title: "GitHub"
+    tech: "[repos · CI · releases · GHCR]"
+    desc: "Code, CI, mod list, jars, images"
+    ports: [{name: https, protocol: TCP, port: 443}]
+  - id: stripe
+    kind: external
+    parent: z-saas
+    icon: globe
+    title: "Stripe"
+    tech: "[Checkout · webhook]"
+    desc: "Arff packs, off by default"
+    ports: [{name: https, protocol: TCP, port: 443}]
+  - id: lets-encrypt
+    kind: external
+    parent: z-saas
+    icon: letsencrypt
+    title: "Let's Encrypt"
+    tech: "[ACME · DNS-01]"
+    desc: "TLS certificates"
+    ports: [{name: https, protocol: TCP, port: 443}]
+  - id: gmail-smtp
+    kind: external
+    parent: z-saas
+    icon: globe
+    title: "Gmail SMTP"
+    tech: "[smtp.gmail.com]"
+    desc: "Arffornia ID mail"
+    ports: [{name: smtp, protocol: TCP, port: 587}]
+
   # ── Tech-stack items (landscape only) ──────────────────────────────────────
   - {id: t-kubernetes, kind: tool, icon: kubernetes, title: "Kubernetes", tech: "homelab nodes"}
   - {id: t-cilium, kind: tool, icon: cilium, title: "Cilium 1.19", tech: "CNI, kube-proxy replacement"}
@@ -535,7 +622,7 @@ connections:
   - {id: c-client-router, from: mc-client, to: router, kind: flow, port: minecraft, protocol: Minecraft, verb: join arffornia.com}
   - {id: c-router-velocity, from: router, to: velocity, kind: flow, port: minecraft, protocol: TCP, verb: port-forward}
   - {id: c-velocity-arcane, from: velocity, to: arcane, kind: flow, port: minecraft, protocol: Minecraft, verb: forward player (modern)}
-  - {id: c-arcane-envoy, from: arcane, to: envoy, kind: flow, port: https, protocol: HTTPS, verb: arffornia.com/api}
+  - {id: c-arcane-website, from: arcane, to: website, kind: flow, port: http, protocol: HTTP, verb: /api in-cluster · reward_service}
   - {id: c-envoy-website, from: envoy, to: website, kind: flow, port: http, protocol: HTTP, verb: route arffornia.com}
   - {id: c-website-postgres, from: website, to: postgres, kind: flow, port: pg, protocol: SQL, verb: query}
 
@@ -547,26 +634,27 @@ connections:
   - {id: c-votesite-router, from: vote-sites, to: router, kind: flow, port: nuvotifier, protocol: Votifier, verb: send vote}
   - {id: c-router-velocity-vote, from: router, to: velocity, kind: flow, port: nuvotifier, protocol: TCP, verb: port-forward}
   - {id: c-router-envoy, from: router, to: envoy, kind: flow, port: https, protocol: TCP, verb: port-forward}
-  - {id: c-velocity-envoy, from: velocity, to: envoy, kind: flow, port: https, protocol: HTTPS, verb: POST /api/vote/nuvotifier}
+  - {id: c-velocity-website, from: velocity, to: website, kind: flow, port: http, protocol: HTTP, verb: POST /api/vote/nuvotifier}
   - {id: c-envoy-bluemap, from: envoy, to: bluemap-web, kind: flow, port: http, protocol: HTTP, verb: route map.arffornia.com}
   - {id: c-bluemap-arcane, from: bluemap-web, to: arcane, kind: flow, port: bluemap-live, protocol: HTTP, verb: proxy /maps/*/live/}
-  - {id: c-arcane-postgres, from: arcane, to: postgres, kind: flow, port: pg, protocol: SQL, verb: pending_rewards · LuckPerms}
+  - {id: c-arcane-postgres, from: arcane, to: postgres, kind: flow, port: pg, protocol: SQL, verb: LuckPerms (inferred)}
   - {id: c-velocity-postgres, from: velocity, to: postgres, kind: flow, port: pg, protocol: SQL, verb: LuckPerms}
   - {id: c-arcane-discord, from: arcane, to: discord, kind: flow, port: https, protocol: WSS, verb: chat bridge bot}
   - {id: c-arcane-nas, from: arcane, to: nas, kind: flow, port: smb, protocol: SMB, verb: write map tiles}
   - {id: c-bluemap-nas, from: bluemap-web, to: nas, kind: flow, port: smb, protocol: SMB, verb: read map webroot}
 
   # ── Runtime: background ────────────────────────────────────────────────────
-  - {id: c-vso-vault, from: vso, to: vault, kind: async, port: api, protocol: HTTPS, verb: read kvv2}
+  - {id: c-vso-vault, from: vso, to: vault, kind: async, port: api, protocol: HTTP, verb: read kvv2}
   - {id: c-vso-apps, from: vso, to: g-apps, kind: async, protocol: K8s API, verb: write Secrets}
   - {id: c-argocd-infra, from: argocd, to: infra-repo, kind: async, port: https, protocol: HTTPS, verb: pull HEAD}
   - {id: c-argocd-apps, from: argocd, to: g-apps, kind: async, protocol: K8s API, verb: apply · prune · selfHeal}
-  - {id: c-prometheus-arcane, from: prometheus, to: arcane, kind: async, port: metrics, protocol: HTTP, verb: scrape every 5 s}
+  - {id: c-prometheus-arcane, from: prometheus, to: arcane, kind: async, port: metrics, protocol: HTTP, verb: scrape every 15 s}
   - {id: c-prometheus-alertmanager, from: prometheus, to: alertmanager, kind: async, port: web, protocol: HTTP, verb: fire alerts}
   - {id: c-alertmanager-discord, from: alertmanager, to: discord, kind: async, port: https, protocol: HTTPS, verb: webhook}
   - {id: c-backup-arcane, from: mc-backup, to: arcane, kind: async, port: rcon, protocol: RCON, verb: save-off / save-on}
   - {id: c-backup-nas, from: mc-backup, to: nas, kind: async, port: smb, protocol: SMB, verb: daily world tar.gz}
   - {id: c-postgres-garage, from: postgres, to: garage, kind: async, port: s3, protocol: S3, verb: WAL-G}
+  - {id: c-envoy-keycloak, from: envoy, to: keycloak, kind: flow, port: http, protocol: HTTP, verb: route auth.arffornia.com}
 
   # ── Content delivery ───────────────────────────────────────────────────────
   - {id: c-maintainer-provisioning, from: maintainer, to: provisioning-repo, kind: flow, port: https, protocol: Git, verb: push main}
@@ -599,18 +687,41 @@ connections:
   - {id: c-velocity-session, from: velocity, to: mojang-session, kind: auth, port: https, protocol: HTTPS, verb: hasJoined}
 
   # ── Proposed previews (M3) ─────────────────────────────────────────────────
-  - {id: c-maintainer-pr, from: maintainer, to: pr-repos, kind: flow, port: https, protocol: HTTPS, verb: open PR + label preview, status: planned, target: M3}
-  - {id: c-bundleci-store, from: bundle-ci, to: bundle-store, kind: flow, port: s3, protocol: S3, verb: push bundle, status: planned, target: M3}
-  - {id: c-appset-prs, from: appset, to: pr-repos, kind: async, port: https, protocol: GitHub API, verb: poll PRs, status: planned, target: M3}
-  - {id: c-argocd-preview, from: argocd, to: g-preview, kind: async, protocol: K8s API, verb: sync · CreateNamespace, status: planned, target: M3}
-  - {id: c-previewserver-store, from: preview-server, to: bundle-store, kind: flow, port: s3, protocol: HTTP, verb: BASE_URL=<bundle>, status: planned, target: M3}
-  - {id: c-previewserver-pg, from: preview-server, to: preview-pg, kind: flow, port: pg, protocol: SQL, verb: query, status: planned, target: M3}
-  - {id: c-test-server, from: preview-test, to: preview-server, kind: flow, port: rcon, protocol: RCON, verb: run tests, status: planned, target: M3}
-  - {id: c-test-pr, from: preview-test, to: pr-repos, kind: flow, port: https, protocol: GitHub API, verb: comment results, status: planned, target: M3}
-  - {id: c-maintainer-mcrouter, from: maintainer, to: mc-router, kind: flow, port: minecraft, protocol: Minecraft, verb: join pr-<n> (LAN/VPN), status: planned, target: M3}
-  - {id: c-mcrouter-preview, from: mc-router, to: preview-server, kind: flow, port: minecraft, protocol: Minecraft, verb: route by host, status: planned, target: M3}
+  - {id: c-maintainer-pr, from: maintainer, to: pr-repos, kind: flow, port: https, protocol: HTTPS, verb: "open PR + label preview, status: planned, target: M3"}
+  - {id: c-bundleci-store, from: bundle-ci, to: bundle-store, kind: flow, port: s3, protocol: S3, verb: "push bundle, status: planned, target: M3"}
+  - {id: c-appset-prs, from: appset, to: pr-repos, kind: async, port: https, protocol: GitHub API, verb: "poll PRs, status: planned, target: M3"}
+  - {id: c-argocd-preview, from: argocd, to: g-preview, kind: async, protocol: K8s API, verb: "sync · CreateNamespace, status: planned, target: M3"}
+  - {id: c-previewserver-store, from: preview-server, to: bundle-store, kind: flow, port: s3, protocol: HTTP, verb: "BASE_URL=<bundle>, status: planned, target: M3"}
+  - {id: c-previewserver-pg, from: preview-server, to: preview-pg, kind: flow, port: pg, protocol: SQL, verb: "query, status: planned, target: M3"}
+  - {id: c-test-server, from: preview-test, to: preview-server, kind: flow, port: rcon, protocol: RCON, verb: "run tests, status: planned, target: M3"}
+  - {id: c-test-pr, from: preview-test, to: pr-repos, kind: flow, port: https, protocol: GitHub API, verb: "comment results, status: planned, target: M3"}
+  - {id: c-maintainer-mcrouter, from: maintainer, to: mc-router, kind: flow, port: minecraft, protocol: Minecraft, verb: "join pr-<n> (LAN/VPN), status: planned, target: M3"}
+  - {id: c-mcrouter-preview, from: mc-router, to: preview-server, kind: flow, port: minecraft, protocol: Minecraft, verb: "route by host, status: planned, target: M3"}
   - {id: x-preview-prod-db, from: g-preview, to: postgres, kind: flow, verb: prod DB, denied: true, enforced_by: [preview-netpol], status: planned, target: M3}
   - {id: x-preview-nas, from: g-preview, to: nas, kind: flow, verb: NAS + LAN 192.168.1.0/24, denied: true, enforced_by: [preview-netpol], status: planned, target: M3}
+
+  # ── System context ─────────────────────────────────────────────────────────
+  - {id: c-launcher-msidentity, from: launcher, to: ms-identity, kind: auth, port: https, protocol: HTTPS, verb: sign in (msmc)}
+  - {id: c-launcher-github, from: launcher, to: github, kind: flow, port: https, protocol: HTTPS, verb: "mod list, jars, self-update"}
+  - {id: c-launcher-modhosts, from: launcher, to: mod-hosts, kind: flow, port: https, protocol: HTTPS, verb: resolve + download mods}
+  - {id: c-launcher-rtdownloads, from: launcher, to: runtime-downloads, kind: flow, port: https, protocol: HTTPS, verb: "Java, NeoForge, libraries"}
+  - {id: c-launcher-services, from: launcher, to: sys-services, kind: flow, port: https, protocol: HTTPS, verb: "/api token, crash reports"}
+  - {id: c-client-services, from: mc-client, to: sys-services, kind: flow, port: minecraft, protocol: Minecraft, verb: join play.arffornia.com}
+  - {id: c-browser-services, from: browser, to: sys-services, kind: flow, port: https, protocol: HTTPS, verb: arffornia.com (DNS-only)}
+  - {id: c-cf-services, from: cf-edge, to: sys-services, kind: flow, port: https, protocol: HTTPS, verb: "map, www (proxied)"}
+  - {id: c-staff-services, from: staff, to: sys-services, kind: flow, port: https, protocol: HTTPS, verb: website admin pages}
+  - {id: c-contributor-github, from: contributor, to: github, kind: flow, port: https, protocol: Git, verb: "push, pull requests"}
+  - {id: c-votesite-services, from: vote-sites, to: sys-services, kind: flow, port: nuvotifier, protocol: Votifier, verb: push a vote}
+  - {id: c-services-votesite, from: sys-services, to: vote-sites, kind: flow, port: https, protocol: HTTPS, verb: check a vote}
+  - {id: c-services-msidentity, from: sys-services, to: ms-identity, kind: auth, port: https, protocol: HTTPS, verb: website sign-in}
+  - {id: c-services-session, from: sys-services, to: mojang-session, kind: auth, port: https, protocol: HTTPS, verb: hasJoined (online mode)}
+  - {id: c-services-github, from: sys-services, to: github, kind: async, port: https, protocol: HTTPS, verb: "Argo CD pull, mod list, images"}
+  - {id: c-services-modhosts, from: sys-services, to: mod-hosts, kind: async, port: https, protocol: HTTPS, verb: config-updater mods}
+  - {id: c-services-stripe, from: sys-services, to: stripe, kind: flow, port: https, protocol: HTTPS, verb: "checkout, refund"}
+  - {id: c-stripe-services, from: stripe, to: sys-services, kind: flow, port: https, protocol: HTTPS, verb: POST /api/payments/stripe/webhook}
+  - {id: c-services-discord, from: sys-services, to: discord, kind: flow, port: https, protocol: HTTPS, verb: "webhooks, chat bot"}
+  - {id: c-services-letsencrypt, from: sys-services, to: lets-encrypt, kind: async, port: https, protocol: ACME, verb: cert-manager}
+  - {id: c-services-gmail, from: sys-services, to: gmail-smtp, kind: flow, port: smtp, protocol: SMTP, verb: Keycloak mail}
 
 references:
   - {id: r-updater-image, from: config-updater, to: ghcr, kind: image :latest}
@@ -620,21 +731,12 @@ annotations:
   - {id: G1, severity: medium, title: "Website not behind Cloudflare",
      text: "The audit draws browsers → Cloudflare → Envoy. In terraform/dns.tf the apex arffornia.com is an A record with proxied = false: the site and API are reached directly on dc_ip. Only map, www, vault, argocd… are proxied.",
      targets: [c-browser-router]}
-  - {id: G2, severity: high, title: "Server writes the website DB",
-     text: "The mod opens JDBC to postgres-cluster (db arffornia) and runs pending_rewards.commands as console commands. Website and game share a schema and a trust boundary.",
-     targets: [c-arcane-postgres]}
-  - {id: G3, severity: medium, title: "API hairpins via the public IP",
-     text: "Server and proxy call https://arffornia.com/api; the apex resolves to dc_ip, so in-cluster calls leave through the router (NAT loopback) and come back to Envoy.",
-     targets: [c-arcane-envoy, c-velocity-envoy]}
   - {id: G4, severity: high, title: "Secrets: one operator identity",
-     text: "VSO reads https://vault.arffornia.com (proxied by Cloudflare) with one ServiceAccount bound to every Vault role: any VaultSecret in any namespace can read any Arffornia secret.",
+     text: "VSO reads Vault in-cluster (http://vault.vault.svc:8200) with one ServiceAccount bound to every Vault role (terraform/apps.tf:392): any VaultSecret in any namespace can read any Arffornia secret.",
      targets: [c-vso-vault]}
-  - {id: G5, severity: medium, title: "No NetworkPolicy",
-     text: "RCON 25575, game 25565 (online-mode=false, forwarding secret only), metrics and BlueMap live are reachable from every pod. Postgres also has a LAN LoadBalancer.",
+  - {id: G5, severity: medium, title: "No NetworkPolicy in prod",
+     text: "The prod Arffornia namespaces have no NetworkPolicy (staging and the test slot do). RCON 25575, game 25565 (online-mode=false, forwarding secret only), metrics and BlueMap live are reachable from every pod. Postgres also has a LAN LoadBalancer.",
      targets: [arcane]}
-  - {id: G6, severity: low, title: "Alerting gaps",
-     text: "ServiceMonitor scrapes every 5 s. CriticalServiceDown watches job arffornia-proxy-velocity and ingress-nginx, neither of which is scraped.",
-     targets: [prometheus]}
   - {id: G7, severity: low, title: "Old repo URL",
      text: "BASE_URL (config-updater) and JSON_MOD_LIST_URL (launcher) still point at Arffornia/Arffornia_Network and work only through GitHub's rename redirect.",
      targets: [c-updater-provisioning, c-launcher-provisioning]}
@@ -650,6 +752,9 @@ annotations:
   - {id: G11, severity: medium, title: "Unverified downloads",
      text: "Java (Azul) and the NeoForge installer are downloaded with no checksum; mod hashes are only checked on files already present.",
      targets: [c-launcher-azul, c-launcher-neoforge]}
-  - {id: G12, severity: high, title: "Committed service credentials",
-     text: "Arffornia_Proxy ships nuvotifier_service client id and secret in its default config.properties, in git since the first commit: anyone can mint a token and forge votes.",
-     targets: [c-velocity-envoy]}
+  - {id: G12, severity: medium, title: "Service credential in git history",
+     text: "Arffornia_Proxy's default config.properties now ships an empty client secret, but an earlier nuvotifier_service secret stays in git history. Its rotation is not verified from code.",
+     targets: [c-velocity-website]}
+  - {id: G13, severity: low, title: "Unused DB secret on the server",
+     text: "The mod no longer opens JDBC (rewards go over /api), but the server still gets arffornia-db-secret through envFrom (infra k8s/config/arffornia/server/base/values.yaml:491). Nothing reads it.",
+     targets: [arcane]}

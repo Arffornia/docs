@@ -6,10 +6,10 @@ subtitle: "What happens between a player pressing Play in the launcher and the s
 meta:
   - "Scope: Arffornia_Launcher_V.5.2@215a845 (msAuthManager.js, minecraftManager.js), msmc 5.0.5, Velocity config in Provisioning@235d0b8, Arffornia_Mods@a72e114 (Arffornia.onPlayerJoin) · derived from code, 2026-10-29"
   - "First login shown; with a saved refresh token msmc refreshes instead of opening the Microsoft window. Java, NeoForge and mod sync are collapsed into one note (view content-delivery)."
-  - "Inferred, not in Arffornia code: the client's session join and Velocity's hasJoined (standard online-mode protocol, onlineMode: true in infra proxy values). The ensure-exists call goes out to the public IP and back through the router to Envoy (G3); the router hop of that hairpin is not drawn."
+  - "Inferred, not in Arffornia code: the client's session join and Velocity's hasJoined (standard online-mode protocol, onlineMode: true in infra proxy values). Since 2026-12 the server calls the website on its in-cluster Service (infra k8s/config/arffornia/server/base/config.yaml:21-23), no longer through the router and Envoy."
   - "v0.1 · source: architecture/arffornia/views/player-login.yaml"
 
-participants: [player, launcher, ms-login, xbox-live, mc-services, mojang-session, mc-client, router, velocity, arcane, envoy, website]
+participants: [player, launcher, ms-login, xbox-live, mc-services, mojang-session, mc-client, router, velocity, arcane, website]
 
 steps:
   - {id: play, from: player, to: launcher, over: c-player-launcher, text: "Play"}
@@ -30,29 +30,21 @@ steps:
   - {reply: hasjoined, text: "profile + skin"}
   - {id: forward, from: velocity, to: arcane, over: c-velocity-arcane, text: "login + modern forwarding (secret, UUID, IP)"}
   - {note: arcane, text: "online-mode=false: trusts the forwarding secret · PlayerLoggedInEvent"}
-  - {id: ensure, from: arcane, to: envoy, over: c-arcane-envoy, text: "POST /api/player/ensure-exists · Bearer"}
-  - {id: ensure-r, from: envoy, to: website, over: c-envoy-website}
-  - {reply: ensure-r, text: "200"}
-  - {reply: ensure}
-  - {id: stages, from: arcane, to: envoy, over: c-arcane-envoy, text: "GET /api/stages/player/get/{uuid}"}
-  - {id: stages-r, from: envoy, to: website, over: c-envoy-website}
-  - {reply: stages-r, text: "graph + current target"}
-  - {reply: stages}
-  - {id: milestone, from: arcane, to: envoy, over: c-arcane-envoy, text: "GET /api/milestone/get/{target}"}
-  - {id: milestone-r, from: envoy, to: website, over: c-envoy-website}
-  - {reply: milestone-r, text: "milestone name"}
-  - {reply: milestone}
+  - {id: ensure, from: arcane, to: website, over: c-arcane-website, text: "POST /api/player/ensure-exists · Bearer"}
+  - {reply: ensure, text: "200"}
+  - {id: stages, from: arcane, to: website, over: c-arcane-website, text: "GET /api/stages/player/get/{uuid}"}
+  - {reply: stages, text: "graph + current target"}
+  - {id: milestone, from: arcane, to: website, over: c-arcane-website, text: "GET /api/milestone/get/{target}"}
+  - {reply: milestone, text: "milestone name"}
   - {note: arcane, text: "send target to the client HUD · tell the player if rewards are pending"}
   - {reply: dnat}
   - {reply: connect, text: "in game"}
 
 hidden_annotations:
-  G1: not on this flow; drawn in the runtime, tech-stack views
-  G2: not on this flow; drawn in the previews, runtime, tech-stack, vote-and-reward views
-  G4: not on this flow; drawn in the runtime, tech-stack views
-  G6: not on this flow; drawn in the runtime, tech-stack views
+  G1: not on this flow; drawn in the containers, tech-stack views
+  G4: not on this flow; drawn in the containers, tech-stack views
   G7: not on this flow; drawn in the content-delivery, tech-stack views
   G9: not on this flow; drawn in the content-delivery, tech-stack views
   G10: not on this flow; drawn in the content-delivery, tech-stack views
   G11: not on this flow; drawn in the content-delivery, tech-stack views
-  G12: not on this flow; drawn in the runtime, tech-stack, vote-and-reward views
+  G12: not on this flow; drawn in the containers, tech-stack, vote-and-reward views

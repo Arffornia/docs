@@ -1,0 +1,108 @@
+apiVersion: noodle/v1alpha1
+kind: View
+type: topology
+title: "Arffornia · System context (C4 level 1) · People and outside systems"
+subtitle: "Who uses Arffornia, and which outside systems does it depend on?"
+meta:
+  - "Scope: Arffornia as two parts, the launcher and game client on the player's PC and the services on the homelab, with every person and outside system they touch · infra@66962ae, Arffornia_Website@ddab672, Arffornia_Launcher_V.5.2@ff15f16, Arffornia_Proxy@177950e, Nexus_Mods@origin/main · derived from code, 2026-12-16"
+  - "Out of scope: what runs inside the services (view containers) · build-time dependencies (Gradle mavens, npm) · the homelab's own tooling (Terraform providers, Tailscale, Proxmox) · Argo CD, Vault and other staff tools are inside the services box"
+  - "Inferred, not read in code: the chat bridge bot's Discord gateway connection (only its token is in config) · Velocity runs in online mode (infra k8s/config/arffornia/proxy/values.yaml:135), hence step 8"
+  - "v0.1 · source: architecture/arffornia/views/context.yaml"
+
+include:
+  - z-player-pc
+  - player
+  - launcher
+  - mc-client
+  - z-team
+  - staff
+  - contributor
+  - z-internet
+  - vote-sites
+  - browser
+  - z-cloudflare/**
+  - z-arffornia/**
+  - z-microsoft
+  - ms-identity
+  - mojang-session
+  - z-downloads
+  - runtime-downloads
+  - mod-hosts
+  - z-github
+  - github
+  - z-saas
+  - discord
+  - stripe
+  - lets-encrypt
+  - gmail-smtp
+
+steps: [c-player-launcher, c-launcher-msidentity, c-launcher-github, c-launcher-modhosts, c-launcher-client, c-client-session, c-client-services, c-services-session]
+background: [c-services-github, c-services-modhosts, c-services-letsencrypt]
+
+labels:
+  c-player-launcher: "Play"
+  c-launcher-msidentity: "sign in · HTTPS"
+  c-launcher-github: "mod list, jars · HTTPS"
+  c-launcher-modhosts: "mods · HTTPS"
+  c-launcher-rtdownloads: "Java, NeoForge · HTTPS"
+  c-launcher-client: "spawn java"
+  c-launcher-services: "/api · HTTPS"
+  c-client-session: "join · HTTPS"
+  c-client-services: ""
+  c-services-session: "hasJoined · HTTPS"
+  c-browser-services: "arffornia.com · HTTPS"
+  c-browser-cf: "map, www"
+  c-cf-services: "to origin · HTTPS"
+  c-staff-services: "website admin · HTTPS"
+  c-contributor-github: "push, PRs · Git"
+  c-votesite-services: "vote · Votifier"
+  c-services-votesite: "check vote · HTTPS"
+  c-services-msidentity: "website sign-in"
+  c-services-github: "pull · HTTPS"
+  c-services-modhosts: "mods · HTTPS"
+  c-services-stripe: "checkout, if enabled"
+  c-stripe-services: "webhook"
+  c-services-discord: "webhooks, bot"
+  c-services-letsencrypt: "ACME"
+  c-services-gmail: "mail · SMTP"
+
+cards:
+  - {id: card-legend, title: "Legend", color: slate, legend: true}
+  - id: card-data-plane
+    title: "Request path · a player's evening"
+    color: cyan
+    lines:
+      - "[1] The player presses Play in the Arffornia launcher."
+      - "[2] The launcher signs in with Microsoft: account, Xbox Live, then Minecraft ownership and profile."
+      - "[3] It reads the mod list and Arffornia jars from GitHub, then [4] downloads the other mods from CurseForge (via api.curse.tools) and Modrinth."
+      - "[5] It starts the NeoForge client. [6] The client registers the session with Mojang."
+      - "[7] The client joins play.arffornia.com:25565. [8] The proxy checks the session with Mojang."
+      - "Visitors and players browse arffornia.com directly; map and www go through Cloudflare."
+  - id: card-control-plane
+    title: "Background · and who else"
+    color: violet
+    lines:
+      - "[A] Argo CD pulls the infra repo; servers pull the mod list and Arffornia jars from GitHub at start."
+      - "[B] The config-updater downloads the same mods as players, from the same hosts."
+      - "[C] cert-manager renews TLS certificates with Let's Encrypt (DNS-01 on Cloudflare)."
+      - "Staff use the website admin pages directly, and the staff tools (Argo CD, Vault, Grafana) through Cloudflare, signed in with Arffornia ID (Keycloak)."
+      - "Contributors and agents change Arffornia only through GitHub: push, pull requests, CI."
+      - "Stripe is wired for Arff packs but stays off unless PAYMENTS_ENABLED is set."
+  - id: card-gaps
+    title: "Gaps and risks found in code"
+    color: orange
+    lines:
+      - "!!G8!! **Failed lookups delete mods.** A mod host hiccup can start the game with mods missing."
+      - "Only serveurs-minecraft.org is checked by the website; other vote sites push over Votifier."
+      - "CurseForge is reached through api.curse.tools, a third-party proxy, not the official API."
+
+hidden_annotations:
+  G1: not on this flow; drawn in the containers, tech-stack views
+  G4: not on this flow; drawn in the containers, tech-stack views
+  G5: not on this flow; drawn in the containers, tech-stack views
+  G7: not on this flow; drawn in the content-delivery, tech-stack views
+  G9: not on this flow; drawn in the content-delivery, tech-stack views
+  G10: not on this flow; drawn in the content-delivery, tech-stack views
+  G11: not on this flow; drawn in the content-delivery, tech-stack views
+  G12: not on this flow; drawn in the containers, tech-stack, vote-and-reward views
+  G13: not on this flow; drawn in the containers view
