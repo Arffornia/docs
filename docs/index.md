@@ -56,8 +56,10 @@ managed with GitOps.
 
 ## The picture
 
-![System context of Arffornia](assets/diagrams/context.light.png#only-light)
-![System context of Arffornia](assets/diagrams/context.dark.png#only-dark)
+[![System context of Arffornia](assets/diagrams/context.light.png#only-light)](assets/diagrams/context.light.drawio.svg)
+[![System context of Arffornia](assets/diagrams/context.dark.png#only-dark)](assets/diagrams/context.dark.drawio.svg)
+
+Click the picture for the full-size version.
 
 Who uses Arffornia and what it depends on. A stage map of the progression will replace this
 picture once the game data is pinned in this repo. Next: [what runs inside](architecture/containers.md),

@@ -9,7 +9,8 @@ reviewed: 2026-12-16
 # Player path
 
 Arffornia is a modded Minecraft server (NeoForge 1.21.1). This path gets you from nothing to
-your first milestone. It is a draft: several steps point to pages that are not written yet.
+your first milestone. It is a draft: steps 2 to 6 point to pages that are not written yet; step 1 is enough
+to start playing.
 
 | # | Step | Where |
 |---|---|---|
@@ -19,6 +20,6 @@ your first milestone. It is a draft: several steps point to pages that are not w
 | 4 | Play as a team: split roles by category, share the progression | How-to "Play as a team": planned ([ADR-0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) for how milestones complete) |
 | 5 | Which mods are in which category, and why combining them pays | Categories and alternative recipes: planned in [Game reference](../game/index.md) |
 | 6 | Where to read in game and on the web, in English or French | Coming with [spec 021](../specs/021-unified-guide.md) (in-game guide and website wiki) |
-| 7 | Where to ask and how to report a bug | The Arffornia Discord; crash report flow planned |
+| 7 | Where to ask and how to report a bug | The Arffornia Discord (invite link: ask an admin, not published yet); the launcher sends crash reports to the website on its own |
 
 Done when: you joined the server and delivered milestone 1 in the Space Elevator.

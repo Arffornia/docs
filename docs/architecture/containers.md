@@ -12,8 +12,8 @@ sources: [architecture/arffornia/views/containers.yaml]
 What runs in production for Arffornia, and what talks to what (C4 level 2). The level above is
 the [system context](context.md).
 
-![Container view of the Arffornia production runtime](../assets/diagrams/containers.light.png#only-light)
-![Container view of the Arffornia production runtime](../assets/diagrams/containers.dark.png#only-dark)
+[![Container view of the Arffornia production runtime](../assets/diagrams/containers.light.png#only-light)](../assets/diagrams/containers.light.drawio.svg)
+[![Container view of the Arffornia production runtime](../assets/diagrams/containers.dark.png#only-dark)](../assets/diagrams/containers.dark.drawio.svg)
 
 | Entry | Path |
 |---|---|
