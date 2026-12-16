@@ -155,7 +155,7 @@ dislikes Mekanism keeps the firebox or the water wheel.
 ### Structure, sketch
 
 Five wide, two deep, three high (was 3 x 2 x 3; the owner allowed widening on 2026-12-16 so the line of
-stations reads as a chain and holds two or three parts at once; exact footprint: Q8). Front row faces the player; west (left) to east (right) is
+stations reads as a chain and shows two or three parts at once, visual only: recipes still run one at a time; exact footprint: Q8). Front row faces the player; west (left) to east (right) is
 the direction the part travels. The model and its process sheet are in Arffornia_Assets
 (`tools/pix/machines/assembler.mjs`, `assembler.process.md`).
 
@@ -169,13 +169,13 @@ D C C C F           C C C C C       C C C C C    (back)
 |---|---|---|
 | C | `arffornia:machine_casing` | 25 |
 | K | `arffornia:assembler_controller` (new) | 1 |
-| I, O | `arffornia:item_input_port` (top front west, over the hopper), `arffornia:item_output_port` (floor front east, at the chute) | 1 + 1 |
+| I, O | `arffornia:item_input_port` (top front west, over the hopper), `arffornia:item_output_port` (floor front east, at the out slot) | 1 + 1 |
 | F | `arffornia:fluid_input_port` (exists), back east, beside the tar bath | 1 |
 | D | drive port: firebox, energy input port, or kinetic input port, back west | 1 |
 
 Process visible from outside (art direction 2026-11-08): the formed model shows five stops in a line,
 one block apart: load (hopper), heat (brick hearth), hammer (tilt hammer), press, and a tar bath
-from which a swing arm pushes the part down the output chute. An orange walking beam on two cranks
+from which a swing arm pushes the part onto the out slot. An orange walking beam on two cranks
 lifts every part between the rails, carries it one stop east and returns below the rails. No conveyor
 belts (decision log 2026-12-16) and no overhead line shaft: one camshaft along the back, driven from
 the drive cell, turns the cranks through bevel gears and works every tool. Nothing busy on top, no
@@ -187,11 +187,12 @@ coupling (the v3 model's steam engine is the firebox variant's housing).
 The model holds no item geometry. It has empty locator bones where the block entity renderer of the
 master block `arffornia:assembler` draws the real ItemStacks: `item_slot_0` (input, from the hopper to the hearth),
 `item_slot_1` (input being worked, from the hearth through the hammer to the press), `item_slot_2`
-(result, from the press through the bath down the chute) and `item_out` (the output slot, at the chute
-mouth). The `working` animation moves the locators with the machine; the process sheet maps each one to
+(result, from the press through the bath to the out slot) and `item_out` (the output slot's
+stack, on the out slot). The `working` animation moves the locators with the machine; the process sheet maps each one to
 its recipe stage.
 
-- The renderer draws the recipe's **first item ingredient**, one item, on `item_slot_0` and `item_slot_1`
+- The renderer draws the **input slot stack that matched the recipe's first item ingredient** (so a tag such
+  as `#minecraft:planks` shows the player's plank), one item at 8 GUI px, on `item_slot_0` and `item_slot_1`
   and its **first result**, one item, on `item_slot_2`, and the output slot's stack (one item drawn) on
   `item_out`.
 - Sync: `MultiblockMachineBlockEntity.getUpdateTag` sends today only `original`, `parts`, `mirrored`,
@@ -450,7 +451,7 @@ create:mechanical_press of the later milestone first_automation; reorder the tut
 | A replacement is the only recipe of its keystone | recipe dump: one recipe per original id, with the Arffornia input |
 | The milestone lock wraps the replacement | after docs#149: datapack test with the Water Wheel gate `tutorial/water_power` |
 | Stage 1 completable | `make progression-generate` and `make progression-check` on a dump taken after the mod ships: verdict `clean`, 0 errors |
-| Items on the model | Client GameTest or screenshot test: a running Assembler recipe shows its input and result on the locators, mirrored and not; idle shows nothing |
+| Items on the model | Screenshot run through `make playthrough` (Mods client harness): a running Assembler recipe shows its input and result on the locators, mirrored and not; idle shows nothing |
 | Readable | Ponder scene per machine; the `ux-evaluator` says from screenshots what the player does next |
 
 ## Open questions
@@ -471,7 +472,7 @@ create:mechanical_press of the later milestone first_automation; reorder the tut
 | # | Title | Repo | Acceptance criteria | Issue |
 |---|---|---|---|---|
 | 1 | The twelve items (wood tar fluid included), Smelter and Alloy Furnace recipes, fluid fields in `MachineRecipe`, Smelter fluid output port, the `firebox` block, accepted by the Smelter and each Alloy Furnace kiln at the energy port position (Q4 resolved, log 2026-12-09), the coke crucible steel combo | Mods | Items and fluid registered with en and fr names; the Smelter recipes and gunmetal run on fireboxes with no FE source; codec round-trip test; one GameTest per material recipe and per combo | [Mods#206](https://github.com/Arffornia/Arffornia_Mods/issues/206) |
-| 2 | The Assembler at 5 x 2 x 3 (rework of the 3 x 2 x 3 already in Mods: structure in `MultiblockStructureProvider`, Ponder schematic and scene, `AssemblerGameTests` offsets, `MultiblockMachineRenderer` instead of `BuiltBlocksRenderer`; an Assembler formed at 3 x 2 x 3 in a world unforms on load and drops nothing, its blocks stay) with the items on the model: controller, kinetic input port (also accepted at the Smelter and kiln energy port positions), the firebox (from item 1) at the drive port, multiblock, menu, JEI category, Ponder, part recipes and the two Assembler combos | Mods | Forms with each drive block; GameTests per drive, per part recipe and per combo; no non-Create part needs Create; guide page en and fr | [Mods#207](https://github.com/Arffornia/Arffornia_Mods/issues/207) |
+| 2 | The Assembler at 5 x 2 x 3 (rework of the 3 x 2 x 3 already in Mods: structure in `MultiblockStructureProvider`, Ponder schematic and scene, `AssemblerGameTests` offsets, `MultiblockMachineRenderer` instead of `BuiltBlocksRenderer`; an Assembler formed at 3 x 2 x 3 in a world: on first tick after load the controller re-checks the structure against the new pattern and calls `disassemble` when it no longer matches; its blocks stay) with the items on the model: controller, kinetic input port (also accepted at the Smelter and kiln energy port positions), the firebox (from item 1) at the drive port, multiblock, menu, JEI category, Ponder, part recipes and the two Assembler combos | Mods | Forms with each drive block; GameTests per drive, per part recipe and per combo; no non-Create part needs Create; guide page en and fr | [Mods#207](https://github.com/Arffornia/Arffornia_Mods/issues/207) |
 | 3 | Stage 1 keystone replacements, the Water power milestone, the tutorial's hand crank | Mods, docs | 6 replacements at the original ids (no 1k cell or cell housing replacement); basin and infusion pedestal not locked; dump shows one recipe per id; tutorial file moved to `017-progression-model/`; generator verdict `clean` on a new dump | [Mods#208](https://github.com/Arffornia/Arffornia_Mods/issues/208) |
 | 4 | Models and textures: Assembler with firebox and kinetic variants, 12 item icons, tar fluid and bucket | Assets | Storyboard first; evaluator score 6/10 or more (Brian's bar for this base) | [Assets#26](https://github.com/Arffornia/Arffornia_Assets/issues/26) |
 | 5 | `recipe_graph.py` maps `arffornia:machine` to its `machine` field | docs | Unit test: an Assembler recipe needs `assembler_controller` | [docs#155](https://github.com/Arffornia/docs/issues/155) |
