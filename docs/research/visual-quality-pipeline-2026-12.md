@@ -1,27 +1,27 @@
 # Visual quality pipeline for agents (research and proposal, 2026-12)
 
-## Résumé pour Brian
+## Summary
 
-Le problème : aujourd'hui un agent reçoit un brief écrit à la volée, produit une seule version, et un évaluateur image seule la note /10. Ça plafonne à 6/10 et c'est toi qui trouves les défauts.
+The problem: today an agent gets a brief written on the fly, produces one version, and an image-only evaluator scores it /10. That plateaus at 6/10, and the owner is the one who finds the defects.
 
-Ce que dit la recherche, en gros :
+What the research says, in short:
 
-- Un VLM note mal en absolu (les notes se tassent autour de 6-7) mais compare bien deux images côte à côte. Il faut donc comparer, pas noter.
-- Un juge a des biais connus : il préfère la première image, la plus longue, et celle produite par son propre modèle. On les réduit en échangeant l'ordre, en mélangeant plusieurs modèles, et en montrant une référence.
-- Un juge n'est digne de confiance que s'il est d'accord avec toi sur tes anciens verdicts. On mesure cet accord avant de lui déléguer quoi que ce soit.
-- Générer plusieurs candidats puis choisir (best-of-N, tournoi) est l'un des gains les plus solides et les moins chers, surtout si le choix se fait à l'étape concept.
-- Les "specs" écrites avant de coder aident en théorie, mais les preuves chiffrées sont minces. Les parties solides sont les critères d'acceptation vérifiables et les références visuelles.
+- A VLM scores badly in absolute terms (scores bunch around 6-7) but compares two images side by side well. So compare, do not score.
+- A judge has known biases: it prefers the first image, the longer answer and its own model's output. Swapping the order, mixing models and showing a reference reduce them.
+- A judge is trustworthy only if it agrees with the owner on his past verdicts. Measure that agreement before delegating anything to it.
+- Generating several candidates and then choosing (best-of-N, tournament) is one of the most solid and cheapest gains, especially at the concept stage.
+- Specs written before coding help in theory, but the numbers are thin. The solid parts are checkable acceptance criteria and visual references.
 
-Ma proposition, par ordre d'impact :
+Proposal, by impact:
 
-1. Un panneau de 4 à 6 concepts par livrable, éliminé par tournoi de comparaisons, puis toi qui choisis parmi 2 ou 3 finalistes. C'est l'endroit le moins cher pour ton avis.
-2. Un brief standard avec références et critères vérifiables, relu par un second agent avant génération.
-3. Un juge par paires, ancré sur une référence, calibré sur 30 à 50 de tes verdicts passés. Accord minimum exigé avant usage (80 % sur les paires non ambiguës).
-4. Des contrôles sans VLM : palette, lisibilité de la silhouette, débordement de texte, comparaison de captures.
+1. A panel of 4 to 6 concepts per deliverable, narrowed by a tournament of comparisons, then the owner chooses among 2 or 3 finalists. This is the cheapest place for his opinion.
+2. A standard brief with references and checkable criteria, reviewed by a second agent before generation.
+3. A pairwise judge, anchored on a reference, calibrated on 30 to 50 of the owner's past verdicts. Minimum agreement required before use (80% on unambiguous pairs).
+4. Checks without a VLM: palette, silhouette readability, text overflow, screenshot comparison.
 
-Coût : environ 3 à 5 fois plus de tokens par livrable visuel, mais moins de tours de correction et moins de tes retours. Je recommande de commencer par le point 1 combiné à la collecte de tes verdicts, qui alimente le point 3.
+Cost: about 3 to 5 times more tokens per visual deliverable, but fewer correction rounds and less owner feedback. Start with point 1 combined with collecting the owner's verdicts, which feeds point 3.
 
-Limite : peu de sources portent sur le pixel art ou les GUI Minecraft. Beaucoup de conclusions viennent de l'image générale et du web. Le seuil de 80 % est un choix de départ, pas un résultat publié.
+Limit: few sources cover pixel art or Minecraft GUIs. Many conclusions come from general imagery and the web. The 80% threshold is a starting choice, not a published result.
 
 ---
 
@@ -158,7 +158,8 @@ Each stage is kept only if it reduces owner-found defects in a before and after 
 
 The loop ran once, on the spec 028 Assembler concepts (6 directions x 2 seeds) and three item icon
 sets, in Arffornia_Assets `concepts/spec028/` ([Assets#31](https://github.com/Arffornia/Arffornia_Assets/pull/31)).
-Lessons, now built into the agent-kit `visual-tournament` skill and its runner:
+Lessons, built into the agent-kit `visual-tournament` skill and its runner
+([agent-kit#31](https://github.com/Arffornia/agent-kit/pull/31)):
 
 - **The brief critique pays.** A separate agent, given only the brief, found 7 blocking issues before
   any image was generated. Keep the step.
@@ -170,3 +171,5 @@ Lessons, now built into the agent-kit `visual-tournament` skill and its runner:
 - **The reference must be the same kind.** The anchor was an approved Smelter; it lost every pair
   because the Assembler criteria did not apply to it, so it anchored nothing.
 - The two judges agreed on the top 3 (A1, A4, A5), which went to the owner as finalists.
+- First calibration of the new runner (Opus judge, each order a separate call): 9/10 and then 8/10 agreement
+  with 10 owner picks, 95% interval about 49-94%. Enough to rank, too few pairs to let the judge reject alone.
