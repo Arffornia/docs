@@ -32,7 +32,7 @@ are answered, its tasks become `agent-ready` issues.
 | [027](027-player-paths-kits-cosmetic-economy.md) | Player paths, kits and cosmetic economy: per-player paths, level kits, stage keys, Arffs shop | M3 | Accepted | — |
 | [028](028-first-arffornia-materials.md) | First Arffornia materials and the Assembler: wood tar to crystal detector, Water Wheel and stage 1 keystone recipes replaced | M3 | Proposed | — |
 | [030](030-daily-orders-and-live-events.md) | Daily orders and live events: saved daily orders, team contracts, event catalogue and event pipeline | M3, Later | Accepted | — |
-| [MC](machine-catalogue.md) | Machine catalogue: few shared Arffornia machines (Forge Press, Reaction Vat, Engraving Bench new) serving every mod category; category display on the website and graph | M3 | Proposed | Q1-Q7; spec number assigned at merge |
+| [MC](machine-catalogue.md) | Machine catalogue: few shared Arffornia machines serving every mod category; Forge Press and Reaction Vat specified for the stage 2 slice, later machines as direction; category display on the website and graph | M3 | Proposed | Q1-Q8; spec number assigned at merge |
 
 Specs 004–006 are in an open PR ([#1](https://github.com/Arffornia/docs/pull/1)).
 

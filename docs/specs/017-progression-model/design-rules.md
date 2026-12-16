@@ -250,6 +250,40 @@ Target share of hand work in `T(n)`: `H(n) = sum of hand(line) on the expected p
 | R6 | No vanilla bulk | `vanilla_bulk` | more than **256** of a vanilla natural item (dirt, cobblestone, seeds, logs) in one line | warning | personas newcomer, F20 |
 | R7 | The same ask is not repeated | `repeat_ask` | the same item asked by 3 or more milestones of one graph | info | F18 |
 
+### X. Cross-mod alternates and shared machines
+
+From the 2026-12-16 research burst (ops `burst-2026-12-16/progression-sota.md`, section 7, where they
+are numbered P1-P14; renumbered X here because P1-P6 above are the autonomy rules). The
+[machine catalogue](../machine-catalogue.md) applies them. Proposed with that spec; the lints below
+are not implemented yet.
+
+| # | Rule |
+|---|---|
+| X1 | Every Arffornia component has exactly one base recipe that a single-mod player can make at its stage, using vanilla items, Arffornia items and the neutral inputs of the catalogue. Alternates are extra, never required |
+| X2 | An alternate spends a different currency: another mod, raw resource, machine or energy form. "Same inputs, more output" is not an alternate |
+| X3 | Bounded gain: an alternate gives 1.25x to 2x of the base output for the same machine time and the same count of the replaced ingredient. The product of gains along one route, from raw input to the keystone, is at most 2x. An alternate whose replaced input is renewable (a farm or crop drop) is at most 1.5x. Never a speed bonus |
+| X4 | Breadth is paid in setup, not per-craft grind. Alternates run in machines only, never at the crafting table |
+| X5 | Every alternate is visible from the start, dimmed until its machine and inputs are reachable. No random unlock |
+| X6 | No dead alternate: each names the situation where it wins |
+| X7 | Bonuses are scoped to a machine, never global to every item |
+| X8 | Later tech may make earlier components cheaper (a relief beat, rule C2) |
+| X9 | Each cross-mod ingredient is a real part of the product (structure, motion, energy, control, storage, binding, organic) |
+| X10 | Few shared machines, each with one physical operation; what a machine makes spans many categories |
+| X11 | Upgrades inherit: an upgraded machine still runs every older recipe |
+| X12 | Exploration gates are one-off, with a locator, then copyable. A crafted master template is a variant: made once, then copied |
+| X13 | Unlock by doing where possible: a small first delivery proves the player used the mechanic (ADR 0017 holds) |
+| X14 | Categories and alternates show in the graph: category chips per row, a routes panel per component with a gain badge |
+
+| Lint code | Rule | Check | Sev |
+|---|---|---|---|
+| `alt_only_route` | X1 | A component a milestone or module needs has no base recipe reachable with one mod plus Arffornia machines and neutral inputs at that stage; or a base recipe has `requires_drive` | error |
+| `alt_same_currency` | X2 | An alternate uses the same mods, machine, energy form and raw resources as its base | warning |
+| `alt_gain_band` | X3 | One step outside 1.0x-2.0x, a chain product above 2.0x, or a renewable-input alternate above 1.5x | error |
+| `alt_handcraft` | X4 | An alternate is a crafting-table or player-only recipe (routes marked `legacy` are skipped) | error |
+| `alt_dominated` | X6 | An alternate is worse than its base on every axis (raw input, energy, machine count, mods needed) | warning |
+| `alt_circular` | X1 | An alternate's input is a keystone that itself consumes the component the alternate makes | error |
+| `ingredient_role_missing` | X9 | A cross-mod gate ingredient has no role, or its mod's tags do not match the role | warning |
+
 ## How the check reports it
 
 The design pass runs after completability in `scripts/progression_check.py` and adds findings to
