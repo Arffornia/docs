@@ -84,6 +84,42 @@ one row per port (kind, position) with its on/off, not a Mekanism-style role pic
 toggle per port; a port with mixed faces shows "partly off" and the toggle acts on the face the port exposes outside
 the structure.
 
+## Space Elevator screen
+
+The first elevator mockup drew the tower as a stack of iron and copper blocks; the owner rejected it on
+2026-12-16 ("I don't understand what you're trying to represent ... very ugly / cheap"). Round 2 draws the real
+model and states what the screen must make obvious at a glance: what is asked, what is in the stock, what is
+missing, and what Launch does.
+
+Mockups: `Arffornia_Assets/ingame-ui-mockup/screens-2026-12/` (generator `tools/screens_elev.py`, tower art
+`tools/elevator_art.py`, untracked), each concept ready and one item short. Scores from a fresh
+`arffornia:ux-evaluator` per round (screenshots, the screen goal, the owner's quote, one in-game shot of the tower).
+
+| Concept | Idea | Round 1 | Round 2 | Tower recognized |
+|---|---|---|---|---|
+| 1, Portrait | The tower full height in a sky window on the right; the capsule in its bay; when ready, a dotted path to the top | 6 | 7 | yes |
+| 2, Rail | The stage's milestones as numbered stops up the mast; the capsule sits at the current one; Delivered / Missing table | 5 | 6 | yes |
+| 3, Capsule | Small tower, the capsule up close with one cargo bay per item filling as delivered | 4 | 5 | partly |
+
+Chosen layout: concept 1, with concept 2's "Objectif N sur 6" title and its Delivered / Missing wording.
+
+- Left: the elevator stock (70 slots, `n cases sur 70`, "Dépose les objets ici"): the only place items count.
+- Right, top: B nameplate with the milestone name, stage on the right. One row per requirement (max 3): item
+  sprite without a slot frame (it is not a drop target), name, `have / need` green when done or red, a 4 px bar.
+- `Débloque :` with the first two unlocks and `+N autres`; tooltips name them.
+- Launch: vanilla button, green 1 px frame and C's "Prêt" stamp on the drawing when every bar is full; disabled
+  otherwise. Next to it one caption: "La capsule monte et livre l'objectif", or the single missing message
+  "Il manque 12 redstone". No other red text; the matching stack in the player's inventory gets a 2 px outline.
+- Right column: `TowerPortrait`, 92x208 sunken sky window, the tower as pixel art at 1 px = 1 GUI px, drawn
+  from the in-game model (four splayed graphite legs with orange hazard feet, white bay with orange header and
+  violet field, lattice mast, twelve hoops in violet and cyan, two wide rotor rims, cream spire). The capsule
+  sits in the bay; its window fills with the cargo. Not a 3D render: same pixel grid as the GUI.
+- Tabs on the left edge like the machine screens (goal, build site, guide), which answers the open question.
+
+Cost: `TowerPortrait` sprite (one hand-cleaned 64x200 texture exported from the generator, plus the capsule and
+the path as code) about 1 day; the screen layout and the missing caption about 1 day on top of the existing
+`SpaceElevatorScreen`. The Noyau module bar of spec 025 is not in this layout yet.
+
 ## Texture kit
 
 All sprites are 1 px = 1 GUI px, drawn on the vanilla 4 px border nine-slice (`demo_background.png` today).
@@ -144,11 +180,11 @@ recommended mix, one developer:
 | `ProcessWindow`, `StepperRail`, `BigSlot`, `GhostSlot`, `EnergyGauge`, filled progress arrow | 2 to 3 days |
 | `SideTab` flyouts (one open at a time, JEI exclusion area) and `PortsPanel` (sync + validated toggle packet) | 3 to 4 days |
 | `Nameplate` and `GlassGauge` sprites per family (heat, workshop, electric, space) | 1 day |
-| Space Elevator: ready stamp, launch button state, stock count line | 1 day |
+| Space Elevator: tower portrait, ready stamp, launch caption, stock line (see Space Elevator screen) | 2 days |
 | Per new machine: its `MachineDiagram` drawing and step states | about 1 day each |
 | Direction C `ModelView` (not recommended) | 4 to 6 extra days |
 
 ## Open questions
 
 - Which direction (owner).
-- Space Elevator: keep top tabs (Objectif, Chantier) or move them to the left edge like machines.
+- Space Elevator: concept 1 with left-edge tabs (proposed above), owner to confirm.
