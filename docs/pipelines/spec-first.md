@@ -1,0 +1,81 @@
+# Spec-first quality
+
+**Rule:** the better the spec before generation, the fewer visual review rounds. An owner review round is the most
+expensive step of every pipeline. Agent time spent on the spec is cheap by comparison.
+
+## Why
+
+| Evidence | Source |
+|---|---|
+| Assembler: six concept directions rejected, then accepted at round 2 once a process sheet (stations, real-world logic, visible transfer) came first. | decisions log 2026-12-16 |
+| Machine screens: three rounds rejected before the "vanilla grey frame with animated process diagram" direction was written down. | decisions log 2026-12-16 |
+| Smelter passed P5 at 7/10, then scored 4/10 in game: "process unreadable". The process was never specified as something to read. | agent-kit#21 |
+| Specs help when they carry executable acceptance criteria and references, not when they are long. | Spec Kit, Kiro, Anthropic "Demystifying evals" (see [Improvement plan](improvement-plan.md)) |
+| Checklists of YES/NO questions agree with humans better than holistic scores. | TICK (arXiv 2410.03608), CheckEval (arXiv 2403.18771) |
+
+## The spec ladder
+
+Size the spec to the change. Every rung ends with an **acceptance block**: checks that a script or an isolated judge
+can run.
+
+| Change | Spec size | Must contain before any generation |
+|---|---|---|
+| One alternative recipe | 5 lines in the roster data | base recipe, alt inputs, machine, mod categories (2 or more), expected cost ratio |
+| One Arffornia item or component | a row in the component catalogue | real-world process, consuming categories, stage, producing machine, icon provenance |
+| One machine | full template (below) | process sheet, function-fits-product claim, footprint, drives, GUI diagram steps, art rules |
+| A slice or stage | a spec page | mod list, milestones, persona targets in hours, proof gates |
+
+## Machine spec template (minimum before P0)
+
+1. **Function.** What the machine makes and why its process fits: heavy hammer for hard metal parts, laser or
+   engraving for microelectronics. Product classes it may make.
+2. **Process sheet.** Ordered stations: step, real-world basis, part, animation. The same steps feed the model (V2),
+   the GUI diagram (V6, V7) and the Ponder scene.
+3. **Categories served.** Which `mod-tags.json` categories consume its outputs (target 3 or more).
+4. **Drives.** Neutral drive plus alternatives (firebox, FE, Create rotation, magic flux), per the power and locks
+   principle of 2026-12-09. Never force another mod's flux.
+5. **Footprint and silhouette.** Size, low profile, nothing tall and busy on top.
+6. **Art rules** as YES/NO items: no glow or emissive, no conveyor belts in tier 1, realistic mechanics, vanilla grey
+   GUI frame with an animated process diagram.
+7. **References.** 3 to 6 images, one approved asset of the same kind.
+8. **Acceptance block.** Lints (see below), judge questions, GameTests.
+
+## Checklist compiler
+
+One agent step turns a spec's acceptance block plus the standing owner rules into one checklist. The same file is:
+
+- the brief criteria of the visual tournament (H3);
+- the judge rubric: one isolated call per item, answer YES, NO or UNKNOWN with the evidence region;
+- the PR template checklist;
+- the evaluator brief for `ux-evaluator`.
+
+```mermaid
+flowchart LR
+    spec["Spec acceptance block"] --> compile["Checklist compiler"]
+    rules["Owner standing rules<br/>(decisions log)"] --> compile
+    compile --> code["Code graders<br/>(lints)"]
+    compile --> judge["YES/NO/UNKNOWN<br/>judge items"]
+    compile --> pr["PR checklist"]
+    compile --> evalr["Evaluator brief"]
+```
+
+## Rules that are code, not judgement
+
+Run these first. They are free, deterministic and never drift.
+
+| Owner rule | Code check |
+|---|---|
+| No glow or lighting effects | no `emissive` texture, no light level on blocks, no `lamp`/`hot` glow ramps in palettes |
+| Nothing tall and busy on top | ratio of element volume above the footprint top to total, height profile cap |
+| No conveyor belts in tier-1 machines | no part tagged `belt` in the part plan of a tier-1 machine |
+| Vanilla grey GUI frame | border pixels of the GUI texture equal the vanilla grey palette |
+| Item counts fit their slots | gui-lint rule on slot count overflow |
+| Function fits product | machine declares allowed product classes, each item carries a class tag |
+
+## Definition of ready (before an agent starts art)
+
+- [ ] Spec rung matches the change size.
+- [ ] Acceptance block present and compiled into a checklist.
+- [ ] A second agent critiqued the brief; blocking items fixed.
+- [ ] Every owner rule in the decisions log that applies is in the checklist.
+- [ ] For machines: roster entry exists ([M1](missing.md#m1-machine-and-component-roster)).
