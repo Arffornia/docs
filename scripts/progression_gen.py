@@ -857,7 +857,7 @@ class Generator:
                           "keystones": {k.item: k.reasons for k in chunk}},
                 "source": "tool",
             })
-            if (pick or {}).get("teaches", {}).get("en"):
+            if ((pick or {}).get("teaches") or {}).get("en"):
                 out[-1]["description"] = dict(pick["teaches"])
             fixed.update((key, x) for x in (pick or {}).get("counts", {}))
         self._counts(out, fixed)
