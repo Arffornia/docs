@@ -146,9 +146,9 @@ Peripherals is present) — see D6.
 
 ### Visual identity per tier
 
-Accent colours for GUIs and machine trims (see [002](002-machine-framework.md) GUI kit):
+Accent colours for machine trims only; GUIs use the vanilla frame (decision log 2026-12-16, machine screens direction C; see [002](002-machine-framework.md) GUI kit):
 tier 0–2 copper/orange, 3–4 steel/blue-grey, 5–6 industrial yellow, 7 teal, 8 violet,
-9 white/cyan. Machines share a futuristic panel style (flat panels, light strips, vents)
+9 white/cyan. Machines share a futuristic panel style (flat panels, vents; no glow, decision log 2026-12-16)
 rather than IE's rustic look. The final style comes from the art direction research in
 [002](002-machine-framework.md#art-direction-research-next-step); Oritech's machines are the
 in-pack quality bar.

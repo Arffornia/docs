@@ -25,7 +25,7 @@ Elevator are ported onto it.
 - Correct automation: per-face item/fluid/energy IO, hopper and pipe friendly, no dupes.
 - Multiblocks defined as structure templates, previewable, formed with the Wrench, broken
   back into their original blocks.
-- One GUI look for every machine (Paladium-level polish), EN/FR, readable at all GUI scales.
+- One GUI look for every machine: the vanilla GUI frame with side tabs and an animated process diagram in the centre (decision log 2026-12-16, machine screens direction C). EN/FR, readable at all GUI scales.
 - Server-authoritative; client gets only what the screen needs.
 - Covered by GameTests from the first machine.
 
@@ -62,8 +62,9 @@ Elevator are ported onto it.
 
 Brian agreed to the framework and set the direction:
 
-- **Satisfactory-futurist style**: big, impressive multiblocks; clean panels, light strips,
-  conveyors and moving parts. Not IE's rustic look.
+- **Satisfactory-futurist style**: big, impressive multiblocks; clean panels, vents,
+  and moving parts. No conveyor belts on machine models (decision log 2026-12-16) and no glow or
+  lighting effects (decision log 2026-12-16). Not IE's rustic look.
 - **Not overpowered in speed.** A machine is slow on its own; throughput comes from
   building many of them, as in Satisfactory. The goal is **huge factories**.
 - **Machines take space.** Even early machines have a footprint.
@@ -87,7 +88,7 @@ count.
 |---|---|---|---|
 | Smelter (0) | 2×2×3 | 30 ingots/min | first machine, hand-built from casings |
 | Constructor (0) | 2×3×3 | 20 plates/min | a row of them is the first "factory" |
-| Assembler (2) | 3×5×3 | 5 reinforced plates/min | two inputs, conveyor ports on the long sides |
+| Assembler (2) | 3×5×3 | 5 reinforced plates/min | two inputs, item ports on the long sides |
 | Foundry (3) | 5×5×5 | 10 steel/min | first flagship multiblock (D2) |
 | Refinery (5) | 5×7×7 | fluids, 30 plastic/min | pipes in/out on opposite faces |
 | Manufacturer (6) | 7×9×6 | 1 heavy frame/min | four inputs |
@@ -99,9 +100,9 @@ Design rules:
 1. **Base speed is low**, comparable to an early Mekanism or Create machine, so 10 machines
    are needed where other mods use one. Speed upgrades (later, D5) cost power
    superlinearly.
-2. **Ports, not faces**: big machines expose a few clearly marked port blocks (conveyor
-   in/out, fluid, power), so factories have readable lines, like Satisfactory belts.
-3. **Spacing matters**: every footprint is a multiple of the conveyor grid (1 block), so
+2. **Ports, not faces**: big machines expose a few clearly marked port blocks (item
+   in/out, fluid, power), so factories have readable lines. No belts on the models (decision log 2026-12-16).
+3. **Spacing matters**: every footprint is a multiple of the block grid (1 block), so
    rows of machines tile cleanly.
 
 ### Large multiblocks: performance and chunk safety
@@ -134,9 +135,9 @@ the same Blockbench sources:
 | Example machine | Why it is a good test |
 |---|---|
 | Smelter (2×2×3) | small; shows how the style reads at block scale |
-| Assembler (3×5×3) | conveyor ports and moving arms |
-| Foundry (5×5×5) | glowing interior, heat, the first "wow" |
-| Particle Accelerator (ring) | huge, light trails, the endgame showpiece |
+| Assembler (3×5×3) | item ports and moving arms |
+| Foundry (5×5×5) | heat shown by smoke and flames, no glow (decision log 2026-12-16), the first "wow" |
+| Particle Accelerator (ring) | huge, the endgame showpiece (no light trails, decision log 2026-12-16) |
 | Space Elevator (existing) | the pack's identity object; must match the others |
 
 Directions to compare (Brian picks or mixes):
@@ -144,8 +145,8 @@ Directions to compare (Brian picks or mixes):
 | Direction | Look |
 |---|---|
 | A · Industrial futurist (Satisfactory) | painted metal panels, orange/grey trims, chunky vents, readable silhouettes |
-| B · Clean sci-fi (Oritech-like) | white/graphite panels, cyan light strips, smooth curves, GeckoLib animations |
-| C · Hex-tech | hexagonal panels and lights (echoes the hex-mosaic UI idea Brian liked), tier colour in the hex cells |
+| B · Clean sci-fi (Oritech-like) | white/graphite panels, cyan trim, smooth curves, GeckoLib animations |
+| C · Hex-tech | hexagonal panels (echoes the hex-mosaic UI idea Brian liked), tier colour in the hex cells |
 
 
 ### Code structure (`fr.thegostsniperfr.arffornia.machine`)
@@ -197,8 +198,9 @@ the block (`arffornia:machine_stats`) so balance changes need no release
 - Widgets: panel (9-slice), slot (role-tinted), energy bar (FE + tooltip with rate),
   fluid gauge, progress arrow, recipe selector (scrollable grid with search and lock state),
   side-config tab, status line, tabs.
-- Style: one 9-slice sprite sheet, dark panels with an accent colour per tier (see
-  [003](003-machine-tier-plan.md)), crisp pixel scale. A dev screen `/arffornia gui preview`
+- Style: the vanilla grey GUI frame like other mods, with side tabs and an animated process
+  diagram in the centre showing the steps (decision log 2026-12-16, machine screens direction C),
+  crisp pixel scale. No glow or lighting effects (decision log 2026-12-15 and 2026-12-16). A dev screen `/arffornia gui preview`
   shows every widget for screenshot review.
 - Every string is a lang key; numbers are formatted with the client locale.
 
