@@ -7,9 +7,9 @@ INFRA   ?= ../infra
 DRAWIO  ?= $(shell command -v drawio 2>/dev/null || echo /Applications/draw.io.app/Contents/MacOS/draw.io)
 ICONS   := -icons .noodle/icons
 
-.PHONY: check build serve lint-diagrams diagrams discover test-scripts stack clean progression-lint progression-check progression-generate progression-alt-check
+.PHONY: check build serve lint-diagrams diagrams discover test-scripts stack clean progression-lint progression-check progression-generate progression-alt-check progression-proof
 
-check: test-scripts progression-alt-check lint-diagrams build
+check: test-scripts progression-alt-check progression-proof lint-diagrams build
 
 test-scripts:     ## offline tests of the board, chantier and progression scripts (Python 3.9+; schema tests need jsonschema)
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p 'test_*.py'
@@ -67,3 +67,14 @@ progression-generate: ## propose milestones for every mod from a recipe dump (DU
 progression-alt-check: ## spec 029 gains and lints on the 028 recipes and the 029 examples (no dump needed; CI)
 	python3 -B scripts/recipe_graph.py compact scripts/fixtures/029-alternatives -o /tmp/arffornia-alt-graph.json
 	python3 -B scripts/alternatives.py /tmp/arffornia-alt-graph.json --tags $(PROGRESSION)/mod-tags.json -o /tmp/arffornia-alternatives.json --markdown /tmp/arffornia-alternatives.md
+
+PROOF_DUMP ?= scripts/fixtures/pack-2026-12-16/nopack.tar.xz
+PROOF_DIR  := /tmp/arffornia-proof
+progression-proof: ## generate the tree from the committed full-pack dump and fail on any completability, milestone or machine error (CI)
+	rm -rf $(PROOF_DIR) && mkdir -p $(PROOF_DIR)/dump && tar -xJf $(PROOF_DUMP) -C $(PROOF_DIR)/dump
+	python3 -B scripts/recipe_graph.py compact $(PROOF_DIR)/dump -o $(PROOF_DIR)/graph.json --equivalents $(PROGRESSION)/staged-equivalents.json
+	python3 -B scripts/progression_gen.py $(PROOF_DIR)/graph.json -o $(PROOF_DIR)/proposal.json --report $(PROOF_DIR)/proposal.md --tags $(PROGRESSION)/mod-tags.json --tutorial $(PROGRESSION)/stage1-tutorial.json --names $(PROGRESSION)/milestone-names.json --basics $(PROGRESSION)/basics.json > /dev/null
+	python3 -B scripts/recipe_graph.py check $(PROOF_DIR)/graph.json $(PROOF_DIR)/proposal.json --json $(PROOF_DIR)/completability.json > /dev/null
+	python3 -B scripts/progression_check.py $(PROOF_DIR)/proposal.json --graph $(PROOF_DIR)/graph.json -o $(PROOF_DIR)/checks.json > /dev/null
+	python3 -B scripts/alternatives.py $(PROOF_DIR)/graph.json --tags $(PROGRESSION)/mod-tags.json --model $(PROOF_DIR)/proposal.json -o $(PROOF_DIR)/alternatives.json > /dev/null
+	@python3 -c "import json,sys; c=json.load(open(sys.argv[1]))['summary']; a=json.load(open(sys.argv[2]))['summary']; print(f\"proof: {c['milestones']} milestones, {c['ok']} ok, {c['error']} error; machine routes {a['routes']}, {a['error']} error, {a['warning']} warning\")" $(PROOF_DIR)/checks.json $(PROOF_DIR)/alternatives.json

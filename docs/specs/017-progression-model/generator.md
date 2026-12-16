@@ -289,6 +289,7 @@ the unlocked items: the viewer shows them with their display names.
 | Breadth | Per stage, `L_base` and `L_best` over the counts its milestones and module ask, components only and whole stage |
 | `alt_loop` | Linear program (scipy) per strongly connected component holding an alternative. Only a loop the alternatives add is reported: the full pack already has loops of its own (AE2 sky stone and quartz blocks) |
 | CI | `make progression-alt-check`, part of `make check`: the 028 recipes and the E1 to E7 examples of spec 029 in [scripts/fixtures/029-alternatives](https://github.com/Arffornia/docs/tree/main/scripts/fixtures/029-alternatives) |
+| Full-pack proof | `make progression-proof`, part of `make check`: compacts the 16 Dec 2026 dump (35,812 recipes, `nopack`, 1.6 MB as [nopack.tar.xz](https://github.com/Arffornia/docs/tree/main/scripts/fixtures/pack-2026-12-16)), generates the tree and fails on any error of `recipe_graph.py check`, `progression_check.py` or `alternatives.py --model`. On that dump: 370 milestones, 370 ok, 15 machine routes, 0 error. To move it to a newer dump, replace the archive and its `SHA256SUMS` in the same PR as the code that needs it |
 
 Lints in code: `alt_only_route`, `base_needs_drive`, `base_forces_mod`, `alt_handcraft`,
 `alt_same_currency`, `alt_gain_band`, `alt_gain_tier`, `alt_gain_mismatch`, `alt_cheap_filler`,
