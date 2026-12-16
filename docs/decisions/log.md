@@ -141,6 +141,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-17 | Spec 008 D3 = (a): the website migration `2026_12_08_000001_create_money_ledger` may reset every production balance to the starting amount (500) when v0.4.6 ships. Production has no real players yet, only the owner's tests. A `pg_dump` is taken first. | owner, chat (via orchestrator, ~01:00: "Pour la DB de prod, il n'y a aucun problème. De toute façon, il n'y a pas d'autre joueur que moi qui ai testé la chose... La DB de prod, il n'y a pas encore de joueurs, donc c'est pas réellement une DB de prod.") |
 | 2026-12-16 | Pets: the puff sparrow is approved after the fix (dark bar under the beak and dark eye rings removed), "ok moineau" (Assets#25). | owner, chat |
 | 2026-12-16 | Pets: the robot fox is approved. The puff sparrow is approved once the dark bar under the beak and the dark rings around the eyes are removed; the owner read them as an unhappy, almost scary face. | owner, chat |
 | 2026-12-09 | Fox pet: head D (flat Minecraft-fox face) picked out of four variants. Sparrow pet: the shape is kept as is ("almost perfect"). | owner, 3D viewer |
