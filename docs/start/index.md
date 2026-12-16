@@ -18,5 +18,5 @@ have done, not only read.
 | [Contributor](contributor.md) | A human who changes code, content, art or docs | Where do I commit, and how do I test? |
 | [Agent](agent.md) | An AI agent with a ticket in one repo | Which rules apply, and what proves I am done? |
 
-A **Playable slice** page (Create, AE2, one magic and one farming mod) joins this section with
+A **Playable slice** page (Create, AE2, Ars Nouveau and Farmer's Delight) joins this section with
 the playable-slice plan. It is planned and not written yet.
