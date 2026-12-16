@@ -65,7 +65,7 @@ This spec adds three things on top of 027 and 024:
 | Size | 5 to 15 minutes of normal play for that path. Never a hoarding count | Hoarding quests are the most-skipped kind (progression SOTA) |
 | Reroll | 1 a day, unused rerolls kept up to 3 ("Rerolls left: 2") | Escape hatch for an order the player dislikes |
 | Abandon | Free. The slot comes back the next day as a fresh draw that excludes the abandoned template | Stardew Help Wanted: no penalty; not an unlimited reroll |
-| Elite order | From team stage 6, the player may swap one path order for an **elite order**: 30 to 45 minutes, 90 XP, 45 Arffs | Depth for strong players without more daily tasks |
+| Elite order | From team stage 6, the player may swap one path order for an **elite order**: 30 to 45 minutes, 90 XP, 45 Arffs. One chat line when the team reaches stage 6 | Depth for strong players without more daily tasks |
 | After level 5 | Order XP on a level 5 path becomes **mastery stars** (1 per 300 XP), shown beside the title. Cosmetic only | Orders keep a meaning after the last level |
 | Streak | **None.** No bonus for consecutive days | Streaks are the FOMO lever; the login streak of 020 already exists |
 | Reward | **30 path XP + 20 Arffs** per order, to the active path | See pacing |
@@ -93,7 +93,7 @@ metric; the value is in `config/orders.php`.
 | Rule | Value |
 |---|---|
 | What | One goal per FTB team (*Contrat d'équipe*), sized in play time: **about 2 hours for the team** at Bronze. Varied kinds: build a working machine, produce at the team's stage, visit 3 structures together, deliver to the market bin |
-| Tiers | **Bronze** 1x (XP and Arffs), **Silver** 3x and **Gold** 8x (a team banner pattern and a cosmetic token: cosmetic only) |
+| Tiers | **Bronze** 1x (XP and Arffs), **Silver** 3x and **Gold** 8x (a team banner pattern and a cosmetic token: cosmetic only). After Gold, a team star for every further 4x, shown on the team page, cosmetic only and uncapped |
 | Scaling | Target from the team's stage (content facts) and its members, snapshotted when the contract opens: kicking members later does not shrink it |
 | Deadline | **None.** When Bronze is done the next one is offered the next Monday; Silver and Gold stay open until then. At most one open |
 | Who is paid | Members at the opening who added at least 5 % of Bronze: 100 path XP to the path active when they contributed, and 60 Arffs. Key `contract:<team>:<n>:<tier>:<user>` |
@@ -152,6 +152,7 @@ team (today `TriggerBus.fireForProgression` fires it for every online member).
 |---|---|
 | Alts farming orders | Orders need a linked Minecraft account and 10 minutes played that day, counted by the mod (the login Arffs endpoint has no such check today) |
 | Forged completions | Only the game server role posts completions. XP and Arffs come from the stored order row, not the caller |
+| Saved-order bursts | A returning player may finish many saved orders at once. Orders are not game unlocks, so 024's 20-per-minute pause does not apply; an alert fires above 30 order completions per player per hour |
 | Double grant | Idempotency key `order:<order id>`; `UNIQUE (user, date, slot, reroll)` on `daily_orders` |
 | Tutorial plot, creative, spectator | Ignored (024) |
 | Path hopping for open orders | Orders are tied to the path at generation; switching path keeps them for that path |
@@ -205,7 +206,7 @@ economy, moderation). **QW** = quick win, about a week with what is merged.
 | 8 | **Pack quiz night** · *Quiz du pack* | story | A Discord quiz, questions drafted by AI from the recipe dump, checked by a human; prizes by admin grant | 2 | 1 | 1 | QW |
 | 9 | **Orbital Directive** · *Directive orbitale* | community_goal | Weekly server goal delivered on a Directive pad, a target type that never completes milestones; scales to 7-day actives; global tiers unlock Station decor (#116) | 5 | 3 | 2 | |
 | 10 | **Feed the Station** · *Nourrir la Station* | community_goal | Server-wide market-bin target; each tier dresses the Station market | 3 | 2 | 1 | |
-| 11 | **Orbital Ring megaproject** · *L'Anneau orbital* | community_goal | A multi-week decorative ring above spawn; each tier places a segment with zone tools | 5 | 4 | 2 | |
+| 11 | **Orbital Ring megaproject** · *L'Anneau orbital* | community_goal | A multi-week decorative ring above spawn; each tier places a segment with zone tools, signed with the names of the teams that built it. Strong teams build segments; any team can light them with stage 1 deliveries | 5 | 4 | 2 | |
 | 12 | **Siege of the Station** · *Siège de la Station* | raid | Mob waves on a fenced event zone; players defend with pack turrets | 4 | 4 | 3 | |
 | 13 | **Contraption parade** · *Parade des machines* | contest | Create trains and contraptions on a server rail loop, one evening, vote | 4 | 3 | 3 | |
 | 14 | **Cook-off** · *Concours de cuisine* | contest | Plate a Farmer's Delight dish on a display; vote; Grower spotlight | 3 | 2 | 1 | |
@@ -426,7 +427,8 @@ The next event's file must cite the last review.
 2. **Path screen, key `P`.** A new tab **Orders · Ordres du jour** beside the path quests. Three to nine
    cards: icon of the target, one line ("Craft 16 andesite alloy"), a progress bar, the reward
    ("+30 Workshop XP · +20 Arffs ⟁"), buttons Track, Reroll ("Rerolls left: 2") and Abandon. Above the
-   cards: "Today: 3 · Saved: +6". Under them, the **Team contract · Contrat d'équipe** card with its
+   cards: "Today: 3 · Saved: +6", and before 10 minutes of play that day "Orders count after 10 minutes of
+   play" / « Les ordres comptent après 10 minutes de jeu ». Under them, the **Team contract · Contrat d'équipe** card with its
    Bronze, Silver and Gold bar and who helped. A third tab, **Events · Événements**, shows the same as the
    Event board, so nobody walks to spawn to see what is on.
 3. **Tracker.** A tracked order shows a one-line tracker under the toasts, hidden in the tutorial plot.
