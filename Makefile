@@ -7,9 +7,9 @@ INFRA   ?= ../infra
 DRAWIO  ?= $(shell command -v drawio 2>/dev/null || echo /Applications/draw.io.app/Contents/MacOS/draw.io)
 ICONS   := -icons .noodle/icons
 
-.PHONY: check build serve lint-diagrams diagrams discover test-scripts stack clean progression-lint progression-check progression-generate
+.PHONY: check build serve lint-diagrams diagrams discover test-scripts stack clean progression-lint progression-check progression-generate progression-alt-check
 
-check: test-scripts lint-diagrams build
+check: test-scripts progression-alt-check lint-diagrams build
 
 test-scripts:     ## offline tests of the board, chantier and progression scripts (Python 3.9+; schema tests need jsonschema)
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p 'test_*.py'
@@ -63,3 +63,7 @@ progression-generate: ## propose milestones for every mod from a recipe dump (DU
 	python3 -B scripts/progression.py convert docs/specs/017-progression-model/current-tree-2026-07-31.json -o /tmp/arffornia-model-v1.json
 	python3 -B scripts/recipe_graph.py compact $(DUMP) -o /tmp/arffornia-recipe-graph.json --equivalents $(PROGRESSION)/staged-equivalents.json $(if $(RECIPES),--recipes $(RECIPES))
 	python3 -B scripts/progression_gen.py /tmp/arffornia-recipe-graph.json -o /tmp/arffornia-proposal.json --checks /tmp/arffornia-proposal-checks.json --report /tmp/arffornia-proposal.md --register /tmp/arffornia-excluded-mods.md --design /tmp/arffornia-proposal-design.json --throughput /tmp/progression-throughput.json --compare /tmp/arffornia-model-v1.json --checklist /tmp/arffornia-checklist.json --tags $(PROGRESSION)/mod-tags.json --tutorial $(PROGRESSION)/stage1-tutorial.json --names $(PROGRESSION)/milestone-names.json --basics $(PROGRESSION)/basics.json $(GEN_ARGS)
+
+progression-alt-check: ## spec 029 gains and lints on the 028 recipes and the 029 examples (no dump needed; CI)
+	python3 -B scripts/recipe_graph.py compact scripts/fixtures/029-alternatives -o /tmp/arffornia-alt-graph.json
+	python3 -B scripts/alternatives.py /tmp/arffornia-alt-graph.json --tags $(PROGRESSION)/mod-tags.json -o /tmp/arffornia-alternatives.json --markdown /tmp/arffornia-alternatives.md

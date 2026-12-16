@@ -96,6 +96,33 @@ MACHINES: dict[str, str | tuple[str, ...] | None] = {
     "statues:loot_recipe": None, "null": None,
 }
 
+# Spec 029: the machine catalogue maps an `arffornia:machine` recipe to its controller (docs#155).
+CATALOGUE = pathlib.Path(__file__).resolve().parent.parent / "docs/specs/017-progression-model/machines.json"
+CATALOGUE_FORMAT = "arffornia.machine-catalogue/1"
+ARFFORNIA_MACHINE = "arffornia:machine"
+NEUTRAL_NAMESPACES = frozenset({"minecraft", "arffornia", "c", "neoforge"})
+DRIVE_PREFIX = "drive:"
+DEFAULT_RPM = 32
+# Drive pseudo-items (spec 029): a recipe with `drive` needs one. Per drive: its sources (any one of them) and the
+# blocks it also needs (all of them).
+DRIVE_SOURCES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
+    "firebox": (("arffornia:firebox",), ()),
+    "fe": (("mekanismgenerators:heat_generator", "mekanismgenerators:solar_generator", "createaddition:alternator",
+            "immersiveengineering:thermoelectric_generator", "immersiveengineering:dynamo",
+            "powah:furnator_starter", "powah:solar_panel_starter", "oritech:basic_generator_block",
+            "industrialforegoing:pitiful_generator", "ae2:vibration_chamber", "thermal:dynamo_stirling",
+            "enderio:stirling_generator", "justdirethings:generatort1"),
+           ("arffornia:energy_input_port",)),
+    "rotation": (("create:water_wheel", "create:large_water_wheel", "create:windmill_bearing", "create:steam_engine",
+                  "create:hand_crank"), ("arffornia:kinetic_input_port",)),
+    "source": (("ars_nouveau:volcanic_sourcelink", "ars_nouveau:agronomic_sourcelink", "ars_nouveau:mycelial_sourcelink",
+                "ars_nouveau:vitalic_sourcelink", "ars_nouveau:alchemical_sourcelink"), ("ars_nouveau:source_jar",)),
+}
+# RPM above the default comes from gearing, not from the source.
+GEARING = ("create:cogwheel", "create:large_cogwheel")
+DRIVE_MODS = {"rotation": ("create",), "source": ("ars_nouveau",)}
+DRIVE_TYPE = "arffornia:drive"
+
 # Items that exist in the world (mined, grown, dropped) even when a recipe also makes them.
 WORLD_TAGS = (
     "c:ores", "c:raw_materials", "minecraft:logs", "minecraft:leaves", "minecraft:saplings", "minecraft:flowers",
@@ -137,7 +164,7 @@ EXTRA_SOURCES = (
 # Recipe JSON keys that hold a processing time in ticks, by mod: Create, vanilla, Oritech, IE, ID, XyCraft...
 DURATION_KEYS = ("processing_time", "processingTime", "cookingtime", "cooking_time", "time", "duration", "ticks")
 NEVER_WORLD = re.compile(r"creative|spawn_egg|command_block|barrier|structure_block|structure_void|jigsaw"
-                         r"|debug_stick|knowledge_book|^minecraft:light$")
+                         r"|debug_stick|knowledge_book|^minecraft:light$|^drive:")
 
 
 def read_overrides(path: pathlib.Path | None) -> dict[str, dict]:
@@ -233,7 +260,82 @@ def read_equivalents(path: pathlib.Path | None, tags: dict) -> dict[str, dict]:
     return rows
 
 
-def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalents: pathlib.Path | None = None) -> dict:
+def load_catalogue(path: pathlib.Path | None = CATALOGUE) -> dict:
+    if path is None:
+        return {"machines": {}, "decided_inputs": []}
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if raw.get("format") != CATALOGUE_FORMAT:
+        raise ValueError(f"{path}: format must be {CATALOGUE_FORMAT}")
+    return raw
+
+
+def drive_id(drive: dict | None) -> str | None:
+    """`drive:<type>`, or `drive:rotation@<rpm>` when a rotation recipe asks more than the default RPM."""
+    if not isinstance(drive, dict) or not drive.get("type"):
+        return None
+    rpm = drive.get("min_rpm", DEFAULT_RPM) if drive["type"] == "rotation" else DEFAULT_RPM
+    return f"{DRIVE_PREFIX}{drive['type']}" + (f"@{rpm}" if rpm > DEFAULT_RPM else "")
+
+
+def drive_type(drive: str | None) -> str | None:
+    return drive[len(DRIVE_PREFIX):].split("@")[0] if drive else None
+
+
+def _ingredient_key(entry: dict) -> str | None:
+    ing = entry.get("ingredient", entry)
+    if isinstance(ing, list):
+        ing = ing[0] if ing else {}
+    if ing.get("type") == "neoforge:difference":
+        ing = ing.get("base") or {}
+    if isinstance(ing.get("tag"), str):
+        return "#" + ing["tag"].lstrip("#")
+    return ing.get("item") or ing.get("id")
+
+
+def route_entry(j: dict) -> dict:
+    """The spec 029 fields of an `arffornia:machine` recipe in the canonical snapshot forms. A recipe without `route`
+    is a base recipe."""
+    route = j.get("route") if isinstance(j.get("route"), dict) else {}
+    inputs = []
+    for e in j.get("ingredients") or []:
+        if isinstance(e, dict):
+            inputs.append({"item": _ingredient_key(e), "count": e.get("count", 1), **({"role": e["role"]} if e.get("role") else {})})
+    for e in j.get("fluid_ingredients") or []:
+        if isinstance(e, dict):
+            key = "#" + e["tag"].lstrip("#") if isinstance(e.get("tag"), str) else e.get("fluid")
+            inputs.append({"fluid": key, "amount": e.get("amount", 1000), **({"role": e["role"]} if e.get("role") else {})})
+    results = [{"item": r.get("id") or r.get("item"), "count": r.get("count", 1),
+                **({"chance": r["chance"]} if isinstance(r.get("chance"), (int, float)) else {})}
+               for r in j.get("results") or [] if isinstance(r, dict)]
+    results += [{"fluid": r.get("fluid") or r.get("id"), "amount": r.get("amount", 1000),
+                 **({"chance": r["chance"]} if isinstance(r.get("chance"), (int, float)) else {})}
+                for r in j.get("fluid_results") or [] if isinstance(r, dict)]
+    return {"machine": j.get("machine"), "kind": route.get("kind", "base"), "base": route.get("base"),
+            "gain": route.get("gain"), "why": route.get("why"), "drive": drive_id(j.get("drive")),
+            "process": j.get("process"), "stage": j.get("stage"), "time": j.get("time", 200),
+            "energy": j.get("energy", 0), "inputs": inputs, "results": results}
+
+
+def input_mods(key: str, tags: dict, fluid_names: dict[str, set[str]]) -> list[str]:
+    """Non-neutral mods an input comes from. A tag with a vanilla or Arffornia member is neutral; a fluid tag reads
+    the namespaces of the fluids of its name."""
+    if key is None:
+        return []
+    if key.startswith(DRIVE_PREFIX):
+        return list(DRIVE_MODS.get(drive_type(key), ()))
+    if key.startswith("#"):
+        members = tags.get(key[1:])
+        namespaces = ({m.split(":")[0] for m in members} if members
+                      else fluid_names.get(key.rsplit("/", 1)[-1].split(":")[-1], set()))
+        if not namespaces or namespaces & NEUTRAL_NAMESPACES:
+            return []
+        return sorted(namespaces)
+    ns = key.split(":")[0]
+    return [] if ns in NEUTRAL_NAMESPACES else [ns]
+
+
+def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalents: pathlib.Path | None = None,
+            catalogue: dict | None = None) -> dict:
     """`staged_gates` are kept only from a dump that says what the website pack changed (`pack` in summary.json,
     Arffornia_Mods#231): in an older dump taken with the pack loaded, the website's locks cannot be told from the
     mod's own."""
@@ -242,6 +344,8 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
         tells_pack = summary.exists() and "pack" in json.loads(summary.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, TypeError) as e:
         raise SystemExit(f"{summary}: not a dump summary ({e})")
+    catalogue = load_catalogue() if catalogue is None else catalogue
+    machine_catalogue = catalogue.get("machines", {})
     replacements = read_overrides(overrides)
     replaced: list[str] = []
     tags = json.loads((dump / "tags.json").read_text(encoding="utf-8"))
@@ -294,6 +398,8 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
         return []
 
     def stack(d):
+        if d.get("type") == "neoforge:difference" and isinstance(d.get("base"), dict):
+            return stack(d["base"])
         if isinstance(d.get("tag"), str) and "amount" in d and not tags.get(d["tag"].lstrip("#")):
             return (FLUID, [add("#" + d["tag"].lstrip("#"), FLUID)], d["amount"], None)
         if isinstance(d.get("children"), list):
@@ -336,7 +442,8 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
 
     out_key = re.compile(r"result|output|secondar|product|byproduct", re.I)
     in_key = re.compile(r"input|ingredient|source|additive|catalyst|reagent|base|addition|template|key|fuel|tool", re.I)
-    skip_key = re.compile(r"^(type|sequence|ritual_dummy|target|category|conditions|neoforge:conditions|components|entity.*|pattern)$")
+    skip_key = re.compile(r"^(type|sequence|ritual_dummy|target|category|conditions|neoforge:conditions|components|entity.*|pattern"
+                          r"|route|drive|subtracted)$")
 
     def walk(node, role, out, depth=0):
         if depth > 6:
@@ -384,6 +491,8 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
     staged_gates: dict[str, str] = {}
     shadowed: dict[str, dict] = {}
     pack: dict[str, list[str]] = {"written": [], "banned": []}
+    machine_types: set[str] = set()
+    routes: dict[str, dict] = {}
 
     def encode(r: dict) -> list | None:
         j = r.get("json") or {}
@@ -402,11 +511,17 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
         goo_tier = j.get("tierRequirement")
         if r["type"].startswith("justdirethings:goospread") and f"justdirethings:gooblock_tier{goo_tier}" in item_ids:
             ins.append((ITEM, [add(f"justdirethings:gooblock_tier{goo_tier}", ITEM)], 1, None))
+        machine_recipe = r["serializer"] == ARFFORNIA_MACHINE and isinstance(j.get("machine"), str)
+        drive = drive_id(j.get("drive")) if machine_recipe else None
+        if drive:
+            ins = [*ins, (ITEM, [add(drive, ITEM)], 1, None)]
         in_e = [e for e in (enc(s) for s in ins) if e]
         out_e = [e for e in (enc(s) for s in outs) if e]
         if not out_e or not in_e:
             return None
-        rtype = INVENTORY if _fits_inventory(r) else r["type"]
+        rtype = j["machine"] if machine_recipe else INVENTORY if _fits_inventory(r) else r["type"]
+        if machine_recipe:
+            machine_types.add(rtype)
         if rtype not in type_idx:
             type_idx[rtype] = len(types)
             types.append(rtype)
@@ -421,20 +536,42 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
             skipped.append(r["id"])
             continue
         recipes.append(row)
+        j = r.get("json") or {}
+        if r["serializer"] == ARFFORNIA_MACHINE and isinstance(j.get("machine"), str):
+            routes[r["id"]] = route_entry(j)
+        elif isinstance(j.get("route"), dict):
+            # A route on a recipe no Arffornia machine runs: `alt_handcraft` when it is an alternative.
+            routes[r["id"]] = {**route_entry(j), "machine": None, "type": r["type"]}
         if tells_pack and r.get("staged_gate"):
             staged_gates[r["id"]] = r["staged_gate"]
-        j = r.get("json") or {}
         if r["type"] == "minecraft:crafting" and j:
             crafting_json[r["id"]] = j
         ticks = next((j[k] for k in DURATION_KEYS if isinstance(j.get(k), int) and j[k] > 0), None)
         if ticks:
             durations[r["id"]] = ticks
     originals = [row for row in (encode(shadowed[i]) for i in sorted(staged) if i in shadowed) if row]
+    recipes += drive_rows(add, alts, item_ids, type_idx, types,
+                          {e[0] for e in entries if e[0].startswith(DRIVE_PREFIX)})
+    fluid_names: dict[str, set[str]] = collections.defaultdict(set)
+    for id_, kind in entries:
+        if kind != ITEM and not id_.startswith("#"):
+            fluid_names[id_.rsplit("/", 1)[-1].split(":")[-1]].add(id_.split(":")[0])
+    for entry in routes.values():
+        keys = [i.get("item") or i.get("fluid") for i in entry["inputs"]] + [entry["drive"]]
+        entry["mods"] = sorted({m for k in keys for m in input_mods(k, tags, fluid_names)})
 
     type_rows = []
+    unmapped: list[str] = []
     sorted_items = sorted(item_ids)
     for t in types:
-        if t in MACHINES:
+        if t in machine_catalogue:
+            machine, source = machine_catalogue[t]["controller"], "catalogue"
+        elif t in machine_types:
+            machine, source = None, "unmapped"
+            unmapped.append(t)
+        elif t == DRIVE_TYPE:
+            machine, source = None, "table"
+        elif t in MACHINES:
             machine, source = MACHINES[t], "table"
         else:
             ns, _, path = t.partition(":")
@@ -459,7 +596,34 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
             "staged_gates": staged_gates,
             "pack": {k: sorted(v) for k, v in pack.items()},
             # The originals the equivalents replace: the completability check puts one back when no unlock wraps it.
-            "equivalent_originals": originals}
+            "equivalent_originals": originals,
+            # Spec 029: the route fields of every `arffornia:machine` recipe, by recipe id, and the machines of those
+            # recipes the catalogue does not list (`machine_unmapped`).
+            "routes": routes, "unmapped_machines": sorted(unmapped)}
+
+
+def drive_rows(add, alts, item_ids: set[str], type_idx: dict[str, int], types: list[str], used: set[str]) -> list[list]:
+    """One recipe per way to get each drive pseudo-item: a source of the drive plus the drive's port. A drive above
+    the default RPM also needs the gearing."""
+    if DRIVE_TYPE not in type_idx:
+        type_idx[DRIVE_TYPE] = len(types)
+        types.append(DRIVE_TYPE)
+    t = type_idx[DRIVE_TYPE]
+    rows = []
+    for name, (sources, needs) in DRIVE_SOURCES.items():
+        if any(x not in item_ids for x in needs):
+            continue
+        drive = add(DRIVE_PREFIX + name, ITEM)
+        for source in sources:
+            if source in item_ids:
+                ins = [[alts([add(x, ITEM)]), 1, ITEM] for x in (source, *needs)]
+                rows.append([t, ins, [[alts([drive]), 1, ITEM]], f"{DRIVE_TYPE}/{name}/{source}"])
+    for drive in sorted(used):
+        if "@" in drive and all(x in item_ids for x in GEARING):
+            base = add(drive.split("@")[0], ITEM)
+            ins = [[alts([base]), 1, ITEM]] + [[alts([add(x, ITEM)]), 1, ITEM] for x in GEARING]
+            rows.append([t, ins, [[alts([add(drive, ITEM)]), 1, ITEM]], f"{DRIVE_TYPE}/{drive[len(DRIVE_PREFIX):]}"])
+    return rows
 
 
 def _fits_inventory(recipe: dict) -> bool:
@@ -492,7 +656,8 @@ class MilestoneResult:
 
 
 class Pack:
-    def __init__(self, graph: dict, model: dict, unwrapped_equivalents: bool = True, mod_locks: bool = False):
+    def __init__(self, graph: dict, model: dict, unwrapped_equivalents: bool = True, mod_locks: bool = False,
+                 base_only: bool = False):
         """`unwrapped_equivalents=False`: a staged equivalent no unlock wraps gives way to the original it replaced,
         which the game then keeps (the completability check). The generator keeps the equivalents to find its
         keystones.
@@ -500,10 +665,15 @@ class Pack:
         `mod_locks=True`: a recipe the mod ships in its own `arffornia:staged` lock (`staged_gate` of the dump) that
         the model neither wraps nor bans keeps that lock, as in game: it crafts once the gate's milestone is done
         (the completability check). The generator leaves it out on purpose: it proposes the gates itself, and the
-        website pack built from its draft writes its own lock or ban at those ids."""
+        website pack built from its draft writes its own lock or ban at those ids. With `mod_locks`, an Arffornia
+        machine recipe's `stage` holds too: a milestone gate waits for that milestone, `arffornia:stage/<n>` for the
+        `stage:<n>` token (`stage_tokens`).
+
+        `base_only=True` (spec 029): the alternative recipes are left out, to prove nothing depends on them."""
         self.ids = [e[0] for e in graph["entries"]]
         self.index = {(e[1], e[0]): i for i, e in enumerate(graph["entries"])}
         self.milestones = {m["key"]: m for m in model["milestones"]}
+        self.everything = frozenset(self.milestones) | stage_tokens(max((m["stage"] for m in model["milestones"]), default=1))
         self.unknown_items: set[str] = set()
         self.ancestors: dict[str, frozenset[str]] = ancestors(model)
         canon = self._merge_fluids(graph["entries"])
@@ -541,6 +711,9 @@ class Pack:
         self.machineless_types = sorted(row[0] for row in graph["types"] if row[2] in ("none", "missing"))
         self.unused_equivalents = sorted(set(graph.get("equivalents", [])) - set(self.wrapped))
         skipped = set() if unwrapped_equivalents else set(self.unused_equivalents)
+        routes = graph.get("routes", {})
+        if base_only:
+            skipped |= {rid for rid, route in routes.items() if route.get("kind") == "alternative"}
         rows = [row for row in graph["recipes"] if row[3] not in skipped]
         rows += [row for row in graph.get("equivalent_originals", []) if row[3] in skipped]
         # Recipe id -> the milestone the mod's own lock waits for, where the model leaves that lock in place.
@@ -557,6 +730,9 @@ class Pack:
             gate = graph.get("staged_gates", {}).get(recipe_id)
             if mod_locks and owner is None and gate:
                 owner = self.mod_locked[recipe_id] = gate_milestone(recipe_id, gate)
+            machine_stage = (routes.get(recipe_id) or {}).get("stage")
+            if mod_locks and owner is None and machine_stage:
+                owner = self.mod_locked[recipe_id] = machine_gate(recipe_id, machine_stage)
             self._add_recipe(slots, outs, recipe_id, owner)
         for i, id_ in list(enumerate(self.ids)):
             essence = (ITEM, id_[:-len("_seeds")] + "_essence")
@@ -614,22 +790,7 @@ class Pack:
         self._base: tuple[bytearray, list[int], bytearray] | None = None
 
     def _merge_fluids(self, entries: list[list]) -> list[int]:
-        """Fluids and chemicals are one node per id; a fluid tag joins the fluid of the same name."""
-        canon = list(range(len(entries)))
-        first: dict[str, int] = {}
-        by_name: dict[str, int] = {}
-        for i, (id_, kind) in enumerate(entries):
-            if kind != ITEM and not id_.startswith("#"):
-                canon[i] = first.setdefault(id_, i)
-                by_name.setdefault(id_.rsplit("/", 1)[-1].split(":")[-1], canon[i])
-        self.unresolved_fluid_tags = []
-        for i, (id_, kind) in enumerate(entries):
-            if id_.startswith("#"):
-                name = id_.rsplit("/", 1)[-1].split(":")[-1]
-                if name in by_name:
-                    canon[i] = by_name[name]
-                else:
-                    self.unresolved_fluid_tags.append(id_)
+        canon, self.unresolved_fluid_tags = merge_fluids(entries)
         return canon
 
     def _item(self, id_: str) -> int:
@@ -727,7 +888,7 @@ class Pack:
     def describe(self, x: int, done: frozenset[str]) -> Blocker:
         if x in self.gated:
             unlockers = sorted(self.gated[x], key=lambda k: (self.milestones[k]["stage"], k))
-            if not self.reach(frozenset(self.milestones))[x]:
+            if not self.reach(self.everything)[x]:
                 return Blocker(self.ids[x], "never craftable: its recipe loops back on itself or lacks a source")
             if any(k in done for k in unlockers):
                 return Blocker(self.ids[x], "unlocked, but no recipe of it is in reach")
@@ -746,6 +907,27 @@ class Pack:
                      if self.owner[r] is None and all(any(avail[a] for a in alt) for alt in self.slots[r])), "")
 
 
+def merge_fluids(entries: list[list]) -> tuple[list[int], list[str]]:
+    """Fluids and chemicals are one node per id; a fluid tag joins the fluid of the same name. Returns the canonical
+    entry of each entry and the fluid tags no fluid matches."""
+    canon = list(range(len(entries)))
+    first: dict[str, int] = {}
+    by_name: dict[str, int] = {}
+    for i, (id_, kind) in enumerate(entries):
+        if kind != ITEM and not id_.startswith("#"):
+            canon[i] = first.setdefault(id_, i)
+            by_name.setdefault(id_.rsplit("/", 1)[-1].split(":")[-1], canon[i])
+    unresolved = []
+    for i, (id_, kind) in enumerate(entries):
+        if id_.startswith("#"):
+            name = id_.rsplit("/", 1)[-1].split(":")[-1]
+            if name in by_name:
+                canon[i] = by_name[name]
+            else:
+                unresolved.append(id_)
+    return canon, unresolved
+
+
 def gate_milestone(recipe_id: str, gate: str) -> str:
     """The milestone key of an `arffornia:milestone/<key>` gate. The mod ships no other form; a stage gate or a legacy
     row id cannot be replayed on a model keyed by milestone, so it stops the check instead of reading as unlocked."""
@@ -754,6 +936,20 @@ def gate_milestone(recipe_id: str, gate: str) -> str:
     if not key or key.isdigit():
         raise ValueError(f"{recipe_id}: staged gate {gate!r} is not arffornia:milestone/<key>")
     return key
+
+
+def machine_gate(recipe_id: str, gate: str) -> str:
+    """The owner of a machine recipe's `stage`: a milestone key, or the `stage:<n>` token of `arffornia:stage/<n>`."""
+    prefix = "arffornia:stage/"
+    if gate.startswith(prefix) and gate[len(prefix):].isdigit():
+        return f"stage:{int(gate[len(prefix):])}"
+    return gate_milestone(recipe_id, gate)
+
+
+def stage_tokens(stage: int) -> frozenset[str]:
+    """The `stage:<n>` tokens of the stages open while a player works at `stage` (the mod opens every stage up to the
+    current one, and stage 1 always)."""
+    return frozenset(f"stage:{n}" for n in range(1, max(1, stage) + 1))
 
 
 def ancestors(model: dict, skip: frozenset[tuple[str, str]] = frozenset()) -> dict[str, frozenset[str]]:
@@ -856,8 +1052,8 @@ def check_modules(pack: Pack, model: dict) -> list[dict]:
     rows = []
     for stage in sorted(model.get("stages", []), key=lambda s: s["number"]):
         n = stage["number"]
-        before = frozenset(m["key"] for m in model["milestones"] if m["stage"] < n)
-        upto = frozenset(m["key"] for m in model["milestones"] if m["stage"] <= n)
+        before = frozenset(m["key"] for m in model["milestones"] if m["stage"] < n) | stage_tokens(n - 1)
+        upto = frozenset(m["key"] for m in model["milestones"] if m["stage"] <= n) | stage_tokens(n)
         for asked in stage.get("module") or []:
             x = pack._item(asked["item"])
             if not pack.reach(upto)[x]:
@@ -893,8 +1089,9 @@ def unwrapped_originals(pack: Pack, graph: dict, model: dict) -> list[dict]:
     return rows
 
 
-def check(graph: dict, model: dict) -> dict:
-    pack = Pack(graph, model, unwrapped_equivalents=False, mod_locks=True)
+def check(graph: dict, model: dict, base_only: bool = False) -> dict:
+    """`base_only`: the same check with the alternative recipes left out (spec 029)."""
+    pack = Pack(graph, model, unwrapped_equivalents=False, mod_locks=True, base_only=base_only)
     anc = pack.ancestors
     descendants: dict[str, set[str]] = collections.defaultdict(set)
     for child, parents in anc.items():
@@ -905,17 +1102,18 @@ def check(graph: dict, model: dict) -> dict:
         by_stage[m["stage"]].add(m["key"])
 
     def open_at(stage: int, key: str) -> frozenset[str]:
-        """Milestones a player may have done when working on `key` at `stage`."""
+        """Milestones a player may have done when working on `key` at `stage`, and the stage tokens."""
         return frozenset(k for s, keys in by_stage.items() if s <= stage for k in keys
-                         if k != key and k not in descendants[key])
+                         if k != key and k not in descendants[key]) | stage_tokens(stage)
 
     def run(m: dict, prerequisites: frozenset[str]) -> MilestoneResult:
+        prerequisites = prerequisites | stage_tokens(m["stage"])
         return check_milestone(pack, m, prerequisites, open_at(m["stage"], m["key"]) | prerequisites)
 
     results = {m["key"]: run(m, anc[m["key"]])
                for m in sorted(model["milestones"], key=lambda m: (m["stage"], m["graph"], m["key"]))}
 
-    all_done, none_done = pack.reach(frozenset(pack.milestones)), pack.reach(frozenset())
+    all_done, none_done = pack.reach(pack.everything), pack.reach(frozenset())
     gated = sorted(pack.gated)
     leaks = [{"item": pack.ids[x], "recipe": pack.leak_recipe(x), "unlocked_by": pack.gated[x]}
              for x in gated if none_done[x]]
@@ -938,7 +1136,7 @@ def check(graph: dict, model: dict) -> dict:
         for parent in later:
             parent_row = pack.milestones[parent]
             if parent not in blocking:
-                own = anc[parent] - {m["key"]}
+                own = (anc[parent] - {m["key"]}) | stage_tokens(parent_row["stage"])
                 needs = {**_blocked(pack, parent_row, own), **_unusable(pack, parent_row, own)}
                 unlockers = {k for found in needs.values() for b in found for k in b.unlocked_by}
                 reverse = bool(unlockers & ({m["key"]} | skipped))
@@ -986,17 +1184,20 @@ def check(graph: dict, model: dict) -> dict:
         "unwrapped_originals": unwrapped,
         "crafter_retired": pack.crafter_unlocks,
         "unused_equivalents": pack.unused_equivalents,
-        "mod_locks": [{"recipe": r, "milestone": k, "in_model": k in pack.milestones} for r, k in sorted(pack.mod_locked.items())],
+        "mod_locks": [{"recipe": r, "milestone": k, "in_model": k in pack.milestones or k.startswith("stage:")} for r, k in sorted(pack.mod_locked.items())],
         "unknown_items": sorted(pack.unknown_items),
         "unresolved_fluid_tags": sorted(pack.unresolved_fluid_tags),
         "guessed_machines": pack.guessed_machines,
         "types_without_machine": pack.machineless_types,
+        "unmapped_machines": graph.get("unmapped_machines", []),
+        "base_only": base_only,
     }
 
 
 def markdown(report: dict) -> str:
     s = report["summary"]
-    lines = [
+    lines = ["Base recipes only: the alternative recipes are left out (spec 029).", ""] if report.get("base_only") else []
+    lines += [
         "| | Count |", "|---|---|",
         f"| Milestones checked | {s['milestones']} |",
         f"| Completable with their own prerequisites | {s['ok']} |",
@@ -1066,6 +1267,9 @@ def markdown(report: dict) -> str:
         lines += ["### Unlocks that need the retired Crafter", "", "| Milestone | Item |", "|---|---|"]
         lines += [f"| `{u['milestone']}` | `{u['item']}` |" for u in report["crafter_retired"]]
         lines.append("")
+    if report.get("unmapped_machines"):
+        lines += ["Arffornia machines missing from the catalogue (`machine_unmapped`): "
+                  + ", ".join(f"`{m}`" for m in report["unmapped_machines"]), ""]
     if report["leaks"]:
         lines += ["### Leaks", "", "| Item | Recipe still active |", "|---|---|"]
         lines += [f"| `{n['item']}` | `{n['recipe']}` |" for n in report["leaks"]]
@@ -1093,7 +1297,11 @@ def main(argv: list[str]) -> int:
                              help="recipes.jsonl lines that replace the dump's recipe of the same id, or add one")
     compact_cmd.add_argument("--equivalents", type=pathlib.Path,
                              help=f"staged equivalents ({EQUIVALENTS_FORMAT}): crafting recipes written at an original's id")
+    compact_cmd.add_argument("--catalogue", type=pathlib.Path, default=CATALOGUE,
+                             help=f"machine catalogue ({CATALOGUE_FORMAT}), default {CATALOGUE.name} of spec 017")
     check_cmd = sub.add_parser("check")
+    check_cmd.add_argument("--base-only", action="store_true",
+                           help="leave the alternative recipes out (spec 029): every milestone must pass without them")
     check_cmd.add_argument("graph", type=pathlib.Path)
     check_cmd.add_argument("model", type=pathlib.Path)
     check_cmd.add_argument("--json", type=pathlib.Path)
@@ -1101,7 +1309,7 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "compact":
-        graph = compact(args.dump, args.recipes, args.equivalents)
+        graph = compact(args.dump, args.recipes, args.equivalents, load_catalogue(args.catalogue))
         args.output.write_text(json.dumps(graph, separators=(",", ":")), encoding="utf-8")
         print(f"{len(graph['recipes'])} recipes, {len(graph['types'])} types, {len(graph['entries'])} entries")
         for how, ids in graph["overrides"].items():
@@ -1109,12 +1317,15 @@ def main(argv: list[str]) -> int:
                 print(f"recipes {how} from {args.recipes}: {', '.join(ids)}")
         if graph["equivalents"]:
             print(f"staged equivalents from {args.equivalents}: {', '.join(graph['equivalents'])}")
+        if graph["unmapped_machines"]:
+            print(f"machine_unmapped: {', '.join(graph['unmapped_machines'])} not in {args.catalogue}")
         if graph["pack"]["written"] or graph["pack"]["banned"]:
             print(f"website recipe pack undone: {len(graph['pack']['written'])} recipes it wrote, "
                   f"{len(graph['pack']['banned'])} it banned")
         return 0
 
-    report = check(json.loads(args.graph.read_text(encoding="utf-8")), json.loads(args.model.read_text(encoding="utf-8")))
+    report = check(json.loads(args.graph.read_text(encoding="utf-8")), json.loads(args.model.read_text(encoding="utf-8")),
+                   base_only=args.base_only)
     if args.json:
         args.json.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     text = markdown(report)
