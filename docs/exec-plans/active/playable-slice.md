@@ -6,8 +6,9 @@ Started: 2026-12-16 · Issue: none yet.
 Spec / ADR: [spec 017](../../specs/017-progression-model/spec.md) (model, generator, completability,
 personas), [spec 026](../../specs/026-noyau-stage-1.md) (Noyau modules and basics),
 [spec 028](../../specs/028-first-arffornia-materials.md) (first materials, Assembler, combos),
-[spec 002](../../specs/002-machine-framework.md) (machine recipes), [ADR 0016](../../decisions/0016-playtest-slots.md)
-(playtest slot), ADR 0017 (milestone completion through the Elevator), owner vision of 2026-12-16.
+[spec 002](../../specs/002-machine-framework.md) (machine recipes), [spec 029](../../specs/029-cross-mod-alternatives.md)
+(alternative recipe bands; if its D2 changes, the bands here follow it), [ADR 0016](../../decisions/0016-playtest-slots.md)
+(playtest slot), [ADR 0017](../../decisions/0017-milestones-complete-in-the-space-elevator.md) (milestone completion through the Elevator), owner vision of 2026-12-16.
 
 ## Goal
 
@@ -82,7 +83,7 @@ State on `origin/main`, 2026-12-16. Mods is at a7a8513 and docs at ae9d85a.
 | Piece | Today | Gap for the slice |
 |---|---|---|
 | Arffornia machines with recipes | Smelter (5), Alloy Furnace (1), Assembler (9), all stage 1, firebox/FE/rotation | No heavy forming, no chemistry. Each 028 part serves one mod |
-| Assembler model | Concept C3 "walking beam" picked 2026-12-16; Blockbench next (Assets#26, G4) | Its stations (brick hearth, cam tilt hammer, lever press, tar and wax pots) are the parts library the new machines reuse |
+| Assembler model | Concept C3 "walking beam" picked 2026-12-16, then allowed to widen for several parts in flight (log 2026-12-16; spec 028 in docs#191); Blockbench next (Assets#26, G4) | Its stations (brick hearth, cam tilt hammer, lever press, tar and wax pots) are the parts library the new machines reuse |
 | Stage 2 basics (Mods#201) | Crafting-table recipes that force Oritech (Energy Lattice, Machine Core Pack) and Industrial Foregoing (Polymer Plate, Growth Matrix). The Growth Matrix also needs 4 `mysticalagriculture:inferium_essence` | The slice cannot close. It also breaks "never force a mod" (log 2026-12-09 (2)) |
 | Machine recipe codec | `MachineRecipe` has machine, stage, ingredients, fluids, results, energy, time. No required drive, no alternative marker. Spec 002 D3: player-selected recipes with optional auto-match | "Needs Create rotation and glue" has no data shape, and with auto-match base and alternative overlap |
 | Recipe graph | `recipe_graph.py` maps every `arffornia:machine` recipe to `arffornia:machine_casing` ([docs#155](https://github.com/Arffornia/docs/issues/155), open) | Every proof through an Arffornia machine is wrong |
@@ -232,7 +233,7 @@ and why".
       power. A world without Create blocks runs every base route except the Relay Core's logged exception.
       `SliceLadderGameTest` delivers every slice milestone in order and checks that its unlocks become
       craftable. JEI shows the alternative category and each machine screen shows its hint line
-- [ ] Both new machines and their screens (vanilla grey frame, animated process diagram) score 7/10 or more
+- [ ] Both new machines and their screens (the screen direction of [game screens](../../design/game-screens.md): direction A with B's glass tank gauge, owner 2026-12-17) score 7/10 or more
       from the visual evaluator on screenshots only, with no glow, no belts, the press at 3 blocks or less.
       Brian picked each concept before Blockbench
 - [ ] The slice is live on the test slot per D5. An agent run joined as admin and non-admin, in FR and EN,
@@ -250,7 +251,7 @@ needs them. Every command that reads `DUMP16` first runs
 
 **M0. Owner decisions.** Brian answers D1 to D8 from one French "à décider" block on the status page, with
 the two process sheets as images for D7. Answers go to the decisions log the same day.
-Verify: `test "$(grep -c 'playable-slice.md' docs/decisions/log.md)" -ge 8`.
+Verify: `test "$(grep -c '(open, for Brian)' docs/exec-plans/active/playable-slice.md)" -eq 0` (every row of the Decision log below names its decision date).
 
 **M1a. Slice spec draft** (PR open, not merged). Write `docs/specs/NNN-playable-slice.md`, using the next
 free number at merge time, plus the folder `NNN-playable-slice/`:
@@ -282,7 +283,9 @@ Verify: `nix develop -c make check` → `mkdocs build --strict` passes;
 - completability of every base route and both machine controllers;
 - reachability before stage 2 of `create:zinc_ingot`, Mekanism tin and salt, honeycomb, bone meal and
   certus (static, from the dump);
-- module line time: from the throughput register, the minutes to make the proposed module, for a solo and
+- module line time: from the throughput register (written by `make progression-generate DUMP=<16 Dec dump>
+  RECIPES=…` as `/tmp/progression-throughput.json`, copied to `docs/exec-plans/active/playable-slice/throughput.json`
+  so later milestones read a durable file), the minutes to make the proposed module, for a solo and
   for a team of 4. The module size in `slice.json` (D8) is the largest that fits the slice length target.
   Spec 026's generator rule gives about 63 Relay Cores (126 laminates, 126 rings, 126 dynamos), far above
   a playtest; the slice deviates from N5 for the playtest only and says so;
@@ -310,7 +313,7 @@ sees it. M6b later re-proves on the real slice dump and amends the spec if a num
   `slice-generate` and `slice-check` take `DUMP=`, `SLICE=`, `RECIPES=` and `ITEMS=`. Verify:
   `make test-scripts` (new `SliceModeTest` with a fixture of two mods in and one out, and one carry-in mod
   per lock mode); `make slice-generate DUMP=/home/brian/Documents/arffornia/ops/dumps/2026-12-16/nopack
-  SLICE=… RECIPES=…` → `/tmp/arffornia-slice.json` with the milestone count of the spec, no milestone of an
+  SLICE=… RECIPES=…` → `/tmp/arffornia-slice.json` (copied to `docs/specs/NNN-playable-slice/slice-snapshot.json`, the durable copy later steps read) with the milestone count of the spec, no milestone of an
   off-slice graph (`jq '[.milestones[].graph]|unique'`), verdict `clean`.
 - 2c. Machines and drives in the recipe graph. Multiblock formation is a source of the controller, from the
   controller and casing recipes. A machine recipe's drive slot says firebox (always available), FE (needs a
@@ -360,8 +363,8 @@ errors.
    so they obey M3 in the full graph. One GameTest per alternative proves the base still runs;
 5. `SliceLadderGameTest`: for each milestone of a fixture copy of the slice snapshot, in order, give the
    delivery, deliver through the Elevator API, assert the unlocks craft;
-6. screens for both machines in the vanilla frame with the animated process diagram (G7 layout) and the
-   alternative hint line;
+6. screens for both machines in the direction of [game screens](../../design/game-screens.md) (direction A
+   with B's glass tank gauge, owner 2026-12-17) and the alternative hint line;
 7. `/arffornia slice kit <name>`: an admin command, config-gated to staging and the slot like the account
    reset (Mods#221). It gives the kit's inventory from `slice.json`, item by item, and completes the
    milestones before it through the same Elevator and website completion path as a player (ADR 0017), so
@@ -431,7 +434,7 @@ A screenshot evaluator judges card density at 100 % zoom in FR and EN, 7/10 or m
    exact field names to strip are read from the API first.
 2. Per D5, import and publish the slice snapshot on the staging pod (namespace and deployment from the
    infra repo, read-only):
-   `kubectl -n <ns> cp /tmp/arffornia-slice.json <pod>:/tmp/slice.json`, then
+   `kubectl -n <ns> cp docs/specs/NNN-playable-slice/slice-snapshot.json <pod>:/tmp/slice.json` (the snapshot as re-proven in M6b), then
    `kubectl -n <ns> exec <pod> -- php artisan progression:import-draft /tmp/slice.json` → 0 errors, then
    `… progression:publish-draft --note "playable slice playtest"`. Confirm the datapack serves the slice
    locks.
@@ -520,7 +523,7 @@ run before the block is posted.
 | 2026-12-16 (open, for Brian) | **D4. Stage 2 basics.** | (a) Slice-native routes in Arffornia machines become the base, and the Oritech and Industrial Foregoing recipes move into the Assembler as alternatives, in the **full** graph too. (b) Slice-only routes; the full graph keeps the current recipes | **(a)**: today's recipes force Oritech and IF, against log 2026-12-09 (2). Cost: spec 026 and the personas doc are amended (M1a), the full graph's stage 2 is regenerated and re-proven (M6b), which makes a full graph v7. v7 would replace the v6 Brian is to publish to production (G30); that publish stays his | maintainer, pending |
 | 2026-12-16 (open, for Brian) | **D5. How the slice reaches the slot.** | (a) A Provisioning branch with only the slice content mods. The slice snapshot is published on staging for the playtest window, then v6's content is restored. (b) Full pack plus the slice snapshot: off-slice mods are free, so Brian can bypass gates. (c) Website support for one snapshot per server profile (M work, Website and infra) | **(a)**: the slot reads staging's API (ADR 0016), and staging deploys are agents' (log 2026-12-15). Tradeoff: staging shows the slice graph for a few days, and test accounts are reset after | maintainer, pending |
 | 2026-12-16 | **D6. Where a multi-mod requirement may sit: (a), only on alternative recipes.** | (a) Only on alternative recipes. Machines and base recipes run on the firebox under the base-route rule. (b) A machine may need two mods when it serves both | **(a)**: it is the only reading compatible with log 2026-12-09 (2) and (3). The cross-mod spec may settle it first; this row then points there | owner: "a machine never requires another mod's energy in its base recipe; it may in an alternative" (decision log, spec 029 D1) |
-| 2026-12-16 (open, for Brian) | **D7. Process sheets of the two machines** (shown as images). | Vessel: (a) closed steam digester with an open-pan mode, brick firebox, copper vessel; (b) open reaction vat. Press: (a) horizontal toggle press; (b) ram under a low crown with a side accumulator. Both at 3 blocks or less | Vessel **(a)**: glue and tannin are pressure-digestion processes. Press: no recommendation; both meet the art rules, it is a look choice. Precedent: the Assembler process sheet was an owner pick (log 2026-12-16) | maintainer, pending |
+| 2026-12-16 (open, for Brian) | **D7. Process sheets of the two machines** (shown as images). | Vessel: (a) closed steam digester with an open-pan mode, brick firebox, copper vessel; (b) open reaction vat. Press: (a) horizontal toggle press; (b) ram under a low crown with a side accumulator. Both at 3 blocks or less | Vessel **(a)**: glue and tannin are pressure-digestion processes. Press **(a)**, the horizontal toggle press: lower, so it keeps the low silhouette, and the toggle linkage reads as a press from outside. Precedent: the Assembler process sheet was an owner pick (log 2026-12-16) | maintainer, pending |
 | 2026-12-16 (open, for Brian) | **D8. Slice numbers.** | Stage threshold: 0.6 / 0.8. Module: the generator rule (about 63 Relay Cores) / sized by M1.5 to fit the slice length target (expected 4 to 8). Newcomer target: first delivery 20 min after the Elevator is built (G3) / 60 min after the tour (I12, docs#107) | **0.6**, sized module, **20 min after the Elevator**: 0.8 makes Create unskippable; 63 Relay Cores is days of play; the Elevator costs 1-2 h by owner decision and is never gifted, so a clock started at the tour end cannot be met | maintainer, pending |
 
 ## Review notes

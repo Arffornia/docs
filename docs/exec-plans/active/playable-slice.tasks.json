@@ -6,7 +6,7 @@
       "id": "D",
       "title": "Owner decides D1-D8 (magic mod, agriculture and tour mods, new machines, stage 2 basics, slot route, multi-mod rule, process sheets, slice threshold/module/Elevator target)",
       "status": "todo",
-      "verify": "test \"$(grep -c 'playable-slice.md' docs/decisions/log.md)\" -ge 8",
+      "verify": "test \"$(grep -c '(open, for Brian)' docs/exec-plans/active/playable-slice.md)\" -eq 0",
       "depends_on": [],
       "evidence": [],
       "pr": null
@@ -153,7 +153,7 @@
     },
     {
       "id": "M5e",
-      "title": "Mods: screens of both machines in vanilla frame with animated process diagram and alternative hint line",
+      "title": "Mods: screens of both machines in the game screens direction (A with B's glass tank gauge) and alternative hint line",
       "status": "todo",
       "verify": "nix develop -c make gui-lint-check; evaluator >= 7/10 on screenshots",
       "depends_on": [
