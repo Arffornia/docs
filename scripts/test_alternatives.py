@@ -255,7 +255,7 @@ class AlternativeLintTest(unittest.TestCase):
         self.assertIn(code, codes(analyse(failing, **kwargs), subject))
         self.assertNotIn(code, codes(analyse(passing, **kwargs), subject))
 
-    def test_alt_handcraft(self):
+    def test_alt_handcraft_flags_an_alternative_made_by_hand(self):
         failing = [BASE_PART, craft("arffornia:part_hand", ["minecraft:iron_ingot"] * 3, "arffornia:part",
                                     route=alternative("arffornia:assembler/part", 1.33))]
         passing = [BASE_PART, machine("arffornia:assembler/part_hand", [("minecraft:iron_ingot", 3)], [("arffornia:part", 1)],
@@ -263,13 +263,13 @@ class AlternativeLintTest(unittest.TestCase):
         self.assertIn("alt_handcraft", codes(analyse(failing), "arffornia:part_hand"))
         self.assertNotIn("alt_handcraft", codes(analyse(passing)))
 
-    def test_alt_only_route_when_the_base_is_missing(self):
+    def test_alt_only_route_flags_an_alternative_whose_base_is_missing(self):
         failing = [machine("arffornia:assembler/part_alt", [("othermod:thing", 1, "structure")], [("arffornia:part", 1)],
                            route=alternative("arffornia:assembler/part", 2.0))]
         passing = [BASE_PART] + failing
         self.assert_lint("alt_only_route", failing, passing, "arffornia:assembler/part_alt")
 
-    def test_alt_why_missing(self):
+    def test_alt_why_missing_flags_an_alternative_without_why_or_role(self):
         failing = [BASE_PART, machine("arffornia:assembler/part_alt", [("othermod:thing", 3)], [("arffornia:part", 1)],
                                       route=alternative("arffornia:assembler/part", 1.33, why=None))]
         passing = [BASE_PART, machine("arffornia:assembler/part_alt", [("othermod:thing", 3, "structure")], [("arffornia:part", 1)],
@@ -281,40 +281,40 @@ class AlternativeLintTest(unittest.TestCase):
         return [BASE_PART, machine("arffornia:assembler/part_alt", ins, [("arffornia:part", 1)],
                                    route=alternative("arffornia:assembler/part", authored, why))]
 
-    def test_alt_gain_band_above_the_cap(self):
+    def test_alt_gain_band_flags_a_gain_above_the_cap(self):
         self.assert_lint("alt_gain_band", self.gained(1, 4.0), self.gained(3, 1.33), "arffornia:assembler/part_alt")
 
-    def test_alt_gain_tier_outside_the_one_currency_band(self):
+    def test_alt_gain_tier_flags_a_gain_outside_the_one_currency_band(self):
         self.assert_lint("alt_gain_tier", self.gained(2, 2.0), self.gained(3, 1.33), "arffornia:assembler/part_alt")
 
     def test_alt_gain_tier_reads_two_currencies_as_the_upper_band(self):
         report = analyse(self.gained(1, 2.0, extra=("thirdmod:bit",)))
         self.assertNotIn("alt_gain_tier", codes(report, "arffornia:assembler/part_alt"))
 
-    def test_alt_gain_mismatch(self):
+    def test_alt_gain_mismatch_flags_an_authored_gain_far_from_the_computed_one(self):
         self.assert_lint("alt_gain_mismatch", self.gained(3, 1.5), self.gained(3, 1.33), "arffornia:assembler/part_alt")
 
-    def test_alt_cheap_filler(self):
+    def test_alt_cheap_filler_flags_a_gain_above_the_cap_with_a_duplicator(self):
         tags = {"c:ores/tin": ["othermod:tin_ore"], "c:dusts/tin": ["othermod:thing"]}
         dup = machine("othermod:crush", [("othermod:tin_ore", 1)], [("othermod:thing", 8)], machine_id="othermod:crusher")
         failing = self.gained(2, 2.0) + [dup]
         passing = self.gained(2, 2.0)
         self.assert_lint("alt_cheap_filler", failing, passing, "arffornia:assembler/part_alt", tags=tags)
 
-    def test_alt_speed(self):
+    def test_alt_speed_flags_more_output_in_the_same_time(self):
         failing = [BASE_PART, machine("arffornia:assembler/part_alt", [("othermod:thing", 6, "structure")], [("arffornia:part", 2)],
                                       route=alternative("arffornia:assembler/part", 1.33))]
         passing = [BASE_PART, machine("arffornia:assembler/part_alt", [("othermod:thing", 6, "structure")], [("arffornia:part", 2)],
                                       time=400, energy=4000, route=alternative("arffornia:assembler/part", 1.33))]
         self.assert_lint("alt_speed", failing, passing, "arffornia:assembler/part_alt")
 
-    def test_alt_random_output(self):
+    def test_alt_random_output_flags_a_chance_output(self):
         failing = [BASE_PART, machine("arffornia:assembler/part_alt", [("othermod:thing", 1, "structure")], [("arffornia:part", 4)],
                                       time=800, energy=8000, chance=0.5, route=alternative("arffornia:assembler/part", 2.0))]
         passing = self.gained(3, 1.33)
         self.assert_lint("alt_random_output", failing, passing, "arffornia:assembler/part_alt")
 
-    def test_alt_same_currency(self):
+    def test_alt_same_currency_flags_an_alternative_spending_the_base_inputs(self):
         failing = [BASE_PART, machine("arffornia:assembler/part_alt", [("minecraft:iron_ingot", 3)], [("arffornia:part", 1)],
                                       route=alternative("arffornia:assembler/part", 1.33))]
         self.assert_lint("alt_same_currency", failing, self.gained(3, 1.33), "arffornia:assembler/part_alt")
@@ -329,7 +329,7 @@ class AlternativeLintTest(unittest.TestCase):
                                  [(f"arffornia:part{n}", 1)], route=alternative(f"arffornia:assembler/part{n}", None)))
         return lines
 
-    def test_alt_chain_gain(self):
+    def test_alt_chain_gain_warns_above_3_and_errs_above_4(self):
         warning = analyse(self.chain(2, extra=False))
         error = analyse(self.chain(3))
         passing = analyse(self.chain(1))
@@ -341,7 +341,7 @@ class AlternativeLintTest(unittest.TestCase):
                           severities(passing, "arffornia:part1")))
 
     @unittest.skipIf(scipy is None, "scipy not installed")
-    def test_alt_loop(self):
+    def test_alt_loop_flags_an_alternative_that_duplicates_through_a_cycle(self):
         back = craft("othermod:thing", ["arffornia:part"], "othermod:thing")
         failing = [BASE_PART, back, machine("arffornia:assembler/part_alt", [("othermod:thing", 1, "structure")], [("arffornia:part", 2)],
                                             time=400, energy=4000, route=alternative("arffornia:assembler/part", 2.0))]
@@ -354,27 +354,27 @@ class AlternativeLintTest(unittest.TestCase):
         report = alt.analyse(rg.compact(FIXTURE))
         self.assertNotIn("alt_loop", codes(report))
 
-    def test_machine_process_mismatch(self):
+    def test_machine_process_mismatch_flags_a_station_the_machine_lacks(self):
         failing = [machine("arffornia:assembler/part", [("minecraft:iron_ingot", 4)], [("arffornia:part", 1)], process="engraving")]
         self.assert_lint("machine_process_mismatch", failing, [BASE_PART], "arffornia:assembler/part")
 
-    def test_base_needs_drive(self):
+    def test_base_needs_drive_flags_a_base_that_asks_for_rotation(self):
         failing = [machine("arffornia:assembler/part", [("minecraft:iron_ingot", 4)], [("arffornia:part", 1)], drive={"type": "rotation"})]
         passing = [machine("arffornia:assembler/part", [("minecraft:iron_ingot", 4)], [("arffornia:part", 1)], drive={"type": "firebox"})]
         self.assert_lint("base_needs_drive", failing, passing, "arffornia:assembler/part")
 
-    def test_machine_unmapped(self):
+    def test_machine_unmapped_flags_a_machine_missing_from_the_catalogue(self):
         failing = [machine("arffornia:hammer/part", [("minecraft:iron_ingot", 4)], [("arffornia:part", 1)], machine_id="arffornia:hammer")]
         self.assert_lint("machine_unmapped", failing, [BASE_PART], "arffornia:hammer")
 
-    def test_machine_forces_mod(self):
+    def test_machine_forces_mod_flags_a_machine_with_no_neutral_drive(self):
         catalogue = rg.load_catalogue()
         forcing = copy.deepcopy(catalogue)
         forcing["machines"]["arffornia:assembler"]["drives"] = ["rotation"]
         self.assertIn("machine_forces_mod", codes(analyse([BASE_PART], catalogue=forcing), ASSEMBLER))
         self.assertNotIn("machine_forces_mod", codes(analyse([BASE_PART], catalogue=catalogue), ASSEMBLER))
 
-    def test_ingredient_role_mismatch(self):
+    def test_ingredient_role_mismatch_flags_a_role_the_source_mod_cannot_fill(self):
         mod_tags = {"categories": {"magic": {"tags": ["magic"]}, "storage": {"tags": ["storage"]}},
                     "mods": {"othermod": ["magic"]}}
         failing = [BASE_PART, machine("arffornia:assembler/part_alt", [("othermod:thing", 3, "storage")], [("arffornia:part", 1)],
@@ -383,7 +383,7 @@ class AlternativeLintTest(unittest.TestCase):
                                       route=alternative("arffornia:assembler/part", 1.33))]
         self.assert_lint("ingredient_role_mismatch", failing, passing, "arffornia:assembler/part_alt", mod_tags=mod_tags)
 
-    def test_alt_crowded(self):
+    def test_alt_crowded_flags_more_than_three_alternatives(self):
         lines = [BASE_PART] + [machine(f"arffornia:assembler/part_{n}", [(f"mod{n}:thing", 3, "structure")], [("arffornia:part", 1)],
                                        route=alternative("arffornia:assembler/part", 1.33)) for n in range(4)]
         self.assert_lint("alt_crowded", lines, lines[:4], "arffornia:part")
@@ -407,7 +407,7 @@ class StagedLintTest(unittest.TestCase):
         # Assert
         self.assertEqual((True, False), ("base_forces_mod" in codes(failing), "base_forces_mod" in codes(passing)))
 
-    def test_alt_earlier_than_base(self):
+    def test_alt_earlier_than_base_flags_an_alternative_opening_first(self):
         # Arrange: the base needs an item the stage 2 milestone unlocks; the alternative opens at stage 1.
         base = machine("arffornia:assembler/part", [("othermod:gated", 1)], [("arffornia:part", 1)])
         early = machine("arffornia:assembler/part_alt", [("minecraft:iron_ingot", 1), ("thirdmod:x", 1, "structure")],
@@ -430,7 +430,7 @@ class StagedLintTest(unittest.TestCase):
         model = model_of([("m/a", 1, [("minecraft:iron_ingot", 1)], []), ("m/b", 2, [("arffornia:part", 10)], [])], {"m": "mod"})
         return analyse(lines, model)
 
-    def test_breadth_reward_band(self):
+    def test_breadth_reward_band_flags_a_saving_above_40_percent(self):
         # Act
         wide = self.breadth(2)
         fair = self.breadth(3)
@@ -438,7 +438,7 @@ class StagedLintTest(unittest.TestCase):
         # Assert
         self.assertEqual((True, False), ("breadth_reward_band" in codes(wide, "stage 2"), "breadth_reward_band" in codes(fair, "stage 2")))
 
-    def test_breadth_stage_share(self):
+    def test_breadth_stage_share_flags_a_stage_saving_below_5_percent(self):
         # Arrange: stage 2 also asks for a lot of iron that no alternative makes cheaper.
         lines = [BASE_PART, machine("arffornia:assembler/part_alt", [("othermod:thing", 3, "structure")], [("arffornia:part", 1)],
                                     route=alternative("arffornia:assembler/part", 1.33))]

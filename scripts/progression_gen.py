@@ -1259,8 +1259,8 @@ def cross_mod_fields(model: dict, graph: dict, params: Params) -> dict:
             row["raw_cost"] = None if math.isinf(cost) else round(cost, 4)
             if row["kind"] == "alternative":
                 a = priced.get(rid, {})
-                extra = sorted({m for c in a.get("extra_currencies", []) for m in route.get("mods", [])
-                                if c.startswith("mod:") or c.startswith("tag:") or c.startswith("drive:")})
+                base = routes.get(route.get("base") or "", {})
+                extra = set(route.get("mods", [])) - set(base.get("mods", []))
                 row.update({"name_key": route_name_key(rid),
                             "categories": sorted({primary[m] for m in extra if m in primary}),
                             "first_milestone": first.get(rid), "gain": a.get("gain"), "why": route.get("why")})
