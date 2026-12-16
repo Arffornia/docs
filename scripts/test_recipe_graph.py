@@ -186,6 +186,80 @@ class StagedTest(unittest.TestCase):
         self.assertEqual(("unreachable", ["wheel"]), (statuses(report)["m/use"], report["unused_equivalents"]))
 
 
+class ModLockTest(unittest.TestCase):
+    GEAR = ("minecraft:crafting", ["mod:ore"], ["mod:gear"], "gear")
+
+    def gear_graph(self, gate="arffornia:milestone/tutorial/gears"):
+        g = graph([self.GEAR])
+        g["staged_gates"] = {"gear": gate}
+        return g
+
+    def test_a_recipe_the_mod_ships_locked_crafts_only_once_its_gate_milestone_is_done(self):
+        # Arrange
+        report_model = model(milestone("tutorial/gears", 1), milestone("m/use", 1, deliver=["mod:gear"]))
+
+        # Act
+        report = rg.check(self.gear_graph(), report_model)
+
+        # Assert
+        self.assertEqual(("needs_link", [{"recipe": "gear", "milestone": "tutorial/gears", "in_model": True}]),
+                         (statuses(report)["m/use"], report["mod_locks"]))
+
+    def test_a_wrapper_of_the_model_replaces_the_mod_lock(self):
+        # Arrange
+        report_model = model(staged("m/gears", 1, "mod:gear", ["gear"]),
+                             milestone("m/use", 1, requires=["m/gears"], deliver=["mod:gear"]))
+
+        # Act
+        report = rg.check(self.gear_graph(), report_model)
+
+        # Assert
+        self.assertEqual(("ok", []), (statuses(report)["m/use"], report["mod_locks"]))
+
+    def test_the_generator_pack_ignores_the_mod_lock(self):
+        # Arrange
+        pack = rg.Pack(self.gear_graph(), model())
+
+        # Act
+        reach = pack.reach(frozenset())
+
+        # Assert
+        self.assertEqual(1, reach[pack.index[(rg.ITEM, "mod:gear")]])
+
+    def test_a_recipe_the_mod_locks_at_another_milestone_than_the_unlock_is_left_active(self):
+        # Arrange
+        g = self.gear_graph(gate="arffornia:milestone/early")
+        late = milestone("late", 2)
+        late["unlocks"] = [{"item": "mod:gear", "gate_mode": "crafting", "recipes_to_ban": [], "recipe": None, "recipes": []}]
+
+        # Act
+        report = rg.check(g, model(milestone("early", 1), late))
+
+        # Assert
+        self.assertEqual([{"milestone": "late", "item": "mod:gear", "recipe": "gear", "reason": "left_active"}],
+                         report["unwrapped_originals"])
+
+    def test_a_recipe_the_mod_locks_at_the_unlock_milestone_is_not_left_active(self):
+        # Arrange
+        g = self.gear_graph(gate="arffornia:milestone/early")
+        early = milestone("early", 1)
+        early["unlocks"] = [{"item": "mod:gear", "gate_mode": "crafting", "recipes_to_ban": [], "recipe": None, "recipes": []}]
+
+        # Act
+        report = rg.check(g, model(early))
+
+        # Assert
+        self.assertEqual([], report["unwrapped_originals"])
+
+    def test_a_gate_that_is_not_a_milestone_key_stops_the_check(self):
+        # Arrange
+        g = self.gear_graph(gate="arffornia:stage/2")
+
+        # Act / Assert
+        with self.assertRaises(ValueError):
+            rg.check(g, model(milestone("m/use", 1, deliver=["mod:gear"])))
+
+
 class CheckTest(unittest.TestCase):
     def test_reports_a_milestone_whose_delivery_needs_a_later_stage(self):
         # Arrange
@@ -395,7 +469,7 @@ class ReviewRegressionTest(unittest.TestCase):
 
 
 class CompactTest(unittest.TestCase):
-    def dump(self, recipes, items):
+    def dump(self, recipes, items, banned=None, summary=None):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         directory = pathlib.Path(temporary.name)
@@ -404,6 +478,10 @@ class CompactTest(unittest.TestCase):
             json.dumps({"id": i, "mod": i.split(":")[0], "name_key": ("block." if "chamber" in i else "item.") + i})
             for i in items))
         (directory / "recipes.jsonl").write_text("\n".join(json.dumps(r) for r in recipes))
+        if summary is not None:
+            (directory / "summary.json").write_text(json.dumps(summary))
+        if banned is not None:
+            (directory / "banned.jsonl").write_text("\n".join(json.dumps(r) for r in banned))
         return directory
 
     def test_reads_machine_inputs_from_the_recipe_json(self):
@@ -596,6 +674,147 @@ class CompactTest(unittest.TestCase):
         # Act / Assert
         with self.assertRaises(ValueError):
             rg.compact(directory, equivalents=equivalents)
+
+
+
+class PackDumpTest(CompactTest):
+    """A dump taken with the website recipe pack loaded (Arffornia_Mods#231) reads as the pack the mods ship."""
+    ITEMS = ["mod:alloy", "mod:stone", "mod:wheel", "mod:ore", "mod:gem", "mod:gear", "create:mechanical_crafter"]
+    MECHANICAL = {"id": "create:mechanical_crafting/wheel", "type": "create:mechanical_crafting",
+                  "serializer": "create:mechanical_crafting", "ingredients": [["mod:alloy"]] * 5,
+                  "result": {"item": "mod:wheel", "count": 2},
+                  "json": {"type": "create:mechanical_crafting", "key": {"A": {"item": "mod:alloy"}},
+                           "pattern": ["AAAAA"], "result": {"id": "mod:wheel", "count": 2}}}
+    EQUIVALENT = {"type": "minecraft:crafting_shapeless", "ingredients": [{"item": "mod:alloy"}, {"item": "mod:stone"}],
+                  "result": {"id": "mod:wheel", "count": 1}}
+    GEM = {"id": "mod:gem_from_ore", "type": "minecraft:crafting", "serializer": "minecraft:crafting_shapeless",
+           "ingredients": [["mod:ore"]], "result": {"item": "mod:gem", "count": 1}}
+    GEAR = {"id": "mod:gear", "type": "minecraft:crafting", "serializer": "minecraft:crafting_shapeless",
+            "ingredients": [["mod:gem"]], "result": {"item": "mod:gear", "count": 1}, "staged_gate": "arffornia:milestone/tutorial/gears"}
+
+    def pack_dump(self):
+        staged = {"id": self.MECHANICAL["id"], "type": "minecraft:crafting", "serializer": "minecraft:crafting_shapeless",
+                  "ingredients": [["mod:alloy"], ["mod:stone"]], "result": {"item": "mod:wheel", "count": 1},
+                  "json": self.EQUIVALENT, "staged_gate": "arffornia:milestone/m/wheels",
+                  "from_pack": True, "pack_original": self.MECHANICAL}
+        added = {"id": "arffornia:m/gems", "type": "arffornia:machine", "serializer": "arffornia:machine",
+                 "ingredients": [["mod:stone"]], "result": {"item": "mod:gem", "count": 1}, "from_pack": True}
+        gear = {**self.GEAR, "staged_gate": "arffornia:milestone/m/gears", "from_pack": True, "pack_original": self.GEAR}
+        return self.dump([staged, added, gear], self.ITEMS, summary={"pack": {"loaded": True}},
+                         banned=[{"id": self.GEM["id"], "reason": "banned", "pack_original": self.GEM},
+                                 {"id": "mod:nothing", "reason": "banned"}])
+
+    def equivalents(self, directory):
+        path = directory / "equivalents.json"
+        path.write_text(json.dumps({"format": rg.EQUIVALENTS_FORMAT, "recipes": {
+            self.MECHANICAL["id"]: {"reason": "fixture", "recipe": self.EQUIVALENT}}}))
+        return path
+
+    def test_reads_the_same_graph_as_a_dump_without_the_pack(self):
+        # Arrange
+        with_pack = self.pack_dump()
+        without = self.dump([self.MECHANICAL, self.GEAR, self.GEM], self.ITEMS, summary={"pack": {"loaded": False}})
+
+        # Act
+        a = rg.compact(with_pack, equivalents=self.equivalents(with_pack))
+        b = rg.compact(without, equivalents=self.equivalents(without))
+
+        # Assert
+        a.pop("pack"), b.pop("pack")
+        self.assertEqual(json.loads(json.dumps(b)), json.loads(json.dumps(a)))
+
+    def test_the_original_a_staged_equivalent_replaced_comes_back_as_the_equivalent_original(self):
+        # Arrange
+        directory = self.pack_dump()
+
+        # Act
+        g = rg.compact(directory, equivalents=self.equivalents(directory))
+
+        # Assert
+        self.assertEqual([("create:mechanical_crafting/wheel", "create:mechanical_crafting")],
+                         [(row[3], g["types"][row[0]][0]) for row in g["equivalent_originals"]])
+
+    def test_lists_what_the_pack_wrote_and_banned(self):
+        # Arrange
+        directory = self.pack_dump()
+
+        # Act
+        g = rg.compact(directory)
+
+        # Assert
+        self.assertEqual({"written": ["arffornia:m/gems", "create:mechanical_crafting/wheel", "mod:gear"],
+                          "banned": ["mod:gem_from_ore", "mod:nothing"]}, g["pack"])
+
+    def test_a_banned_recipe_is_banned_again_only_by_the_model(self):
+        # Arrange
+        g = rg.compact(self.pack_dump())
+        ban = milestone("m/gems", 1, unlocks=[("mod:gem", ["mod:stone"], ["mod:gem_from_ore"])])
+
+        # Act
+        free, banned = rg.Pack(g, model()), rg.Pack(g, model(ban))
+
+        # Assert
+        gem = free.index[(rg.ITEM, "mod:gem")]
+        self.assertEqual((1, 0), (free.reach(frozenset())[gem], banned.reach(frozenset())[gem]))
+
+    def test_keeps_the_gate_of_a_recipe_the_mod_ships_locked(self):
+        # Arrange
+        directory = self.pack_dump()
+
+        # Act
+        g = rg.compact(directory)
+
+        # Assert
+        self.assertEqual({"mod:gear": "arffornia:milestone/tutorial/gears"}, g["staged_gates"])
+
+    def test_a_lock_the_pack_wrote_reads_as_its_inner_recipe_not_the_raw_original(self):
+        # Arrange: Almost Unified rewrote the loaded recipe; the file under the pack still names the mod's own item.
+        raw = {**self.GEM, "ingredients": [["mod:stone"]]}
+        locked = {**self.GEM, "staged_gate": "arffornia:milestone/m/gems", "from_pack": True, "pack_original": raw}
+        directory = self.dump([locked], self.ITEMS, summary={"pack": {"loaded": True}})
+
+        # Act
+        g = rg.compact(directory)
+
+        # Assert
+        ids = [e[0] for e in g["entries"]]
+        inputs = sorted(ids[i] for slot in g["recipes"][0][1] for i in g["alts"][slot[0]])
+        self.assertEqual((["mod:ore"], {}), (inputs, g["staged_gates"]))
+
+    def test_a_pack_lock_over_a_staged_equivalent_reads_as_the_original_without_the_equivalents_file(self):
+        # Arrange
+        directory = self.pack_dump()
+
+        # Act
+        g = rg.compact(directory)
+
+        # Assert
+        row = next(r for r in g["recipes"] if r[3] == self.MECHANICAL["id"])
+        self.assertEqual(("create:mechanical_crafting", False),
+                         (g["types"][row[0]][0], self.MECHANICAL["id"] in g["crafting_json"]))
+
+    def test_a_dump_that_does_not_say_what_the_pack_changed_keeps_no_staged_gate(self):
+        # Arrange: a dump from before Arffornia_Mods#231, taken with the pack loaded: the gate may be the website's.
+        directory = self.dump([self.GEAR], self.ITEMS, summary={"recipes": 1})
+
+        # Act
+        g = rg.compact(directory)
+
+        # Assert
+        self.assertEqual({}, g["staged_gates"])
+
+
+    def test_a_summary_that_is_not_json_names_the_file(self):
+        # Arrange
+        directory = self.dump([self.GEAR], self.ITEMS)
+        (directory / "summary.json").write_text("")
+
+        # Act
+        with self.assertRaises(SystemExit) as raised:
+            rg.compact(directory)
+
+        # Assert
+        self.assertIn("summary.json", str(raised.exception))
 
 
 if __name__ == "__main__":

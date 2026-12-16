@@ -147,23 +147,62 @@ def read_overrides(path: pathlib.Path | None) -> dict[str, dict]:
     return {r["id"]: r for r in (json.loads(line) for line in path.open(encoding="utf-8") if line.strip())}
 
 
+def mod_recipes(dump: pathlib.Path, pack: dict[str, list[str]]) -> Iterator[dict]:
+    """The recipes the mods ship, without the website recipe pack the dump's server had loaded: the model is checked
+    against the pack it will generate, not against the last one. `pack` collects the ids the pack wrote and banned.
+
+    - A lock the pack wrote (`from_pack` with `staged_gate`) reads as its inner recipe: the website wrapped the body
+      of an earlier dump, as the game loads it. Its gate is the pack's, so it is dropped; the mod's own lock under it,
+      if any, comes back from `pack_original`. When the inner recipe is of another type than that original, it is a
+      staged equivalent (a crafting recipe over a machine one), and the original stands in.
+    - Any other row the pack wrote gives way to `pack_original`, or to nothing when the pack added it (the model's own
+      unlock recipes stand for those).
+    - A recipe the pack banned (`banned.jsonl`) comes back from `pack_original`; the model's `recipes_to_ban` bans it
+      again. `pack_original` is the file the pack replaced as its mod ships it, before load-time rewrites (Almost
+      Unified), so a banned recipe may read with its mod's own tags.
+    A dump from before Arffornia_Mods#231 has none of these fields and reads as is."""
+    with (dump / "recipes.jsonl").open(encoding="utf-8") as lines:
+        for line in lines:
+            if line.strip():
+                r = json.loads(line)
+                if r.get("from_pack"):
+                    pack["written"].append(r["id"])
+                    original = r.get("pack_original")
+                    if r.get("staged_gate") and (original is None or original.get("type") == r.get("type")):
+                        r = {k: v for k, v in r.items() if k not in ("from_pack", "staged_gate")}
+                        if original and original.get("staged_gate"):
+                            r["staged_gate"] = original["staged_gate"]
+                    elif original is None:
+                        continue
+                    else:
+                        r = original
+                yield r
+    banned = dump / "banned.jsonl"
+    if banned.exists():
+        with banned.open(encoding="utf-8") as lines:
+            for line in lines:
+                if line.strip():
+                    r = json.loads(line)
+                    pack["banned"].append(r["id"])
+                    if r.get("pack_original"):
+                        yield r["pack_original"]
+
+
 def read_recipes(dump: pathlib.Path, overrides: dict[str, dict], replaced: list[str],
-                 shadowed: dict[str, dict] | None = None) -> Iterator[dict]:
+                 shadowed: dict[str, dict] | None = None, pack: dict[str, list[str]] | None = None) -> Iterator[dict]:
     """`shadowed` collects the dump's lines that an override replaced, by id. A recipe the mod ships inside its own
-    `arffornia:staged` lock (a stage 1 keystone, spec 028) reads as its inner recipe: that is the body the generator
-    wraps again with the milestone's gate, and a lock inside a lock does not load."""
+    `arffornia:staged` lock (a stage 1 keystone, spec 028) reads as its inner recipe, its gate in `staged_gate`:
+    that is the body the generator wraps again with the milestone's gate, and a lock inside a lock does not load."""
     extra = dict(overrides)
-    for line in (dump / "recipes.jsonl").open(encoding="utf-8"):
-        if line.strip():
-            r = json.loads(line)
-            inner = (r.get("json") or {}).get("recipe")
-            if r["serializer"] == "arffornia:staged" and isinstance(inner, dict):
-                r = {**r, "serializer": inner.get("type", r["serializer"]), "json": inner}
-            if r["id"] in extra:
-                replaced.append(r["id"])
-                if shadowed is not None:
-                    shadowed[r["id"]] = r
-            yield extra.pop(r["id"], r)
+    for r in mod_recipes(dump, pack if pack is not None else {"written": [], "banned": []}):
+        inner = (r.get("json") or {}).get("recipe")
+        if r["serializer"] == "arffornia:staged" and isinstance(inner, dict):
+            r = {**r, "serializer": inner.get("type", r["serializer"]), "json": inner, "staged_gate": r["json"].get("gate")}
+        if r["id"] in extra:
+            replaced.append(r["id"])
+            if shadowed is not None:
+                shadowed[r["id"]] = r.get("pack_original") or r
+        yield extra.pop(r["id"], r)
     yield from extra.values()
 
 
@@ -195,6 +234,14 @@ def read_equivalents(path: pathlib.Path | None, tags: dict) -> dict[str, dict]:
 
 
 def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalents: pathlib.Path | None = None) -> dict:
+    """`staged_gates` are kept only from a dump that says what the website pack changed (`pack` in summary.json,
+    Arffornia_Mods#231): in an older dump taken with the pack loaded, the website's locks cannot be told from the
+    mod's own."""
+    summary = dump / "summary.json"
+    try:
+        tells_pack = summary.exists() and "pack" in json.loads(summary.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, TypeError) as e:
+        raise SystemExit(f"{summary}: not a dump summary ({e})")
     replacements = read_overrides(overrides)
     replaced: list[str] = []
     tags = json.loads((dump / "tags.json").read_text(encoding="utf-8"))
@@ -334,7 +381,9 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
     recipes, skipped = [], []
     durations: dict[str, int] = {}
     crafting_json: dict[str, dict] = {}
+    staged_gates: dict[str, str] = {}
     shadowed: dict[str, dict] = {}
+    pack: dict[str, list[str]] = {"written": [], "banned": []}
 
     def encode(r: dict) -> list | None:
         j = r.get("json") or {}
@@ -363,7 +412,7 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
             types.append(rtype)
         return [type_idx[rtype], in_e, out_e, r["id"]]
 
-    for r in read_recipes(dump, replacements, replaced, shadowed):
+    for r in read_recipes(dump, replacements, replaced, shadowed, pack):
         if skip_type.search(r["serializer"]) or skip_type.search(r["type"]):
             skipped.append(r["id"])
             continue
@@ -372,6 +421,8 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
             skipped.append(r["id"])
             continue
         recipes.append(row)
+        if tells_pack and r.get("staged_gate"):
+            staged_gates[r["id"]] = r["staged_gate"]
         j = r.get("json") or {}
         if r["type"] == "minecraft:crafting" and j:
             crafting_json[r["id"]] = j
@@ -403,6 +454,10 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
             "overrides": {"replaced": sorted(set(replaced) - set(staged)),
                           "added": sorted(set(replacements) - set(replaced))},
             "crafting_json": crafting_json, "equivalents": sorted(staged),
+            # The mod's own `arffornia:staged` locks, by recipe id: they hold in game unless the website pack
+            # replaces or bans the id.
+            "staged_gates": staged_gates,
+            "pack": {k: sorted(v) for k, v in pack.items()},
             # The originals the equivalents replace: the completability check puts one back when no unlock wraps it.
             "equivalent_originals": originals}
 
@@ -437,10 +492,15 @@ class MilestoneResult:
 
 
 class Pack:
-    def __init__(self, graph: dict, model: dict, unwrapped_equivalents: bool = True):
+    def __init__(self, graph: dict, model: dict, unwrapped_equivalents: bool = True, mod_locks: bool = False):
         """`unwrapped_equivalents=False`: a staged equivalent no unlock wraps gives way to the original it replaced,
         which the game then keeps (the completability check). The generator keeps the equivalents to find its
-        keystones."""
+        keystones.
+
+        `mod_locks=True`: a recipe the mod ships in its own `arffornia:staged` lock (`staged_gate` of the dump) that
+        the model neither wraps nor bans keeps that lock, as in game: it crafts once the gate's milestone is done
+        (the completability check). The generator leaves it out on purpose: it proposes the gates itself, and the
+        website pack built from its draft writes its own lock or ban at those ids."""
         self.ids = [e[0] for e in graph["entries"]]
         self.index = {(e[1], e[0]): i for i, e in enumerate(graph["entries"])}
         self.milestones = {m["key"]: m for m in model["milestones"]}
@@ -483,6 +543,8 @@ class Pack:
         skipped = set() if unwrapped_equivalents else set(self.unused_equivalents)
         rows = [row for row in graph["recipes"] if row[3] not in skipped]
         rows += [row for row in graph.get("equivalent_originals", []) if row[3] in skipped]
+        # Recipe id -> the milestone the mod's own lock waits for, where the model leaves that lock in place.
+        self.mod_locked: dict[str, str] = {}
         for type_idx, inputs, outputs, recipe_id in rows:
             outs = [i for o in outputs for i in alts[o[0]]]
             produced.update(outs)
@@ -491,7 +553,11 @@ class Pack:
             slots = [tuple(alts[s[0]]) for s in inputs]
             if machines[type_idx]:
                 slots.append(tuple(machines[type_idx]))
-            self._add_recipe(slots, outs, recipe_id, self.wrapped.get(recipe_id))
+            owner = self.wrapped.get(recipe_id)
+            gate = graph.get("staged_gates", {}).get(recipe_id)
+            if mod_locks and owner is None and gate:
+                owner = self.mod_locked[recipe_id] = gate_milestone(recipe_id, gate)
+            self._add_recipe(slots, outs, recipe_id, owner)
         for i, id_ in list(enumerate(self.ids)):
             essence = (ITEM, id_[:-len("_seeds")] + "_essence")
             if id_.startswith("mysticalagriculture:") and id_.endswith("_seeds") and essence in self.index:
@@ -680,6 +746,16 @@ class Pack:
                      if self.owner[r] is None and all(any(avail[a] for a in alt) for alt in self.slots[r])), "")
 
 
+def gate_milestone(recipe_id: str, gate: str) -> str:
+    """The milestone key of an `arffornia:milestone/<key>` gate. The mod ships no other form; a stage gate or a legacy
+    row id cannot be replayed on a model keyed by milestone, so it stops the check instead of reading as unlocked."""
+    prefix = "arffornia:milestone/"
+    key = gate[len(prefix):] if gate.startswith(prefix) else ""
+    if not key or key.isdigit():
+        raise ValueError(f"{recipe_id}: staged gate {gate!r} is not arffornia:milestone/<key>")
+    return key
+
+
 def ancestors(model: dict, skip: frozenset[tuple[str, str]] = frozenset()) -> dict[str, frozenset[str]]:
     """Transitive prerequisites of every milestone, ignoring the (child, parent) links in `skip`."""
     by_key = {m["key"]: m for m in model["milestones"]}
@@ -796,7 +872,8 @@ def check_modules(pack: Pack, model: dict) -> list[dict]:
 
 def unwrapped_originals(pack: Pack, graph: dict, model: dict) -> list[dict]:
     """A wrapper must sit on a recipe of the dump (`not_in_dump`), and a `crafting` unlock must wrap or ban every
-    recipe that makes its item: a copy of the original left in place still crafts with no lock (`left_active`)."""
+    recipe that makes its item: a copy of the original left in place still crafts with no lock, or with the mod's own
+    lock of another milestone (`left_active`)."""
     in_dump = {row[3] for row in graph["recipes"]} | set(graph.get("skipped_recipes", []))
     from_dump = {row[3] for row in graph["recipes"]}
     rows = list(pack.wrapped_twice)
@@ -809,14 +886,15 @@ def unwrapped_originals(pack: Pack, graph: dict, model: dict) -> list[dict]:
                 continue
             x = pack.index.get((ITEM, unlock["item"]))
             active = sorted({pack.recipe_ids[r] for r in (pack.producers[x] if x is not None else ())
-                             if pack.owner[r] is None and pack.recipe_ids[r] in from_dump})
+                             if pack.recipe_ids[r] in from_dump and (pack.owner[r] is None or (
+                                 pack.recipe_ids[r] in pack.mod_locked and pack.owner[r] != m["key"]))})
             rows += [{"milestone": m["key"], "item": unlock["item"], "recipe": rid, "reason": "left_active"}
                      for rid in active]
     return rows
 
 
 def check(graph: dict, model: dict) -> dict:
-    pack = Pack(graph, model, unwrapped_equivalents=False)
+    pack = Pack(graph, model, unwrapped_equivalents=False, mod_locks=True)
     anc = pack.ancestors
     descendants: dict[str, set[str]] = collections.defaultdict(set)
     for child, parents in anc.items():
@@ -908,6 +986,7 @@ def check(graph: dict, model: dict) -> dict:
         "unwrapped_originals": unwrapped,
         "crafter_retired": pack.crafter_unlocks,
         "unused_equivalents": pack.unused_equivalents,
+        "mod_locks": [{"recipe": r, "milestone": k, "in_model": k in pack.milestones} for r, k in sorted(pack.mod_locked.items())],
         "unknown_items": sorted(pack.unknown_items),
         "unresolved_fluid_tags": sorted(pack.unresolved_fluid_tags),
         "guessed_machines": pack.guessed_machines,
@@ -970,12 +1049,16 @@ def markdown(report: dict) -> str:
                   for m in report["modules"]]
         lines.append("")
     if report["unwrapped_originals"]:
-        why = {"not_in_dump": "wrapped, but not in the dump", "left_active": "makes the item with no lock",
+        why = {"not_in_dump": "wrapped, but not in the dump", "left_active": "makes the item with no lock, or with the mod's lock of another milestone",
                "wrapped_twice": "already wrapped by another milestone"}
         lines += ["### Unwrapped originals", "", "| Milestone | Item | Recipe | Problem |", "|---|---|---|---|"]
         lines += [f"| `{u['milestone']}` | `{u['item']}` | `{u['recipe']}` | {why[u['reason']]} |"
                   for u in report["unwrapped_originals"]]
         lines.append("")
+    if report["mod_locks"]:
+        lines += ["Recipes the mod ships locked that no unlock wraps or bans (they keep the mod's lock): "
+                  + ", ".join(f"`{r['recipe']}` ({r['milestone']}{'' if r['in_model'] else ', not in the model: never unlocks'})"
+                              for r in report["mod_locks"]), ""]
     if report["unused_equivalents"]:
         lines += ["Staged equivalents no unlock wraps (left out: the game keeps their original): "
                   + ", ".join(f"`{r}`" for r in report["unused_equivalents"]), ""]
@@ -1026,6 +1109,9 @@ def main(argv: list[str]) -> int:
                 print(f"recipes {how} from {args.recipes}: {', '.join(ids)}")
         if graph["equivalents"]:
             print(f"staged equivalents from {args.equivalents}: {', '.join(graph['equivalents'])}")
+        if graph["pack"]["written"] or graph["pack"]["banned"]:
+            print(f"website recipe pack undone: {len(graph['pack']['written'])} recipes it wrote, "
+                  f"{len(graph['pack']['banned'])} it banned")
         return 0
 
     report = check(json.loads(args.graph.read_text(encoding="utf-8")), json.loads(args.model.read_text(encoding="utf-8")))
