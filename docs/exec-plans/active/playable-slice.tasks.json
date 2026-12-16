@@ -6,7 +6,7 @@
       "id": "D",
       "title": "Owner decides D1-D8 (magic mod, agriculture and tour mods, new machines, stage 2 basics, slot route, multi-mod rule, process sheets, slice threshold/module/Elevator target)",
       "status": "todo",
-      "verify": "test \"$(grep -c '(open, for Brian)' docs/exec-plans/active/playable-slice.md)\" -eq 0",
+      "verify": "test \"$(grep -c '^| 2026-12-16 (open' docs/exec-plans/active/playable-slice.md)\" -eq 0",
       "depends_on": [],
       "evidence": [],
       "pr": null
