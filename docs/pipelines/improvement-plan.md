@@ -9,7 +9,7 @@ inference). Gains are estimates unless a source gives a number. Builds on
 
 | # | Change | Pipelines | Effort | Gain |
 |---|---|---|---|---|
-| 1 | Alternative-recipe proofs in the generator: never forced, cost band, multi-mod, function fit | C1, M2 | small to medium | the core of the owner's vision becomes testable |
+| 1 | Alternative-recipe proofs in the generator: never forced, every play style, no arbitrage, cost band, multi-mod, function fit | C1, M2 | small to medium | the core of the owner's vision becomes testable |
 | 2 | Spec to YES/NO checklist, code graders first | H3, V2, V3, V6, V7 | small | fewer visual rounds |
 | 3 | Owner rejection set and judge calibration gate | H3, V2, V3 | small | judges that can run overnight |
 | 4 | Monte Carlo persona sim with PathOS weights and alt economics | C2, M2 | medium | P90 stuck times and alt uptake before building |
@@ -66,11 +66,14 @@ spec-as-source workflows.
 
 | Proof | Method |
 |---|---|
-| Never forced | Remove each alt recipe and rerun completability for every persona's mod set. Also run with only base mods: every milestone reachable without any alt. |
-| Rewarded, bounded | Cost per output of base and alt by linear programming over the graph (raw items, time, energy in a common unit). `alt_cost / base_cost` in a band the owner sets once (example 0.6-0.85); yield bonus ≤ +100 %, never speed (2026-12-08). |
-| Multi-mod | Inputs or machine needs from 2 or more `mod-tags.json` categories. |
-| Shared machines | Each Arffornia machine's outputs consumed by 3 or more categories; no mod tier gated by one machine only. |
-| Function fits product | Machine declares product classes; each item has a class tag; a judge question as fallback. |
+| Never forced | Run completability for every milestone with all alt recipes **and** the alt-only machines and fluids removed, and with only the neutral drive (firebox) available, per power and locks (2). One run with base mods only covers the per-alt removals, so they are not run one by one. |
+| Every play style | For each milestone and each style (tech, magic, farming), completability finds a route whose drives and energy are allowed for that style. A gating Arffornia machine accepts the neutral drive plus rotation, FE or a magic flux. A route that is completable only by forcing Create on a magic player fails. |
+| No arbitrage | Search the merged recipe graph of the slice mods (Create crushing and washing, AE2, the magic mod's conversions, every alt) for a cycle with net yield above 1 after energy is priced. A positive-yield loop fails CI. |
+| Rewarded, bounded | Cost per output of base and alt by linear programming over the graph: raw items, time and energy converted through `cost_units.json` (one exchange rate per unit: FE, SU·s, mana, derived from the pack's own generators). Renewable inputs (farms, infinite fluids) carry a time and space cost so they do not undercut ore routes forever. `alt_cost / base_cost` must sit in a band. Power and locks (3) allows better yield or power; the band (example 0.6-0.85) and any yield cap are **proposals awaiting an owner decision**, not rules. |
+| No dominant route | Blocking, not a flag: no single mod's route may be the cheapest for every persona at every stage, within a stated tolerance (proposal: 10 %). Each multi-mod alt must be the best choice for at least one persona at its stage, or it is cut. |
+| Multi-mod | Inputs or machine needs from 2 or more `mod-tags.json` tags. |
+| Shared machines | Each Arffornia machine's outputs are consumed by 3 or more tags. No mod tier is reachable **only** through an alt recipe. Base gating by one shared Arffornia machine is allowed and expected (Assembler, spec 028). |
+| Function fits product | Each item carries one product class from the closed enum of [M1](missing.md#m1-machine-and-component-roster); each machine declares the classes it may make. A judge question only as fallback. |
 | Generate then repair | An LLM proposes alts; the solver rejects with reasons; 3 bounded retries; pairwise round among survivors. |
 
 ## Release and ops

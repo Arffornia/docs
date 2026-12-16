@@ -15,7 +15,7 @@ flowchart LR
 |---|---|
 | Inputs | dump (326 mods, about 35.8k recipes), `mod-tags.json`, `basics.json`, `stage1-tutorial.json`, `milestone-names.json`, `staged-equivalents.json` |
 | Outputs | snapshot, report, excluded-mods register, recipe datapack |
-| Gates | same input gives the same bytes; completability 370/370, 0 leaks, 0 never-craftable, 0 unwrapped originals; design lint ([design rules](../specs/017-progression-model/design-rules.md)); `test_*.py` in docs `make check`; `import-draft` 0 errors |
+| Gates | same input gives the same bytes; completability on all milestones, 0 leaks, 0 never-craftable, 0 unwrapped originals; design lint ([design rules](../specs/017-progression-model/design-rules.md)); `test_*.py` in docs `make check`; `import-draft` 0 errors |
 | Human decides | draft content, tags, caps, tutorial list, publishing to production |
 | Owner paths | Mods `graph/DumpCommand.java`; docs `scripts/recipe_graph.py`, `progression_gen.py`, `progression_check.py`, `progression.py`, `make progression-*`; Website `/admin/progression`, `PublishProgressionDraft`, `RecipeDatapackService` |
 | Known weaknesses | staging and production drift (docs#168); no throughput or energy model ("power is a proxy"); basics only for stages 1-3; shallowest route only; loot, rituals and multiblock formation invisible; delivery counts reach millions at stage 11; **no notion of Arffornia alternative recipes beyond hand-written combos** |
@@ -65,7 +65,7 @@ flowchart LR
 
 | | |
 |---|---|
-| Gates | GameTests in CI (about 430), `make check` |
+| Gates | all GameTests in CI green (counts reported by the run), `make check` |
 | Human decides | function and look |
 | Owner paths | Mods skills `mc-machine`, `mc-gametest`; `ComponentRecipeProvider`, `make data` |
 | Known weaknesses | spec 028 recipe table to datagen to dump link is manual, proven once |
