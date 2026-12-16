@@ -1,8 +1,8 @@
-# Game screens: art direction (draft)
+# Game screens: art direction
 
 | | |
 |---|---|
-| **Status** | Draft, waiting for the owner's pick (2026-12-16) |
+| **Status** | Decided 2026-12-17: machine screens use direction A with B's glass tank gauge; the Space Elevator screen uses concept 1 "Portrait" with concept 2's numbered ladder 1 to 6 ([decision log](../decisions/log.md)). Open questions at the end |
 | **Scope** | NeoForge 1.21.1 machine screens and the Space Elevator screens in Arffornia_Mods |
 | **Mockups** | Arffornia_Assets `ingame-ui-mockup/screens-2026-12/` (generator `tools/screens.py`, PNGs at GUI scale 3) |
 | **References** | Arffornia_Assets `ingame-ui-mockup/references-2026-12/` (local only, not committed: third-party images), `patterns.md`, `sources.md` |
@@ -10,10 +10,11 @@
 
 ## Why
 
-The owner rated the current machine screens 2 to 5 out of 10: "cheap, not modern, not impressive". The
-2026-12-16 ruling stands (decisions log: direction C "Schéma vanilla" chosen): game screens use the vanilla frame,
-side tabs, input left, process in the middle, output right. Tabs stay on the left edge, where `MachineScreen` puts
-them today. This page says how to make that frame rich and alive without leaving Minecraft.
+The owner rated the current machine screens 2 to 5 out of 10: "cheap, not modern, not impressive", and on
+2026-12-16 asked for a new art direction from a state-of-the-art review of mod GUIs (decision log; that row
+supersedes direction C "Schéma vanilla"). This page is that direction. It keeps the vanilla grammar the owner liked
+in C: vanilla frame, side tabs on the left edge where `MachineScreen` puts them today, input left, process in the
+middle, output right. It says how to make that frame rich and alive without leaving Minecraft.
 
 ## What the best mod GUIs do
 
@@ -53,8 +54,8 @@ of a mod that draws its GUI as a set piece.
 
 ## Directions
 
-The letters below are new: they name three treatments inside the chosen "Schéma vanilla" direction, not the
-letters of the 2026-12-16 log row. Nothing here reopens that decision.
+The letters below are new: they name three treatments of the vanilla grammar, not the letters of the 2026-12-16
+log rows.
 
 Mockups: `Arffornia_Assets/ingame-ui-mockup/screens-2026-12/` (generator `tools/screens.py`, untracked). Four
 screens per direction: Smelter (working), Assembler (blocked on honeycomb), electric alloy furnace with the Ports
@@ -69,8 +70,8 @@ panel open, Space Elevator (ready to launch).
 Scores come from the independent `arffornia:ux-evaluator` (screenshots, goals and six reference shots only). No
 direction reached 8 in three rounds; the loop stopped as the brief requires.
 
-Recommendation: A as the base, B's nameplate and glass gauge without the corner plates, C's "ready" stamp. Known
-blockers for 8, all cheap:
+**Decided 2026-12-17: A as the base, with B's glass tank gauge.** The rest of the earlier recommendation (B's
+nameplate, C's "ready" stamp) is not part of the pick; see the open questions. Known blockers for 8, all cheap:
 
 - The progress arrow must fill to the real percentage.
 - The panel is 230 px wide for a 162 px inventory: cut it to about 190 px, or put the gauge and legend in the gutters.
@@ -101,19 +102,22 @@ Mockups: `Arffornia_Assets/ingame-ui-mockup/screens-2026-12/` (generator `tools/
 | 2, Rail | The stage's milestones as numbered stops up the mast; the capsule sits at the current one; Delivered / Missing table | 5 | 6 | yes |
 | 3, Capsule | Small tower, the capsule up close with one cargo bay per item filling as delivered | 4 | 5 | partly |
 
-Chosen layout: concept 1, with concept 2's "Objectif N sur 6" title and its Delivered / Missing wording.
+**Decided 2026-12-17: concept 1 "Portrait", with concept 2's numbered ladder.** The stage's milestones are numbered
+stops 1 to 6 up the mast of the portrait; the capsule sits at the current one, and the title reads "Objectif N sur 6"
+with concept 2's Delivered / Missing wording.
 
 - Left: the elevator stock (70 slots, `n cases sur 70`, "Dépose les objets ici"): the only place items count.
-- Right, top: B nameplate with the milestone name, stage on the right. One row per requirement (max 3): item
+- Right, top: the milestone name in the title row, stage on the right (B's nameplate only if the owner adds it). One row per requirement (max 3): item
   sprite without a slot frame (it is not a drop target), name, `have / need` green when done or red, a 4 px bar.
 - `Débloque :` with the first two unlocks and `+N autres`; tooltips name them.
-- Launch: vanilla button, green 1 px frame and C's "Prêt" stamp on the drawing when every bar is full; disabled
+- Launch: vanilla button with a green 1 px frame when every bar is full (C's "Prêt" stamp only if the owner adds it); disabled
   otherwise. Next to it one caption: "La capsule monte et livre l'objectif", or the single missing message
   "Il manque 12 redstone". No other red text; the matching stack in the player's inventory gets a 2 px outline.
 - Right column: `TowerPortrait`, 92x208 sunken sky window, the tower as pixel art at 1 px = 1 GUI px, drawn
   from the in-game model (four splayed graphite legs with orange hazard feet, white bay with orange header and
   violet field, lattice mast, twelve hoops in violet and cyan, two wide rotor rims, cream spire). The capsule
-  sits in the bay; its window fills with the cargo. Not a 3D render: same pixel grid as the GUI.
+  sits in the bay; its window fills with the cargo. Not a 3D render: same pixel grid as the GUI. The ladder: six
+  numbered chips on the mast at even heights, done ones green, the current one with the capsule beside it.
 - Tabs on the left edge like the machine screens (goal, build site, guide), which answers the open question.
 
 Cost: `TowerPortrait` sprite (one hand-cleaned 64x200 texture exported from the generator, plus the capsule and
@@ -186,5 +190,8 @@ recommended mix, one developer:
 
 ## Open questions
 
-- Which direction (owner).
-- Space Elevator: concept 1 with left-edge tabs (proposed above), owner to confirm.
+| Question | Recommendation |
+|---|---|
+| **Open, for Brian.** Add B's nameplate (milestone or machine name on a strip of the family material) to the A screens? | No for machine screens: A's title row is calmer. Yes for the Space Elevator, where the milestone name is the main message |
+| **Open, for Brian.** C's "Prêt" stamp on the drawing when a machine or the elevator is ready? | Yes on the elevator only: one clear "ready" signal next to Launch |
+| **Open, for Brian.** Previews of the custom in-game screens in the website and launcher art direction (owner ask, 2026-12-17): which screens, and where? | Show the Smelter, the Assembler and the Space Elevator as static mockups on the website guide pages and in the launcher's news, rendered from the same generator so they never drift from the game |
