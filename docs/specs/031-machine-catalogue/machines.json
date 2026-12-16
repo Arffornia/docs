@@ -1,6 +1,6 @@
 {
- "format": "arffornia.machine-catalogue/2",
- "about": "Shared Arffornia production machines and the component families they make (machine-catalogue spec). scope 'specified' = stage 2 slice, full recipes in recipes.jsonl; scope 'direction' = later stages, not specified. Gain = output / base output for the same machine time and the same count of the replaced ingredient; chain gain = product of the gains along one route from raw input to the keystone, capped at 2.0. Alternates whose replaced input is renewable (a farm drop) are capped at 1.5. 'consumers' are first values; the generator derives 'serves' from the main tag of each consuming graph. Mod keys separated by '|' mean any one of them. Uses the tag 'transport' proposed in the spec (D1).",
+ "format": "arffornia.machine-catalogue-plan/1",
+ "about": "Planned Arffornia production machines and the component families they make (spec 031). Not read by the checker: shipped machines are in docs/specs/017-progression-model/machines.json (format arffornia.machine-catalogue/1), which is the truth for them; an entry moves there when its machine ships. Shipped machines below repeat that file's drives; drives this spec adds are under planned_drives. Drive keys follow spec 029: firebox, fe, rotation, source, plus steam (stage 3, direction). scope 'specified' = stage 2 slice, full recipes in recipes.jsonl; scope 'direction' = later stages, not specified. Gain follows spec 029: R_base / R_alt, raw cost per output; target bands 1.15-1.5 for one extra currency, 1.5-2.0 for two or more, cap 2.0, skip_step 1.0-1.5. Gains here are design targets; scripts/alternatives.py computes the real values. 'consumers' are first values; the generator derives 'serves'. Mod keys separated by '|' mean any one of them. Uses the tag 'transport' (spec 029 display categories).",
  "drives": [
   {
    "key": "firebox",
@@ -9,12 +9,12 @@
    "stages": "1-3, extension past stage 1 is Q8"
   },
   {
-   "key": "energy",
+   "key": "fe",
    "block": "arffornia:energy_input_port",
    "cost_per_craft": "2000 FE (10 FE/t for 200 t)"
   },
   {
-   "key": "kinetic",
+   "key": "rotation",
    "block": "arffornia:kinetic_input_port",
    "cost_per_craft": "32 RPM minimum, 128 SU while running"
   },
@@ -44,8 +44,7 @@
    "status": "shipped",
    "drives": [
     "firebox",
-    "energy",
-    "kinetic"
+    "rotation"
    ],
    "io": {
     "inputs": "3 items",
@@ -78,8 +77,8 @@
    "status": "shipped",
    "drives": [
     "firebox",
-    "energy",
-    "kinetic"
+    "fe",
+    "rotation"
    ],
    "io": {
     "inputs": "1 metal per kiln",
@@ -108,9 +107,8 @@
    "status": "shipped",
    "drives": [
     "firebox",
-    "energy",
-    "kinetic",
-    "source"
+    "fe",
+    "rotation"
    ],
    "io": {
     "inputs": "4 items + 1 fluid",
@@ -145,7 +143,10 @@
      "scope": "direction"
     }
    ],
-   "scope": "shipped"
+   "scope": "shipped",
+   "planned_drives": [
+    "source"
+   ]
   },
   {
    "key": "forge_press",
@@ -155,8 +156,8 @@
    "status": "new",
    "drives": [
     "firebox",
-    "energy",
-    "kinetic",
+    "fe",
+    "rotation",
     "steam"
    ],
    "io": {
@@ -212,8 +213,8 @@
    "status": "new",
    "drives": [
     "firebox",
-    "energy",
-    "kinetic",
+    "fe",
+    "rotation",
     "steam",
     "source"
    ],
@@ -275,8 +276,8 @@
    "status": "new",
    "drives": [
     "firebox",
-    "energy",
-    "kinetic",
+    "fe",
+    "rotation",
     "source"
    ],
    "io": {
@@ -307,8 +308,7 @@
    "stage": 3,
    "status": "shipped-test",
    "drives": [
-    "firebox",
-    "energy"
+    "fe"
    ],
    "io": {
     "inputs": "1 item per lot",
@@ -327,7 +327,10 @@
      ]
     }
    ],
-   "scope": "direction"
+   "scope": "direction",
+   "planned_drives": [
+    "firebox"
+   ]
   },
   {
    "key": "settling_tank",
@@ -354,7 +357,7 @@
    "stage": 8,
    "status": "shipped-mechanics",
    "drives": [
-    "energy"
+    "fe"
    ],
    "io": {
     "inputs": "per detector",
@@ -435,7 +438,7 @@
      "mods": [
       "ae2"
      ],
-     "gain": 2.0
+     "gain": 1.5
     },
     {
      "mods": [
@@ -568,8 +571,7 @@
     "power",
     "storage"
    ],
-   "scope": "specified",
-   "chain_max": 1.5
+   "scope": "specified"
   },
   {
    "key": "C9",
@@ -663,8 +665,7 @@
      ],
      "replaces": "bone_meal + rotten_flesh",
      "with": "farmersdelight:organic_compost",
-     "gain": 1.5,
-     "renewable": true
+     "gain": 1.5
     },
     {
      "id": "reaction_vat/nutrient_jar_essence",
@@ -673,8 +674,7 @@
      ],
      "replaces": "bone_meal",
      "with": "mysticalagriculture:fertilized_essence",
-     "gain": 1.5,
-     "renewable": true
+     "gain": 1.5
     }
    ],
    "consumers": [
@@ -699,8 +699,7 @@
      ],
      "replaces": "#minecraft:small_flowers",
      "with": "ars_nouveau:sourceberry_bush",
-     "gain": 1.5,
-     "renewable": true
+     "gain": 1.5
     },
     {
      "id": "reaction_vat/tincture_essence",
@@ -709,7 +708,7 @@
      ],
      "replaces": "#minecraft:small_flowers",
      "with": "any ars_nouveau:*_essence",
-     "gain": 2.0
+     "gain": 1.5
     },
     {
      "mods": [
@@ -823,7 +822,9 @@
      "replaces": "minecraft:paper",
      "with": "farmersdelight:canvas",
      "gain": 2.0,
-     "requires_drive": "kinetic"
+     "drive": {
+      "type": "rotation"
+     }
     }
    ],
    "consumers": [
@@ -964,7 +965,7 @@
   }
  ],
  "neutral_inputs": {
-  "about": "Inputs a base route may use without counting as a forced mod",
+  "about": "Inputs a base route may use without counting as a forced mod. Spec 029 checks base inputs against open mods and its decided_inputs (base_forces_mod, warning); which of these become decided inputs is spec 029 D11",
   "tags": [
    "c:ingots/tin",
    "c:ingots/zinc",

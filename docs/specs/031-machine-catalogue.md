@@ -1,11 +1,11 @@
-# Machine catalogue · Few shared Arffornia machines for every mod category
+# 031 · Machine catalogue · Few shared Arffornia machines for every mod category
 
 | | |
 |---|---|
-| **Status** | Proposed. Agent design from the owner's vision of 2026-12-16, revised after two review panels (see [Review notes](#review-notes)). Spec number assigned at merge |
+| **Status** | Proposed |
 | **Milestone** | M3 · Gameplay foundations; board 4, Jalon Bêta 2 (the playable slice) |
-| **Repos** | docs (this catalogue, [`machines.json`](machine-catalogue/machines.json), draft [`items.jsonl`](machine-catalogue/items.jsonl) and [`recipes.jsonl`](machine-catalogue/recipes.jsonl), generator lints), Arffornia_Mods (machines, recipes), Arffornia_Assets (process sheets, models), Arffornia_Website (category display) |
-| **Related** | [002](002-machine-framework.md) framework · [003](003-machine-tier-plan.md) (its machine list is superseded here) · [017](017-progression-model/spec.md), [design rules](017-progression-model/design-rules.md) (rules X1-X14 and the `alt_*` lints, added by this spec), [personas](017-progression-model/personas-and-playthroughs.md), [`mod-tags.json`](017-progression-model/mod-tags.json) · [022](022-spectacular-multiblocks.md) · [026](026-noyau-stage-1.md) · [028](028-first-arffornia-materials.md) · [decision log](../decisions/log.md) |
+| **Repos** | docs (this catalogue, planned [`machines.json`](031-machine-catalogue/machines.json), draft [`items.jsonl`](031-machine-catalogue/items.jsonl) and [`recipes.jsonl`](031-machine-catalogue/recipes.jsonl), lint proposals), Arffornia_Mods (machines, recipes), Arffornia_Assets (process sheets, models), Arffornia_Website (category display) |
+| **Related** | [002](002-machine-framework.md) framework · [003](003-machine-tier-plan.md) (its machine list is superseded here) · spec 029 ([docs#185](https://github.com/Arffornia/docs/pull/185)): owns the rules X1-X13, M1-M4, K1-K3, the recipe fields and the `alt_*` lints this page follows · [017](017-progression-model/spec.md), [design rules](017-progression-model/design-rules.md), [personas](017-progression-model/personas-and-playthroughs.md), [`mod-tags.json`](017-progression-model/mod-tags.json) · [022](022-spectacular-multiblocks.md) · [026](026-noyau-stage-1.md) · [028](028-first-arffornia-materials.md) · [decision log](../decisions/log.md) |
 | **Inputs** | Burst 2026-12-16 research in the ops repo: `machine-inventory.md`, `progression-sota.md`, `slice-candidates.md`; item dump `ops/dumps/2026-12-16/nopack` (every item id below was checked against it) |
 
 ## Summary
@@ -13,8 +13,9 @@
 Brian's vision of 2026-12-16: a **few shared Arffornia machines**, each doing one real physical
 process, whose products are used by **many mod categories**. Each machine **looks like** what it
 does: a heavy press for hard metal parts, a delicate engraving bench for microelectronics.
-**Alternative recipes** that combine mods are cheaper or yield more. They are rewarded and never
-required. Mod categories are shown on the website and in the graph.
+**Alternative recipes** that combine mods save materials. They are rewarded and never required,
+and every player sees them from the start (owner 2026-12-16). Their rules, fields and lints are those
+of spec 029. Mod categories are shown on the website and in the graph.
 
 This spec has two levels of detail.
 
@@ -32,16 +33,24 @@ that get a role. Categories use the `mod-tags.json` keys (tech, processing, powe
 logistics, automation, magic, farming, food, exploration, combat, mobility, tools, building,
 decoration) plus `transport`, proposed in D1.
 
+**Which file is the truth.** Shipped machines live in
+`017-progression-model/machines.json` (added by spec 029) (format
+`arffornia.machine-catalogue/1`, spec 029), read by the checker. This page's
+[`machines.json`](031-machine-catalogue/machines.json) (format `arffornia.machine-catalogue-plan/1`)
+lists planned machines, planned drives of shipped machines and the component families. The checker
+does not read it. When a machine ships, its entry moves to the 017 file in the same PR.
+
 ## Goals
 
 - As few machine types as possible, each a real process, together serving every mod category.
 - Machine function fits its products, and the model and GUI show that function.
 - Every Arffornia component has a base route that a single-mod player can make at its stage, from
-  vanilla items, Arffornia items and the [neutral inputs](#neutral-inputs) (X1). Multi-mod routes are
-  optional and bounded (X3: at most 2x per step and per chain, never speed).
-- Every machine runs on a neutral drive (log 2026-12-09 (2)).
-- One data file ([`machines.json`](machine-catalogue/machines.json)) that the generator, the website
-  and the guide read, so categories are derived and never hand-copied.
+  vanilla items, Arffornia items and the [neutral inputs](#neutral-inputs) (029 X1, X2). Multi-mod
+  routes are optional and bounded by 029's gain bands (X5), never faster per output (X6).
+- Every machine runs on a neutral drive, and no base recipe needs another mod's energy (owner
+  2026-12-16, 029 D1, M1, M2).
+- One planned-machine file ([`machines.json`](031-machine-catalogue/machines.json)) next to the
+  shipped catalogue of 017, so categories are derived and never hand-copied.
 - Close the slice: the [slice mod set](#slice-mod-set) reaches the stage 2 Relay Core.
 - A group of friends playing 2 h evenings sees progress every evening ([time budget](#time-budget)).
 
@@ -53,21 +62,24 @@ decoration) plus `transport`, proposed in D1.
 - Speed or energy upgrades (log 2026-12-08: no buff over vanilla). Upgrades add capabilities.
 - Models. Each new machine gets a process sheet, then a concept round, then Blockbench, like the
   Assembler (log 2026-12-16).
-- Hidden-discovery alternates: they conflict with X5 (every alternate visible from the start).
+- Hidden-discovery alternates. Alternatives are visible to every player from the start (owner
+  2026-12-16, 029 X10).
+- Cross-mod rules and lints. Spec 029 owns them; this page only adds a few lint proposals
+  ([Proof](#static-generator-and-checker)).
 - Specifying stages 3 to 11 in this spec.
 
 ## Rules every card follows
 
-The X rules are in [design rules, section X](017-progression-model/design-rules.md#x-cross-mod-alternates-and-shared-machines).
+Rule numbers X, M and K are those of spec 029 ([docs#185](https://github.com/Arffornia/docs/pull/185)). "This page" marks a rule 029 does not have.
 
 | Rule | Source | What it means for a machine |
 |---|---|---|
-| One physical operation per machine | X10, owner vision | All recipes of a machine use its process; its products span categories |
-| Neutral drive, several sources | log 2026-12-09 (1)(2), 028 Q4 | One drive position; firebox, FE port or kinetic port; same craft time on each ([Drives](#drives)) |
-| Alternates pay in another currency | X2, X4, log 2026-12-09 (3) | Another mod's input, fluid or drive; machine-only, never at the crafting table |
-| Bounded gain, shown on the recipe | X3, 028 (+100 % cap) | 1.25x to 2x per step, at most 2x along a chain, at most 1.5x on a renewable input; never speed; badge in JEI and the graph |
-| No dead alternates | X6 | Each alternate names the situation where it wins |
-| Upgrades inherit | X11, log 2026-12-08 | An upgrade station adds a recipe family; old recipes keep working; no speed |
+| One physical operation per machine | owner vision 2026-12-16, 029 M3, M4 | All recipes of a machine use its process; its products span categories |
+| Neutral drive, several sources | log 2026-12-09 (1)(2), 2026-12-16, 029 M1, M2 | One drive position; firebox, FE port or kinetic port; same craft time on each ([Drives](#drives)) |
+| Alternates pay in another currency | 029 X3, X4, log 2026-12-09 (3) | Another mod's input, fluid or drive; machine-only, never at the crafting table |
+| Bounded gain, shown on the recipe | 029 X5, X6, X13 | Gain is raw cost per output, `R_base / R_alt`. Bands: 1.15-1.5 for one extra currency, 1.5-2.0 for two or more, 1.0-1.5 for `skip_step`, cap 2.0. Chain gain per 029 (`alt_chain_gain`). Never faster per output. Saving badge in JEI and the graph |
+| No dead alternates | 029 X9 (`why`) | Each alternate names the situation where it wins |
+| Upgrades inherit | this page, log 2026-12-08 | An upgrade station adds a recipe family; old recipes keep working; no speed |
 | Lock only interesting steps | log 2026-12-09 (4) | Components are never gated themselves; the keystone that uses them is the gate |
 | Never break own mechanics | R4, log 2026-11-28 | Magic altars and rituals keep their types; Arffornia parts replace inputs only in crafting-table keystones |
 | Caps on scalable shapes | log 2026-11-29 | Only the kilns, the Tunnel Kiln, the Settling Tank and the accelerator scale, with caps |
@@ -87,7 +99,9 @@ A base route may use these without counting as a forced mod. They are what 028 a
 | The stage 1 basics as shipped: drive core, osmium lattice, charged lens | Known limit, out of scope: they already need Create andesite alloy and iron sheet, Mekanism osmium, and AE2 certus or a Mystical Agriculture prosperity shard (026). Stage 2 recipes take them as finished items. Re-deriving them is a follow-up for 026 |
 
 "No forced mod" in this spec means **no forced mod mechanic**: a base route never needs another mod's
-machine, power or ritual. Neutral inputs are allowed.
+machine, power or ritual. Neutral inputs are allowed. In 029 terms, base inputs from a mod not open
+at the stage raise `base_forces_mod` (warning) unless they are decided inputs. Which neutral inputs
+become decided inputs is 029 D11.
 
 ### Drives
 
@@ -103,20 +117,24 @@ in what they cost per craft and what they need around them:
 | Drive block | Available | Cost per 200 t craft | Its niche |
 |---|---|---|---|
 | `arffornia:firebox` | stage 1 | vanilla burn rate: 1 coal or charcoal = 8 crafts | No infrastructure. The bootstrap and the "I just placed it" choice. Neutral |
-| `arffornia:energy_input_port` | stage 1 | 2,000 FE (10 FE/t) | Any mod's FE, delivered by cable from anywhere. Neutral |
-| `arffornia:kinetic_input_port` | after Water power | 32 RPM minimum, 128 SU while running | Free running cost once a Create line exists. Needed by `requires_drive: kinetic` alternates. Create only |
-| `arffornia:source_coupling` (new, small) | stage 2, Ars Nouveau only | 200 Source from an adjacent jar | Magic flux as a drive (log 2026-12-09 (1)). A plain brass pipe coupling, no glow |
-| `arffornia:steam_inlet` (new, small) | stage 3, direction | 2,000 mB `c:steam` (10 mB/t) | Any mod's steam; the "steam hammer" story. Specified with stage 3 |
+| `arffornia:energy_input_port` | stage 1 | 2,000 FE (10 FE/t) | Any mod's FE, delivered by cable from anywhere. Neutral (029 `fe`) from the first stage where FE generators of two mods are reachable: stage 2 on the 16 Dec dump |
+| `arffornia:kinetic_input_port` | after Water power | 32 RPM minimum, 128 SU while running | Free running cost once a Create line exists. Needed by alternatives with `drive: {type: rotation}`. Create only, so never neutral |
+| `arffornia:source_coupling` (new, small) | stage 2, Ars Nouveau only | 200 Source from an adjacent jar | 029 drive `source` (029b, D5). Magic flux as a drive (log 2026-12-09 (1)). A plain brass pipe coupling, no glow |
+| `arffornia:steam_inlet` (new, small) | stage 3, direction | 2,000 mB `c:steam` (10 mB/t) | Any mod's steam; the "steam hammer" story. Not a 029 drive type yet: adding `steam` is part of its stage 3 spec |
+
+Drive keys follow 029: `firebox`, `fe` (the energy port), `rotation` (the kinetic port), `source`.
 
 **Kinetic is cheapest for a Create player, on purpose.** A water wheel line costs nothing per craft.
 That is the reward for running Create (log 2026-12-09 (3)), and it does not make the other drives
-dead: X6 applies to recipe alternates, and the firebox and FE stay the only drives for a player
-without Create. The firebox on the stage 2 machines needs an owner decision ([Q8](#decisions-needed)).
+dead: the firebox and FE stay the only drives for a player without Create, and every base recipe
+runs on them. The firebox on the stage 2 machines needs an owner decision ([Q8](#decisions-needed)).
 
-**New framework field: `requires_drive`.** A recipe may name the drive it needs. Base recipes never
-use it (`alt_only_route` checks this). An alternate may, for example the canvas laminate with
-`requires_drive: kinetic`. This is Brian's example, "a machine that needs Create rotation plus another
-mod's material": the player builds a Create shaft line once and gains on every craft (X4).
+**Recipe field `drive`** (029: `drive: {type, min_rpm?}`, types `firebox`, `fe`, `rotation`,
+`source`). A base recipe never has one: an Arffornia machine never requires another mod's energy in its
+base recipe (owner 2026-12-16, 029 D1), checked by `base_needs_drive` (error). An alternative may, for
+example the canvas laminate with `drive: {type: rotation}`. This is Brian's example, "a machine that
+needs Create rotation plus another mod's material": the player builds a Create shaft line once and
+saves on every craft.
 
 ### Fluids, byproducts and what the player sees at stage 2
 
@@ -129,7 +147,7 @@ A stage 2 player may have no pipe mod. Every machine therefore works with bucket
 | Fluid count | No stage 2 base recipe takes more than water plus one other fluid. The Reaction Vat has two input tanks (water and reagent) and one output tank |
 | Byproducts | Only the Forge Press makes one at stage 2: **mill scale**, on hearth recipes. Its sink: Smelter, 4 mill scale + 1 charcoal → 1 iron ingot (iron oxide reduced by carbon). The byproduct slot has a "void" toggle in the status tab, so a full slot never stops the machine unless the player chose to keep it |
 | Item out | The output slot also pushes into a container next to the item port |
-| Recipe display | JEI and the Routes tab list the **base route first**. Alternates whose mods are absent are hidden. Alternates whose mods are present but not yet reachable are folded under "Other routes (n)". X5 holds: nothing is hidden by a random roll, and the website graph shows every route |
+| Recipe display | JEI and the Routes tab list the **base route first**, then every alternative. All are visible to every player from the start (owner 2026-12-16, 029 X10). An alternative whose currency is not reachable yet is shown greyed with the stage that opens it. None is hidden or folded away. The website graph shows the same |
 
 ### How a machine and an upgrade become available
 
@@ -138,9 +156,10 @@ A stage 2 player may have no pipe mod. Every machine therefore works with bucket
   a stage gate. Arffornia machines open with their stage and are never a generator gate (028).
 - An **upgrade station** is one structure block at a named position of the multiblock, with its own
   staged recipe. Placing it and re-forming with the Wrench adds its recipe family. GameTest: every
-  older recipe still runs with the upgrade present (X11).
+  older recipe still runs with the upgrade present (upgrades inherit).
 - Forming the Forge Press and the Reaction Vat is each a small **first-use milestone** of the
-  Arffornia graph: deliver one forged axle, then one jar of nutrient solution (X13). These are the
+  Arffornia graph: deliver one forged axle, then one jar of nutrient solution (unlock by doing,
+  ADR 0017). These are the
   mid-stage 2 reward beats.
 
 ## The catalogue at a glance
@@ -168,11 +187,11 @@ coupling, and no upgrade station.
 
 The basics and their ids in [`basics.json`](017-progression-model/basics.json) do not change, and
 deliveries keep asking for them (log 2026-11-28: 1-2 basics plus 1 intermediate of the mod). Each
-basic gets one **new base recipe** at the crafting table, like every basic (026 N4). The shipped
-recipe stays as a second crafting-table recipe marked `route: legacy`, gain 1.0, so nothing breaks and
-the `alt_*` lints skip it.
+basic gets one **new base recipe** at the crafting table, like every basic (026 N4). Spec 029 has no
+`legacy` route kind and allows one base per component (X1), with alternatives in machines only (X3).
+What happens to the shipped recipe follows 029 b5 and D11; see [Q3](#decisions-needed).
 
-| Basic (id unchanged) | New base recipe | Shipped recipe kept as legacy | Machines a player needs |
+| Basic (id unchanged) | New base recipe | Shipped recipe (fate per Q3) | Machines a player needs |
 |---|---|---|---|
 | `arffornia:polymer_plate` | 2 phenolic laminate + 1 iron ingot | 2 IF plastic + 1 iron plate | M1 (tar), M4 |
 | `arffornia:energy_lattice` | 2 voltaic pile + 2 osmium lattice | AE2 energy cell + Oritech battery + 2 osmium lattice | M2, M3, M5 |
@@ -185,8 +204,9 @@ Assembler is at stage 1. What is never forced is another mod's mechanic.
 
 ### New items (stage 2)
 
-Draft rows: [`items.jsonl`](machine-catalogue/items.jsonl), recipes in
-[`recipes.jsonl`](machine-catalogue/recipes.jsonl). Every recipe is 200 t.
+Draft rows: [`items.jsonl`](031-machine-catalogue/items.jsonl), recipes in
+[`recipes.jsonl`](031-machine-catalogue/recipes.jsonl). Every base recipe is 200 t. An alternative
+takes at least its base's time per output (029 X6, `alt_speed`), so a bigger batch takes longer.
 
 | Id | English | French | Machine and base recipe |
 |---|---|---|---|
@@ -199,7 +219,7 @@ Draft rows: [`items.jsonl`](machine-catalogue/items.jsonl), recipes in
 | `voltaic_pile` | Voltaic pile | Pile voltaïque | **M3**: 2 copper ingot + 1 zinc ingot (`c:ingots/zinc` or `create:zinc_ingot`) + 2 paper + 250 mB vinegar → 1 |
 | `nutrient_jar` | Nutrient jar | Bocal nutritif | **M5** hopper → digester → tub → filter: 2 bone meal + 1 rotten flesh + 2 glass bottle + 500 mB water → 2 |
 | `distilled_tincture` | Distilled tincture | Teinture distillée | **M5** hopper → digester → still: 4 `#minecraft:small_flowers` + 2 glass bottle + 500 mB water → 2 |
-| `brine` (fluid), `brine_bucket` | Brine | Saumure | **M5** alternate only: 2 `mekanism:salt` + 1,000 mB water → 1,000 mB |
+| `brine` (fluid), `brine_bucket` | Brine | Saumure | **M5**, only for the brine pile alternative: 2 `mekanism:salt` + 1,000 mB water → 1,000 mB |
 | `forge_press_controller`, `reaction_vat_controller` | controllers | contrôleurs | crafting table, staged at stage 2 |
 | `source_coupling` | Source coupling | Raccord de Source | crafting table, needs Ars Nouveau |
 
@@ -219,30 +239,31 @@ Why these processes:
 
 ### Stage 2 alternates
 
-Gain is output divided by base output for the same machine time and the same count of the replaced
-ingredient (X3). Chain gain multiplies along the route; no stage 2 chain exceeds 1.5x except the
-single 2x steps, which are the only alternate on their route.
+Gain follows spec 029: `R_base / R_alt`, raw cost per output, priced with 029's raw cost `R`. The
+band depends on the count of extra currencies (another mod's item or fluid, or a drive other than the
+firebox). The gains below are **not computed yet**. `alternatives.py` computes them on these recipes
+before Mods task 4 starts, and each recipe is retuned into its band then. "Stated" is the first
+draft's output ratio, which is not 029's measure. Times scale with the batch (`alt_speed`).
 
-| Recipe | Replaces | With | Gain | Mods | Wins when |
-|---|---|---|---|---|---|
-| `forge_press/laminate_canvas_kinetic` | 4 paper | 4 `farmersdelight:canvas`, `requires_drive: kinetic` | 2x | create + farmersdelight | The team runs a Create line and a Farmer's Delight straw farm. A screw press holds even pressure over a cloth-grade sheet. **Brian's combo: Create rotation plus another mod's material in one step** |
-| `forge_press/laminate_magebloom` | 4 paper | 4 `ars_nouveau:magebloom_fiber` | 1.5x (renewable cap) | ars_nouveau | An Ars player with a magebloom patch: the magic-flavoured laminate |
-| `forge_press/forged_axle_mod_steel` | 4 crucible steel | 4 `#c:ingots/steel` | 1.5x | mekanism, immersiveengineering, oritech or railcraft | A steel mod already runs; skips the Smelter steps |
-| `assembler/voltaic_pile_canvas` | paper separators | `farmersdelight:canvas` | 1.5x | farmersdelight | Canvas holds more electrolyte; thinner cells |
-| `assembler/voltaic_pile_brine` | 250 mB vinegar | 200 mB brine | 1.25x | mekanism | Mekanism salt is plentiful from its evaporation; saves sugar |
-| `reaction_vat/nutrient_jar_compost` | bone meal + rotten flesh | 1 `farmersdelight:organic_compost` | 1.5x (renewable cap) | farmersdelight | A Farmer's Delight compost line |
-| `reaction_vat/nutrient_jar_essence` | bone meal | 2 `mysticalagriculture:fertilized_essence` | 1.5x (renewable cap) | mysticalagriculture | A Mystical Agriculture farm |
-| `reaction_vat/tincture_sourceberry` | flowers | 4 `ars_nouveau:sourceberry_bush` (the berry item) | 1.5x (renewable cap) | ars_nouveau | Berry bushes around the Ars base |
-| `reaction_vat/tincture_essence` | 4 flowers | 1 Ars essence (air, earth, fire, water, abjuration, conjuration, manipulation) | 2x | ars_nouveau | Essences cost Source and a gem in the imbuement chamber, so the 2x has a running cost |
+| Recipe | Replaces | With | Extra currencies | Target band (029) | Stated (output ratio) | Status | Mods | Wins when |
+|---|---|---|---|---|---|---|---|---|
+| `forge_press/laminate_canvas_kinetic` | 4 paper | 4 `farmersdelight:canvas`, `drive: {type: rotation}`, 4 out in 400 t | 2 (canvas, rotation) | 1.50-2.00 | 2x | **Flag.** Canvas costs more raw than paper (029 E7 found canvas is 4 straw), so the raw-cost gain is below 2x, maybe below 1.5. Retune the output count after computing | create + farmersdelight | The team runs a Create line and a Farmer's Delight straw farm. A screw press holds even pressure over a cloth-grade sheet. **Brian's combo: Create rotation plus another mod's material in one step** |
+| `forge_press/laminate_magebloom` | 4 paper | 4 `ars_nouveau:magebloom_fiber`, 3 out in 300 t | 1 | 1.15-1.50 | 1.5x | At the band top; check | ars_nouveau | An Ars player with a magebloom patch: the magic-flavoured laminate |
+| `forge_press/forged_axle_mod_steel` | 2 crucible steel per axle | 4 `#c:ingots/steel` → 3 in 600 t | 1 (`why: skip_step`) | 1.00-1.50 | 1.5x | Check; priced at the cheapest steel filler (`alt_cheap_filler`) | mekanism, immersiveengineering, oritech or railcraft | A steel mod already runs; skips the Smelter steps |
+| `assembler/voltaic_pile_canvas` | paper separators | `farmersdelight:canvas`, 3 out in 600 t | 1 | 1.15-1.50 | 1.5x | **Flag.** Canvas costs more than paper, so the raw-cost gain is below 1.5x; may fall under 1.15 | farmersdelight | Canvas holds more electrolyte; thinner cells |
+| `assembler/voltaic_pile_brine` | 250 mB vinegar | 200 mB brine | 1 | 1.15-1.50 | 1.25x | **Flag.** Only the electrolyte gets cheaper; copper, zinc and paper are unchanged, so the raw-cost gain is likely below 1.10 (`alt_gain_band` warning). Retune (save copper or zinc too) or drop | mekanism | Mekanism salt is plentiful from its evaporation; saves sugar |
+| `reaction_vat/nutrient_jar_compost` | bone meal + rotten flesh | 1 `farmersdelight:organic_compost`, 3 out in 300 t | 1 | 1.15-1.50 | 1.5x | Check | farmersdelight | A Farmer's Delight compost line |
+| `reaction_vat/nutrient_jar_essence` | bone meal | 2 `mysticalagriculture:fertilized_essence`, 3 out in 300 t | 1 | 1.15-1.50 | 1.5x | Check. Essence comes from a multiplier recipe, so `alt_cheap_filler` re-prices it | mysticalagriculture | A Mystical Agriculture farm |
+| `reaction_vat/tincture_sourceberry` | flowers | 4 `ars_nouveau:sourceberry_bush` (the berry item), 3 out in 300 t | 1 | 1.15-1.50 | 1.5x | Check | ars_nouveau | Berry bushes around the Ars base |
+| `reaction_vat/tincture_essence` | 4 flowers | 1 Ars essence (air, earth, fire, water, abjuration, conjuration, manipulation), 3 out in 300 t | 1 | 1.15-1.50 | was 2x | **Retuned** from 4 out to 3 out: a one-mod alternative at 2x breaks the band. Essences cost Source and a gem, so the computed gain may be lower still | ars_nouveau | Essences cost Source and a gem in the imbuement chamber: worth it for a player with spare Source |
 
 Canvas and brine are separate pile recipes, so they never combine in one craft. The Gramme dynamo has
-no stage 2 alternate; that is allowed (X6 forbids dead alternates, not missing ones).
+no stage 2 alternate; that is allowed (029 X9 asks a `why` of each alternative, not an alternative for
+each component).
 
-**Renewable inputs and per-hour value.** A farm makes its drops for free after setup, so a per-input
-gain becomes a large per-hour gain. That is why renewable-input alternates are capped at 1.5x (X3),
-and why the 2x alternates need either a processed input (Ars essence) or a setup and a second mod
-(kinetic plus canvas). The base route will still be worse than an alternate for a player who runs
-that mod: that is the reward the owner asked for, and the base stays complete for everyone else.
+**Renewable inputs.** A farm makes its drops for free after setup. Spec 029 has no separate cap for
+them: the one-currency band (at most 1.5) already bounds a single farm input, and only a second
+currency can reach 2.0. The base route stays complete for everyone else.
 
 ### M4 · Forge Press (new, specified)
 
@@ -310,12 +331,12 @@ work starts. Numbers are placeholders.
 Precision parts: etched signal plates (C3), ground lenses (C19), cut gem facets (C20), escapements
 (C11). Process: a cast-iron lap with slurry, a pantograph that copies a master template at reduced
 scale, an acid tray. Small, about 3 x 2 x 3: a workshop bench, not a factory; AE2's inscriber is the
-reference for delicate work. Alternates: AE2 charged certus substrate (2x), Project Red silicon
+reference for delicate work. Alternates: AE2 charged certus substrate (target 1.5), Project Red silicon
 (`projectred_core:silicon`, 1.5x), AE2 certus or Ars source gem lens blanks (1.5x).
 
 **Master templates.** The first template has no bootstrap loop: the Forge Press presses a blank
 master plate, then the Bench engraves it freehand with a diamond stylus and **no template input**.
-Later copies use a template and are cheaper. This is a crafted variant of X12 (the research said
+Later copies use a template and are cheaper. This is a crafted variant of a one-off exploration gate (the research said
 "found once with a locator"). Templates are items; gifts between teams are not controlled (log
 2026-12-09), so teams may trade them. That is accepted: a template only saves one freehand craft.
 
@@ -324,7 +345,7 @@ Later copies use a template and are cheaper. This is a crafted variant of X12 (t
 | Machine | Direction |
 |---|---|
 | M7 Tunnel Kiln | Ceramic insulators (C21), refractories, lens blanks. Stage 3 instead of 022's stage 5: insulators are first needed there; 022 is amended when this is specified. Kiln cars on rails, never a belt. Drive: FE today; the firebox at the entry depends on Q8 |
-| M8 Settling Tank | Optional doubler: no component needs it. Clear brine and salt cake from M5 brine; slag from lava for slag wool. Its doubling counts in the chain gain (X3), so it applies only to byproduct outputs with no other alternate |
+| M8 Settling Tank | Optional doubler: no component needs it. Clear brine and salt cake from M5 brine; slag from lava for slag wool. Its doubling counts in the chain gain (029 `alt_chain_gain`), so it applies only to byproduct outputs with no other alternate |
 | M9 Particle Accelerator | Exotic products for stages 8-11 (spec 022). FE only: an endgame energy is a fair gate at stage 8 |
 
 ### Component families (direction beyond stage 2)
@@ -332,12 +353,12 @@ Later copies use a template and are cheaper. This is a crafted variant of X12 (t
 | # | Component | Machine | Stage | Base route | Alternates |
 |---|---|---|---|---|---|
 | C2 | Steel gear | M3 (shipped), M4 blank | 2 | shipped 028: 3 blister steel + `create:cogwheel` (neutral) | forged gear blank from M4: 1.5x per blister steel (another machine) |
-| C3 | Etched signal plate | M6 | 3 | galena + gunmetal plate (both need lead and tin, neutral) | AE2 charged certus 2x; Project Red silicon 1.5x |
+| C3 | Etched signal plate | M6 | 3 | galena + gunmetal plate (both need lead and tin, neutral) | AE2 charged certus 1.5x; Project Red silicon 1.5x |
 | C5 | Animal glue | M5 | 3 | bones + water | `farmersdelight:ham` (bone-in) 1.5x |
 | C6 | Tannin | M5 | 3 | bark from logs | `farmersdelight:tree_bark` 1.5x |
 | C7 | Varnish | M5 | 3 | wood tar + vinegar | IE creosote 1.5x |
 | C9 | Pressure plate, riveted shell | M4 + M3 riveting station | 3 | crucible steel plate | `#c:ingots/steel` 1.5x |
-| C10 | Structural frame | M4 + M3 riveting station | 3 | forged steel angle + rivets | `#c:ingots/steel` 1.5x. Not machine frames of IF, Ender IO or Oritech: those are keystones that would consume C10 (`alt_circular`) |
+| C10 | Structural frame | M4 + M3 riveting station | 3 | forged steel angle + rivets | `#c:ingots/steel` 1.5x. Not machine frames of IF, Ender IO or Oritech: those are keystones that would consume C10 (`alt_circular`, proposed below) |
 | C11 | Spring and escapement | M4 (hearth → coil on the rolling stand → quench) + M6 | 3 | spring steel + gunmetal wheel | `create:precision_mechanism` 1.5x |
 | C14 | Magnetised needle and core | M1 lodestone coil + M3 | 3 | iron + lodestone | Create zinc bimetal 1.25x |
 | C15 | Rubber seal | M5 autoclave + M3 | 4 | vulcanised plant latex | IF latex, Tree Tap, Productive Trees resin 1.5x |
@@ -379,12 +400,14 @@ counted before; they no longer are (one is optional, the other is a Create graph
 
 ## Alternatives across the catalogue
 
-| Pattern | Example | Currency paid | Gain |
+Target bands are 029's, by count of extra currencies.
+
+| Pattern | Example | Currency paid | Target band |
 |---|---|---|---|
-| Another mod's better input | Ars essence in the tincture | imbuement chamber runs (Source, gems) | 2x |
-| Another mod's renewable input | Farmer's Delight compost in the nutrient jar | a compost line | 1.5x cap |
-| A drive plus a second mod's input (`requires_drive`) | canvas laminate on a Create-driven press | a Create line and a Farmer's Delight straw farm | 2x |
-| Later machine, cheaper old part | stage 5 photo-etched plate instead of stage 3 engraving | a stage 5 upgrade | 1.5x (X8 relief beat) |
+| Another mod's better input | Ars essence in the tincture | imbuement chamber runs (Source, gems) | 1.15-1.5 |
+| Another mod's renewable input | Farmer's Delight compost in the nutrient jar | a compost line | 1.15-1.5 |
+| A drive plus a second mod's input (`drive`) | canvas laminate on a Create-driven press | a Create line and a Farmer's Delight straw farm | 1.5-2.0 |
+| Later machine, cheaper old part | stage 5 photo-etched plate instead of stage 3 engraving | a stage 5 upgrade | 1.0-1.5 (`skip_step`; a relief beat, rule C2; may open later than its base, 029 X11) |
 
 The base-route stage never changes with or without alternates; the proof shows the same stages both
 ways (028 method).
@@ -401,7 +424,7 @@ else may be needed to reach the Relay Core.
 | Stage | Machines | What the slice shows |
 |---|---|---|
 | 1 | M1, M2, M3 (shipped) | Seed Core as today (026) |
-| 2 | **M4 Forge Press, M5 Reaction Vat** | The four basics on their new base recipes; the Relay Core. Brian's combo: the canvas laminate on a Create-driven press. Ars: tincture 2x from essences, magebloom laminate, `source_coupling` drive. Farmer's Delight: canvas piles, compost nutrient. Mystical Agriculture: essence nutrient. Mekanism: brine piles, mod steel axles |
+| 2 | **M4 Forge Press, M5 Reaction Vat** | The four basics on their new base recipes; the Relay Core. Brian's combo: the canvas laminate on a Create-driven press. Ars: tincture from essences, magebloom laminate, `source_coupling` drive. Farmer's Delight: canvas piles, compost nutrient. Mystical Agriculture: essence nutrient. Mekanism: brine piles, mod steel axles |
 
 M6 is not in the slice proof.
 
@@ -417,7 +440,7 @@ category, there is no colour per category, and alternates are not drawn.
 | D1 | **Fix the tag data.** Drop `botania`, `bloodmagic` and `ars_additions` (not in the pack). Tag the about 45 untagged content mods (machine inventory, section 2.4). Add `transport` for carts, trains and rockets, separate from `mobility` for the player. Keep the key `farming`, shown as "Agriculture" in labels | docs `mod-tags.json`, then `RefreshModCatalog` | S |
 | D2 | **One colour and one pixel icon per category**, defined once in the UI framework tokens (018). Icons carry the meaning so colour is never alone. Muted hues that sit in the vanilla grey frame | Website `packages/progression-graph`, ArfKit tokens | S |
 | D3 | **Graph rows**: a category stripe and icons on each row header. **Nodes**: a thin left stripe in the graph's main category colour | Website graph package | S |
-| D4 | **Machines in the snapshot**: a `machines` list from [`machines.json`](machine-catalogue/machines.json). Each milestone with `gate_mode: machine` shows a machine badge. **Serves** is derived from consuming graphs' main tags | docs generator, Website | M |
+| D4 | **Machines in the snapshot**: a `machines` list from the 017 `machines.json` (029 `machines` field). Each milestone with `gate_mode: machine` shows a machine badge. **Serves** is derived from consuming graphs' main tags | docs generator, Website | M |
 | D5 | **Routes panel** per component: base route first, then each alternate with mod chips, drive and gain badge. Dashed edges only in that panel, so the spine stays readable (log 2026-12-08) | Website graph package | M |
 | D6 | **A `/machines` page** from the unified guide source (021): one card per machine. Each `/mods` card gains "Arffornia parts it uses" | Website, guide | M |
 | D7 | **In game**: JEI gain badge and alternate mods in the tooltip; the Routes side tab as in [Fluids, byproducts and what the player sees](#fluids-byproducts-and-what-the-player-sees-at-stage-2). No category colours in game | Mods | S |
@@ -428,17 +451,33 @@ Category is a filter and a reading aid, never a gate: no "magic score" and no ca
 
 ### Static (generator and checker)
 
-| Check | Level | What it proves |
+Spec 029's checker (`scripts/alternatives.py`, `progression_check.py`) runs these on the stage 2
+recipes. This page adds no rule to them.
+
+| 029 lint | Level | What it proves here |
 |---|---|---|
-| `alt_only_route` (X1) | error | Every component a milestone or module needs has a base route with one mod plus Arffornia machines and neutral inputs at its stage; no base recipe has `requires_drive` |
-| `alt_gain_band` (X3) | error | Each step within 1.0x-2.0x; chain product at most 2.0x; renewable-input alternates at most 1.5x. Seeded test: a 1.5x glue feeding a 1.5x laminate (2.25x) fails |
-| `alt_handcraft` (X4) | error | No alternate is a crafting-table recipe; `legacy` routes are skipped |
-| `alt_circular` (X1, new) | error | No alternate consumes a keystone that consumes the component it makes |
-| `alt_same_currency` (X2), `alt_dominated` (X6) | warning | No dead or pointless alternates |
-| `machine_serves_narrow` (new) | warning | A machine whose derived serves set has fewer than 3 categories once the catalogue is full |
-| `category_orphan` (new) | warning | A tagged category with gated keystones but no Arffornia component consumer |
-| **Mono-category runs** (new) | warning until the slice playtest, then error | For each category: the mods whose **main** tag is that category, plus neutral inputs, plus the 026 flagship-ingredient mods. Passes when every component that category's deliveries need has a base route at its stage. It does not ask to reach a later stage: the flagships name specific mods by owner decision |
-| Slice run | error | `progression-check --mods <slice mod set>` completes to the Relay Core; with every mod present, the stages are the same |
+| `base_needs_drive` (X1, X2, M2) | error | No base recipe has a `drive`: the canvas laminate's rotation stays on the alternative |
+| `alt_only_route` (X1) | error | The base-only pass still completes every milestone and module: no stage 2 basic depends on an alternative |
+| `base_forces_mod` (X2) | warning | Base inputs come from mods open at the stage or decided inputs; flags neutral inputs that are not decided inputs yet (029 D11) |
+| `alt_gain_band`, `alt_gain_tier` (X5) | error above 2.0, warning outside the band | Each alternative of the [stage 2 table](#stage-2-alternates) sits in its band |
+| `alt_cheap_filler` (X13), `alt_chain_gain` | warning | Tag inputs (`#c:ingots/steel`, Ars essences) priced at the cheapest filler; chain gains in bound |
+| `alt_speed` (X6) | error | Alternatives take at least the base's time per output |
+| `alt_handcraft` (X3) | error | No alternative is a crafting-table recipe |
+| `alt_same_currency` (X4), `alt_why_missing` (X9) | warning | No pointless or unexplained alternative |
+| `alt_loop` (X8) | error | No positive loop added by an alternative |
+| `machine_forces_mod`, `machine_unmapped` (M1) | error | The Forge Press and Reaction Vat accept a neutral drive, once they ship into the 017 catalogue |
+
+**Proposed additions to 029.** Not in 029 or its checker; each needs Brian's agreement on 029's lint
+list before it is built.
+
+| Proposal | Level | What it proves | Relation to 029 |
+|---|---|---|---|
+| `alt_circular` | error | No alternative consumes a keystone that consumes the component it makes | `alt_loop` catches such a cycle only when it multiplies items; this catches the non-multiplying case |
+| `alt_dominated` | warning | An alternative worse than its base on every axis (raw input, energy, machine count, mods) | Close to `alt_gain_band`'s lower warning (below 1.10); keep only if that misses cases |
+| `machine_serves_narrow` | warning | A machine whose derived serves set has fewer than 3 categories once the catalogue is full | Close to 029 M4 `machine_single_category`; merge into it |
+| `category_orphan` | warning | A tagged category with gated keystones but no Arffornia component consumer | Close to 029 K1 `category_no_component`; merge into it |
+| **Mono-category runs** | warning until the slice playtest, then error | For each category: the mods whose **main** tag is that category, plus neutral inputs, plus the 026 flagship-ingredient mods. Passes when every component that category's deliveries need has a base route at its stage. It does not ask to reach a later stage: the flagships name specific mods by owner decision | Complements 029b's skip-one-mod report (which removes one mod at a time) |
+| Slice run | error | `progression-check --mods <slice mod set>` completes to the Relay Core; with every mod present, the stages are the same | New `--mods` filter |
 
 ### Personas (017)
 
@@ -447,24 +486,24 @@ on-screen text and must say what the player does next and where.
 
 | Persona | Machine | Pass when |
 |---|---|---|
-| Newcomer | M4, M5 | From the GUI diagram alone they say what the machine does and which drive block to place; they fill the vat with buckets only; first part within 5 minutes of forming; they never see a C-number or an unreachable alternate in the default view |
+| Newcomer | M4, M5 | From the GUI diagram alone they say what the machine does and which drive block to place; they fill the vat with buckets only; first part within 5 minutes of forming; they never see a C-number; unreachable alternates show greyed with their opening stage and do not confuse them |
 | Modded veteran | M4, M5 | They find the alternate for their favourite mod in JEI and the Routes tab, and the gain is worth a setup |
 | Magic-only player | M4, M5 | Ars, the neutral inputs and the stage 1 basics as shipped: every stage 2 basic is made, and at least two of their crafts use Ars (tincture, magebloom laminate, Source drive) |
 | Farm-only player | M5, M4 | Farmer's Delight or Mystical Agriculture, the neutral inputs and the stage 1 basics as shipped: same test, with compost or essence nutrient and canvas piles |
 | Team player | M4, M5 | Four members: each has a stage 2 job that feeds the basics (press, vat, Assembler, their own mod's alternate input). Fails if one member only waits |
 | 2 h group | all stage 2 | Stage 2 done in 2 evenings of 2 h; each evening ends with a delivered milestone (the first-use milestones, then basics) |
-| Min-maxer | all | No chain above 2x; no route skips a stage |
+| Min-maxer | all | No chain gain above 029's bound (`alt_chain_gain`); no route skips a stage |
 | Builder | M4, M5 | Each machine reads as its process from 10 blocks away, low silhouette, no glow; 7/10 or more from the evaluator before Brian sees it |
 
 ### GameTests (Mods)
 
 | Test | Proves |
 |---|---|
-| Form with each drive | firebox, FE, kinetic, Source coupling (Ars present) |
+| Form with each drive | firebox, FE, rotation (kinetic port), Source coupling (Ars present) |
 | Drive swap | replace the drive block, the next craft runs with no Wrench |
 | Base on the firebox | every base recipe runs with no other mod loaded |
-| Alternate counts | each alternate gives its count; the base still runs without its mod |
-| `requires_drive` | the canvas laminate refuses firebox and FE |
+| Alternate counts | each alternate gives its count in its scaled time; the base still runs without its mod |
+| `drive` | the canvas laminate refuses firebox and FE and falls back to the base (029 drive check) |
 | Drive cost | one craft uses 2,000 FE, 200 Source, 1/8 coal |
 | Buckets | vat filled and emptied with buckets only; water source refills the water tank |
 | Byproduct void | with the void toggle on, a full mill scale slot does not stop the press |
@@ -484,20 +523,20 @@ on-screen text and must say what the player does next and where.
 | Packager | 003 | dropped: the pack has many bottlers |
 | Crusher, Centrifuge, Miner (concepts) | Assets | dropped: pack machines do this |
 | Boiler | plan v2 | dropped as a machine; the firebox and `steam_inlet` cover it |
-| Stage 2 basics' Oritech and IF recipes | 026 | kept as `legacy` routes; new base recipes above (Q3) |
+| Stage 2 basics' Oritech and IF recipes | 026 | new base recipes above; the old recipes' fate is Q3 (029 b5, D11) |
 
 ## Decisions needed
 
 | # | Question | Recommendation |
 |---|---|---|
-| Q1 | Three new machines (Forge Press, Reaction Vat, Engraving Bench) for the whole game, with only the first two specified now? | Yes. Tradeoff: three process sheets and three models at the Assembler's bar; the Bench waits for its own spec |
-| Q2 | Names: Forge Press / Reaction Vat / Engraving Bench, or historical names (Hydraulic Press / Steam Digester / Pantograph Engraver)? | Function words; the history goes in the guide |
-| Q3 | New base recipes for the four stage 2 basics, shipped recipes kept as `legacy`? | Yes. It removes the forced IF, Oritech and AE2 inputs. The proof must be regenerated |
-| Q4 | `requires_drive` on alternates? | Yes, alternates only; `alt_only_route` keeps base routes free |
-| Q5 | `source_coupling` as a drive, Ars only, from stage 2? | Yes, same speed, 200 Source per craft. Other magic fluxes get a coupling when their mod joins the slice |
-| Q6 | Tunnel Kiln at stage 3 and the Settling Tank as an optional doubler? | Yes, in their own spec later |
-| Q7 | Category display, starting with D1-D3? | Yes. D1-D3 are small; D4-D6 follow the machine data |
-| Q8 | **The firebox on the stage 2 machines** (Forge Press, Reaction Vat). 028 Q4 and log 2026-12-09 make it the neutral drive of the stage 1 machines only, and rule (4) says never add an Arffornia coal machine to gate something | Yes. These machines gate nothing a pack coal path already makes; the firebox is a drive block, not a new coal machine. Without it, a player with no Create and no Mekanism heat generator has no neutral power at stage 2. Tradeoff: coal stays useful longer than 028 planned. Alternative: FE as the only neutral drive from stage 2, which forces an FE mod |
+| Q1 | **Open, for Brian.** Three new machines (Forge Press, Reaction Vat, Engraving Bench) for the whole game, with only the first two specified now? | Yes. Tradeoff: three process sheets and three models at the Assembler's bar; the Bench waits for its own spec |
+| Q2 | **Open, for Brian.** Names: Forge Press / Reaction Vat / Engraving Bench, or historical names (Hydraulic Press / Steam Digester / Pantograph Engraver)? | Function words; the history goes in the guide |
+| Q3 | **Open, for Brian.** New crafting-table base recipes for the four stage 2 basics, from machine-made parts? Spec 029 allows one base per component and no crafting-table alternative, and its b5 plans machine base recipes for these basics with the old recipe as a machine alternative | Yes, new base recipes. Move each shipped recipe into a machine as an alternative where it fits a 029 band, else drop it; settle with 029 b5 and D11. It removes the forced IF, Oritech and AE2 inputs. The proof must be regenerated |
+| Q4 | **Decided 2026-12-16** ([decision log](../decisions/log.md)). May a recipe need another mod's energy? | An Arffornia machine never requires another mod's energy in its base recipe; it may in an alternative recipe (029 D1). Field `drive` on alternatives only; `base_needs_drive` keeps base recipes free |
+| Q5 | **Open, for Brian.** `source_coupling` as a drive, Ars only, from stage 2? | Yes, same speed, 200 Source per craft. Other magic fluxes get a coupling when their mod joins the slice |
+| Q6 | **Open, for Brian.** Tunnel Kiln at stage 3 and the Settling Tank as an optional doubler? | Yes, in their own spec later |
+| Q7 | **Open, for Brian.** Category display, starting with D1-D3? | Yes. D1-D3 are small; D4-D6 follow the machine data |
+| Q8 | **Open, for Brian.** The firebox on the stage 2 machines (Forge Press, Reaction Vat). 028 Q4 and log 2026-12-09 make it the neutral drive of the stage 1 machines only, and rule (4) says never add an Arffornia coal machine to gate something | Yes. These machines gate nothing a pack coal path already makes; the firebox is a drive block, not a new coal machine. Without it, a player with no Create and no Mekanism heat generator has no neutral power at stage 2. Tradeoff: coal stays useful longer than 028 planned. Alternative: FE as the only neutral drive from stage 2, which forces an FE mod |
 
 ## Work breakdown
 
@@ -505,14 +544,14 @@ on-screen text and must say what the player does next and where.
 |---|---|---|---|---|
 | 1 | D1: fix `mod-tags.json` (drop 3, tag about 45, add `transport`) and refresh `/mods` | docs, Website | No tagged mod absent from the lockfile; all content mods tagged; `/mods` shows the transport chip | S |
 | 2 | Process sheets for M4 and M5, then one concept round each | Assets | Owner picks one per machine; separate evaluator 7/10 or more first | M each |
-| 3 | Framework: `requires_drive`, per-recipe `stations`, `source_coupling`, drive swap without re-form, bucket slots and water-source refill, byproduct void toggle, stage gate on controller recipes | Mods | GameTests in the table above | M |
-| 4 | Forge Press: multiblock, the stage 2 recipes of [`recipes.jsonl`](machine-catalogue/recipes.jsonl), JEI, Ponder, guide, first-use milestone | Mods | Forms with each drive; base recipes on the firebox alone; alternates per the table | L |
+| 3 | Framework: per-recipe `stations`, `source_coupling`, drive swap without re-form, bucket slots and water-source refill, byproduct void toggle, stage gate on controller recipes | Mods | GameTests in the table above. The `drive` field, recipe mode and JEI greying come from 029 a4 and a6 | M |
+| 4 | Forge Press: multiblock, the stage 2 recipes of [`recipes.jsonl`](031-machine-catalogue/recipes.jsonl), JEI, Ponder, guide, first-use milestone | Mods | Starts after `alternatives.py` has computed the stage 2 gains and the recipes are retuned into their 029 bands. Forms with each drive; base recipes on the firebox alone; alternates per the table | L |
 | 5 | Reaction Vat: same, plus the M1 and M3 recipes (mill scale, dynamo, pile) | Mods | Same | L |
 | 6 | Basics' base recipes (Q3), slice snapshot proof and throughput numbers for the time budget | docs | `progression-check --mods create,ae2,ars_nouveau,farmersdelight,mekanism,mysticalagriculture` reaches the Relay Core; full graph still `clean`; time budget rows replaced by register numbers | M |
-| 7 | Lints `alt_*` (incl. `alt_circular`, chain and renewable caps), `machine_serves_narrow`, `category_orphan`, mono-category runs, `--mods` filter | docs | `make progression-check` reports them; seeded bad alternates fail | M |
+| 7 | Run 029's checker on the stage 2 recipes (overrides, as for 029 E1-E8); then, if Brian agrees, the proposed additions: `alt_circular`, `alt_dominated`, mono-category runs, `--mods` filter, and `machine_serves_narrow` and `category_orphan` merged into 029's `machine_single_category` and `category_no_component` | docs | Gains computed and the [stage 2 table](#stage-2-alternates) updated, 0 error; each added lint has a failing and a passing fixture | M |
 | 8 | Machine GUIs for M4 and M5 in the vanilla frame with the animated per-station diagram and the Routes tab | Mods | `mc-ux-gate` pass at GUI scales 2-4, FR and EN | M each |
 | 9 | D2-D5: colours, row stripes, machine badges, routes panel | Website | Playwright screenshots, FR and EN; evaluator reads a category and an alternate from the graph alone | M |
-| 10 | Bookkeeping at merge: mark 003's machine list superseded; log the owner's 2026-12-16 vision as a decision row that supersedes 2026-12-08 "many big machines"; log the answers to Q1-Q8 | docs | Rows in the decision log; 003 banner | S |
+| 10 | Bookkeeping at merge: mark 003's machine list superseded. The 2026-12-16 vision is already logged ("Progression vision" in the [decision log](../decisions/log.md), with spec 029), as is Q4; add a row only if it must say that the vision supersedes 2026-12-08 "many big machines". Log the answers to the open questions | docs | Rows in the decision log; 003 banner | S |
 | 11 | Later specs: Engraving Bench with templates; Tunnel Kiln and Settling Tank roles (amends 022's Tunnel Kiln stage); D6-D7 | docs | One spec each | M each |
 
 ## Review notes
@@ -526,5 +565,5 @@ point was applied above. These were rejected or applied only in part:
 | Give each drive a niche such as heat-only byproducts or remote placement | Rejected, made explicit instead | Drive-specific outputs would make the firebox or FE a requirement for some products, which breaks "never force a flux" (log 2026-12-09 (2)). The niches are cost and setup; kinetic being cheapest for a Create player is the intended reward |
 | Raise the Alloy Furnace batch cap | Rejected | It is shipped behaviour and the throughput cap of a scalable shape (log 2026-11-29), not a per-craft limit |
 | Bind master templates to a team | Rejected | Gifts between teams are not controlled (log 2026-12-09). A traded template saves one freehand craft; that is social play, not an exploit |
-| Make every alternate visible only once reachable | Partly rejected | X5 keeps every alternate visible somewhere (the website graph). In game, alternates of absent mods are hidden and unreachable ones are folded, which answers the newcomer load |
-| Move the full P1-P14 numbering into 017 | Applied as X1-X14 | 017 design rules already use P1-P6 for autonomy rules; renumbering avoids a clash |
+| Make every alternate visible only once reachable | Rejected | Owner 2026-12-16: alternatives are visible to every player from the start (029 X10). Unreachable ones are greyed with the stage that opens them, never hidden or folded. The base comes first, which answers the newcomer load |
+| Move the full P1-P14 numbering into 017 | Superseded | Spec 029 owns the cross-mod rules (X1-X13, M1-M4, K1-K3) and their lints; this page cites them and keeps only lint proposals |
