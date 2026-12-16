@@ -52,7 +52,7 @@ look, check them, and show them for approval, with as little human modelling as 
 |---|---|---|---|---|
 | **Java block/item model JSON** | Static machines, casings, parts, items | Cube elements only; coords -16..32 (keep 0..16 for lighting/culling); one rotation axis, ±45° in 22.5° steps; ≤3×3×3 blocks; texture animation only | Baked, free | [NeoForge model docs](https://docs.neoforged.net/docs/1.21.1/resources/client/models/), [Blockbench formats](https://www.blockbench.net/wiki/blockbench/formats) |
 | NeoForge loaders: `composite`, `obj`, `elements` | Multi-part static models, OBJ meshes | OBJ needs `.mtl`; composite parts toggled by child models | Baked | [Model loaders](https://docs.neoforged.net/docs/1.21.1/resources/client/models/modelloaders) |
-| **GeckoLib** (Bedrock `.geo.json` + `.animation.json`) | Animated machines (fans, pistons, glowing cores), large multiblock controllers | Rendered by a BlockEntityRenderer: costs per frame; block needs `RenderShape.ENTITYBLOCK_ANIMATED` | Per-frame BER | [GeckoLib blocks wiki](https://github.com/bernie-g/geckolib/wiki/Geckolib-Blocks-(Geckolib4)), [Modrinth 4.9.3](https://modrinth.com/mod/geckolib) |
+| **GeckoLib** (Bedrock `.geo.json` + `.animation.json`) | Animated machines (fans, pistons, rotating cores), large multiblock controllers | Rendered by a BlockEntityRenderer: costs per frame; block needs `RenderShape.ENTITYBLOCK_ANIMATED` | Per-frame BER | [GeckoLib blocks wiki](https://github.com/bernie-g/geckolib/wiki/Geckolib-Blocks-(Geckolib4)), [Modrinth 4.9.3](https://modrinth.com/mod/geckolib) |
 | AzureLib | GeckoLib fork, same model files | Same as GeckoLib | Per-frame BER | [Modrinth](https://modrinth.com/mod/azurelib) (MIT, 3.2.2 Oct 2026) |
 | Hand-written BER | Rotating shafts, item-in-machine | Code, not assets | Per-frame | NeoForge docs |
 
@@ -85,13 +85,13 @@ part, layered on a baked casing, to keep FPS when players build dozens of machin
 
 | Option | Notes | Verdict |
 |---|---|---|
-| Agent writes pixel art programmatically (palette + shapes + noise, PNG via code) | Deterministic, reviewable, matches a fixed palette | **Default** for panels, casings, glow strips |
+| Agent writes pixel art programmatically (palette + shapes + noise, PNG via code) | Deterministic, reviewable, matches a fixed palette | **Default** for panels, casings, trim strips |
 | Image models (e.g. pixel-art generators such as [PixelLab](https://www.pixellab.ai/llms-full.txt)) | Fast ideas; check each service's commercial terms; output must be palette-quantised and cleaned | Optional, maintainer opt-in |
 | Human artist | Best quality | For hero machines |
 
 Texture rules checked in CI: power-of-two sizes (16, 32, 64), same texel density per model
 (16 px per block face unless agreed), palette from the design tokens
-([spec 018](018-ui-framework.md)), emissive parts on a separate texture or `_e` layer,
+([spec 018](018-ui-framework.md)), no emissive layer or glow (decision log 2026-12-16 "no glow"), hot or lit looks are painted colour in the base texture,
 `.mcmeta` for animated textures valid, no `#missing`, every referenced texture exists.
 
 ## Licensing
@@ -121,7 +121,7 @@ flowchart LR
 1. **Brief**: a short "machine card" in the issue: name, footprint (1×1, 2×1, 3×3×3), IO faces,
    animated parts, palette, reference images.
 2. **Model**: the agent edits `models/src/<machine>.bbmodel` through the headless MCP, starting
-   from shared kit parts (frame, panel, vent, pipe port, screen, glow strip).
+   from shared kit parts (frame, panel, vent, pipe port, screen, trim strip).
 3. **Validate**: `bbmodel_validate` plus our checks (texture sizes, palette, no `#missing`,
    texture references resolve, Java-format limits).
 4. **Export**: generated files go to `src/main/resources/assets/arffornia/{models,geo,animations}`;
@@ -134,7 +134,7 @@ flowchart LR
 ### Style kit (Satisfactory-like)
 
 A shared, versioned kit makes agent output consistent: industrial frame, orange/charcoal
-panels, hazard stripes, cyan/amber emissive indicators, bolted plates, round pipe ports, a
+panels, hazard stripes, painted cyan/amber indicator marks (no emissive), bolted plates, round pipe ports, a
 status screen face. Colours come from the shared tokens in spec 018. The kit lives in
 `models/kit/*.bbmodel` and textures in `textures/block/kit/`.
 
@@ -145,7 +145,7 @@ Machine: **re-model the Crafter** (exists, has a GUI and recipes, 2 blocks tall 
 | Step | Done when |
 |---|---|
 | 1. Import current `crafter_block.json` into `.bbmodel` (`bbmodel_import_java_block`) and fix the 3 `#missing` faces | Validation clean; in-game shot shows no purple-black faces |
-| 2. Build the kit (frame, panel, vent, port, screen, glow) | Kit renders in a contact sheet |
+| 2. Build the kit (frame, panel, vent, port, screen, trim) | Kit renders in a contact sheet |
 | 3. New Crafter v2 from the kit, static Java JSON | Within Java limits; ≤ 64×64 textures; palette check passes |
 | 4. Optional animated variant with GeckoLib (spinning fan, pulsing core when crafting) | Animation validates; BER only on the animated part |
 | 5. Gallery on the PR (turntable + in-game + GUI icon) | Maintainer can approve with one label |
@@ -169,7 +169,7 @@ Expected effort: 4–7 agent days, plus maintainer review rounds.
 
 ## Open questions for the maintainer
 
-1. **Art direction**: OK with a Satisfactory-like kit (orange/charcoal, cyan/amber glow)? Any
+1. **Art direction**: OK with a Satisfactory-like kit (orange/charcoal, cyan/amber painted accents, no glow per decision log 2026-12-16)? Any
    reference packs or mods you want it close to, or far from?
 2. **Texture resolution**: stay at 16×16 per block face (vanilla look) or go 32×32 for machines?
 3. **GeckoLib**: acceptable as a required dependency of the mod (clients must have it)?

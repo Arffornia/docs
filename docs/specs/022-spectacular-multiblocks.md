@@ -248,7 +248,7 @@ flowchart LR
 | Moment | Effect | Where |
 |---|---|---|
 | Linking | translucent guide beam from pylon head to pylon head, white, pulses once | client, from synced links |
-| Idle ring | pylon heads glow softly in their role colour (guide grey, booster amber, focus cyan, cooler blue) | block model emissive layer |
+| Idle ring | pylon heads are painted in their role colour, no glow (decision log 2026-12-16) (guide grey, booster amber, focus cyan, cooler blue) | base texture colour |
 | Spin-up | a light pulse chases around the ring, faster each lap; hum pitch rises | one renderer on the Injector |
 | Full energy | beam colour by stage: violet 8, cyan 9, white-gold 10, black core with a white rim 11 | same renderer |
 | Collision | lightning-like arcs inside the detector, a short flash, square Minecraft-style sparks | detector renderer and particles |
@@ -301,7 +301,7 @@ It is the first machine on the variable-size framework.
 | Ports | every kiln keeps its input, output and energy ports; they all reach the one furnace inventory (3 inputs, 2 outputs, 40,000 FE) |
 | Refusals | no channel, too many channel blocks, channels reaching a second crucible, a kiln incomplete, fewer than 2 or more than 4 kilns: each has its own chat message |
 | Breaking | any block restores every other block and drops the furnace's contents |
-| Look | drawn as the blocks it was built from; channels fill with glowing lava while it works, lava sparks pop from them |
+| Look | drawn as the blocks it was built from; channels fill with lava while it works (no added glow, decision log 2026-12-16), lava sparks pop from them |
 
 Implementation (Mods PR): a new shape type `arffornia:linked_units` (`LinkedUnitsShape`)
 finds units of a fixed pattern linked to a hub; `Formation.units` records how many.
