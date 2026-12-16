@@ -6,7 +6,7 @@ Started: 2026-12-16 · Issue: none yet.
 Spec / ADR: [spec 017](../../specs/017-progression-model/spec.md) (model, generator, completability,
 personas), [spec 026](../../specs/026-noyau-stage-1.md) (Noyau modules and basics),
 [spec 028](../../specs/028-first-arffornia-materials.md) (first materials, Assembler, combos),
-[spec 002](../../specs/002-machine-framework.md) (machine recipes), [spec 029](../../specs/029-cross-mod-alternatives.md)
+[spec 002](../../specs/002-machine-framework.md) (machine recipes), spec 029 ([docs#185](https://github.com/Arffornia/docs/pull/185))
 (alternative recipe bands; if its D2 changes, the bands here follow it), [ADR 0016](../../decisions/0016-playtest-slots.md)
 (playtest slot), [ADR 0017](../../decisions/0017-milestones-complete-in-the-space-elevator.md) (milestone completion through the Elevator), owner vision of 2026-12-16.
 
@@ -233,7 +233,7 @@ and why".
       power. A world without Create blocks runs every base route except the Relay Core's logged exception.
       `SliceLadderGameTest` delivers every slice milestone in order and checks that its unlocks become
       craftable. JEI shows the alternative category and each machine screen shows its hint line
-- [ ] Both new machines and their screens (the screen direction of [game screens](../../design/game-screens.md): direction A with B's glass tank gauge, owner 2026-12-17) score 7/10 or more
+- [ ] Both new machines and their screens (the screen direction of game screens ([docs#190](https://github.com/Arffornia/docs/pull/190)): direction A with B's glass tank gauge, owner 2026-12-17) score 7/10 or more
       from the visual evaluator on screenshots only, with no glow, no belts, the press at 3 blocks or less.
       Brian picked each concept before Blockbench
 - [ ] The slice is live on the test slot per D5. An agent run joined as admin and non-admin, in FR and EN,
@@ -363,7 +363,7 @@ errors.
    so they obey M3 in the full graph. One GameTest per alternative proves the base still runs;
 5. `SliceLadderGameTest`: for each milestone of a fixture copy of the slice snapshot, in order, give the
    delivery, deliver through the Elevator API, assert the unlocks craft;
-6. screens for both machines in the direction of [game screens](../../design/game-screens.md) (direction A
+6. screens for both machines in the direction of game screens ([docs#190](https://github.com/Arffornia/docs/pull/190)) (direction A
    with B's glass tank gauge, owner 2026-12-17) and the alternative hint line;
 7. `/arffornia slice kit <name>`: an admin command, config-gated to staging and the slot like the account
    reset (Mods#221). It gives the kit's inventory from `slice.json`, item by item, and completes the
