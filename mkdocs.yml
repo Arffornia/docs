@@ -74,6 +74,7 @@ nav:
       - Standards: contributing/standards.md
       - Working with AI agents: contributing/ai-agents.md
       - Diagrams: contributing/diagrams.md
+      - Docs blueprint: contributing/docs-blueprint.md
       - Translations: contributing/i18n.md
   - Runbooks:
       - Rewards and progression prod rollout: runbooks/rewards-progression-prod-rollout.md

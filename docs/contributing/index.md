@@ -21,4 +21,4 @@ bug reports, fixes, tests, docs, translations.
 - No secrets in git. Configuration uses placeholders (`${CFG_*}`) filled at deploy time.
 - Security issues: use **Report a vulnerability** on the repo, never a public issue.
 
-Next: [dev setup](dev-setup.md) · [workflow](workflow.md) · [operating model](operating-model.md) · [standards](standards.md) · [AI agents](ai-agents.md) · [diagrams](diagrams.md) · [translations](i18n.md)
+Next: [dev setup](dev-setup.md) · [docs blueprint](docs-blueprint.md) · [workflow](workflow.md) · [operating model](operating-model.md) · [standards](standards.md) · [AI agents](ai-agents.md) · [diagrams](diagrams.md) · [translations](i18n.md)
