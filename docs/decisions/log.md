@@ -50,6 +50,8 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-16 | Machine screens: direction C "Schéma vanilla" is chosen: vanilla grey GUI frame, an animated process diagram of the machine in the middle, input left, output right, side status tabs. Mockups in Arffornia_Assets `ingame-ui-mockup/machines-v2/`. Reverses the earlier rule that machine GUIs use ArfKit and site colours. | owner, chat |
+| 2026-12-16 | Assembler (spec 028): concept C3 "walking beam" is chosen. Six stations in a left-to-right line, two beams lift the part, advance one step and set it down. The round-2 process sheet is accepted: load, brick hearth with coal firebox, cam-lifted tilt hammer on anvil, lever press with closed magazine for the cold part, tar and wax pots, output chute. Next is Blockbench modelling, no new concept round. A1 was too complex and too tall. | owner, chat |
 | 2026-12-16 | Assembler: all six round-1 directions are rejected. The design starts from function: a process sheet with stations, real-world logic and a visible mechanical transfer between them, no magic. Low silhouette, nothing busy on top. The rotary idea is liked (A2, L1 carousel). Spec 028 transport follows the process sheet once the owner picks it. | owner, chat |
 | 2026-12-16 | Machine GUIs: v1 was too simple. Use the vanilla GUI frame like other mods, with side tabs and an animated process diagram in the centre that shows the steps. | owner, chat |
 | 2026-12-16 | Standing rule: no conveyor belts in tier-1 machines. | owner, chat |
@@ -129,6 +131,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-16 | Pets: the puff sparrow is approved after the fix (dark bar under the beak and dark eye rings removed), "ok moineau" (Assets#25). | owner, chat |
 | 2026-12-16 | Pets: the robot fox is approved. The puff sparrow is approved once the dark bar under the beak and the dark rings around the eyes are removed; the owner read them as an unhappy, almost scary face. | owner, chat |
 | 2026-12-09 | Fox pet: head D (flat Minecraft-fox face) picked out of four variants. Sparrow pet: the shape is kept as is ("almost perfect"). | owner, 3D viewer |
 | 2026-12-09 | Pets (fox, sparrow): agents own the models end to end through the code-written GeckoLib pipeline. The owner does not model by hand. The 2026-12-08 note "silhouette drawn by Brian in Blockbench" was a misunderstanding and is superseded. Fox feedback: the head is too big, and too flat and square on top. | owner, chat |
