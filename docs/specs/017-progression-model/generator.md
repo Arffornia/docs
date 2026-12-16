@@ -291,6 +291,15 @@ the unlocked items: the viewer shows them with their display names.
 | CI | `make progression-alt-check`, part of `make check`: the 028 recipes and the E1 to E7 examples of spec 029 in [scripts/fixtures/029-alternatives](https://github.com/Arffornia/docs/tree/main/scripts/fixtures/029-alternatives) |
 | Full-pack proof | `make progression-proof`, part of `make check`: compacts the 16 Dec 2026 dump (35,812 recipes, `nopack`, 1.6 MB as [nopack.tar.xz](https://github.com/Arffornia/docs/tree/main/scripts/fixtures/pack-2026-12-16)), generates the tree and fails on any error of `recipe_graph.py check`, `progression_check.py` or `alternatives.py --model`. On that dump: 370 milestones, 370 ok, 15 machine routes, 0 error. To move it to a newer dump, replace the archive and its `SHA256SUMS` in the same PR as the code that needs it |
 
+How the owner rules are held on the shipped pack:
+
+| Rule | Held by |
+|---|---|
+| Machines are the real ones | Every catalogue controller must be in the dump (`machine_unmapped`, error), and a machine recipe whose machine is not in the catalogue fails the same lint. The dump is written by the mod, so a renamed or removed machine fails CI. The `drives` of each machine are checked against the structure code by the Mods test of 029 a4, not here |
+| No other mod's energy in a base recipe | Until the mod ships the `drive` recipe field (029 a4), a machine recipe runs on any drive its structure accepts, so the rule is held per machine: `machine_forces_mod` fails a machine that does not accept the firebox, or that takes FE only before FE is neutral. FE is neutral at a stage only when generators of two mods run with every earlier stage done (the 16 Dec dump: from stage 2). Once recipes carry `drive`, `base_needs_drive` fails a base recipe that asks for one |
+| No mandatory alternative | `progression_check.py` runs the completability pass a second time without alternatives; a milestone that passes only with them is `alt_only_route` (error) |
+| Proof on the real pack | `make progression-proof` above, in CI |
+
 Lints in code: `alt_only_route`, `base_needs_drive`, `base_forces_mod`, `alt_handcraft`,
 `alt_same_currency`, `alt_gain_band`, `alt_gain_tier`, `alt_gain_mismatch`, `alt_cheap_filler`,
 `alt_speed`, `alt_random_output`, `alt_loop`, `alt_why_missing`, `alt_earlier_than_base`,
