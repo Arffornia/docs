@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft. Not reviewed by Brian. Decisions D1 to D6 are open |
+| **Status** | Accepted. Decisions D1 to D6 decided by Brian on 2026-12-16 (all recommendations), [decision log](../decisions/log.md) |
 | **Milestone** | M3 · Gameplay foundations (orders), M4 · Live (events) |
 | **Repos** | Arffornia_Website (orders generator, events table, scheduler, admin, pages), Arffornia_Mods (order runtime, event runtime, admin commands, zones), Arffornia_Playtest (rehearsal), docs (event reviews) |
 | **Related** | Initiative rewards and engagement [#33](https://github.com/Arffornia/docs/issues/33) · [027](027-player-paths-kits-cosmetic-economy.md) (paths, XP, Arffs, quests) · [024](024-achievements-and-badges.md) (trigger engine, seasonal and event badges, `event_result`) · [023](023-tutorials.md) (trigger format) · [020](020-crates-and-keys.md) (keys) · [017](017-progression-model/spec.md) (stages) · [008](008-economy-and-rewards.md) (faucet metrics) · ideas [#116](https://github.com/Arffornia/docs/issues/116) Orbital Directive, [#121](https://github.com/Arffornia/docs/issues/121) stress events, [#178](https://github.com/Arffornia/docs/issues/178) Rival Consortium, [#179](https://github.com/Arffornia/docs/issues/179) black-box reports, [#111](https://github.com/Arffornia/docs/issues/111) Founders Monument · Website [#279](https://github.com/Arffornia/Arffornia_Website/pull/279) (`content:check`, content facts, draft generator) |
@@ -464,9 +464,11 @@ The next event's file must cite the last review.
 | Event board | Tableau des événements |
 | Orbital Directive | Directive orbitale |
 
-## Decisions for Brian
+## Decisions
 
-| # | Question | Recommendation |
+Decided by Brian, chat with orchestrator, 2026-12-16 ~23:30: every recommendation below is accepted.
+
+| # | Question | Decision |
 |---|---|---|
 | D1 | Daily orders: how many, and are missed days kept? | **3 a day, 2 from the active path and 1 open; missed orders saved up to one week (21); 1 reroll a day; no streak.** A 1-hour, 4-day player loses nothing if they come back within a week |
 | D2 | Level 5 pacing: add quests, lower 3,000, or let orders fill the gap? | **Keep 3,000; orders fill it** (about a week for a casual player). Add one late quest to Grower anyway, its gap is the largest (350) |
@@ -481,7 +483,7 @@ Effort: S under a day, M one to three days, L about a week.
 
 | # | Title | Repo | Acceptance | Effort | After |
 |---|---|---|---|---|---|
-| 1 | This spec | docs | Brian answers D1 to D6 | S | |
+| 1 | This spec | docs | Brian answers D1 to D6 (done 2026-12-16) | S | |
 | 2 | QW1 Winter Lights 2026 | Website (achievement data) | Achievements seeded before 20 December; each criterion checked by `AchievementLint`; news FR/EN | S | |
 | 3 | QW2 to QW8 | Website data, admin, hand builds | Each through the rehearsal checklist by hand | S each | 2 |
 | 4 | `in_zone` condition backed by `PlacedZones`, and a `zone_entered` trigger | Mods | GameTest: inside counts, outside does not | M | |
