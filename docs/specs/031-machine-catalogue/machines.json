@@ -1,6 +1,6 @@
 {
  "format": "arffornia.machine-catalogue-plan/1",
- "about": "Planned Arffornia production machines and the component families they make (spec 031). Not read by the checker: shipped machines are in docs/specs/017-progression-model/machines.json (format arffornia.machine-catalogue/1), which is the truth for them; an entry moves there when its machine ships. Shipped machines below repeat that file's drives; drives this spec adds are under planned_drives. Drive keys follow spec 029: firebox, fe, rotation, source, plus steam (stage 3, direction). scope 'specified' = stage 2 slice, full recipes in recipes.jsonl; scope 'direction' = later stages, not specified. Gain follows spec 029: R_base / R_alt, raw cost per output; target bands 1.15-1.5 for one extra currency, 1.5-2.0 for two or more, cap 2.0, skip_step 1.0-1.5. Gains here are design targets; scripts/alternatives.py computes the real values. 'consumers' are first values; the generator derives 'serves'. Mod keys separated by '|' mean any one of them. Uses the tag 'transport' (spec 029 display categories).",
+ "about": "Planned Arffornia production machines and the component families they make (spec 031). Not read by the checker: shipped machines are in docs/specs/017-progression-model/machines.json (format arffornia.machine-catalogue/1), which is the truth for them; an entry moves there when its machine ships. Shipped machines below repeat that file's drives; drives this spec adds are under planned_drives. Drive keys follow spec 029: firebox, fe, rotation, source (built after the slice, 029 D5), plus steam (stage 3, direction). scope 'specified' = stage 2 slice, full recipes in recipes.jsonl; scope 'direction' = later stages, not specified. Gain follows spec 029: R_base / R_alt, raw cost per output; target bands 1.15-1.5 for one extra currency, 1.5-2.0 for two or more, cap 2.0, skip_step 1.0-1.5. Gains here are design targets, not computed; scripts/alternatives.py (docs#187) computes the real values. 'consumers' are first values; the generator derives 'serves'. Mod keys separated by '|' mean any one of them. Uses the tag 'transport' (spec 029 display categories).",
  "drives": [
   {
    "key": "firebox",
@@ -16,7 +16,7 @@
   {
    "key": "rotation",
    "block": "arffornia:kinetic_input_port",
-   "cost_per_craft": "32 RPM minimum, 128 SU while running"
+   "cost_per_craft": "32 RPM minimum; load 4 SU per RPM (128 SU at 32 RPM)"
   },
   {
    "key": "steam",
@@ -29,10 +29,11 @@
    "key": "source",
    "block": "arffornia:source_coupling",
    "cost_per_craft": "200 Source",
-   "stage": 2,
+   "stage": "after the slice (029 D5 A, item b4)",
    "mods": [
     "ars_nouveau"
-   ]
+   ],
+   "scope": "direction"
   }
  ],
  "machines": [
@@ -119,6 +120,8 @@
     "waxed_wire",
     "gramme_dynamo",
     "voltaic_pile",
+    "polymer_plate",
+    "energy_lattice",
     "C10",
     "C11",
     "C14",
@@ -151,7 +154,7 @@
   {
    "key": "forge_press",
    "name": "Forge Press",
-   "process": "hot forging, ring rolling and hot-press lamination",
+   "process": "hot forging, ring rolling and press-fitting",
    "stage": 2,
    "status": "new",
    "drives": [
@@ -161,13 +164,13 @@
     "steam"
    ],
    "io": {
-    "inputs": "3 items + 1 fluid",
+    "inputs": "3 items + 1 fluid (water)",
     "outputs": "1 item + 1 byproduct (mill_scale, voidable)"
    },
    "products": [
     "forged_axle",
     "soft_iron_ring",
-    "phenolic_laminate",
+    "machine_core_pack",
     "C2",
     "C9",
     "C10",
@@ -219,7 +222,7 @@
     "source"
    ],
    "io": {
-    "inputs": "3 items + water + 1 fluid",
+    "inputs": "3 items + 1 fluid (water)",
     "outputs": "1 item + 1 fluid"
    },
    "products": [
@@ -227,6 +230,7 @@
     "brine",
     "nutrient_jar",
     "distilled_tincture",
+    "growth_matrix",
     "C5",
     "C6",
     "C7",
@@ -797,34 +801,31 @@
   },
   {
    "key": "C17",
-   "name": "Phenolic laminate",
+   "name": "Polymer plate (paper phenolic sheet)",
    "machines": [
-    "forge_press"
+    "assembler"
    ],
    "stage": 2,
-   "base": "4 paper + 250 mB wood_tar on the heated platen",
+   "base": "spec 029 E7: 3 paper + 100 mB wood_tar on the Assembler lever press",
    "alternates": [
     {
-     "id": "forge_press/laminate_magebloom",
+     "id": "assembler/polymer_plate_canvas",
+     "defined_in": "spec 029 E7 A",
      "mods": [
-      "ars_nouveau"
-     ],
-     "replaces": "minecraft:paper",
-     "with": "ars_nouveau:magebloom_fiber",
-     "gain": 1.5
-    },
-    {
-     "id": "forge_press/laminate_canvas_kinetic",
-     "mods": [
-      "create",
       "farmersdelight"
      ],
      "replaces": "minecraft:paper",
      "with": "farmersdelight:canvas",
-     "gain": 2.0,
-     "drive": {
-      "type": "rotation"
-     }
+     "gain": 1.17
+    },
+    {
+     "id": "assembler/polymer_plate_plastic",
+     "defined_in": "spec 029 E7 B, on hold until 029 a3b",
+     "mods": [
+      "industrialforegoing"
+     ],
+     "with": "industrialforegoing:plastic",
+     "gain": null
     }
    ],
    "consumers": [
@@ -983,9 +984,9 @@
   }
  },
  "basics": {
-  "arffornia:polymer_plate": "2 phenolic_laminate + 1 minecraft:iron_ingot",
-  "arffornia:energy_lattice": "2 voltaic_pile + 2 osmium_lattice",
-  "arffornia:machine_core_pack": "1 gramme_dynamo + 1 steel_gear + 2 drive_core",
-  "arffornia:growth_matrix": "2 nutrient_jar + 2 crops (same list as today) + 1 charged_lens"
+  "arffornia:polymer_plate": "assembler: 3 minecraft:paper + 100 mB wood_tar (spec 029 E7)",
+  "arffornia:energy_lattice": "assembler: 2 voltaic_pile + 2 osmium_lattice",
+  "arffornia:machine_core_pack": "forge_press (press-fit): 1 gramme_dynamo + 1 steel_gear + 2 drive_core",
+  "arffornia:growth_matrix": "reaction_vat (steep): 2 nutrient_jar + 2 crops (same list as today) + 1 charged_lens"
  }
 }

@@ -1,6 +1,5 @@
 {"id": "arffornia:soft_iron_ring", "mod": "arffornia", "name_key": "item.arffornia.soft_iron_ring", "en": "Soft iron ring", "fr": "Anneau de fer doux", "made_by": "forge_press"}
 {"id": "arffornia:gramme_dynamo", "mod": "arffornia", "name_key": "item.arffornia.gramme_dynamo", "en": "Gramme dynamo", "fr": "Dynamo de Gramme", "made_by": "assembler"}
-{"id": "arffornia:phenolic_laminate", "mod": "arffornia", "name_key": "item.arffornia.phenolic_laminate", "en": "Phenolic laminate", "fr": "Stratifié phénolique", "made_by": "forge_press"}
 {"id": "arffornia:vinegar_bucket", "mod": "arffornia", "name_key": "item.arffornia.vinegar_bucket", "en": "Vinegar bucket", "fr": "Seau de vinaigre", "made_by": "reaction_vat"}
 {"id": "arffornia:brine_bucket", "mod": "arffornia", "name_key": "item.arffornia.brine_bucket", "en": "Brine bucket", "fr": "Seau de saumure", "made_by": "reaction_vat"}
 {"id": "arffornia:voltaic_pile", "mod": "arffornia", "name_key": "item.arffornia.voltaic_pile", "en": "Voltaic pile", "fr": "Pile voltaïque", "made_by": "assembler"}
@@ -10,6 +9,5 @@
 {"id": "arffornia:mill_scale", "mod": "arffornia", "name_key": "item.arffornia.mill_scale", "en": "Mill scale", "fr": "Calamine", "made_by": "forge_press"}
 {"id": "arffornia:forge_press_controller", "mod": "arffornia", "name_key": "item.arffornia.forge_press_controller", "en": "Forge Press controller", "fr": "Contrôleur de presse à forger", "made_by": "crafting"}
 {"id": "arffornia:reaction_vat_controller", "mod": "arffornia", "name_key": "item.arffornia.reaction_vat_controller", "en": "Reaction Vat controller", "fr": "Contrôleur de cuve à réaction", "made_by": "crafting"}
-{"id": "arffornia:source_coupling", "mod": "arffornia", "name_key": "item.arffornia.source_coupling", "en": "Source coupling", "fr": "Raccord de Source", "made_by": "crafting"}
 {"id": "arffornia:vinegar", "mod": "arffornia", "kind": "fluid", "en": "Vinegar", "fr": "Vinaigre", "made_by": "reaction_vat"}
 {"id": "arffornia:brine", "mod": "arffornia", "kind": "fluid", "en": "Brine", "fr": "Saumure", "made_by": "reaction_vat"}

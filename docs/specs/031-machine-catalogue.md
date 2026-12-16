@@ -118,8 +118,8 @@ in what they cost per craft and what they need around them:
 |---|---|---|---|
 | `arffornia:firebox` | stage 1 | vanilla burn rate: 1 coal or charcoal = 8 crafts | No infrastructure. The bootstrap and the "I just placed it" choice. Neutral |
 | `arffornia:energy_input_port` | stage 1 | 2,000 FE (10 FE/t) | Any mod's FE, delivered by cable from anywhere. Neutral (029 `fe`) from the first stage where FE generators of two mods are reachable: stage 2 on the 16 Dec dump |
-| `arffornia:kinetic_input_port` | after Water power | 32 RPM minimum, 128 SU while running | Free running cost once a Create line exists. Needed by alternatives with `drive: {type: rotation}`. Create only, so never neutral |
-| `arffornia:source_coupling` (new, small) | stage 2, Ars Nouveau only | 200 Source from an adjacent jar | 029 drive `source` (029b, D5). Magic flux as a drive (log 2026-12-09 (1)). A plain brass pipe coupling, no glow |
+| `arffornia:kinetic_input_port` | after Water power | 32 RPM minimum; load 4 SU per RPM, so 128 SU at 32 RPM | Free running cost once a Create line exists. Needed by alternatives with `drive: {type: rotation}`. Create only, so never neutral |
+| `arffornia:source_coupling` (new, small) | after the slice, Ars Nouveau only | 200 Source from an adjacent jar | 029 drive `source`, built after the slice (029 D5 A, item b4). Magic flux as a drive (log 2026-12-09 (1)). A plain brass pipe coupling, no glow |
 | `arffornia:steam_inlet` (new, small) | stage 3, direction | 2,000 mB `c:steam` (10 mB/t) | Any mod's steam; the "steam hammer" story. Not a 029 drive type yet: adding `steam` is part of its stage 3 spec |
 
 Drive keys follow 029: `firebox`, `fe` (the energy port), `rotation` (the kinetic port), `source`.
@@ -131,10 +131,9 @@ runs on them. The firebox on the stage 2 machines needs an owner decision ([Q8](
 
 **Recipe field `drive`** (029: `drive: {type, min_rpm?}`, types `firebox`, `fe`, `rotation`,
 `source`). A base recipe never has one: an Arffornia machine never requires another mod's energy in its
-base recipe (owner 2026-12-16, 029 D1), checked by `base_needs_drive` (error). An alternative may, for
-example the canvas laminate with `drive: {type: rotation}`. This is Brian's example, "a machine that
-needs Create rotation plus another mod's material": the player builds a Create shaft line once and
-saves on every craft.
+base recipe (owner 2026-12-16, 029 D1), checked by `base_needs_drive` (error). An alternative may.
+Brian's example, "a machine that needs Create rotation plus another mod's material", has no stage 2
+recipe yet: [Q9](#decisions-needed) proposes one to spec 029.
 
 ### Fluids, byproducts and what the player sees at stage 2
 
@@ -144,7 +143,7 @@ A stage 2 player may have no pipe mod. Every machine therefore works with bucket
 |---|---|
 | Fluid in | Each fluid tank has a bucket slot pair in the GUI (full bucket in, empty out). **Water is free:** a water source block next to the fluid port fills the water tank, like an infinite source |
 | Fluid out | A bucket slot in the output column; or the fluid port block at a named position on the structure, which any pipe (Create, Mekanism, Pipez) can pull from |
-| Fluid count | No stage 2 base recipe takes more than water plus one other fluid. The Reaction Vat has two input tanks (water and reagent) and one output tank |
+| Fluid count | No stage 2 recipe takes more than one input fluid. The Reaction Vat has one input tank (water) and one output tank; the Forge Press one input tank (water). The framework screen shows only tank 0 today (`MachineBlockEntity.menuTank`), so task 3 adds an input and an output tank on the screen, each with its bucket slots |
 | Byproducts | Only the Forge Press makes one at stage 2: **mill scale**, on hearth recipes. Its sink: Smelter, 4 mill scale + 1 charcoal → 1 iron ingot (iron oxide reduced by carbon). The byproduct slot has a "void" toggle in the status tab, so a full slot never stops the machine unless the player chose to keep it |
 | Item out | The output slot also pushes into a container next to the item port |
 | Recipe display | JEI and the Routes tab list the **base route first**, then every alternative. All are visible to every player from the start (owner 2026-12-16, 029 X10). An alternative whose currency is not reachable yet is shown greyed with the stage that opens it. None is hidden or folded away. The website graph shows the same |
@@ -168,9 +167,9 @@ A stage 2 player may have no pipe mod. Every machine therefore works with bucket
 |---|---|---|---|---|---|
 | M1 | Smelter | Kiln heat: pyrolysis, cementation, crucible melts | wood tar, blister and crucible steel, galena; iron back from mill scale | 1 | shipped (+1 recipe) |
 | M2 | Alloy Furnace | Linked kilns, one metal each, joined by channels | gunmetal; later bearing bronze, constantan, superalloys | 1 | shipped |
-| M3 | Assembler | Walking beam: hearth, tilt hammer, lever press, tar and wax pots | light parts: hubs, gears, wire, thermopile, detector, voltaic pile, Gramme dynamo | 1 | shipped (+3 recipes) |
-| M4 | **Forge Press** | Reheat hearth, rolling stand, hydraulic press, quench trough | heavy metal parts: axles, soft iron rings, laminates; later plates, frames, springs | 2 | **specified** |
-| M5 | **Reaction Vat** | Copper digester, fermenting tub, pot still, filter pan | reagents: vinegar, nutrient solution, tinctures; later glue, varnish, rubber | 2 | **specified** |
+| M3 | Assembler | Walking beam: hearth, tilt hammer, lever press, tar and wax pots | light parts: hubs, gears, wire, thermopile, detector, voltaic pile, Gramme dynamo, polymer plate, energy lattice | 1 | shipped (+4 base recipes) |
+| M4 | **Forge Press** | Reheat hearth, rolling stand, hydraulic press, quench trough | heavy metal parts: axles, soft iron rings, press-fit machine core packs; later plates, frames, springs | 2 | **specified** |
+| M5 | **Reaction Vat** | Copper digester, fermenting tub, pot still, filter pan | reagents: vinegar, nutrient solution, tinctures, steeped growth matrix; later glue, varnish, rubber | 2 | **specified** |
 | M6 | Engraving Bench | Lapping wheel, pantograph engraver, etching tray | precision parts: signal plates, lenses, cut gems | 3 | direction |
 | M7 | Tunnel Kiln | Continuous firing on kiln cars | ceramics: insulators, refractories, lens blanks | 3 | direction (shipped test machine) |
 | M8 | Settling Tank | Gravity separation | clarified fluids, slag, salt cake | 3 | direction, optional (shipped test machine) |
@@ -178,25 +177,26 @@ A stage 2 player may have no pipe mod. Every machine therefore works with bucket
 | S1 | Heliostat Field + Steam Turbine | Concentrated solar heat to steam | FE and `c:steam` (drive, not parts) | 6 | shipped test machine |
 | S2 | Space Elevator | Delivery, not production | milestones, Noyau modules | from start | shipped |
 
-At stage 2 a player meets five production machines (M1-M5), three drive blocks plus the Ars
-coupling, and no upgrade station.
+At stage 2 a player meets five production machines (M1-M5), three drive blocks and no upgrade
+station.
 
 ## Stage 2, specified
 
-### Stage 2 basics: new base recipes
+### Stage 2 basics: machine base recipes
 
 The basics and their ids in [`basics.json`](017-progression-model/basics.json) do not change, and
 deliveries keep asking for them (log 2026-11-28: 1-2 basics plus 1 intermediate of the mod). Each
-basic gets one **new base recipe** at the crafting table, like every basic (026 N4). Spec 029 has no
-`legacy` route kind and allows one base per component (X1), with alternatives in machines only (X3).
-What happens to the shipped recipe follows 029 b5 and D11; see [Q3](#decisions-needed).
+basic gets a **machine base recipe**, as spec 029 plans (b2, b5, D11 A: "move the hand basics into
+machines"). The polymer plate is 029's own example E7 and is copied here unchanged; the other three
+follow its pattern. The shipped crafting recipe becomes a machine alternative where it fits a 029
+band, else it is dropped ([Q3](#decisions-needed)).
 
-| Basic (id unchanged) | New base recipe | Shipped recipe (fate per Q3) | Machines a player needs |
+| Basic (id unchanged) | Machine base recipe, 200 t | Shipped recipe (fate per Q3) | Machines a player needs |
 |---|---|---|---|
-| `arffornia:polymer_plate` | 2 phenolic laminate + 1 iron ingot | 2 IF plastic + 1 iron plate | M1 (tar), M4 |
-| `arffornia:energy_lattice` | 2 voltaic pile + 2 osmium lattice | AE2 energy cell + Oritech battery + 2 osmium lattice | M2, M3, M5 |
-| `arffornia:machine_core_pack` | 1 Gramme dynamo + 1 steel gear + 2 drive core | Oritech machine core + Oritech motor + 2 drive core | M1, M2, M3, M4 |
-| `arffornia:growth_matrix` | 2 nutrient jar + 2 crops (same crop list as today) + 1 charged lens | 4 inferium essence + 2 IF fertiliser + 2 crops + 1 charged lens | M5 |
+| `arffornia:polymer_plate` | **M3** lever press, 029 E7: 3 paper + 100 mB wood tar → 1 | 2 IF plastic + 1 iron plate (029 E7 B: moved into the Assembler, on hold until 029 a3b) | M1 (tar), M3 |
+| `arffornia:energy_lattice` | **M3** lever press: 2 voltaic pile + 2 osmium lattice → 1 | AE2 energy cell + Oritech battery + 2 osmium lattice | M2, M3, M5 |
+| `arffornia:machine_core_pack` | **M4** press-fit: 1 Gramme dynamo + 1 steel gear + 2 drive core → 1 | Oritech machine core + Oritech motor + 2 drive core | M1, M2, M3, M4 |
+| `arffornia:growth_matrix` | **M5** tub (steep): 2 nutrient jar + 2 crops (same crop list as today) + 1 charged lens → 1 | 4 inferium essence + 2 IF fertiliser + 2 crops + 1 charged lens | M5 |
 
 Osmium lattice, drive core and charged lens are stage 1 basics, unchanged (026). Every persona builds
 the Forge Press and the Reaction Vat at stage 2: they are the shared stage 2 machines, as the
@@ -212,7 +212,6 @@ takes at least its base's time per output (029 X6, `alt_speed`), so a bigger bat
 |---|---|---|---|
 | `forged_axle` | Forged axle | Essieu forgé | **M4** hearth → rolls → press → quench: 2 crucible steel ingot + 100 mB water → 1, + 1 mill scale |
 | `soft_iron_ring` | Soft iron ring | Anneau de fer doux | **M4** hearth → rolls (ring rolling, slow-cooled, no quench): 4 iron ingot → 1, + 1 mill scale |
-| `phenolic_laminate` | Phenolic laminate | Stratifié phénolique | **M4** press only, heated platen: 4 paper + 250 mB wood tar → 2 |
 | `mill_scale` | Mill scale | Calamine | M4 byproduct; **M1**: 4 mill scale + 1 charcoal → 1 iron ingot |
 | `gramme_dynamo` | Gramme dynamo | Dynamo de Gramme | **M3**, base machine (no upgrade): 1 soft iron ring + 4 waxed wire + 1 gunmetal ingot → 1 |
 | `vinegar` (fluid), `vinegar_bucket` | Vinegar | Vinaigre | **M5** hopper → tub → filter: 4 sugar + 1,000 mB water → 1,000 mB |
@@ -221,17 +220,19 @@ takes at least its base's time per output (029 X6, `alt_speed`), so a bigger bat
 | `distilled_tincture` | Distilled tincture | Teinture distillée | **M5** hopper → digester → still: 4 `#minecraft:small_flowers` + 2 glass bottle + 500 mB water → 2 |
 | `brine` (fluid), `brine_bucket` | Brine | Saumure | **M5**, only for the brine pile alternative: 2 `mekanism:salt` + 1,000 mB water → 1,000 mB |
 | `forge_press_controller`, `reaction_vat_controller` | controllers | contrôleurs | crafting table, staged at stage 2 |
-| `source_coupling` | Source coupling | Raccord de Source | crafting table, needs Ars Nouveau |
 
-**Count:** 8 new items, 2 fluids with their 2 buckets, 3 blocks. Shipped machines gain 3 base
-recipes: M1 iron from mill scale, M3 Gramme dynamo and voltaic pile.
+**Count:** 7 new items, 2 fluids with their 2 buckets, 2 blocks. Shipped machines gain 5 base
+recipes: M1 iron from mill scale (1); M3 Gramme dynamo, voltaic pile, polymer plate, energy lattice
+(4). The `source_coupling` block comes after the slice (029 D5).
 
 Why these processes:
 
 - **Soft iron ring.** Gramme's 1871 ring core was soft iron wire: soft iron loses little to
   hysteresis. Hardened steel would be wrong, so the ring is rolled and slow-cooled, not quenched.
-- **Laminate.** Wood tar stands in for the phenolic resin; paper or cloth layers are pressed hot, like
-  Micarta and Tufnol (1910s). It uses only the press with a heated platen.
+- **Polymer plate.** Paper bonded with wood tar on the Assembler's lever press, like Pertinax (1910s);
+  the canvas core of 029 E7 A is Tufnol. Spec 029 owns the recipe.
+- **Machine core pack.** The gear and the dynamo are press-fitted onto their shafts: the Forge Press's
+  hydraulic press, without the hearth.
 - **Voltaic pile on vinegar.** Volta's 1800 pile used brine or dilute acid between copper and zinc
   discs. Vinegar from fermented sugar is the base; brine is the Mekanism alternate.
 - **Tincture.** A plant digest distilled in a pot still: an alchemist's tool, which gives the magic
@@ -241,25 +242,26 @@ Why these processes:
 
 Gain follows spec 029: `R_base / R_alt`, raw cost per output, priced with 029's raw cost `R`. The
 band depends on the count of extra currencies (another mod's item or fluid, or a drive other than the
-firebox). The gains below are **not computed yet**. `alternatives.py` computes them on these recipes
-before Mods task 4 starts, and each recipe is retuned into its band then. "Stated" is the first
-draft's output ratio, which is not 029's measure. Times scale with the batch (`alt_speed`).
+firebox). Gains are **to compute with `alternatives.py` ([docs#187](https://github.com/Arffornia/docs/pull/187))**
+before Mods task 4 starts, and each recipe is retuned into its band then. Only the two 029 E7 rows
+have computed values, from 029. Times scale with the batch (`alt_speed`).
 
-| Recipe | Replaces | With | Extra currencies | Target band (029) | Stated (output ratio) | Status | Mods | Wins when |
-|---|---|---|---|---|---|---|---|---|
-| `forge_press/laminate_canvas_kinetic` | 4 paper | 4 `farmersdelight:canvas`, `drive: {type: rotation}`, 4 out in 400 t | 2 (canvas, rotation) | 1.50-2.00 | 2x | **Flag.** Canvas costs more raw than paper (029 E7 found canvas is 4 straw), so the raw-cost gain is below 2x, maybe below 1.5. Retune the output count after computing | create + farmersdelight | The team runs a Create line and a Farmer's Delight straw farm. A screw press holds even pressure over a cloth-grade sheet. **Brian's combo: Create rotation plus another mod's material in one step** |
-| `forge_press/laminate_magebloom` | 4 paper | 4 `ars_nouveau:magebloom_fiber`, 3 out in 300 t | 1 | 1.15-1.50 | 1.5x | At the band top; check | ars_nouveau | An Ars player with a magebloom patch: the magic-flavoured laminate |
-| `forge_press/forged_axle_mod_steel` | 2 crucible steel per axle | 4 `#c:ingots/steel` → 3 in 600 t | 1 (`why: skip_step`) | 1.00-1.50 | 1.5x | Check; priced at the cheapest steel filler (`alt_cheap_filler`) | mekanism, immersiveengineering, oritech or railcraft | A steel mod already runs; skips the Smelter steps |
-| `assembler/voltaic_pile_canvas` | paper separators | `farmersdelight:canvas`, 3 out in 600 t | 1 | 1.15-1.50 | 1.5x | **Flag.** Canvas costs more than paper, so the raw-cost gain is below 1.5x; may fall under 1.15 | farmersdelight | Canvas holds more electrolyte; thinner cells |
-| `assembler/voltaic_pile_brine` | 250 mB vinegar | 200 mB brine | 1 | 1.15-1.50 | 1.25x | **Flag.** Only the electrolyte gets cheaper; copper, zinc and paper are unchanged, so the raw-cost gain is likely below 1.10 (`alt_gain_band` warning). Retune (save copper or zinc too) or drop | mekanism | Mekanism salt is plentiful from its evaporation; saves sugar |
-| `reaction_vat/nutrient_jar_compost` | bone meal + rotten flesh | 1 `farmersdelight:organic_compost`, 3 out in 300 t | 1 | 1.15-1.50 | 1.5x | Check | farmersdelight | A Farmer's Delight compost line |
-| `reaction_vat/nutrient_jar_essence` | bone meal | 2 `mysticalagriculture:fertilized_essence`, 3 out in 300 t | 1 | 1.15-1.50 | 1.5x | Check. Essence comes from a multiplier recipe, so `alt_cheap_filler` re-prices it | mysticalagriculture | A Mystical Agriculture farm |
-| `reaction_vat/tincture_sourceberry` | flowers | 4 `ars_nouveau:sourceberry_bush` (the berry item), 3 out in 300 t | 1 | 1.15-1.50 | 1.5x | Check | ars_nouveau | Berry bushes around the Ars base |
-| `reaction_vat/tincture_essence` | 4 flowers | 1 Ars essence (air, earth, fire, water, abjuration, conjuration, manipulation), 3 out in 300 t | 1 | 1.15-1.50 | was 2x | **Retuned** from 4 out to 3 out: a one-mod alternative at 2x breaks the band. Essences cost Source and a gem, so the computed gain may be lower still | ars_nouveau | Essences cost Source and a gem in the imbuement chamber: worth it for a player with spare Source |
+| Recipe | Replaces | With | Extra currencies | Target band (029) | Gain | Mods | Wins when |
+|---|---|---|---|---|---|---|---|
+| `assembler/polymer_plate_canvas` (029 E7 A) | 1 of 3 paper | 1 `farmersdelight:canvas` + 2 paper + 100 mB tar → 2 in 400 t | 1 | 1.15-1.50 | 1.17 (029) | farmersdelight | A Farmer's Delight straw farm. Canvas-cored Tufnol |
+| `assembler/polymer_plate_plastic` (029 E7 B) | paper and tar | 2 `industrialforegoing:plastic` + 1 `#c:ingots/iron` → 1 | 1 | 1.15-1.50 | 1.40, pack 0.77 (029); on hold until 029 a3b | industrialforegoing | Not in the slice |
+| `forge_press/forged_axle_mod_steel` | 2 crucible steel per axle | 4 `#c:ingots/steel` → 3 in 600 t | 1 (`why: skip_step`) | 1.00-1.50 | to compute (docs#187); priced at the cheapest steel filler (`alt_cheap_filler`) | mekanism, immersiveengineering, oritech or railcraft | A steel mod already runs; skips the Smelter steps |
+| `assembler/voltaic_pile_canvas` | 2 of 4 paper | 1 `farmersdelight:canvas` + 2 paper, 4 copper, 2 zinc, 500 mB vinegar → 3 in 600 t | 1 | 1.15-1.50 | to compute (docs#187). **Retuned** from 4 canvas to the 029 E7 A pattern: canvas costs 4 straw, so 4 canvas fell below the band | farmersdelight | Canvas holds more electrolyte; thinner cells |
+| `assembler/voltaic_pile_brine` | 250 mB vinegar | 200 mB brine | 1 | 1.15-1.50 | to compute (docs#187). **Flag:** only the electrolyte gets cheaper, so the gain is likely below 1.10 (`alt_gain_band` warning). Retune or drop | mekanism | Mekanism salt is plentiful from its evaporation; saves sugar |
+| `reaction_vat/nutrient_jar_compost` | bone meal + rotten flesh | 1 `farmersdelight:organic_compost`, 3 out in 300 t | 1 | 1.15-1.50 | to compute (docs#187) | farmersdelight | A Farmer's Delight compost line |
+| `reaction_vat/nutrient_jar_essence` | bone meal | 2 `mysticalagriculture:fertilized_essence`, 3 out in 300 t | 1 | 1.15-1.50 | to compute (docs#187); essence comes from a multiplier recipe, so `alt_cheap_filler` re-prices it | mysticalagriculture | A Mystical Agriculture farm |
+| `reaction_vat/tincture_sourceberry` | flowers | 4 `ars_nouveau:sourceberry_bush` (the berry item), 3 out in 300 t | 1 | 1.15-1.50 | to compute (docs#187) | ars_nouveau | Berry bushes around the Ars base |
+| `reaction_vat/tincture_essence` | 4 flowers | 1 Ars essence (air, earth, fire, water, abjuration, conjuration, manipulation), 3 out in 300 t | 1 | 1.15-1.50 | to compute (docs#187); essences cost Source and a gem, so it may land low | ars_nouveau | A player with spare Source |
 
 Canvas and brine are separate pile recipes, so they never combine in one craft. The Gramme dynamo has
 no stage 2 alternate; that is allowed (029 X9 asks a `why` of each alternative, not an alternative for
-each component).
+each component). Rows that need Mekanism (brine pile, mod steel axle) or Mystical Agriculture
+(essence nutrient) are in the slice only if [Q10](#decisions-needed) keeps those mods.
 
 **Renewable inputs.** A farm makes its drops for free after setup. Spec 029 has no separate cap for
 them: the one-currency band (at most 1.5) already bounds a single farm input, and only a second
@@ -269,14 +271,14 @@ currency can reach 2.0. The base route stays complete for everyone else.
 
 | Field | Value |
 |---|---|
-| **Role** | **Heavy, hard metal parts** that hold load, pressure or wear, and hot-pressed laminates. Brian's "heavy hammer" |
-| **Process** | Hot forging and rolling: a billet is reheated, rolled, pressed in dies, then quenched. Bramah's hydraulic press (1795), Nasmyth's steam hammer (1839). Hot-press lamination on a flat heated platen |
+| **Role** | **Heavy, hard metal parts** that hold load, pressure or wear, and press-fit assemblies. Brian's "heavy hammer" |
+| **Process** | Hot forging and rolling: a billet is reheated, rolled, pressed in dies, then quenched. Bramah's hydraulic press (1795), Nasmyth's steam hammer (1839). Cold press-fitting of gears and rotors onto shafts |
 | **Stations** | 1 reheat hearth (the drive shows here), 2 two-high rolling stand, 3 four-column hydraulic press with die set, 4 quench trough. Transfer: a low tong carriage on a floor rail, no belt |
-| **Stations per recipe** | Each recipe has a `stations` field; the part visits only those and the GUI diagram animates only those. Axle: all four. Ring: hearth, rolls. Laminate: press only |
-| **I/O** | 3 items + 1 fluid (water, wood tar) → 1 item + 1 byproduct (mill scale, voidable) |
+| **Stations per recipe** | Each recipe has a `stations` field; the part visits only those and the GUI diagram animates only those. Axle: all four. Ring: hearth, rolls. Machine core pack: press only |
+| **I/O** | 3 items + 1 fluid (water) → 1 item + 1 byproduct (mill scale, voidable) |
 | **Drives** | firebox (fires a small boiler for the pump), FE (electric pump), kinetic (pump shaft); `steam_inlet` at stage 3 |
 | **Stage, cost** | 2. 8 crucible steel ingot, 2 steel gear, 2 bushed hub, 1 crusher jaw (the die), 24 bricks, 1 firebox. A second press costs the same, about 20 minutes of Smelter and Assembler time for a stage 2 team |
-| **Products (stage 2)** | forged axle, soft iron ring, phenolic laminate |
+| **Products (stage 2)** | forged axle, soft iron ring, machine core pack |
 | **Products (direction)** | forged gear blank (C2 alternate), pressure plate (C9), steel angle (C10), spring steel (C11) |
 | **Upgrades (direction)** | stage 4 closed-die set: precision forgings; stage 6 steam hammer head: large forgings. No speed |
 | **Visual brief** | Low and heavy, about 5 x 3 x 3. Dark iron press columns no taller than the hearth chimney. The hearth shows fire through its door as a texture, not emissive. The rolling stand shows its gear train on the side. The quench trough is a water texture with a steam puff particle on each stroke. Read from the front: fire, roll, press, cool. GUI: the part moves through its stations, with a pressure gauge in the status tab |
@@ -288,10 +290,10 @@ currency can reach 2.0. The base route stays complete for everyone else.
 | **Role** | **Chemicals and reagents**: electrolytes, solutions, tinctures. The bridge machine for farming, food and magic. Magic and farm materials are better inputs, never required ones |
 | **Process** | Wet chemistry from 1680 to 1850: Papin's steam digester, fermenting tub, pot still with worm condenser, filter pan |
 | **Stations** | 1 charging hopper with millstone, 2 copper digester with stirrer and lever safety valve, 3 wooden fermenting tub, 4 pot still with a flat worm condenser in a water trough, 5 filter pan. Per-recipe `stations` as on M4 |
-| **I/O** | 3 items + water + 1 reagent fluid → 1 item + 1 fluid. No byproduct at stage 2 |
-| **Drives** | firebox (under the digester), FE (heater), kinetic (stirrer), `source_coupling`; `steam_inlet` at stage 3 |
+| **I/O** | 3 items + 1 fluid (water) → 1 item + 1 fluid. One input tank, one output tank, each with bucket slots. No byproduct at stage 2 |
+| **Drives** | firebox (under the digester), FE (heater), kinetic (stirrer); `source_coupling` after the slice (029 D5); `steam_inlet` at stage 3 |
 | **Stage, cost** | 2 (the magic branch opens at stage 2, log 2026-11-28). 16 copper ingot, 4 gunmetal ingot, 2 bushed hub, 1 thermopile (temperature gauge), 4 glass, 16 bricks, 1 firebox |
-| **Products (stage 2)** | vinegar, brine (alternate), nutrient jar, distilled tincture |
+| **Products (stage 2)** | vinegar, brine (alternate), nutrient jar, distilled tincture, growth matrix |
 | **Products (direction)** | animal glue, tannin, varnish (stage 3); rubber, propellant (stage 4); photoresist (stage 5) |
 | **Upgrades (direction)** | stage 4 autoclave lid (vulcanising); stage 5 photoresist line |
 | **Visual brief** | Low copper and wood apparatus, about 4 x 3 x 3. Squat pot still, not a column. Condenser coil flat in a trough. Wooden tub with iron hoops. Copper with patina, dark wood, brick base. Fluids are matte textures, seen through one small sight glass. Steam puffs from the safety valve. GUI: hopper → digester (temperature needle) → tub (bubbles) → still → drip into the output flask |
@@ -301,8 +303,8 @@ currency can reach 2.0. The base route stays complete for everyone else.
 | Machine | Change |
 |---|---|
 | M1 Smelter | +1 recipe: iron from mill scale. Products and drives as shipped |
-| M2 Alloy Furnace | none. Its batch cap of 2 is shipped behaviour: batch = kilns / kilns needed, so four kilns run two batches. It is the throughput cap of a scalable shape (log 2026-11-29), not a per-craft chore |
-| M3 Assembler | +2 recipes: Gramme dynamo, voltaic pile (+ alternates). The winding jig (stage 4, direction) adds enamelled and HV coils, not the first dynamo |
+| M2 Alloy Furnace | none. Batch is shipped behaviour: `maxBatch = kilns / max(2, ingredient count)` (`AlloyFurnaceBlockEntity`). Gunmetal has 3 ingredients, so 4 kilns run 1 batch of 8 ingots and 6 kilns run 2. It is the throughput cap of a scalable shape (log 2026-11-29), not a per-craft chore |
+| M3 Assembler | +4 base recipes: Gramme dynamo, voltaic pile, polymer plate, energy lattice (+ alternates). The winding jig (stage 4, direction) adds enamelled and HV coils, not the first dynamo |
 
 ### Time budget
 
@@ -314,9 +316,9 @@ time is 10 s; one machine of each kind; "evening" is a 2 h group session of 2-4 
 | Build the Forge Press | 20-30 min | 8 crucible steel = 8 Smelter crafts (blister then crucible); 2 steel gears and 2 hubs on the Assembler; bricks |
 | Build the Reaction Vat | 15-20 min | copper and gunmetal from stage 1 stock, one thermopile |
 | First part after forming | under 5 min | The first-use milestone asks for one item; the base recipe uses stock items |
-| One Relay Core (2 polymer plate, 2 energy lattice, 2 machine core pack, 1 growth matrix) | about 21 machine crafts | M4: 2 laminate + 2 ring = 4; M3: 4 piles, 2 dynamos, 2 gears, 2 wire = 10; M5: 1 vinegar + 1 nutrient = 2; M1: 3 blister steel + 2 tar = 5 |
-| Stage 2 module (about 63 Relay Cores, 026) | about 3.7 machine-hours: M3 about 105 min, M1 about 52 min, M4 about 42 min, M5 about 21 min | With machines running in parallel, the Assembler bounds the wall clock at about 1 h 45 min; a second Assembler brings it near 1 h |
-| Stage 2 for a 4-player group | 2 evenings | Evening 1: both machines built and first-use milestones (two reward beats). Evening 2: run the basics while members do their mod milestones. Fits the 4 h stage 2 pacing (log 2026-11-28) |
+| One Relay Core (2 polymer plate, 2 energy lattice, 2 machine core pack, 1 growth matrix) | about 26 machine crafts | M3: 2 plates, 2 lattices, 4 piles, 2 dynamos, 2 gears, 2 wire = 14; M4: 2 rings + 2 core packs = 4; M5: 1 vinegar + 1 nutrient + 1 growth matrix = 3; M1: 3 blister steel + 1 tar = 4; M2: 1 gunmetal batch (8 ingots, 2 used) = 1 |
+| Stage 2 module (about 63 Relay Cores, 026) | about 4.4 machine-hours: M3 about 147 min, M1 about 40 min, M4 about 42 min, M5 about 32 min, M2 about 3 min | With machines running in parallel, one Assembler bounds the wall clock at about 2 h 30 min; a second Assembler brings it near 1 h 15 min |
+| Stage 2 for a 4-player group | 2 evenings, with a second Assembler | Evening 1: both machines built and first-use milestones (two reward beats). Evening 2: run the basics on two Assemblers while members do their mod milestones. Fits the 4 h stage 2 pacing (log 2026-11-28); with one Assembler the basics spill into a third evening |
 
 Raw gathering (iron, sugar, bones) is not in these figures. Task 6 replaces them with the throughput
 register's numbers.
@@ -370,7 +372,7 @@ Later copies use a template and are cheaper. This is a crafted variant of a one-
 | C22 | Exotic products | M9 | 8-11 | spec 022 | none |
 
 The stage 2 families (C1 forged axle, C4 Gramme dynamo, C8 voltaic pile, C12 nutrient solution,
-C13 tincture, C17 laminate) are specified above.
+C13 tincture, C17 polymer plate) are specified above.
 
 ## Categories to machines
 
@@ -406,7 +408,7 @@ Target bands are 029's, by count of extra currencies.
 |---|---|---|---|
 | Another mod's better input | Ars essence in the tincture | imbuement chamber runs (Source, gems) | 1.15-1.5 |
 | Another mod's renewable input | Farmer's Delight compost in the nutrient jar | a compost line | 1.15-1.5 |
-| A drive plus a second mod's input (`drive`) | canvas laminate on a Create-driven press | a Create line and a Farmer's Delight straw farm | 1.5-2.0 |
+| A drive plus a second mod's input (`drive`) | canvas polymer plate on a Create-driven Assembler ([Q9](#decisions-needed), proposed to 029) | a Create line and a Farmer's Delight straw farm | 1.5-2.0 |
 | Later machine, cheaper old part | stage 5 photo-etched plate instead of stage 3 engraving | a stage 5 upgrade | 1.0-1.5 (`skip_step`; a relief beat, rule C2; may open later than its base, 029 X11) |
 
 The base-route stage never changes with or without alternates; the proof shows the same stages both
@@ -416,17 +418,20 @@ ways (028 method).
 
 ### Slice mod set
 
-`create`, `ae2`, `ars_nouveau`, `farmersdelight`, `mekanism`, `mysticalagriculture`, plus their
-required libraries. Mekanism and Mystical Agriculture are in because shipped stage 1 content needs
-them (osmium lattice, gunmetal tin, the Matrix Core flagship) and the tutorial brings them. Nothing
-else may be needed to reach the Relay Core.
+Decided (log 2026-12-16): `create`, `ae2`, `ars_nouveau`, `farmersdelight`, plus their required
+libraries. **Carry-ins pending [Q10](#decisions-needed):** `mekanism` and `mysticalagriculture`.
+Shipped stage 1 content needs them (osmium lattice, gunmetal tin, the Matrix Core flagship, a
+prosperity shard route for the charged lens), so the slice cannot reach the Relay Core without at
+least Mekanism today. Two slice alternatives need Mekanism: `assembler/voltaic_pile_brine` and
+`forge_press/forged_axle_mod_steel`; one needs Mystical Agriculture: `reaction_vat/nutrient_jar_essence`.
+Nothing else may be needed to reach the Relay Core.
 
 | Stage | Machines | What the slice shows |
 |---|---|---|
 | 1 | M1, M2, M3 (shipped) | Seed Core as today (026) |
-| 2 | **M4 Forge Press, M5 Reaction Vat** | The four basics on their new base recipes; the Relay Core. Brian's combo: the canvas laminate on a Create-driven press. Ars: tincture from essences, magebloom laminate, `source_coupling` drive. Farmer's Delight: canvas piles, compost nutrient. Mystical Agriculture: essence nutrient. Mekanism: brine piles, mod steel axles |
+| 2 | **M4 Forge Press, M5 Reaction Vat** | The four basics on their machine base recipes; the Relay Core. Ars: tincture from essences or sourceberries. Farmer's Delight: canvas polymer plate (029 E7 A), canvas piles, compost nutrient. If Q10 keeps them: Mystical Agriculture essence nutrient; Mekanism brine piles and mod steel axles. Brian's combo only if Q9 is accepted |
 
-M6 is not in the slice proof.
+M6 and the `source_coupling` drive (029 D5) are not in the slice proof.
 
 ## Showing mod categories on the website and in the graph
 
@@ -456,7 +461,7 @@ recipes. This page adds no rule to them.
 
 | 029 lint | Level | What it proves here |
 |---|---|---|
-| `base_needs_drive` (X1, X2, M2) | error | No base recipe has a `drive`: the canvas laminate's rotation stays on the alternative |
+| `base_needs_drive` (X1, X2, M2) | error | No base recipe has a `drive` |
 | `alt_only_route` (X1) | error | The base-only pass still completes every milestone and module: no stage 2 basic depends on an alternative |
 | `base_forces_mod` (X2) | warning | Base inputs come from mods open at the stage or decided inputs; flags neutral inputs that are not decided inputs yet (029 D11) |
 | `alt_gain_band`, `alt_gain_tier` (X5) | error above 2.0, warning outside the band | Each alternative of the [stage 2 table](#stage-2-alternates) sits in its band |
@@ -488,8 +493,8 @@ on-screen text and must say what the player does next and where.
 |---|---|---|
 | Newcomer | M4, M5 | From the GUI diagram alone they say what the machine does and which drive block to place; they fill the vat with buckets only; first part within 5 minutes of forming; they never see a C-number; unreachable alternates show greyed with their opening stage and do not confuse them |
 | Modded veteran | M4, M5 | They find the alternate for their favourite mod in JEI and the Routes tab, and the gain is worth a setup |
-| Magic-only player | M4, M5 | Ars, the neutral inputs and the stage 1 basics as shipped: every stage 2 basic is made, and at least two of their crafts use Ars (tincture, magebloom laminate, Source drive) |
-| Farm-only player | M5, M4 | Farmer's Delight or Mystical Agriculture, the neutral inputs and the stage 1 basics as shipped: same test, with compost or essence nutrient and canvas piles |
+| Magic-only player | M4, M5 | Ars, the neutral inputs and the stage 1 basics as shipped: every stage 2 basic is made, and at least two of their crafts use Ars (sourceberry tincture, essence tincture) |
+| Farm-only player | M5, M4 | Farmer's Delight (plus Mystical Agriculture if Q10 keeps it), the neutral inputs and the stage 1 basics as shipped: same test, with compost nutrient, canvas polymer plate and canvas piles |
 | Team player | M4, M5 | Four members: each has a stage 2 job that feeds the basics (press, vat, Assembler, their own mod's alternate input). Fails if one member only waits |
 | 2 h group | all stage 2 | Stage 2 done in 2 evenings of 2 h; each evening ends with a delivered milestone (the first-use milestones, then basics) |
 | Min-maxer | all | No chain gain above 029's bound (`alt_chain_gain`); no route skips a stage |
@@ -499,31 +504,16 @@ on-screen text and must say what the player does next and where.
 
 | Test | Proves |
 |---|---|
-| Form with each drive | firebox, FE, rotation (kinetic port), Source coupling (Ars present) |
+| Form with each drive | firebox, FE, rotation (kinetic port) |
 | Drive swap | replace the drive block, the next craft runs with no Wrench |
 | Base on the firebox | every base recipe runs with no other mod loaded |
 | Alternate counts | each alternate gives its count in its scaled time; the base still runs without its mod |
-| `drive` | the canvas laminate refuses firebox and FE and falls back to the base (029 drive check) |
-| Drive cost | one craft uses 2,000 FE, 200 Source, 1/8 coal |
+| `drive` | an alternative with `drive: {type: rotation}` (the Q9 combo, else a test recipe) refuses firebox and FE and falls back to the base (029 drive check) |
+| Drive cost | one craft uses 2,000 FE or 1/8 coal; the kinetic port loads 4 SU per RPM |
 | Buckets | vat filled and emptied with buckets only; water source refills the water tank |
+| Two tanks on screen | the vat screen shows the water input and the fluid output with their levels; each bucket slot pair fills or empties its own tank |
 | Byproduct void | with the void toggle on, a full mill scale slot does not stop the press |
 | Upgrades inherit | (stage 3+) with an upgrade station placed, every older recipe still runs |
-
-## What this replaces
-
-| Earlier machine | Source | Now |
-|---|---|---|
-| Constructor | 003, 002 | Assembler (M3) and pack presses |
-| Foundry | 003 | Alloy Furnace (M2) |
-| Manufacturer ("heavy parts") | 003 | Forge Press (M4) |
-| Refinery, Blender | 003, 002 | Reaction Vat (M5), making only Arffornia chemicals; pack refineries stay |
-| Conflux Altar | plan v2 | Reaction Vat with magic reagents as alternates, plus `source_coupling` |
-| Steam Digester, Hydraulic Press, Engraver | slice report | merged into M5, M4 and M6 |
-| Quantum Encoder, Converter | 003 | Particle Accelerator (M9); ore conversion dropped (exploit risk) |
-| Packager | 003 | dropped: the pack has many bottlers |
-| Crusher, Centrifuge, Miner (concepts) | Assets | dropped: pack machines do this |
-| Boiler | plan v2 | dropped as a machine; the firebox and `steam_inlet` cover it |
-| Stage 2 basics' Oritech and IF recipes | 026 | new base recipes above; the old recipes' fate is Q3 (029 b5, D11) |
 
 ## Decisions needed
 
@@ -531,12 +521,14 @@ on-screen text and must say what the player does next and where.
 |---|---|---|
 | Q1 | **Open, for Brian.** Three new machines (Forge Press, Reaction Vat, Engraving Bench) for the whole game, with only the first two specified now? | Yes. Tradeoff: three process sheets and three models at the Assembler's bar; the Bench waits for its own spec |
 | Q2 | **Open, for Brian.** Names: Forge Press / Reaction Vat / Engraving Bench, or historical names (Hydraulic Press / Steam Digester / Pantograph Engraver)? | Function words; the history goes in the guide |
-| Q3 | **Open, for Brian.** New crafting-table base recipes for the four stage 2 basics, from machine-made parts? Spec 029 allows one base per component and no crafting-table alternative, and its b5 plans machine base recipes for these basics with the old recipe as a machine alternative | Yes, new base recipes. Move each shipped recipe into a machine as an alternative where it fits a 029 band, else drop it; settle with 029 b5 and D11. It removes the forced IF, Oritech and AE2 inputs. The proof must be regenerated |
+| Q3 | **Open, for Brian; follows 029 D11.** Machine base recipes for the four stage 2 basics: polymer plate per 029 E7 on the Assembler, energy lattice on the Assembler, machine core pack on the Forge Press, growth matrix on the Reaction Vat? | Yes, as 029 D11 A and b2 recommend. Move each shipped recipe into the same machine as an alternative where it fits a 029 band, else drop it. It removes the forced IF, Oritech and AE2 inputs. Tradeoff: 5 more machine crafts per Relay Core, so a second Assembler is needed to keep stage 2 in two evenings. The proof must be regenerated |
 | Q4 | **Decided 2026-12-16** ([decision log](../decisions/log.md)). May a recipe need another mod's energy? | An Arffornia machine never requires another mod's energy in its base recipe; it may in an alternative recipe (029 D1). Field `drive` on alternatives only; `base_needs_drive` keeps base recipes free |
-| Q5 | **Open, for Brian.** `source_coupling` as a drive, Ars only, from stage 2? | Yes, same speed, 200 Source per craft. Other magic fluxes get a coupling when their mod joins the slice |
+| Q5 | **Open, for Brian; follows 029 D5.** `source_coupling` as a drive, Ars only? | Yes, after the slice, as 029 D5 A recommends: same speed, 200 Source per craft, built with 029 item b4. Not in Mods task 3 |
 | Q6 | **Open, for Brian.** Tunnel Kiln at stage 3 and the Settling Tank as an optional doubler? | Yes, in their own spec later |
 | Q7 | **Open, for Brian.** Category display, starting with D1-D3? | Yes. D1-D3 are small; D4-D6 follow the machine data |
 | Q8 | **Open, for Brian.** The firebox on the stage 2 machines (Forge Press, Reaction Vat). 028 Q4 and log 2026-12-09 make it the neutral drive of the stage 1 machines only, and rule (4) says never add an Arffornia coal machine to gate something | Yes. These machines gate nothing a pack coal path already makes; the firebox is a drive block, not a new coal machine. Without it, a player with no Create and no Mekanism heat generator has no neutral power at stage 2. Tradeoff: coal stays useful longer than 028 planned. Alternative: FE as the only neutral drive from stage 2, which forces an FE mod |
+| Q9 | **Open, for Brian and spec 029.** Brian's combo "Create rotation plus another mod's material in one step" has no stage 2 recipe now that the polymer plate follows 029 E7. Add it back as a third polymer plate alternative, `assembler/polymer_plate_canvas_kinetic`: 029 E7 A with `drive: {type: rotation}` and a larger batch, two currencies, band 1.5-2.0? | Yes, proposed to 029 as E7 C, not defined here: 029 owns E7. Tradeoff: two canvas alternatives on one component; `alt_same_currency` (X4) must pass because the drive is a second currency |
+| Q10 | **Open, for Brian.** Slice mod set: add Mekanism and Mystical Agriculture to the four decided mods? | Yes for Mekanism: shipped stage 1 needs it (osmium lattice, Matrix Core flagship, a tin source for gunmetal). Mystical Agriculture only if the charged lens needs its prosperity shard in the slice (026 lists AE2 certus as the other route); else drop it and the essence nutrient. Log the answer as a row amending the 2026-12-16 slice decision |
 
 ## Work breakdown
 
@@ -544,26 +536,12 @@ on-screen text and must say what the player does next and where.
 |---|---|---|---|---|
 | 1 | D1: fix `mod-tags.json` (drop 3, tag about 45, add `transport`) and refresh `/mods` | docs, Website | No tagged mod absent from the lockfile; all content mods tagged; `/mods` shows the transport chip | S |
 | 2 | Process sheets for M4 and M5, then one concept round each | Assets | Owner picks one per machine; separate evaluator 7/10 or more first | M each |
-| 3 | Framework: per-recipe `stations`, `source_coupling`, drive swap without re-form, bucket slots and water-source refill, byproduct void toggle, stage gate on controller recipes | Mods | GameTests in the table above. The `drive` field, recipe mode and JEI greying come from 029 a4 and a6 | M |
+| 3 | Framework: per-recipe `stations`, drive swap without re-form, an input and an output tank on the machine screen (today it shows tank 0 only, `MachineBlockEntity.menuTank`), bucket slots per tank and water-source refill, byproduct void toggle, stage gate on controller recipes | Mods | GameTests in the table above, including "Two tanks on screen". The Source drive is 029 b4, after the slice. The `drive` field, recipe mode and JEI greying come from 029 a4 and a6 | M |
 | 4 | Forge Press: multiblock, the stage 2 recipes of [`recipes.jsonl`](031-machine-catalogue/recipes.jsonl), JEI, Ponder, guide, first-use milestone | Mods | Starts after `alternatives.py` has computed the stage 2 gains and the recipes are retuned into their 029 bands. Forms with each drive; base recipes on the firebox alone; alternates per the table | L |
-| 5 | Reaction Vat: same, plus the M1 and M3 recipes (mill scale, dynamo, pile) | Mods | Same | L |
-| 6 | Basics' base recipes (Q3), slice snapshot proof and throughput numbers for the time budget | docs | `progression-check --mods create,ae2,ars_nouveau,farmersdelight,mekanism,mysticalagriculture` reaches the Relay Core; full graph still `clean`; time budget rows replaced by register numbers | M |
+| 5 | Reaction Vat: same, plus the M1 and M3 recipes (mill scale, dynamo, pile, polymer plate per 029 E7, energy lattice) | Mods | Same | L |
+| 6 | Basics' base recipes (Q3), slice snapshot proof and throughput numbers for the time budget | docs | `progression-check --mods <slice mod set per Q10>` reaches the Relay Core; full graph still `clean`; time budget rows replaced by register numbers | M |
 | 7 | Run 029's checker on the stage 2 recipes (overrides, as for 029 E1-E8); then, if Brian agrees, the proposed additions: `alt_circular`, `alt_dominated`, mono-category runs, `--mods` filter, and `machine_serves_narrow` and `category_orphan` merged into 029's `machine_single_category` and `category_no_component` | docs | Gains computed and the [stage 2 table](#stage-2-alternates) updated, 0 error; each added lint has a failing and a passing fixture | M |
 | 8 | Machine GUIs for M4 and M5 in the vanilla frame with the animated per-station diagram and the Routes tab | Mods | `mc-ux-gate` pass at GUI scales 2-4, FR and EN | M each |
 | 9 | D2-D5: colours, row stripes, machine badges, routes panel | Website | Playwright screenshots, FR and EN; evaluator reads a category and an alternate from the graph alone | M |
 | 10 | Bookkeeping at merge: mark 003's machine list superseded. The 2026-12-16 vision is already logged ("Progression vision" in the [decision log](../decisions/log.md), with spec 029), as is Q4; add a row only if it must say that the vision supersedes 2026-12-08 "many big machines". Log the answers to the open questions | docs | Rows in the decision log; 003 banner | S |
 | 11 | Later specs: Engraving Bench with templates; Tunnel Kiln and Settling Tank roles (amends 022's Tunnel Kiln stage); D6-D7 | docs | One spec each | M each |
-
-## Review notes
-
-Two panels reviewed the first draft (players' view: 6/10; implementability: 4.5/10). Almost every
-point was applied above. These were rejected or applied only in part:
-
-| Point | Decision | Why |
-|---|---|---|
-| A magic or farm player should not have to build the Forge Press at stage 2 | Partly rejected | The Forge Press and Reaction Vat are the shared stage 2 machines, as the Assembler is at stage 1. The owner rule is "never force another **mod**", not "never ask for an Arffornia machine". What was applied: the per-basic machine list, a lower press cost, a magic laminate (magebloom), the tincture as the magic player's own product, and mono-category persona tests |
-| Give each drive a niche such as heat-only byproducts or remote placement | Rejected, made explicit instead | Drive-specific outputs would make the firebox or FE a requirement for some products, which breaks "never force a flux" (log 2026-12-09 (2)). The niches are cost and setup; kinetic being cheapest for a Create player is the intended reward |
-| Raise the Alloy Furnace batch cap | Rejected | It is shipped behaviour and the throughput cap of a scalable shape (log 2026-11-29), not a per-craft limit |
-| Bind master templates to a team | Rejected | Gifts between teams are not controlled (log 2026-12-09). A traded template saves one freehand craft; that is social play, not an exploit |
-| Make every alternate visible only once reachable | Rejected | Owner 2026-12-16: alternatives are visible to every player from the start (029 X10). Unreachable ones are greyed with the stage that opens them, never hidden or folded. The base comes first, which answers the newcomer load |
-| Move the full P1-P14 numbering into 017 | Superseded | Spec 029 owns the cross-mod rules (X1-X13, M1-M4, K1-K3) and their lints; this page cites them and keeps only lint proposals |
