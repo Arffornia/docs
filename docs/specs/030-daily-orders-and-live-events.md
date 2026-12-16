@@ -92,7 +92,7 @@ metric; the value is in `config/orders.php`.
 
 | Rule | Value |
 |---|---|
-| What | One goal per FTB team (*Contrat d'équipe*), sized in play time: **about 2 hours for the team** at Bronze. Varied kinds: build a working machine, produce at the team's stage, visit 3 structures together, deliver to the market bin |
+| What | One goal per FTB team (*Contrat d'équipe*), sized in play time: **about 2 hours for the team** at Bronze. Varied kinds: build a working machine, produce at the team's stage, craft or place at the team's stage; visiting structures and market deliveries come once `structure_entered` and `market_delivered` exist |
 | Tiers | **Bronze** 1x (XP and Arffs), **Silver** 3x and **Gold** 8x (a team banner pattern and a cosmetic token: cosmetic only). After Gold, a team star for every further 4x, shown on the team page, cosmetic only and uncapped |
 | Scaling | Target from the team's stage (content facts) and its members, snapshotted when the contract opens: kicking members later does not shrink it |
 | Deadline | **None.** When Bronze is done the next one is offered the next Monday; Silver and Gold stay open until then. At most one open |
@@ -133,7 +133,7 @@ Templates per kind:
 | Craft | `item_crafted` | "Craft 16 andesite alloy" · « Fabrique 16 alliages d'andésite » |
 | Produce | `machine_output` with an `item` argument (**new**: today the event carries only `machine`) | "Make 64 steel ingots in any machine" |
 | Cook | `item_crafted` of one meal (cooking pot output firing `ItemCraftedEvent` is non vérifié) | "Cook 4 beef stews" |
-| Hunt | `entity_killed` (mobs of biomes the team reached) | "Defeat 5 Blazes" |
+| Hunt | `entity_killed` of mobs from a per-stage list in the content facts (per-team biome history is not stored) | "Defeat 5 Blazes" |
 | Explore | `biomes_explored` against a baseline stored on the order (**new**: the trigger carries the absolute Adventuring Time count), `structure_entered` (planned in 027) | "Visit 2 biomes you have never seen" |
 | Deliver | `market_delivered` (new, 027) | "Bring 64 carrots to the market bin" |
 | Place | `place_block` with `distinct_positions: true` | "Place 4 source jars" |
@@ -196,8 +196,8 @@ economy, moderation). **QW** = quick win, about a week with what is merged.
 
 | # | Idea | Type | What happens | I | E | R | QW |
 |---|---|---|---|---|---|---|---|
-| 1 | **Winter Lights 2026** · *Lumières d'hiver* | seasonal | Light your base: place 20 lanterns (`distinct_positions`), craft a cake, deliver a milestone during the window. Seasonal achievements with `available` (website data, no mod release), a dated badge and a key. Station decor built by hand. A hat comes in a later edition, once cosmetics render | 3 | 1 | 1 | QW |
-| 2 | **Station treasure hunt** · *Chasse au trésor de la Station* | hunt | 12 hidden chests around spawn, FR/EN riddles, crate keys inside, a badge at 12. Each chest sits on a block no player can obtain (reinforced deepslate): the achievement is `interact_block` on a chest with `block_nearby` and `distinct_positions`, so other chests do not count | 3 | 1 | 1 | QW |
+| 1 | **Winter Lights 2026** · *Lumières d'hiver* | seasonal | Light your base: place 20 lanterns (`distinct_positions`), craft a cake, deliver a milestone during the window. Seasonal achievements with `available` (website data, no mod release), a dated badge, no key (024's key budget is full). Station decor built by hand. A hat comes in a later edition, once cosmetics render | 3 | 1 | 1 | QW |
+| 2 | **Station treasure hunt** · *Chasse au trésor de la Station* | hunt | 12 hidden chests around spawn, FR/EN riddles, crate keys inside, a badge at 12. Each chest sits on a block no player can obtain (reinforced deepslate): the achievement is `interact_block` on a Lootr chest with `block_nearby` (`below: true, radius: 1`) and `distinct_positions`, so other chests do not count and every finder gets the loot | 3 | 1 | 1 | QW |
 | 3 | **Build contest** · *Concours de construction* | contest | A theme, two weeks, entries in the player's own claim, screenshot on the website, Discord poll, `event_result` badges | 4 | 2 | 2 | QW |
 | 4 | **Boss Night** · *Nuit du boss* | raid | **v0 (QW):** two hosted evenings against an early Twilight boss (Naga, Lich) with own gear; an admin enters participants with `event_result`. **v1:** an arena built with `mc-zone-build`, open all week to any group. Normal mode with a loaner kit (a new `ArenaLoan` attachment reusing `SavedInventory`, keep-inventory in the arena), Heroic mode with own gear and scaled health, threshold badges ("no deaths", "under 10 minutes"), never a ranking | 4 | 2 | 3 | QW (v0) |
 | 5 | **Founders Monument** · *Monument des fondateurs* | story | Statues of closed-beta players at spawn and a site page, frozen at the end of the beta (#111) | 3 | 1 | 1 | QW |
@@ -343,7 +343,7 @@ The rules extend `app/Content/ContentLint` of Website#279. Errors block the merg
 | EV3 Not gated | A goal target's earliest stage is above 1 without a per-stage variant. A server event must be playable by a team at stage 1. **Stretch tiers** (`"stretch": true`) may need a higher stage; they pay cosmetics or badges only and are exempt from EV8 |
 | EV4 Reachable for all stages | A `scope: server` goal has no way for a stage 1 team to add to it |
 | EV5 Never a milestone | A goal or reward completes a milestone, or names a keystone (P5) |
-| EV6 Economy bounds | Per player per event: Arffs above 1,500, path XP above 600, keys above 2, or a reward item gated above stage 1. Event keys and achievement keys share one yearly cap with 024's budget (today 14 of 15 used by achievements, so 024's cap must rise or event rewards use cosmetics) |
+| EV6 Economy bounds | Per player per event: Arffs above 1,500, path XP above 600, keys above 2, or a reward item gated above stage 1. Event keys and achievement keys share one yearly cap with 024's budget. Today 14 of 15 are used by achievements, so event rewards are cosmetics and badges until Brian raises the cap (D3) |
 | EV7 Cosmetics | A cosmetic reward is missing from the catalogue, or is not `event_only` while being event-exclusive |
 | EV8 Effort | The player goal costs more than an evening, by recipe depth x count (024: "less than an evening"). Needs recipe depth in the content facts (not in Website#279); until then a manual review line on the Brian card |
 | EV9 Loops | Counters on `place_block`, `break_block` without `distinct_positions`, or on `item_obtained` |
@@ -465,7 +465,7 @@ The next event's file must cite the last review.
 |---|---|---|
 | D1 | Daily orders: how many, and are missed days kept? | **3 a day, 2 from the active path and 1 open; missed orders saved up to one week (21); 1 reroll a day; no streak.** A 1-hour, 4-day player loses nothing |
 | D2 | Level 5 pacing: add quests, lower 3,000, or let orders fill the gap? | **Keep 3,000; orders fill it** (about a week for a casual player). Add one late quest to Grower anyway, its gap is the largest (350) |
-| D3 | Rewards per order | **30 path XP and 20 Arffs**, active path only. About 13 % more Arffs a day for a regular player, watched by 008's faucet alert |
+| D3 | Rewards per order, and keys from events | **30 path XP and 20 Arffs per order**, active path only: about 13 % more Arffs a day for a regular player, watched by 008's faucet alert. **Raise 024's yearly key cap from 15 to 25** so events can give a few keys (today 14 of 15 are used by achievements) |
 | D4 | Team contracts | **Yes, weekly, no deadline**, paid to every member who helped. Gives teams a shared goal besides milestones |
 | D5 | Competitive formats | **Contests by vote with cosmetic-only prizes and a participation badge for all. No ranking on resources or speed.** Fits "chill server for friends" |
 | D6 | AI in events | **Authoring time only for the first season**: AI drafts lore, riddles, puzzles and layouts, reviewed before release. No live AI chat with players (minors, cost, prompt injection) |
