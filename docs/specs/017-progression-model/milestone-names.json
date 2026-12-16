@@ -1116,7 +1116,7 @@
    "name": "One Tool to Mine Them All",
    "name_fr": "Un outil pour tout miner",
    "description": "The Meka-Tool: one modular tool for every job.",
-   "description_fr": "Les outils Meka : un outil modulaire pour tout faire."
+   "description_fr": "Outils Meka : mine, coupe et creuse avec un seul outil modulaire."
   },
   "mekanism/mekasuit_bodyarmor": {
    "name": "I Am Iron Miner",
@@ -2105,20 +2105,20 @@
   "theurgy/divination_rod_t2": {
    "name": "Dowsing Rod II",
    "name_fr": "Baguette de sourcier II",
-   "description": "The tier 2 divination rod finds rarer ores.",
-   "description_fr": "La baguette de divination niveau 2 trouve des minerais plus rares."
+   "description": "The iron divination rod finds higher-tier ores like gold, and lasts longer.",
+   "description_fr": "La baguette en fer trouve des minerais plus rares, comme l'or, et dure plus longtemps."
   },
   "theurgy/divination_rod_t3": {
    "name": "Dowsing Rod III",
    "name_fr": "Baguette de sourcier III",
-   "description": "The tier 3 divination rod searches a wider area.",
-   "description_fr": "La baguette de divination niveau 3 cherche plus loin."
+   "description": "The diamond divination rod finds high-tier ores like diamond, and lasts longer.",
+   "description_fr": "La baguette en diamant trouve les minerais de haut niveau, comme le diamant, et dure plus."
   },
   "theurgy/divination_rod_t4": {
    "name": "Ore Whisperer",
    "name_fr": "Le chuchoteur de minerais",
-   "description": "The tier 4 divination rod, the best ore finder.",
-   "description_fr": "La baguette de divination niveau 4, la meilleure pour trouver les minerais."
+   "description": "The netherite divination rod finds ores of any tier and almost never breaks.",
+   "description_fr": "La baguette en netherite trouve les minerais de tout niveau et ne casse presque jamais."
   },
   "theurgy/liquefaction_cauldron": {
    "name": "Melt It to Sulfur",
