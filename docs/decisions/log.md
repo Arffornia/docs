@@ -11,6 +11,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-16 | The first playable slice uses Create, AE2, Ars Nouveau and Farmer's Delight (draft spec [docs#183](https://github.com/Arffornia/docs/pull/183)). | owner, chat (via orchestrator, 'all good pour tes recommandations', ~18:45) |
 | 2026-12-15 | A1: spec 028 is a go. Implement the items, the Assembler and the keystone recipes; Mods#206, #207 and #208 follow from it. | owner, chat |
 | 2026-12-09 | Power and locks principle. (1) Not electricity only: machines may run on FE, Create rotation, magic or other fluxes. (2) Never force another mod's flux: a machine that serves mod X never requires mod Y's power; Arffornia machines accept several sources or work on a neutral one. (3) Combining mods or energies gives an optional alternative recipe with better yield or power, never a requirement ([docs#152](https://github.com/Arffornia/docs/issues/152)). (4) Lock only what is interesting: energies and evolved machines. Never lock a basic path another mod already makes with coal or a hand tool, and never add an Arffornia coal machine just to gate it; avoid many tedious locks. Supersedes 2026-12-08 "Arffornia machines take FE only" and amends 2026-12-08 "Generic Arffornia machines take FE". | owner, chat |
 | 2026-12-09 | Spec 028 Q4 under that principle: the firebox (vanilla fuel) is the neutral drive of the stage 1 Arffornia machines (Smelter, Alloy Furnace kilns, Assembler), the only Arffornia coal block and never a gate; FE and Create rotation are alternatives at the same position. Stage 1 locks 17 items (basin and infusion pedestal opened), 6 keystone recipes replaced (no 1k cell or housing replacement), 3 optional combo recipes. | agent, per owner principle ([spec 028](../specs/028-first-arffornia-materials.md)) |
@@ -50,10 +51,13 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
-| 2026-12-16 | Machine screens: direction C "Schéma vanilla" is chosen: vanilla grey GUI frame, an animated process diagram of the machine in the middle, input left, output right, side status tabs. Mockups in Arffornia_Assets `ingame-ui-mockup/machines-v2/`. Reverses the earlier rule that machine GUIs use ArfKit and site colours. | owner, chat |
+| 2026-12-16 | An Arffornia machine never requires another mod's energy in its base recipe; it may in an alternative recipe. Amends 2026-12-09 "Power and locks principle" (2) and 2026-12-08 "Create power for Create content": a machine that makes Create components no longer requires Create rotation in its base recipe (spec 029 D1, [docs#185](https://github.com/Arffornia/docs/pull/185); machine catalogue [docs#184](https://github.com/Arffornia/docs/pull/184)). | owner, chat (via orchestrator, 'all good pour tes recommandations', ~18:45) |
+| 2026-12-16 | Alternative recipes are visible to all players from the start, not hidden for discovery ([docs#185](https://github.com/Arffornia/docs/pull/185)). | owner, chat (via orchestrator, 'all good pour tes recommandations', ~18:45) |
+| 2026-12-16 | Assembler: concept C3 stays as the base. It may be widened for a longer line with several items in flight, and the item on the line is the real item of the current recipe (the owner asked for it). Amends 2026-12-16 "Assembler (spec 028): concept C3" (six stations). | owner, chat (via orchestrator, 'all good pour tes recommandations', ~18:45) |
+| 2026-12-16 | (superseded) Machine screens: direction C "Schéma vanilla" is chosen: vanilla grey GUI frame, an animated process diagram of the machine in the middle, input left, output right, side status tabs. Mockups in Arffornia_Assets `ingame-ui-mockup/machines-v2/`. Reverses the earlier rule that machine GUIs use ArfKit and site colours. | owner, chat |
 | 2026-12-16 | Assembler (spec 028): concept C3 "walking beam" is chosen. Six stations in a left-to-right line, two beams lift the part, advance one step and set it down. The round-2 process sheet is accepted: load, brick hearth with coal firebox, cam-lifted tilt hammer on anvil, lever press with closed magazine for the cold part, tar and wax pots, output chute. Next is Blockbench modelling, no new concept round. A1 was too complex and too tall. | owner, chat |
 | 2026-12-16 | Assembler: all six round-1 directions are rejected. The design starts from function: a process sheet with stations, real-world logic and a visible mechanical transfer between them, no magic. Low silhouette, nothing busy on top. The rotary idea is liked (A2, L1 carousel). Spec 028 transport follows the process sheet once the owner picks it. | owner, chat |
-| 2026-12-16 | Machine GUIs: v1 was too simple. Use the vanilla GUI frame like other mods, with side tabs and an animated process diagram in the centre that shows the steps. | owner, chat |
+| 2026-12-16 | (superseded) Machine GUIs: v1 was too simple. Use the vanilla GUI frame like other mods, with side tabs and an animated process diagram in the centre that shows the steps. | owner, chat |
 | 2026-12-16 | Standing rule: no conveyor belts in tier-1 machines. | owner, chat |
 | 2026-12-09 | Smelter: one targeted pass, then merge. Idle and working differ by colour and visible flames on every side. Textures follow the Refinery approach and palette. The smoke is like the launcher and website Smelter animation. The owner judges the result in game. | owner, chat |
 | 2026-12-09 | Retire the Crafter now, without breaking any craft. Supersedes locked-recipes R4 "keep machine mode while the Crafter exists", and supersedes 2026-12-08 "The Crafter Block is likely retired". | owner, chat |
@@ -151,6 +155,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-16 | "Roadmap" and "Chantiers" leave the docs top menu ([docs#182](https://github.com/Arffornia/docs/pull/182), [docs#186](https://github.com/Arffornia/docs/pull/186)). | owner, chat (via orchestrator, 'all good pour tes recommandations', ~18:45) |
 | 2026-12-06 | Launcher background captions: option D (museum plaque per background). UI sounds dropped. | owner, chat |
 | 2026-12-06 | The launcher Stages page is native, reusing the website progression-graph code. No embedded web page. | owner, chat |
 | 2026-12-05 | Launcher follows the website's art direction: big gradient title with Play, animated background, same buttons, scroll reveals that replay each time. Pixel-style icons, one top bar row, language and theme in settings. Supersedes 2026-12-05 Atelier direction. | owner, chat |
@@ -188,6 +193,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-16 | Machine and space elevator screens ([Mods#240](https://github.com/Arffornia/Arffornia_Mods/pull/240) and the elevator screens) are rejected as too cheap (owner rated 2-5/10). A new art direction based on a state-of-the-art review of mod GUIs is being made. Mods#240 is on hold. Supersedes 2026-12-16 "Machine screens: direction C" and "Machine GUIs: v1 was too simple" until the new direction lands; those rows are marked superseded. | owner, chat (via orchestrator, 'all good pour tes recommandations', ~18:45) |
 | 2026-12-16 | Item icons: set I1 is chosen. | owner, chat |
 | 2026-12-16 | Standing rule: no glow or lighting effects in visuals (models, textures, icons, renders). Extends the 2026-12-15 rule for in-game UI panels. | owner, chat |
 | 2026-12-08 | Spawn: the current model is too weak and the capsule idea is kept for later. The owner searches for an open-source spawn. | owner, chat |
