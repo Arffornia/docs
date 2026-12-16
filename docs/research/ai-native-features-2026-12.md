@@ -2,20 +2,19 @@
 
 | | |
 |---|---|
-| **Date** | 2026-12-16 |
+| **Date** | 2026-12-16, revised the same day after two independent reviews (see [Review notes](#review-notes)) |
 | **Kind** | Research note with ranked proposals. Nothing here is decided or planned |
-| **Inputs** | Innovation burst `ops/burst-2026-12-16/innovation.md` (15 ideas, sources) and progression research `ops/burst-2026-12-16/progression-sota.md` (alternate recipe principles P1-P14, lints) |
+| **Inputs** | Innovation burst `ops/burst-2026-12-16/innovation.md` (15 ideas, sources) and progression research `ops/burst-2026-12-16/progression-sota.md` (alternate recipe principles P1-P14, proposed `alt_*` lints), slice analysis `ops/burst-2026-12-16/slice-candidates.md`. All three live in the `ops` repo |
 | **Does not repeat** | [Opportunity landscape](opportunity-landscape-2026-12/SYNTHESIS.md): E08 AI guide NPC (parked), weekly briefing, crash-log matcher, the generator and completability proofs of [spec 017](../specs/017-progression-model/spec.md) |
-| **Confidence** | Desk research from web search summaries. No AI cost measured, no prices checked, no player data |
+| **Confidence** | Desk research from web search summaries. No AI cost measured, no prices checked, no player data. Scores are reasoned opinions against the rubric in section 3 |
 
 ## Summary
 
-- **Stance: AI at authoring time, plain data at run time.** A model proposes structured data (recipes, reports, IDs, rules). A deterministic validator accepts or rejects it. The game runs the checked data without calling a model. No player ever chats freely with a model.
-- **The field is open.** Search found no official generative AI feature at Hypixel, Wynncraft or Origin Realms; big servers use ML only for anticheat. Where Winds Meet's chatbot NPCs went viral for praise and for abuse, which confirms keeping minors away from free chat. Project Sid and Mindcraft show that AI agents in Minecraft work but are costly and unreliable.
-- **Top 5:** 1 Discovery Bench (cross-mod alternate recipes generated offline, credited to the first team that runs them), 2 Factory Inspector, 3 Rival Consortium, 4 Black-box accident reports, 5 Graph Pathfinder.
-- **Key fix to idea 1.** The burst draft hid alternates until someone found them. That breaks progression principle P5 (every alternate visible) and invites "dead option" and datamining problems. This page proposes a **silhouette** version: the alternate always works and always shows its output, machine, mod categories and gain; only its exact inputs stay masked until a team first runs it.
-- **First slice, docs only, no game slot:** the alternate-recipe pool for idea 1 (useful even if the discovery mechanic is rejected) and the accident report prototype of idea 4.
-- **Before any runtime AI (ideas 2, 5, 8, 9):** one owner decision on a single AI gateway, equal per-player quotas, a monthly cap and the privacy policy text ([spec 012](../specs/012-legal-compliance.md)).
+- **Stance: authoring-time AI by default.** A model proposes structured data (recipes, report text from facts, IDs). A deterministic validator accepts or rejects it, and the game runs the checked data. Runtime calls (ideas 2 prose layer, 5 embeddings or classifier, 8, 9) happen only after the owner decides on the G3 gateway. No model output from free player text ever reaches other players, except moderated translation (idea 9).
+- **The field looks open.** Search found no official generative AI feature at Hypixel, Wynncraft or Origin Realms (absence from search, not verified). Where Winds Meet's chatbot NPCs drew praise and abuse. Project Sid and Mindcraft show AI agents in Minecraft work but are costly and unreliable.
+- **Top 5 after re-scoring for players:** 1 Alternate pool with pioneer credit, 2 Factory Inspector (numbers first, no AI in v1), 3 Graph Pathfinder, 4 Black-box accident reports, 5 Team Chronicle. Rival Consortium drops to 9: it is blocked on stats (spec 019) and the economy (docs#136).
+- **Idea 1 recommendation: option (b).** Every alternate is fully visible from the start, as progression principle P5 requires. The AI-generated pool and the "first team to run it" credit stay. Masked inputs (option a) break P5, so they would need an explicit owner exception, and they only work with server-only recipes (section 4.1).
+- **Beta 1 scope.** Only the alternate pool is Beta-1 relevant, and only as part of the playable slice (Create + AE2 + Ars Nouveau + Farmer's Delight). Everything else is "Plus tard" until Brian names it.
 
 ## 1. Ground rules for every proposal
 
@@ -27,148 +26,189 @@
 | G4 | Quotas are equal for all players. Supporters never get more AI calls if it gives an advantage | No pay-to-win |
 | G5 | AI-written text and images are labelled. Humans stay the named creators: discoverers, builders, voters | Part of the audience is hostile to "AI slop" (Mojang statement, VRChat protests) |
 | G6 | Facts come from data. The model only explains, ranks or picks from fixed lists | No hallucinated numbers |
-| G7 | Owner rules hold for anything generated: rewards never OP and never forced; milestones complete only in the Space Elevator ([ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md)); no glow or magic look; family-friendly names | [Decision log](../decisions/log.md) |
+| G7 | Owner rules hold for anything generated: rewards never OP and never forced; milestones complete only in the Space Elevator ([ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md)); no glow, emissive light or magic look in visuals; family-friendly names | [Decision log](../decisions/log.md) |
 | G8 | The workstation GPU is batch only. Anything players wait on uses a hosted API or a small CPU model, never a model on a game worker | PC often off; homelab memory is tight |
+| G9 | Every feature works for an evening group (2 h a night) and for a solo player, not only for the most active team. Server-first credit is extra, never the only reward | Persona review 2026-12-16 |
 
 ## 2. What exists elsewhere
 
-| Who | AI they ship | Lesson |
-|---|---|---|
-| Hypixel, Wynncraft, Origin Realms | No official generative feature found; ML anticheat | Content and play AI is unclaimed ground |
-| Mojang | Publicly rejects generative AI in its own development | Label AI output, credit humans |
-| Where Winds Meet (2025) | LLM chatbot NPCs | Buzz and abuse in equal measure |
-| Project Sid, Mindcraft | Many LLM agents in Minecraft | Good stories, high cost, weak teamwork, security risk on public servers |
-| Infinite Craft | LLM answers each combination once, then caches | The hook is being **first** to discover, not the AI |
-| MC-Bench | Humans vote on AI builds | Humans judge; AI judging humans has no precedent found |
-| NeoForge LLM mods | Small Fabric/Ollama projects | Nothing to depend on; build a thin layer |
+| Who | AI they ship | Lesson | Source |
+|---|---|---|---|
+| Hypixel, Wynncraft, Origin Realms | No official generative feature found; ML anticheat at Hypixel | Content and play AI looks unclaimed. Absence from search, **unverified** | [Hypixel Watchdog petition](https://www.change.org/p/eliminate-watchdog-prediction-anticheat-on-the-hypixel-network) |
+| Mojang | Publicly rejects generative AI in its own development | Label AI output, credit humans | [TechRadar](https://www.techradar.com/gaming/gaming-industry/minecraft-developer-rejects-generative-ai-its-important-that-it-makes-us-feel-happy-to-create-as-humans) |
+| Where Winds Meet (2025) | LLM chatbot NPCs | Buzz and abuse in equal measure | [Wccftech](https://wccftech.com/where-winds-meet-ai-chatbot-npcs-are-unironically-the-games-best-feature/), [PCGamesN](https://www.pcgamesn.com/where-winds-meet/reception-ai-chatbots) |
+| Project Sid, Mindcraft | Many LLM agents in Minecraft | Good stories, high cost, weak teamwork, security risk on public servers | [arXiv 2411.00114](https://arxiv.org/abs/2411.00114), [Mindcraft README](https://raw.githubusercontent.com/mindcraft-bots/mindcraft/develop/README.md) |
+| Infinite Craft | LLM answers each combination once, then caches | The hook is being **first** to discover, not the AI | [PC Gamer](https://pcgamer.com/this-browser-based-endless-crafting-game-starts-you-off-with-fire-and-water-but-it-quickly-escalates-to-god-the-big-bang-and-yin-yoda) |
+| MC-Bench | Humans vote on AI builds | Humans judge; AI judging humans has no precedent found | [TechCrunch](https://techcrunch.com/2025/03/20/a-high-schooler-built-a-website-that-lets-you-challenge-ai-models-to-a-minecraft-build-off) |
+| VRChat | Community protest against AI content | Label and limit AI content | [Kotaku](https://kotaku.com/vr-chat-community-protests-an-influx-of-ai-slop-onto-platform-hurting-discoverability-2000742109) |
+| NeoForge LLM mods | Small Fabric/Ollama projects | Nothing to depend on; build a thin layer | [CraftAgent](https://modrinth.com/mod/craftagent), [AI NPC](https://modrinth.com/mod/ai-npc) |
 
-Sources are listed in the burst report. Retention or cost data for AI features on a live Minecraft server was not found.
+The full source list is in `ops/burst-2026-12-16/innovation.md`. Retention or cost data for AI features on a live Minecraft server was not found.
 
 ## 3. Ranking
 
-Wow and feasibility on a 1-5 scale, score = W x F. Feasibility is on our stack: NeoForge 1.21.1 mod, Laravel site, homelab k8s, the generator in docs, local GPU for batch.
+**Player value** is scored 1-5 per persona: N newcomer, O optimiser, M magic or farming lover, E evening friends group (2 h a night). It is the sum, 4-20. The personas are those of [personas-and-playthroughs](../specs/017-progression-model/personas-and-playthroughs.md), condensed.
 
-| Rank | Idea | W | F | Score | Runtime AI | Serves |
-|---|---|---|---|---|---|---|
-| 1 | Discovery Bench | 5 | 4 | 20 | None | Cross-mod alternates, rewarded not forced |
-| 2 | Factory Inspector | 4 | 4 | 16 | On click | Newcomer and min-maxer, alternates surfaced in context |
-| 3 | Rival Consortium | 4 | 4 | 16 | Daily batch | Small-server crowd gap |
-| 4 | Black-box accident reports | 3 | 5 | 15 | Per incident, batch | Realistic mechanics, cheapest text test |
-| 5 | Graph Pathfinder | 3 | 5 | 15 | Intent only | Newcomer; safe reframe of E08 |
-| 6 | Lost Expedition caches | 4 | 3 | 12 | None | Exploration, teaches alternates |
-| 7 | Team Chronicle | 3 | 4 | 12 | Weekly batch | Story and community |
-| 8 | Dispatcher (plain language to safe DSL) | 5 | 2 | 10 | At compile | Logistics for non-programmers |
-| 9 | Live FR/EN chat bridge | 2 | 5 | 10 | Per message | Bilingual server |
-| 10 | Mod taste radar | 2 | 5 | 10 | Nightly batch | Mod categories on the site |
-| 11 | Stuck-team Director | 3 | 3 | 9 | Hourly batch | Unsticking via alternates |
-| 12 | Team insignia forge | 3 | 3 | 9 | Per request | Team identity on machines |
-| 13 | Build Critic | 3 | 3 | 9 | Per contest | Builder persona |
-| 14 | Plan Table | 4 | 2 | 8 | Per plan | Logistics help; may remove the fun |
-| 15 | Patent Office | 4 | 2 | 8 | Batch | Needs the economy decision first |
+**Feasibility F** = 5 minus the number of unresolved blockers (owner decisions, unbuilt specs) minus new subsystems beyond the first, floor 1. Blockers are listed so the score can be checked.
 
-## 4. Top 5 mini-specs
+**Score** = Value x F. W (wow from the developer side) is kept for reference only.
 
-### 4.1 Discovery Bench: first team to run an alternate gets its name on it
+| Rank | # | Idea | N | O | M | E | Value | F | Blockers and new subsystems | Score | W |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1 | Alternate pool with pioneer credit, option (b) | 2 | 5 | 4 | 3 | 14 | 4 | New: `alt_*` lints, `alternate_of` field, ledger | 56 | 5 |
+| 2 | 2 | Factory Inspector, numbers first | 4 | 5 | 2 | 3 | 14 | 3 | New: scan, clipboard item, markers. AI prose layer blocked on G3 | 42 | 4 |
+| 3 | 5 | Graph Pathfinder | 5 | 1 | 4 | 3 | 13 | 3 | Ctrl+K palette not built; intent table. Embeddings blocked on encoder choice | 39 | 3 |
+| 4 | 4 | Black-box accident reports | 3 | 2 | 2 | 5 | 12 | 3 | New: event recorder, batch writer, book-at-login delivery | 36 | 3 |
+| 5 | 7 | Team Chronicle | 2 | 1 | 3 | 4 | 10 | 3 | Needs idea 4 events; batch writer shared with idea 4 | 30 | 3 |
+| 6 | 6 | Lost Expedition caches | 3 | 3 | 3 | 4 | 13 | 2 | Needs idea 1 pool; uses the game slot for review | 26 | 4 |
+| 7 | 10 | Mod taste radar | 2 | 1 | 3 | 2 | 8 | 3 | Needs idea 1 pool | 24 | 2 |
+| 8 | 11 | Stuck-team Director | 4 | 1 | 3 | 4 | 12 | 2 | Blocked: spec 019 stats | 24 | 3 |
+| 9 | 3 | Rival Consortium | 2 | 3 | 2 | 3 | 10 | 2 | Blocked: spec 019 stats, economy docs#136; new contract target | 20 | 4 |
+| 10 | 9 | Live FR/EN chat bridge | 3 | 1 | 2 | 3 | 9 | 2 | Blocked: G3 gateway, privacy text | 18 | 2 |
+| 11 | 12 | Team insignia from fixed lists | 2 | 1 | 2 | 4 | 9 | 2 | Art-direction review; decal rendering on machines | 18 | 3 |
+| 12 | 13 | Build Critic | 2 | 1 | 2 | 2 | 7 | 2 | Contests do not exist | 14 | 3 |
+| 13 | 8 | Dispatcher | 3 | 2 | 2 | 3 | 10 | 1 | Blocked: G3; DSL, interpreter, GUI | 10 | 5 |
+| 14 | 15 | Patent Office | 1 | 4 | 1 | 2 | 8 | 1 | Blocked: economy docs#136 | 8 | 4 |
+| 15 | 14 | Plan Table | 2 | 2 | 1 | 2 | 7 | 1 | Layout solver; may remove the fun | 7 | 4 |
+
+Idea numbers (#) stay stable because issues docs#176-180 use them.
+
+## 4. Top mini-specs
+
+Sections keep the idea numbers. Idea 3 (Rival Consortium) keeps its mini-spec because its issue exists, with its blockers stated.
+
+### 4.1 Idea 1: alternate pool with pioneer credit
 
 Issue: [docs#176](https://github.com/Arffornia/docs/issues/176).
 
-**Player experience.** In JEI and the graph, the Arffornia Press shows a dashed route to *precision gear set* with a "+50 %" badge and two category chips, *motion* (Create) and *binding* (magic). The inputs show as "?". The player reasons: Create rotation into the press, and something magic as a binder. They try a source-gem slurry. It works. Chat says *"Team Renard discovered the Cold-Pressed Gear Set"*; the route now shows its inputs for everyone, with the team's name, in JEI, the graph and on the website.
+**Slice mod set.** Create, AE2, Ars Nouveau (magic) and Farmer's Delight (agriculture), as recommended in `ops/burst-2026-12-16/slice-candidates.md`, plus the stage 1 carry-ins Mekanism and Mystical Agriculture. Not yet an owner decision; the generation prompt and lints use this fixed set until Brian changes it.
+
+**Player experience, option (b), recommended.** In JEI and the graph, `waxed_wire` shows two routes in the Assembler. Base: 1 copper ingot + 1 string + 1 honeycomb → 4. Alternate, dashed, badge "+50 % wire per copper", chip *organic* (Farmer's Delight): 1 copper ingot + 1 canvas + 1 honeycomb → 6. Cloth-wrapped wire is a real historical insulation. The farming player sees a reward for the crops they already grow, with no Create or AE2 needed. The first team on the server to run it gets *"Pioneer: Team Renard"* on the recipe page in the graph and on the website. Every team that runs it for the first time gets its own "found it ourselves" team badge.
 
 **Design.**
 
 | Element | Proposal |
 |---|---|
-| Pool | 20-40 alternates per stage, all passing the [design-rules](../specs/017-progression-model/design-rules.md) lints plus the proposed `alt_*` lints (P1-P6, P9) |
-| Visibility | Silhouette: output, machine, mod categories, gain badge always shown. Inputs masked until first run. The recipe works for everyone from day one: discovery reveals, it never unlocks |
-| Gain | Target 1.25x-1.5x per raw input, hard cap 2x, never stacked on one step (P3) |
-| Where | Machines only, never the crafting table (P4); fits the shared machines (Assembler, a forging press, an engraver) |
-| Credit | Server-wide ledger (website DB): first team, date, players. Achievement hook ([spec 024](../specs/024-achievements-and-badges.md)) |
-| Hint | A wrong try consumes nothing and returns a grade: "right shape, wrong binder". Counts matching ingredient roles only |
-| Never | Completes a milestone, opens a path earlier than its stage, replaces a base recipe, gives a random unlock |
+| Visibility | Every alternate fully visible from the start, dimmed until its machine and inputs are reachable (P5). No masked inputs |
+| Throughput-optional | Alternates are optional for stage completion **and** for reasonable pace. A base-recipe factory must reach every milestone within the stage curve tolerance |
+| Gain | Target 1.25x-1.5x output per raw input. Lint warning above 1.5x, error above 2x (P3). Cheaper-input type shows a swap badge instead, for example "-1 string, +1 canvas" |
+| Chain cap | Cumulative gain over a milestone's whole delivery chain at most 2x on raw inputs, whatever the number of alternate steps |
+| Where | Machines only, never the crafting table (P4). The other mod feeds or drives the machine, it does not add a decorative per-craft ingredient. One physical operation per machine (P10): the spec 028 Assembler stations (C3 walking beam: hearth, tilt hammer, lever press, tar and wax pots). New machines such as a forging press or an engraver are proposals for [spec 003](../specs/003-machine-tier-plan.md), not part of this pool |
+| Pool quotas | Slice target 12-20 alternates. At least a quarter use inputs only from magic, agriculture, vanilla or Arffornia, with no Create or AE2. At least one per slice mod |
+| Credit | Authoritative ledger in the mod (SavedData): recipe id → first FTB team, tick, players. The first server tick wins; the server thread gives a deterministic order inside one tick. A solo player is credited through FTB's personal party. Synced to the website through the [ADR 0012](../decisions/0012-keep-laravel-add-outbox-events.md) outbox with idempotent key `alt:<recipe id>`; the website being down only delays display. Achievement hook ([spec 024](../specs/024-achievements-and-badges.md)) |
+| Team-relative credit | Per-team "found it ourselves" badge and "beat our own time" on a milestone, so evening groups get recognition (G9) |
+| Never | Completes a milestone, opens a path earlier than its stage, replaces a base recipe, gives a random unlock, speeds up a machine (drive choice gives no buff, 2026-12-08) |
 
-**How AI enables it.** Offline, a model reads the pack recipe dump, `mod-tags.json` and the machine catalogue, and proposes many cross-mod alternates with an ingredient `role` per input (structure, motion, energy, control, storage, binding, organic), a name and flavour line in EN and FR, and a "why it makes physical sense" note (hammer for hard metal, engraver for circuits). The generator lints and completability check filter them. A persona evaluator rates logic and fun. Brian signs off the pool. It ships as datapack recipes with an `alternate_of` field. Writing 100 such recipes by hand is the bottleneck the AI removes.
+**Lints and checks.** The `alt_*` lints exist only in `ops/burst-2026-12-16/progression-sota.md`. Before the prototype they move into [design-rules](../specs/017-progression-model/design-rules.md) as proposed rules, with these additions:
 
-**Feasibility on our stack.** High. Datapack recipes (spec 001), machine framework (spec 002) and generator (spec 017) exist. New: `alternate_of` and `role` fields, an inputs-masked JEI/EMI category, a ledger table and endpoint, a chat and graph announcement. No model at run time.
+| Code | Check | Level |
+|---|---|---|
+| `alt_gain_band` | Gain above 1.5x warns, above 2x errors (aligned with P3, replaces the burst's 2x/3x) | warning / error |
+| `alt_chain_gain` | Cumulative raw-input gain of a milestone delivery chain above 2x | error |
+| `alt_stage_leak` | An alternate input is not reachable at the alternate's stage or earlier | error |
+| `alt_only_route`, `alt_dominated`, `alt_same_currency`, `alt_handcraft`, `ingredient_role_missing` | As in progression-sota section 8 | as there |
+| Completability without alternates | The completability proof passes with every alternate removed | error |
+| Pacing with alternates | Stage times with all alternates used stay within the curve tolerance (86 h curve, 2026-11-28), because alternates cut the cost of the 1-2 Arffornia basics per delivery | warning |
+
+**Roles visible to players.** Each gate ingredient's `role` (structure, motion, energy, control, storage, binding, organic) shows in its tooltip and in the graph, so the chips mean something.
+
+**How AI enables it.** Offline, a model reads the pack recipe dump, `mod-tags.json` and spec 028, and proposes alternates with a role per input, a name and flavour line in EN and FR, and a "why it makes physical sense" note. The lints and completability check filter them. Ships as datapack recipes with an `alternate_of` field. No model at run time.
+
+**Option (a), masked inputs, not recommended.** It breaks P5 and needs an owner exception logged in the decision log. If chosen anyway, the minimum spec is:
+
+| Element | Requirement |
+|---|---|
+| Hiding | Undiscovered alternates live in a server-only registry, left out of the vanilla recipe sync. A custom JEI category is fed by an Arffornia packet with output, machine, categories and gain only. They are filtered out of the JEI-site export until discovered. A GameTest proves a client without the discovery receives no input list |
+| Discovery scope | Per team: each team reveals its own inputs. The server ledger only records who was first |
+| Try | A Try button on the machine screen, enabled only when every slot is filled; server-side; never fired by automation or ports. A wrong try consumes nothing and returns a grade per role. At most 3 graded tries per team per day. GameTests: no item consumed on a wrong try; the daily limit holds |
+| Screen states | Silhouette (output, gain, role chips) → slots filled, Try enabled → grade per role shown → on success, recipe revealed for the team |
 
 **Risks.**
 
 | Risk | Mitigation |
 |---|---|
-| Datamining the pool from the datapack | Recipes are visible anyway in silhouette; only inputs are masked, so a leak spoils a puzzle, not balance |
-| Alternate becomes mandatory | `alt_gain_band`, `alt_only_route`; persona playthrough that ignores all alternates must finish each stage |
-| Dead or nonsense alternates | `alt_dominated`, `ingredient_role_missing`, evaluator pass, owner sign-off |
-| Brute-force tries by automation | Rate limit per machine, real inputs required for a try |
-| Anti-AI sentiment | Recipes are curated data; label the pool "AI-assisted, human-approved" |
+| Alternate becomes mandatory | `alt_only_route`, pacing check, optimiser persona run on base recipes only |
+| Gains compound | `alt_chain_gain` |
+| Dead or nonsense alternates | `alt_dominated`, `ingredient_role_missing`, evaluator, owner sample sign-off |
+| Alternates favour tech | Pool quota for magic plus agriculture only |
+| Server-first race favours hardcore teams | Team-relative badges; pioneer credit is extra (G9) |
+| Anti-AI sentiment | Curated data; label the pool "AI-assisted, human-approved" |
 
-**Prototype (1-2 days, docs only).** A script asks Claude for 50 alternates for Create + AE2 + one magic + one agriculture mod against the spec 028 items and the Assembler. Run them through the lints. Measure accept rate; a persona evaluator scores names and logic. Success: 15+ accepted alternates rated "logical and fun". The pool is reused by the vertical slice even if the discovery mechanic is rejected.
+**Prototype.** Depends on spec 028 only; the unmerged machine catalogue (`wt-docs-machine-catalogue`) is not needed. Steps: (1) implement the `alt_*` lints and checks above in the generator, 1-2 days; (2) generate 40 candidates for the slice mod set against the Assembler, half a day; (3) evaluate, half a day.
 
-**Decision needed.** (a) Silhouette discovery, (b) all alternates fully visible with no discovery layer (pool still AI-generated), or (c) no AI in recipe authoring.
+Evaluation: the four personas score each accepted alternate 0-10 on machine-function logic, fun and clarity; pass mark 7. Negative cases must be rejected: one dominated alternate, one stage leak, one chain above 2x. Success: 12-20 accepted alternates at 7 or more, quotas met. Sign-off: the evaluator plus Brian on a 5-item sample per batch, not the whole pool.
 
-### 4.2 Factory Inspector: the wrench explains your production line
+**Decision needed.** (b) recommended, (a) only as a logged P5 exception, or (c) no AI in recipe authoring.
+
+### 4.2 Idea 2: Factory Inspector, numbers first
 
 Issue: [docs#177](https://github.com/Arffornia/docs/issues/177).
 
-**Player experience.** Sneak-click the Arffornia wrench on a slow line. After a 60 s measurement a clipboard opens: *"The Assembler waits on gaskets 62 % of the time. Your kiln has one firebox and runs at half speed. A second kiln, or Create rotation on the Assembler, would double output."* Markers float over the two culprits. Measured numbers sit next to the text.
+**Player experience.** Right-click a machine with the *Inspection Clipboard*, a separate item. The wrench keeps its current click and sneak-click bindings (side cycling, pylon config, ring check). After 60 s of measurement the clipboard shows a numbers table: *"Assembler: idle 62 %, waiting on copper ingots. Smelter: stopped 3 times, empty fuel. Fix: feed the Smelter's firebox from a coal buffer."* A plain block outline, in the vanilla selection style, marks the two culprits. No glow, no particles, no bloom (G7).
 
-**Design.** A deterministic scan walks connected inventories, pipes and machines in a bounded radius, samples working, idle and blocked ticks for 60 s, and builds a small JSON graph (machine, recipe, rate, idle reason, buffer fill). The model only ranks the measured facts and writes the explanation in the player's language and level, choosing at most two fixes from a fixed list of fix types, one of which is "an alternate route exists in machine X with mod Y". Unknown blocks show as "black box".
+**Design.** A deterministic scan walks connected inventories, pipes and machines in a bounded radius. It samples working, idle and blocked ticks for Arffornia machines, and buffer fill and throughput deltas through item, fluid and energy capabilities for other blocks. Ranking is deterministic: most blocked or idle ticks first. Fixes come from a fixed list: add a buffer, fix fuel, fix input supply, add a machine, use alternate recipe X. Never drive-speed advice: all drives give the same craft time (spec 028, 2026-12-08), and combining kilns gives alloys and output, not speed (2026-11-29).
 
-**Feasibility.** Medium-high. Arffornia machines already expose state for their screens. Other mods are read through NeoForge energy, item and fluid capabilities. The mod calls the website gateway (G3).
+**Black boxes.** Other mods' machines, including magic ones, expose contents, not their working state. They show as "black box" with buffer and throughput deltas only. If black boxes are above 50 % of the scanned blocks, the report says so and shows only those deltas. The magic persona gets little from v1; stated as a known limit.
 
-**Risks.** Cost: one call of a few thousand tokens per inspection; equal daily quota per player (G4). Wrong advice: model picks from fixed fix types, numbers shown. Server load: bounded radius, low sampling rate, one inspection per player at a time. No free player text.
+**AI layer, later and optional.** Once G3 is decided, a model may rewrite the same table as a short explanation in the player's language and level. It picks from the same fix list and shows the numbers. No quota wait on v1.
 
-**Prototype (2-3 days, no game client).** Dump one stage 1 line (Smelter, Alloy Furnace, Assembler) as JSON with fake rates; make 10 variants with planted bottlenecks; fixed prompt. Success: the planted bottleneck is named first in 10 of 10.
+**Feasibility.** F=3: scan, clipboard item and markers are new. No AI in v1.
 
-**Decision needed.** Accept runtime AI calls through a website gateway with equal quotas (blocks ideas 2, 5, 8, 9).
+**Prototype (2 days, no game client).** JSON dumps of 12 stage 1 lines (Smelter, kiln, Assembler): 8 with planted bottlenecks, 2 with mixed idle and blocked causes, 2 dominated by black boxes. Success: the deterministic ranking names the planted bottleneck first in 8 of 8, and both black-box lines return the fallback. If the AI layer is tried, the four personas score clarity 0-10 with a pass mark of 7.
 
-### 4.3 Rival Consortium: a simulated company racing the server
+**Decision needed.** Go for v1 without AI. The AI layer waits for the G3 decision.
 
-Issue: [docs#178](https://github.com/Arffornia/docs/issues/178).
-
-**Player experience.** Every morning the board shows a dispatch from the *Helion Consortium*, a fictional rival company: it reached stage 2 yesterday, it is short on osmium, it offers a contract. An active team can beat it to the first stage 3 launch and earn a title.
-
-**Design.** The rival is simulated, not a bot in the world. Its pace follows the generator's cost model, tuned from the real players' median so an active team wins. A daily batch writes the dispatch, picks a "need" from the graph for contracts, and keeps a character bible (CEO, engineers, mishaps) in a validated JSON state file. Contracts are a separate delivery target type with normal rewards; they never complete milestones (ADR 0017).
-
-**Feasibility.** High. Website batch job, a board panel, a new contract target type. No game slot.
-
-**Risks.** Feels fake if the pace is wrong: tune from telemetry, show clearly that it is fiction. Text safety: no player input; family-friendly prompt and a reviewer pass in CI during the first weeks. Overlap with the contract board idea ([docs#119](https://github.com/Arffornia/docs/issues/119)): the rival can be its first client. Cost: one call a day.
-
-**Prototype (1 day).** Generate 14 days of dispatches from a simulated curve over the stage 1-3 graph. Team-player and newcomer persona evaluators say whether they want to beat the rival.
-
-**Decision needed.** Is a fictional rival on-brand for Arffornia, and may contracts pay normal rewards?
-
-### 4.4 Black-box accident reports
-
-Issue: [docs#179](https://github.com/Arffornia/docs/issues/179).
-
-**Player experience.** The accelerator beam was misaligned and broke a wall. Next morning the team mailbox holds a report from the *Bureau of Industrial Incidents*: timeline, root cause (*detector 7 sat one block off after a chunk reload*), three contributing factors, one dry joke. The team pins it on the base wall.
-
-**Design.** A black-box recorder keeps the last N seconds of structured events near an incident: misaligned beam breaks (owner decision 2026-11-29), Elevator launch failures, machine overheats or explosions from other mods' events, a player caught in a Create saw. A batch job turns the log into a blameless report in aviation-investigation style, in the player's language, delivered as a vanilla written book and a website page. One call per incident, deduplicated, capped per team per day.
-
-**Feasibility.** Very high. Event hooks, a JSON log, a batch job.
-
-**Risks.** Low. No player text input. Never mock a named player; blame the system. Labelled AI-written. Spam: cap per team per day.
-
-**Prototype (half a day).** Three fake logs (beam misalignment, Elevator launched empty, Create saw accident). Generate reports. A persona evaluator says whether they read to the end and what they would change in their base. This is the cheapest test of whether players like AI-written text at all.
-
-**Decision needed.** Go for the docs prototype; if it pleases, decide book, website or both.
-
-### 4.5 Graph Pathfinder: say what you want, see the path
+### 4.3 Idea 5: Graph Pathfinder
 
 Issue: [docs#180](https://github.com/Arffornia/docs/issues/180).
 
-**Player experience.** In the graph's Ctrl+K box the player types *jetpack* or *je veux voler*. The graph highlights the three milestones still needed, the machines on the way, and a dashed alternate route through another mod. No prose answer.
+**Player experience.** In the graph's command palette the player types *jetpack* or *je veux voler*. Chips let them prefer a category (magic, tech, agriculture). The graph shows the top 3 targets with a short "why this path" line listing the mods involved, for example *"Ars Nouveau: 3 milestones, no Create"*. The player picks one; the path lights up with the milestones still needed and the machines on the way. No prose answer.
 
-**Design.** The safe version of E08. The model never writes text to the player. It maps free intent ("fly", "infinite water", "store lots of stuff") to item and milestone IDs from the snapshot; the existing graph code computes the path. Embeddings of EN and FR names are precomputed at snapshot time and searched in the browser; a small classification call is used only for vague intents. The UI shows the top 3 targets and the player picks.
+**Design.** The no-AI baseline is lexical FR/EN search with a synonym list plus a curated intent table (fly, infinite water, store lots of stuff, about 50 intents), mapped to item and milestone IDs from the snapshot. The existing graph code computes the path. Optional upgrade: embeddings. Item-name embeddings can be precomputed, but the query must be embedded when typed. Either a small multilingual encoder runs in the browser (tens of MB, cold start), or a server call runs it, which is runtime AI under G3 and G8.
 
-**Feasibility.** Very high. Ctrl+K exists in the viewer (decision 2026-11-21). Snapshot build already runs in docs.
+**Feasibility.** F=3. The Ctrl+K palette is decided (2026-11-21) but **to build**: it is not in Arffornia_Website, the launcher or the mod on main.
 
-**Risks.** Wrong mapping: top 3, player chooses. Cost near zero with precomputed embeddings. Free text goes to a model only for vague intents, and its output is a list of IDs, so injection has nothing to say.
+**Prototype (1 day).** 40 newcomer-style queries in FR and EN against the stage 1-3 snapshot. Compare top-3 hit rate of the baseline and of embeddings. Success: the baseline reaches 85 %; embeddings are kept only if they add 10 points or more.
 
-**Prototype (1 day).** Embed the stage 1-3 snapshot names, run 40 newcomer-style queries in FR and EN, measure top-3 hit rate. Success: 85 % or more.
+**Decision needed.** Ship the baseline. Embeddings only if the prototype shows the gain, then choose browser or gateway.
 
-**Decision needed.** Allow the optional classification call (otherwise ship embeddings only, no runtime AI).
+### 4.4 Idea 4: Black-box accident reports
 
-## 5. Ideas 6-15 in brief
+Issue: [docs#179](https://github.com/Arffornia/docs/issues/179).
+
+**Player experience.** A player moved a detector of the accelerator ring, the beam went out of line and broke a wall. At their next login each team member receives a written book from the *Bureau of Industrial Incidents*: timeline, root cause (*detector moved out of line two minutes before the run*), contributing factors, one dry joke. The team pins it on the base wall. The same report is on the team's website page.
+
+**Design.**
+
+| Element | Proposal |
+|---|---|
+| Recorder | Keeps the last N seconds of structured events near a team machine: Arffornia beam break on misalignment (decision 2026-11-29; new event to add), `LivingDeathEvent` with a Create saw damage type (type id not verified), `ExplosionEvent.Detonate` within range of a team machine. Space Elevator refusals are not incidents |
+| Writer | Batch job turns the log into a blameless report in aviation-investigation style, in each reader's language (EN, FR) |
+| Names | No report names a player as cause or as victim: "a team member". Blame the system |
+| Delivery | A vanilla written book given to each team member at next login, plus a website page |
+| Limits | Opt-out per team. At most 2 reports per team per day, deduplicated per incident. Labelled AI-written (G5) |
+
+**Feasibility.** F=3: recorder, batch writer and delivery are new.
+
+**Prototype (half a day, docs only).** Three fake logs: beam misalignment after a moved detector, a Create saw death, an explosion near a machine. The four personas score each report 0-10 on "would read to the end", "knows what to change in the base" and "tone not mocking". Pass mark 7.
+
+**Decision needed.** None for Beta 1. Stays "Plus tard" until Brian names it.
+
+### 4.5 Idea 3: Rival Consortium (rank 9, blocked)
+
+Issue: [docs#178](https://github.com/Arffornia/docs/issues/178).
+
+**Player experience.** The board shows an optional dispatch panel from the *Helion Consortium*, a fictional rival company paced against **your own team**: it is one step ahead of your last stage time and short on osmium. No notification; reading is optional. A 2 h-per-evening team can win.
+
+**Design.** Simulated, not a bot in the world. Its pace follows the generator's cost model scaled to the team's own stage times. A daily batch writes the dispatch and keeps a character bible in a validated JSON state file. Contracts are delivered at a separate Contract Desk block, never the Space Elevator, and never complete milestones (ADR 0017).
+
+**Blockers.** Team stage times need the stats of [spec 019](../specs/019-progression-editor-and-stats.md), not built. Contract rewards touch the undecided economy ([docs#136](https://github.com/Arffornia/docs/issues/136)). F=2.
+
+**Prototype (1 day, after the blockers).** 14 days of dispatches from a simulated evening-group curve over stages 1-3. The four personas score 0-10 "I want to beat it" and "it does not feel like homework". Pass mark 7.
+
+**Decision needed.** After spec 019 and docs#136: is a fictional rival on-brand?
+
+## 5. Other ideas in brief
 
 | # | Idea | Player experience | AI role | Main risk | Prototype | Decision |
 |---|---|---|---|---|---|---|
@@ -178,7 +218,7 @@ Issue: [docs#180](https://github.com/Arffornia/docs/issues/180).
 | 9 | Live FR/EN chat bridge | Each player reads chat in their language, original on hover | Translation plus a moderation flag | Cost scales with chat; privacy policy must name the processor | Replay modded-slang chat lines | Runtime gateway first |
 | 10 | Mod taste radar | Site profile radar by category, one "sideways" mod suggestion tied to an alternate | One sentence per player, nightly | Feels pushy: one suggestion, never a notification | 3 fake profiles | Needs idea 1 pool |
 | 11 | Stuck-team Director | After a long stall, a side contract with an alternate route that uses what the team has | Matches stall to team mods, picks from the validated pool | Patronising: rare, dismissible, opt-out | Simulate stalls from persona playthroughs | Needs stats (spec 019) |
-| 12 | Team insignia forge | Describe a logo, pick one of four pixel decals, stamped on the team's machines | Constrained image generation plus vision moderation | Offensive prompts and hidden symbols: filter, vision pass, human queue | 20 prompts at 16x16 | Moderation queue owner |
+| 12 | Team insignia | Pick a shape, a symbol and colours from fixed lists; the decal is stamped on the team's machines | Offline: a model may draft the fixed symbol set once, reviewed by art direction. No free-text prompt, so G2 holds | Clashes with machine art rules: art-direction review of the set and of decal placement | 20 combinations on two machines | Art direction owner |
 | 13 | Build Critic | Private rubric feedback on a contest build before the human vote | Vision scoring on fixed-angle screenshots | "AI judging art": feedback only, never a ranking | Score past machine rounds vs Brian's verdicts | After contests exist |
 | 14 | Plan Table | Ghost layout of a ratio-correct chain | Layout planning, validated ratios | Removes the design fun; models weak at space | 5 stage 1 chains in a grid | Park |
 | 15 | Patent Office | File a design, novelty check, license it to other teams | Embedding similarity, patent text | Economy abuse; economy undecided ([docs#136](https://github.com/Arffornia/docs/issues/136)) | None before economy decision | Park |
@@ -189,22 +229,38 @@ Issue: [docs#180](https://github.com/Arffornia/docs/issues/180).
 |---|---|
 | Minors and free chat | G2. Player text only where the output is a schema (5, 8) or a translation (9), with moderation |
 | Cost | G3, G4 and a global monthly cap. Each prototype measures tokens per call before any estimate. Prices not checked here |
-| Hostile audience | G5. Opt-out for narrative features (7, 4) |
+| Hostile audience | G5. Opt-out for narrative features (4, 7) |
 | Hallucination | G6. Validator between model and game |
-| Machine or API down | G8. Timeout and deterministic fallback text on every runtime call |
-| Law | EU AI Act Article 50 transparency duties for AI-generated content and AI interaction apply from August 2026. **To verify** with spec 012; the privacy policy must name the AI processor |
+| Machine or API down | G8. Timeout and deterministic fallback on every runtime call |
+| Hardcore teams take all credit | G9. Team-relative badges next to every server-first credit |
+| Law | EU AI Act Article 50 transparency duties for AI-generated content and AI interaction apply from August 2026. **To verify** with [spec 012](../specs/012-legal-compliance.md); the privacy policy must name the AI processor |
 | Owner rules | G7 |
 
 ## 7. Proposed next steps
 
-1. Status page "à décider": idea 1 option (a), (b) or (c), and go for the idea 4 docs prototype.
-2. If idea 1 is (a) or (b): an agent generates the 50-candidate pool for Create + AE2 + one magic + one agriculture mod and runs it through the lints. Report accept rate and evaluator scores. The accepted pool feeds the vertical slice.
-3. In parallel: idea 4 prototype on three fake logs.
-4. No runtime AI work (2, 5 classification, 8, 9) before one owner decision on the gateway, quotas, monthly cap and privacy text.
+Beta 1 comes first (decision 2026-12-08) and the board allows at most 5 items in progress. Only step 2 is Beta-1 relevant, and only inside the playable-slice item, so it adds no board item. If the slice item is not in progress, step 2 waits.
+
+1. Status page "à décider": idea 1 option (b) recommended, (a) as a P5 exception, or (c).
+2. Inside the slice item, if (a) or (b): move the `alt_*` rules into design-rules.md, implement the lints and checks of 4.1, generate and evaluate the pool for Create, AE2, Ars Nouveau and Farmer's Delight. Put 5-10 accepted alternates live in the slice. Playtest goal for Brian, about 30 minutes: build a base-recipe `waxed_wire` line, then switch it to the canvas alternate, and say whether the gain felt worth it and whether the farming route felt rewarded.
+3. Ideas 2 (v1 without AI), 4 and 5 stay "Plus tard" until Brian names one.
+4. No runtime AI work (2 prose layer, 5 embeddings by server, 8, 9) before one owner decision on the gateway, quotas, monthly cap and privacy text.
 
 ## Gaps
 
 - Evidence is from web search summaries; no full papers, no player interviews.
 - No cost per call measured and no model prices checked.
 - The EU AI Act timing and scope need a legal check.
-- The silhouette variant of idea 1 is an untested inference that reconciles the burst idea with progression principle P5; the prototype should test whether masked inputs still feel fair.
+- The slice mod set is a recommendation, not an owner decision.
+- Whether other mods' magic machines expose any readable state for the Inspector is not verified.
+- The Create saw damage type id is not verified.
+
+## Review notes
+
+Two independent reviews on 2026-12-16 scored the first draft 6/10 (player panel) and 4/10 (implementability). All issues were applied, with these exceptions or partial choices:
+
+| Critique | Choice | Why |
+|---|---|---|
+| Consume inputs on a wrong try (option a) | Not taken; capped at 3 graded tries per team per day instead | Consuming inputs punishes newcomers more than optimisers, and does not stop bisection over several days anyway. The cap makes it a slow puzzle. Only relevant if (a) is chosen |
+| Name the board item that step 2 displaces | Partly taken | Step 2 runs inside the existing playable-slice item, so it displaces nothing. The board was not checked from this worktree |
+| Factory Inspector example with `waxed_wire` starvation | Used copper ingots and Smelter fuel instead | `waxed_wire` is an Assembler output in spec 028; whether it is also an Assembler input was not checked, while ingots and fuel are certain |
+| Original Wow x Feasibility ranking | Replaced, W kept as a reference column | The reviews asked for a player-value axis and a checkable F; both are now the basis of the score |
