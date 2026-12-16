@@ -137,8 +137,8 @@ def _completability(model, graph, by_key, per_milestone, per_stage, pack_level) 
 
     for u in report["unwrapped_originals"]:
         message = {"not_in_dump": f"wraps {u['recipe']} for {u['item']}, but no such recipe is in the dump",
-                   "left_active": f"locks {u['item']}, but its recipe {u['recipe']} is neither wrapped nor banned and "
-                                  "still crafts it",
+                   "left_active": f"locks {u['item']}, but its recipe {u['recipe']} is neither wrapped nor banned: it "
+                                  "still crafts it, with no lock or the mod's own lock of another milestone",
                    "wrapped_twice": f"wraps {u['recipe']} for {u['item']}, which another milestone already wraps: "
                                     "the datapack holds one file per id"}[u["reason"]]
         per_milestone[u["milestone"]].append(finding("error", "unwrapped_original", message, item=u["item"],

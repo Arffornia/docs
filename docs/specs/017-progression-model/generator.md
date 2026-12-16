@@ -107,7 +107,8 @@ no tag; the report lists the graphs without an entry.
    keystones of [spec 028](../028-first-arffornia-materials.md)) is read by `recipe_graph.py` as its
    inner recipe, so the wrapper carries that body and never a lock inside a lock. Its gate
    (`staged_gate`) is ignored here on purpose: the generator proposes the gates itself. The
-   completability check applies it when no unlock wraps or bans the id ([rules](completability.md#rules)).
+   completability check applies it when no unlock wraps or bans the id and the dump says what the website
+   pack changed (`pack` in `summary.json`) ([rules](completability.md#rules)).
    A dump taken with the website recipe pack loaded is read without that pack's changes.
 
    The lock wraps crafting recipes only and writes the inner recipe verbatim, so a candidate is a

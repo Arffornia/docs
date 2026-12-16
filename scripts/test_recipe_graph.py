@@ -239,6 +239,18 @@ class ModLockTest(unittest.TestCase):
         self.assertEqual([{"milestone": "late", "item": "mod:gear", "recipe": "gear", "reason": "left_active"}],
                          report["unwrapped_originals"])
 
+    def test_a_recipe_the_mod_locks_at_the_unlock_milestone_is_not_left_active(self):
+        # Arrange
+        g = self.gear_graph(gate="arffornia:milestone/early")
+        early = milestone("early", 1)
+        early["unlocks"] = [{"item": "mod:gear", "gate_mode": "crafting", "recipes_to_ban": [], "recipe": None, "recipes": []}]
+
+        # Act
+        report = rg.check(g, model(early))
+
+        # Assert
+        self.assertEqual([], report["unwrapped_originals"])
+
     def test_a_gate_that_is_not_a_milestone_key_stops_the_check(self):
         # Arrange
         g = self.gear_graph(gate="arffornia:stage/2")
@@ -759,7 +771,7 @@ class PackDumpTest(CompactTest):
         # Arrange: Almost Unified rewrote the loaded recipe; the file under the pack still names the mod's own item.
         raw = {**self.GEM, "ingredients": [["mod:stone"]]}
         locked = {**self.GEM, "staged_gate": "arffornia:milestone/m/gems", "from_pack": True, "pack_original": raw}
-        directory = self.dump([locked], self.ITEMS)
+        directory = self.dump([locked], self.ITEMS, summary={"pack": {"loaded": True}})
 
         # Act
         g = rg.compact(directory)
@@ -790,6 +802,19 @@ class PackDumpTest(CompactTest):
 
         # Assert
         self.assertEqual({}, g["staged_gates"])
+
+
+    def test_a_summary_that_is_not_json_names_the_file(self):
+        # Arrange
+        directory = self.dump([self.GEAR], self.ITEMS)
+        (directory / "summary.json").write_text("")
+
+        # Act
+        with self.assertRaises(SystemExit) as raised:
+            rg.compact(directory)
+
+        # Assert
+        self.assertIn("summary.json", str(raised.exception))
 
 
 if __name__ == "__main__":

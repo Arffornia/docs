@@ -238,7 +238,10 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
     Arffornia_Mods#231): in an older dump taken with the pack loaded, the website's locks cannot be told from the
     mod's own."""
     summary = dump / "summary.json"
-    tells_pack = summary.exists() and "pack" in json.loads(summary.read_text(encoding="utf-8"))
+    try:
+        tells_pack = summary.exists() and "pack" in json.loads(summary.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, TypeError) as e:
+        raise SystemExit(f"{summary}: not a dump summary ({e})")
     replacements = read_overrides(overrides)
     replaced: list[str] = []
     tags = json.loads((dump / "tags.json").read_text(encoding="utf-8"))
@@ -1046,7 +1049,7 @@ def markdown(report: dict) -> str:
                   for m in report["modules"]]
         lines.append("")
     if report["unwrapped_originals"]:
-        why = {"not_in_dump": "wrapped, but not in the dump", "left_active": "makes the item with no lock",
+        why = {"not_in_dump": "wrapped, but not in the dump", "left_active": "makes the item with no lock, or with the mod's lock of another milestone",
                "wrapped_twice": "already wrapped by another milestone"}
         lines += ["### Unwrapped originals", "", "| Milestone | Item | Recipe | Problem |", "|---|---|---|---|"]
         lines += [f"| `{u['milestone']}` | `{u['item']}` | `{u['recipe']}` | {why[u['reason']]} |"
