@@ -11,6 +11,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-15 | A1: spec 028 is a go. Implement the items, the Assembler and the keystone recipes; Mods#206, #207 and #208 follow from it. | owner, chat |
 | 2026-12-09 | Power and locks principle. (1) Not electricity only: machines may run on FE, Create rotation, magic or other fluxes. (2) Never force another mod's flux: a machine that serves mod X never requires mod Y's power; Arffornia machines accept several sources or work on a neutral one. (3) Combining mods or energies gives an optional alternative recipe with better yield or power, never a requirement ([docs#152](https://github.com/Arffornia/docs/issues/152)). (4) Lock only what is interesting: energies and evolved machines. Never lock a basic path another mod already makes with coal or a hand tool, and never add an Arffornia coal machine just to gate it; avoid many tedious locks. Supersedes 2026-12-08 "Arffornia machines take FE only" and amends 2026-12-08 "Generic Arffornia machines take FE". | owner, chat |
 | 2026-12-09 | Spec 028 Q4 under that principle: the firebox (vanilla fuel) is the neutral drive of the stage 1 Arffornia machines (Smelter, Alloy Furnace kilns, Assembler), the only Arffornia coal block and never a gate; FE and Create rotation are alternatives at the same position. Stage 1 locks 17 items (basin and infusion pedestal opened), 6 keystone recipes replaced (no 1k cell or housing replacement), 3 optional combo recipes. | agent, per owner principle ([spec 028](../specs/028-first-arffornia-materials.md)) |
 | 2026-12-09 | The first base of Arffornia materials and machines may land at 6-7/10: it tests the concept and generates ideas, it is not the final version. | owner, chat (via orchestrator) |
@@ -74,6 +75,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-16 | Space Elevator detail pass: option 2, leg detail on the outer faces ([Assets#29](https://github.com/Arffornia/Arffornia_Assets/issues/29)). The Blockbench model is rendered in game (Mods#227). | owner, chat |
 | 2026-12-15 | Space Elevator costs stay as they are after the resize to 19x19x55 (Mods#217), not scaled with size. The first build of a tier-1 structure must stay affordable, so a cost out of proportion to its size is fine, as with the Factory. Costs still follow a logic (iron, then copper, then redstone) and stay reachable. Total: 32 iron blocks, 16 copper blocks, 320 stone bricks, 64 smooth stone, 32 glass, 1 redstone block. Refines the 2026-12-08 row "Proportional to its size". Later-tier upgrade as a quest is an undecided idea: [docs#160](https://github.com/Arffornia/docs/issues/160). | owner, chat |
 | 2026-12-15 | Idea, not decided: upgrading the Space Elevator at later tiers could be a quest or milestone with higher costs. Manual or automatic on tier unlock is open ([docs#160](https://github.com/Arffornia/docs/issues/160)). | owner, chat |
 | 2026-12-09 | Model pass: the mast is about a third taller. The current ring count is kept, spread over the new length. Accent rings at regular intervals mark the larger sections so the mast is not ultra-regular. Then textures. Small details come later. | owner, chat |
@@ -92,6 +94,8 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-15 | A6: keep the tutorial lock on the Create hand crank. | owner, chat |
+| 2026-12-15 | In-game UI: welcome direction A. No full-caps small labels, no glow or lighting effects on in-game UI panels, and one "Revoir l'accueil" entry point (Mods#223). | owner, chat |
 | 2026-12-08 | Add "previous step" and "restart from the beginning" to the tutorial. | owner, chat |
 | 2026-12-08 | Add a guidance trail (glowing particles or ground marks) to each target block. | owner, chat |
 | 2026-12-08 | Add a captioned tutorial preview cinematic of the key blocks, replayable with the one existing replay key. | owner, chat |
@@ -108,6 +112,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-15 | A5: rely on FTB Chunks claims against break-and-rebuild of another team's machine. No dedicated protection unless it brings real value, and mind lag (Mods#210 stays later). | owner, chat |
 | 2026-12-08 | Teams are plain FTB Teams: members and maybe a team admin. Per-team limits are allowed, such as 1 Space Elevator or 1 particle accelerator per team. | owner, chat |
 | 2026-12-08 | Roles are per player, not per team, and there is no team charter. A player progresses along a path (apprentice mage, mage, ...; or tech). Side quests level the path and unlock cosmetics, kits and achievements. | owner, chat |
 | 2026-12-08 | A player can switch path with a cooldown, for example daily. | owner, chat |
@@ -157,6 +162,8 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-16 | Nights: agents use the full usage window, decide when confident and log the choice for Brian's morning review, and park only what needs his eye. Quality over time, aiming at the state of the art. By day, keep usage light. | owner, chat |
+| 2026-12-15 | Admin account reset: staging and test slot only, behind a config flag (Mods#221). | owner, chat |
 | 2026-12-15 | Staging: agents may deploy to staging without asking. Production stays the owner's. | owner, chat |
 | 2026-12-09 | The Station is tested on the playtest slot, not on production (D1). Answers the open question on placing the station. | owner, chat |
 | 2026-12-09 | Homelab memory (infra#198): not now (D8). | owner, chat |
