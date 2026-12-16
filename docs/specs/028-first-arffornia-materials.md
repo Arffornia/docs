@@ -169,13 +169,15 @@ C C C               D F C    (back)       R R R
 | I, O | `arffornia:item_input_port`, `arffornia:item_output_port` | 1 + 1 |
 | F | `arffornia:fluid_input_port` (exists) | 1 |
 | D | drive port: firebox, energy input port, or kinetic input port | 1 |
-| R | `minecraft:iron_bars`, the frame of the overhead line shaft | 6 |
+| R | `minecraft:iron_bars`, the top frame (final blocks follow the Assembler process sheet) | 6 |
 
-Process visible from outside (art direction 2026-11-08): the formed model shows an overhead line
-shaft with belts to three stations, left to right: a tar dip tank, a press head that rivets, and a
-bench where the part slides to the output chute. The drive end shows the firebox glow and a short
-chimney, or the Create shaft coupling. The model and textures are an Assets issue; the "process
-storyboard first" lesson (agent-kit#21) applies.
+Process visible from outside (art direction 2026-11-08): the formed model shows three stations,
+left to right: a tar dip tank, a press head that rivets, and a bench where the part leaves by the
+output chute. No conveyor belts and no overhead shaft (decision log 2026-12-16): the part moves
+between stations by the mechanical transfer of the Assembler process sheet, pending the owner's pick
+(the rotary carousel is liked). Low silhouette, nothing busy on top, no glow. The drive end shows the
+firebox and a short chimney, or the Create shaft coupling. The model and textures are an Assets
+issue; the "process storyboard first" lesson (agent-kit#21) applies.
 
 Block recipes, all from vanilla or ungated items so the Assembler is buildable right after the
 tutorial:
