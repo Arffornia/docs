@@ -58,6 +58,7 @@ nav:
       - learn/index.md
   - Game design:
       - game-design/index.md
+      - Game screens art direction: design/game-screens.md
   - Game reference:
       - game/index.md
   - Architecture:
