@@ -76,12 +76,14 @@ progression-proof: ## generate the tree from the committed full-pack dump and fa
 	@set -e; D=$$(mktemp -d "$${TMPDIR:-/tmp}/arffornia-proof.XXXXXX"); trap 'rm -rf "$$D"' EXIT; \
 	run() { log="$$D/step.log"; "$$@" > "$$log" 2>&1 || { cat "$$log"; echo "progression-proof failed: $$*"; exit 1; }; }; \
 	mkdir "$$D/dump"; tar -xJf $(PROOF_DUMP) -C "$$D/dump"; \
+	(cd "$$D/dump" && shasum -a 256 -c "$(CURDIR)/$(dir $(PROOF_DUMP))SHA256SUMS" > /dev/null) || { echo "progression-proof: dump checksum mismatch"; exit 1; }; \
 	run python3 -B scripts/recipe_graph.py compact "$$D/dump" -o "$$D/graph.json" --equivalents $(PROGRESSION)/staged-equivalents.json; \
 	run python3 -B scripts/progression_gen.py "$$D/graph.json" -o "$$D/proposal.json" --report "$$D/proposal.md" --tags $(PROGRESSION)/mod-tags.json --tutorial $(PROGRESSION)/stage1-tutorial.json --names $(PROGRESSION)/milestone-names.json --basics $(PROGRESSION)/basics.json; \
 	run python3 -B scripts/recipe_graph.py check "$$D/graph.json" "$$D/proposal.json" --json "$$D/completability.json"; \
 	run python3 -B scripts/progression_check.py "$$D/proposal.json" --graph "$$D/graph.json" -o "$$D/checks.json"; \
 	run python3 -B scripts/alternatives.py "$$D/graph.json" --tags $(PROGRESSION)/mod-tags.json --model "$$D/proposal.json" -o "$$D/alternatives.json"; \
 	run python3 -B scripts/recipe_graph.py compact "$$D/dump" -o "$$D/graph-alts.json" --equivalents $(PROGRESSION)/staged-equivalents.json --recipes $(PROOF_ALTS); \
-	run python3 -B scripts/progression_check.py "$$D/proposal.json" --graph "$$D/graph-alts.json" -o "$$D/checks-alts.json"; \
-	run python3 -B scripts/alternatives.py "$$D/graph-alts.json" --tags $(PROGRESSION)/mod-tags.json --model "$$D/proposal.json" -o "$$D/alternatives-alts.json"; \
+	run python3 -B scripts/progression_gen.py "$$D/graph-alts.json" -o "$$D/proposal-alts.json" --report "$$D/proposal-alts.md" --tags $(PROGRESSION)/mod-tags.json --tutorial $(PROGRESSION)/stage1-tutorial.json --names $(PROGRESSION)/milestone-names.json --basics $(PROGRESSION)/basics.json; \
+	run python3 -B scripts/progression_check.py "$$D/proposal-alts.json" --graph "$$D/graph-alts.json" -o "$$D/checks-alts.json"; \
+	run python3 -B scripts/alternatives.py "$$D/graph-alts.json" --tags $(PROGRESSION)/mod-tags.json --model "$$D/proposal-alts.json" -o "$$D/alternatives-alts.json"; \
 	python3 -c "import json,sys; L=lambda p: json.load(open(p))['summary']; c,a,b=L(sys.argv[1]),L(sys.argv[2]),L(sys.argv[3]); print(f\"proof: {c['milestones']} milestones, {c['ok']} ok, {c['error']} error; machine routes {a['routes']}, {a['error']} error, {a['warning']} warning; with the 029 examples {b['alternatives']} alternatives, {b['error']} error\")" "$$D/checks.json" "$$D/alternatives.json" "$$D/alternatives-alts.json"

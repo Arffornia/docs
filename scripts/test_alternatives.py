@@ -533,7 +533,7 @@ class BaseOnlyPassTest(unittest.TestCase):
 class MachineMappingTest(unittest.TestCase):
     """Spec 029 a1 and a2 in the recipe graph: catalogue machines, drive pseudo-items, machine stages."""
 
-    def test_every_machine_type_on_mods_main_is_in_the_catalogue(self):
+    def test_catalogue_keeps_the_seven_machine_types_copied_by_hand_from_mods_main(self):
         # Arrange
         types = {"smelter", "alloy_furnace", "assembler", "settling_tank", "tunnel_kiln", "particle_accelerator",
                  "accelerator_detector"}
