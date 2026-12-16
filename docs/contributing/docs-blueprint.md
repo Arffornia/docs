@@ -1,13 +1,13 @@
 ---
 type: explanation
-status: draft
+status: proposed
 ---
 
 # Documentation blueprint
 
 | | |
 |---|---|
-| **Status** | Draft, 2026-12-16, revised after two independent reviews (Review notes at the end). Nothing below is built yet; the rollout (section 11) says in which order. |
+| **Status** | Proposed, 2026-12-17. Revised after two independent reviews (Review notes at the end). Open point 4 is decided (owner, 2026-12-16); the others wait for Brian. The first slice (landing, nav, C4 context and containers) is [docs#186](https://github.com/Arffornia/docs/pull/186); the rest follows the rollout (section 11). |
 | **Owner** | Brian (decides), docs agents (build) |
 | **Inputs** | Docs state-of-the-art study and docs inventory of burst 2026-12-16 (`ops/burst-2026-12-16/docs-sota.md`, `docs-inventory.md`), the [decision log](../decisions/log.md), the [diagrams guide](diagrams.md), [spec 021](../specs/021-unified-guide.md), the playable-slice plan (docs PR #183) |
 | **Replaces** | Nothing. Once the new nav ships, this page becomes the docs style guide's "why" page. |
@@ -204,8 +204,7 @@ spec 021 guide; until it ships, the Player path page carries a short French summ
 top (the one exception to ADR-0002 on this site, open point 5).
 
 **Playable slice page.** One page for the slice of the playable-slice plan (docs PR #183): Create,
-AE2, one magic mod and one farming mod (Ars Nouveau and Farmer's Delight proposed, pending decision
-D1 of that plan). It shows, per stage of the slice: the milestones, the Arffornia machines needed,
+AE2, Ars Nouveau and Farmer's Delight (owner decision 2026-12-16). It shows, per stage of the slice: the milestones, the Arffornia machines needed,
 the power each accepts, one route per play style, and the alternatives on offer with their gain.
 It starts hand-written with status `draft` and becomes generated once gamedoc runs (step 4).
 
@@ -362,7 +361,7 @@ list holds only one mod's flux fails CI.
 | Check | Fails when |
 |---|---|
 | No loop | A cycle of recipes, counted with item amounts, returns more of an item than it consumes. |
-| Gain cap | An alternative's yield exceeds its base by more than the cap. The slice plan proposes +100 % yield and no speed gain; the cap lives in one place, `play-styles.json`, until Brian confirms it. |
+| Gain cap | An alternative's yield exceeds its base by more than the cap. Spec 029 owns the bands (gain 1.15 to 1.5 for one extra currency, 1.5 to 2.0 for two or more, cap 2.0 in raw cost per output, no speed gain; its D2, open) and `scripts/alternatives.py` lints them; this check reuses that code rather than a second cap file. |
 | Category not made pointless | An alternative makes the base output of a whole category's machine cheaper than that machine's own cheapest route, at the same stage. Warning, reviewed by a person. |
 | Never the only route | Removing all alternatives leaves every milestone completable (already the base-path proof). |
 
@@ -679,16 +678,20 @@ Two rounds below 7/10 on the same path: change the page structure, not the wordi
 
 ## 13. Open points for Brian
 
+Point 4 is decided: "Roadmap" and "Chantiers" leave the docs top menu (owner, 2026-12-16,
+[decision log](../decisions/log.md)). The others are **open, for Brian**, each with a recommendation.
+
 1. Spoiler policy (6.5): show everything on the public site and fold later stages, rather than hide.
    Recommendation: yes; a static page cannot know a player's unlocks.
 2. Category colours: confirm the table in 9.2 for the docs; website and graph reuse later.
+   Recommendation: yes, with icons so colour never carries meaning alone.
 3. OK to move implemented specs to Records / Archive once their reference page exists (content
-   kept, nav moved)?
-4. Roadmap and chantiers out of the top nav, with project 4 as the plan?
+   kept, nav moved)? Recommendation: yes; URLs do not change.
+4. **Decided 2026-12-16.** Roadmap and chantiers out of the top nav, with project 4 as the plan.
 5. A short French summary at the top of the Player path until spec 021 ships, as the one exception
-   to English on this site?
-6. Balance cap for alternatives: +100 % yield and no speed gain (slice plan proposal) as the default
-   in `play-styles.json`?
+   to English on this site? Recommendation: yes; players read French first (ADR-0002 is about code).
+6. Balance cap for alternatives: superseded by spec 029 D2 (gain bands, cap 2.0 in raw cost per
+   output). Recommendation: answer it there, not here.
 
 ## Review notes
 
