@@ -154,8 +154,8 @@ dislikes Mekanism keeps the firebox or the water wheel.
 
 ### Structure, sketch
 
-Five wide, two deep, three high (was 3 x 2 x 3; widened on 2026-12-16 so the line of stations reads as a
-chain and holds two or three parts at once). Front row faces the player; west (left) to east (right) is
+Five wide, two deep, three high (was 3 x 2 x 3; the owner allowed widening on 2026-12-16 so the line of
+stations reads as a chain and holds two or three parts at once; exact footprint: Q8). Front row faces the player; west (left) to east (right) is
 the direction the part travels. The model and its process sheet are in Arffornia_Assets
 (`tools/pix/machines/assembler.mjs`, `assembler.process.md`).
 
@@ -455,6 +455,7 @@ create:mechanical_press of the later milestone first_automation; reorder the tut
 | Q5 | Does the **tutorial** show the Assembler? | A. One more tutorial step after the Smelter: place the Assembler's last block. B. No; the Water power milestone's guide page teaches it | **B** for now: the tutorial is long already; revisit after the first playtest |
 | Q6 | **Honeycomb** for the waxed wire needs a bee nest and a campfire | A. Keep. B. Also accept slime balls (`c:slimeballs`) as the coating | **A**, check in playtest that a nest is found within stage 1 |
 | Q7 | The tutorial milestone unlocks the **Create hand crank**, a hand tool that principle 4 would leave open | A. Keep: the tutorial needs a "deliver, unlock, use" step and every player clears it inside the tutorial, so it costs no tedium. B. Open the crank and let the tutorial unlock the Water Wheel again, dropping the Water power micro-milestone (back to 6 stage 1 milestones) | **A**: B undoes the micro-milestone decided on 2026-12-09 and puts the Smelter and Assembler inside the tutorial |
+| Q8 | **Open, for Brian.** The Assembler at **5 x 2 x 3** with the port positions of the sketch (input top front west, output floor front east, fluid back east, drive back west)? The owner allowed widening and asked for the real item on the line (2026-12-16); the exact footprint waits for the v2 renders | A. 5 x 2 x 3 as sketched. B. 4 x 2 x 3, two parts in flight | **A.** Five stops read as a chain and hold three parts at once; the renders in Arffornia_Assets (`feat/assembler-c3-model`) show it |
 
 ## Work breakdown
 
