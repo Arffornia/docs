@@ -15,8 +15,8 @@ varied, incredible events. Crazy ideas welcome, but plan lots of things and star
 This spec adds three things on top of 027 and 024:
 
 1. **Daily orders** (*Ordres du jour*). Three small personal quests a day, generated from the pack and the
-   team's current stage, for the active path. Unplayed days bank up to three days. They give path XP and
-   Arffs, and they close the level 5 gap of 027.
+   team's current stage, for the active path. Missed days still count, up to a week. They give path XP
+   and Arffs, and they close the level 5 gap of 027.
 2. **A typed event catalogue** of 33 ideas scored impact, effort and risk, with **8 quick wins** that run on
    systems already merged.
 3. **An event pipeline**, from idea to post-mortem, with the same rule as content: events are data, checked
@@ -29,7 +29,7 @@ This spec adds three things on top of 027 and 024:
 | P1 | Chill server for friend groups. Events are co-op or server-wide. Contests are judged by vote and pay cosmetics only | 027 P1 |
 | P2 | **Never mandatory.** No milestone, stage, kit or keystone depends on an order or an event. Skipping all of them costs only cosmetics and time | Brian, 2026-12-08 (paths) |
 | P3 | **Never gated content.** An order or event goal only names what the player's team can already obtain | 027 `check-content` |
-| P4 | **No FOMO on progress.** Orders bank. Team contracts have no deadline. Only cosmetic badges are dated, and next year's edition can be earned (024 D6) | Research appendix |
+| P4 | **No FOMO on progress.** Missed orders are saved for a week. Team contracts have no deadline. Only cosmetic badges are dated, and next year's edition can be earned (024 D6) | Research appendix |
 | P5 | Events never complete milestones. Milestones complete only in the Space Elevator | ADR-0017 |
 | P6 | Rewards flow through the reward ledger (`pending_rewards`), each with an idempotency key | 027 P7 |
 | P7 | Events are data, checked in CI, never at boot. A bad entry is skipped and logged | 027 P8 |
@@ -59,15 +59,17 @@ This spec adds three things on top of 027 and 024:
 | Rule | Value | Why |
 |---|---|---|
 | New orders per day | **3**, at the streak's day boundary (`rewards.streak.timezone`, Europe/Paris) | Genshin's 4 commissions are the upper bound of "not a chore"; one hour of play fits 3 small tasks |
-| Mix | 2 from the **active path**, 1 **open order** from any mod the team can use | The open order nudges toward other mods (Brian's multi-mod vision) without forcing it. With no path picked, all 3 are open |
-| Bank | Unclaimed days accumulate, **up to 9 orders** (3 days). A full bank pauses, nothing is lost | Warframe "Recovered" acts, Genshin stored Encounter Points. A player who plays 3 days a week gets every order |
+| Mix | 2 from the **active path**, 1 **open order** from a mod a member of the team has already used (crafted or placed one of its items) | The open order nudges toward the team's other mods (Brian's multi-mod vision) without dropping a stranger into an unknown mod. With no path picked, all 3 are open |
+| Saved orders | Missed days still count: unplayed orders are saved **up to 21 (one week)**. The screen shows "Today: 3 · Saved: +6", never a fill bar | Warframe "Recovered" acts, Genshin stored Encounter Points. A weekend away or a week of 4 sessions costs nothing |
 | Generated when | When the player first opens the board or logs in after the boundary, not at midnight | The order matches the team's stage on the day it is played |
 | Size | 5 to 15 minutes of normal play for that path. Never a hoarding count | Hoarding quests are the most-skipped kind (progression SOTA) |
-| Reroll | 1 a day, banks up to 3 | Escape hatch for an order the player dislikes |
-| Abandon | Free, the slot returns to the bank the next day | Stardew Help Wanted: no penalty |
+| Reroll | 1 a day, unused rerolls kept up to 3 ("Rerolls left: 2") | Escape hatch for an order the player dislikes |
+| Abandon | Free. The slot comes back the next day as a fresh draw that excludes the abandoned template | Stardew Help Wanted: no penalty; not an unlimited reroll |
+| Elite order | From team stage 6, the player may swap one path order for an **elite order**: 30 to 45 minutes, 90 XP, 45 Arffs | Depth for strong players without more daily tasks |
+| After level 5 | Order XP on a level 5 path becomes **mastery stars** (1 per 300 XP), shown beside the title. Cosmetic only | Orders keep a meaning after the last level |
 | Streak | **None.** No bonus for consecutive days | Streaks are the FOMO lever; the login streak of 020 already exists |
 | Reward | **30 path XP + 20 Arffs** per order, to the active path | See pacing |
-| Badge ladder | 024 ladder "Order Runner": 10, 50, 150, 500 orders, web trigger `order_completed` | Long-term goal without a deadline |
+| Badge ladder | 024 ladder "Order Runner · Coursier des ordres": 10, 50, 150, 500 orders, web trigger `order_completed` | Long-term goal without a deadline |
 
 ### Pacing and the level 5 gap
 
@@ -77,23 +79,24 @@ Arcane 3,100, against 3,000 for level 5.
 | Player | Orders a week | Path XP a week from orders | Gap closed (350 XP worst case) |
 |---|---|---|---|
 | Casual, 1 h a day, 4 days a week | 12 | 360 | about one week |
-| Regular, 1 h a day, every day | 21 (the cap) | 630 | under 4 days |
+| Regular, 1 h a day, every day | 21 (3 a day) | 630 | under 4 days |
 | Orders only, no path quests | 21 | 630 | level 5 in about 5 weeks |
 
-Orders alone reach level 5 in about 5 weeks at the cap, which matches 027's "several weeks". The 3,000
+Orders alone reach level 5 in about 5 weeks at 3 a day, which matches 027's "several weeks". The 3,000
 threshold stays. Orders do not replace path quests: a path quest gives 25 to 400 XP, an order 30.
 
-**Arffs.** 60 a day at most, about 13 % of the regular player's 450 (027). Watched with 008's faucet
+**Arffs.** 420 a week at most (60 a day on average), about 13 % of the regular player's 450 a day (027). Watched with 008's faucet
 metric; the value is in `config/orders.php`.
 
 ### Team contract (weekly)
 
 | Rule | Value |
 |---|---|
-| What | One larger goal per FTB team (*Contrat d'équipe*): for example "produce 2,000 steel ingots in any machine" |
-| Scaling | Target x the team's 7-day active members, from 1 to 5 |
-| Deadline | **None.** When it is done, the next one is offered the next Monday. At most one open |
-| Who is paid | Every member who added at least one unit: 100 path XP and 60 Arffs, key `contract:<team>:<n>:<user>` |
+| What | One goal per FTB team (*Contrat d'équipe*), sized in play time: **about 2 hours for the team** at Bronze. Varied kinds: build a working machine, produce at the team's stage, visit 3 structures together, deliver to the market bin |
+| Tiers | **Bronze** 1x (XP and Arffs), **Silver** 3x and **Gold** 8x (a team banner pattern and a cosmetic token: cosmetic only) |
+| Scaling | Target from the team's stage (content facts) and its members, snapshotted when the contract opens: kicking members later does not shrink it |
+| Deadline | **None.** When Bronze is done the next one is offered the next Monday; Silver and Gold stay open until then. At most one open |
+| Who is paid | Members at the opening who added at least 5 % of Bronze: 100 path XP to the path active when they contributed, and 60 Arffs. Key `contract:<team>:<n>:<tier>:<user>` |
 | Who chooses | The team admin can swap it once per week |
 
 A solo player is a team of one (FTB Teams party) and gets contracts sized for one.
@@ -147,7 +150,8 @@ Templates per kind:
 | Double grant | Idempotency key `order:<order id>`; `UNIQUE (user, date, slot, reroll)` on `daily_orders` |
 | Tutorial plot, creative, spectator | Ignored (024) |
 | Path hopping for open orders | Orders are tied to the path at generation; switching path keeps them for that path |
-| AFK machines | Allowed: automation is the game. The daily bank is the cap |
+| AFK machines | Allowed: automation is the game. The order count is the limit. `machine_output` orders name the output item, never "any item", so a cobble-gravel-sand loop does not count |
+| Autocrafters | `item_crafted` fires only for crafts by the player (NeoForge `ItemCraftedEvent`): Create mechanical crafters and AE2 do not count. Those use `machine_output` templates |
 
 ### Data and API
 
@@ -155,12 +159,12 @@ Templates per kind:
 |---|---|
 | `daily_orders` | `id`, `user_id`, `path` nullable, `date`, `slot`, `reroll`, `template`, `document` JSON (023 criteria), `xp`, `arffs`, `status` (`open`, `done`, `abandoned`), `completed_at` |
 | `team_contracts` | `id`, `team_id`, `week`, `document`, `target`, `progress`, `status`; `team_contract_contributions` (`contract_id`, `user_id`, `amount`) |
-| `GET /api/players/{uuid}/orders` | game server, owner. Generates due orders, returns open ones and the bank count |
+| `GET /api/players/{uuid}/orders` | game server, owner. Generates due orders, returns open ones and the saved count |
 | `POST /api/players/{uuid}/orders/{id}/complete` | game server. Idempotent |
 | `POST /api/players/{uuid}/orders/{id}/reroll`, `/abandon` | game server, owner |
 | `POST /api/teams/{id}/contract/progress` | game server, batched every 60 s from the mod |
 | Mod | Orders are quests with `source: order`. Same runtime as 027 item 7: cache, `TriggerBus`, outbox (`AchievementOutbox` pattern) |
-| `config/orders.php` | per-day count, bank size, XP, Arffs, reroll bank, contract rewards, `enabled` |
+| `config/orders.php` | per-day count, saved cap, XP, Arffs, reroll cap, contract rewards, `enabled` |
 
 ## Part 2. Event catalogue
 
@@ -168,8 +172,8 @@ Templates per kind:
 
 | Type | Shape | Scope | Typical length |
 |---|---|---|---|
-| `community_goal` | Server-wide counter with global tiers (Elite Dangerous style, no percentile bands) | server | 1 to 2 weeks |
-| `raid` | Timed boss fight at a built arena, two sessions or more | group | 1 to 2 hours, repeated |
+| `community_goal` | Server-wide counter with global tiers (Elite Dangerous style, no percentile bands). One team adds at most 40 % of a tier; the top tier needs 3 different teams (or every active team if fewer) | server | 1 to 2 weeks |
+| `raid` | Boss fight at a built arena, open on demand to any group during the event week; scheduled sessions are social nights. Normal mode with a loaner kit; Heroic mode with own gear, boss health scaled to the party | group | a week |
 | `contest` | Players submit; vote on the website; cosmetics only | player or team | 1 to 2 weeks |
 | `hunt` | Find hidden things from clues | player or team | 3 days to 2 weeks |
 | `cross_mod` | Make one event item through a chain of several mods | team | 1 to 2 weeks |
@@ -188,10 +192,10 @@ economy, moderation). **QW** = quick win, about a week with what is merged.
 | 1 | **Winter Lights 2026** · *Lumières d'hiver* | seasonal | Light your base: place 20 lanterns, craft a festive meal, visit the decorated Station. Seasonal achievements with `available`, a dated badge and an `event_only` hat | 3 | 1 | 1 | QW |
 | 2 | **Station treasure hunt** · *Chasse au trésor de la Station* | hunt | 12 hidden chests around spawn, FR/EN riddles, crate keys inside, a badge at 12 | 3 | 1 | 1 | QW |
 | 3 | **Build contest** · *Concours de construction* | contest | A theme, two weeks, entries in the player's own claim, screenshot on the website, Discord poll, `event_result` badges | 4 | 2 | 2 | QW |
-| 4 | **Boss Night** · *Nuit du boss* | raid | A Cataclysm or Twilight boss in an arena built with `mc-zone-build`. A loaner kit at the door, taken back at the exit, so no gear gate. Two sessions (weekday evening, weekend afternoon) | 4 | 2 | 3 | QW |
+| 4 | **Boss Night** · *Nuit du boss* | raid | A Cataclysm or Twilight boss in an arena built with `mc-zone-build`. Open all week to any group. Normal mode: a loaner kit at the door, taken back at the exit, so no gear gate. Heroic mode: own gear, scaled health, threshold badges ("no deaths", "under 10 minutes"), never a ranking. Two hosted evenings | 4 | 2 | 3 | QW |
 | 5 | **Founders Monument** · *Monument des fondateurs* | story | Statues of closed-beta players at spawn and a site page, frozen at the end of the beta (#111) | 3 | 1 | 1 | QW |
 | 6 | **Launch Night** · *Nuit des lancements* | community_goal | Every team times an Elevator delivery in a 2-hour window; fireworks at the Station; a `milestone_delivered` achievement with a 2-hour window | 3 | 1 | 1 | QW |
-| 7 | **Double Arffs weekend** · *Week-end double Arffs* | market | Login, vote and market Arffs x2 inside a window from config | 2 | 1 | 2 | QW |
+| 7 | **Double Arffs weekend** · *Week-end double Arffs* | market | Market and order Arffs x2 inside a window from config. Login Arffs stay x1: the bonus is earned by playing, not by logging in | 2 | 1 | 2 | QW |
 | 8 | **Pack quiz night** · *Quiz du pack* | story | A Discord quiz, questions drafted by AI from the recipe dump, checked by a human; prizes by admin grant | 2 | 1 | 1 | QW |
 | 9 | **Orbital Directive** · *Directive orbitale* | community_goal | Weekly server goal delivered on a Directive pad, a target type that never completes milestones; scales to 7-day actives; global tiers unlock Station decor (#116) | 5 | 3 | 2 | |
 | 10 | **Feed the Station** · *Nourrir la Station* | community_goal | Server-wide market-bin target; each tier dresses the Station market | 3 | 2 | 1 | |
@@ -208,7 +212,7 @@ economy, moderation). **QW** = quick win, about a week with what is merged.
 | 21 | **Discovery Week** · *Semaine des découvertes* | cross_mod | First to find an alternative multi-mod recipe gets their name on it (innovation idea 1) | 5 | 4 | 3 | |
 | 22 | **Recipe riddles** · *Énigmes de recettes* | cross_mod | A daily riddle describes an item from JEI data; craft it for a badge step | 3 | 2 | 1 | |
 | 23 | **Meteor shower** · *Pluie de météores* | world | Meteors land in the wild, never in claims. The core is analysed through a cross-mod chain into decor and a cosmetic. Ore is never a progression shortcut | 5 | 3 | 3 | |
-| 24 | **Comet intercept** · *Interception de la comète* | world | A comet crosses the sky for a week; teams with a Stellaris rocket fly to a sample station in orbit; teams without one help on the ground by building the tracking dishes | 5 | 4 | 3 | |
+| 24 | **Comet intercept** · *Interception de la comète* | world | A comet crosses the sky for a week. Ground teams build tracking dishes; rocket teams can dock at the orbital sample station only once enough dishes are online. Strong teams need the others | 5 | 4 | 3 | |
 | 25 | **Aurora nights** · *Nuits d'aurore* | world | A client sky effect for a week; Arcane open orders themed on it | 3 | 3 | 1 | |
 | 26 | **Solar flare** · *Éruption solaire* | world | Opt-in per team, throughput only, telegraphed a day ahead (#121) | 4 | 4 | 4 | |
 | 27 | **Market Day** · *Jour de marché* | market | Market list grows to 15 goods; cosmetic stalls at spawn; one day | 3 | 2 | 2 | |
@@ -325,7 +329,7 @@ The rules extend `app/Content/ContentLint` of Website#279. Errors block the merg
 |---|---|
 | EV1 Schema | `resources/schemas/event.schema.json` (new) |
 | EV2 Triggers known | A goal uses a trigger, argument or condition not in `trigger-registry.json` |
-| EV3 Not gated | A goal target's earliest stage is above 1 without a per-stage variant. A server event must be playable by a team at stage 1 |
+| EV3 Not gated | A goal target's earliest stage is above 1 without a per-stage variant. A server event must be playable by a team at stage 1. **Stretch tiers** (`"stretch": true`) may need a higher stage; they pay cosmetics or badges only and are exempt from EV8 |
 | EV4 Reachable for all stages | A `scope: server` goal has no way for a stage 1 team to add to it |
 | EV5 Never a milestone | A goal or reward completes a milestone, or names a keystone (P5) |
 | EV6 Economy bounds | Per player per event: Arffs above 1,500, path XP above 600, keys above 2, or a reward item gated above stage 1 |
@@ -335,7 +339,8 @@ The rules extend `app/Content/ContentLint` of Website#279. Errors block the merg
 | EV10 Window | Window under 48 hours for non-raid events; a raid with fewer than 2 sessions; two `major` events overlapping |
 | EV11 Texts | Name, pitch, lore or news missing in `en` or `fr` |
 | EV12 Kill switch and keys | No `kill_switch`; reward idempotency keys not derivable (`event:<key>:<goal>:<tier>:<user>`) |
-| EV13 Competition | A `contest` with a reward other than cosmetics or badges, or any ranking on resources or speed (P1) |
+| EV13 Competition | A `contest` with a reward other than cosmetics or badges, or any ranking on resources or speed (P1). Threshold badges ("under 10 minutes") are allowed |
+| EV14 Team share | A `scope: server` goal without a per-team cap (default 40 % of a tier) or a top tier without a minimum number of teams |
 
 ### 5. Staging rehearsal
 
@@ -405,34 +410,39 @@ The next event's file must cite the last review.
 
 **In game (EN / FR)**
 
-1. **Login.** If the bank has new orders, one quiet chat line: "3 new orders on your path board (P)" /
+1. **Login.** If there are new orders, one quiet chat line: "3 new orders on your path board (P)" /
    « 3 nouveaux ordres sur ton tableau de voie (P) ». No pop-up.
 2. **Path screen, key `P`.** A new tab **Orders · Ordres du jour** beside the path quests. Three to nine
    cards: icon of the target, one line ("Craft 16 andesite alloy"), a progress bar, the reward
-   ("+30 Workshop XP · +20 ⟁"), buttons Track, Reroll (with the reroll count) and Abandon. Under the cards:
-   "Bank: 6 / 9" and the **Team contract · Contrat d'équipe** card with the team's bar and who helped.
+   ("+30 Workshop XP · +20 Arffs ⟁"), buttons Track, Reroll ("Rerolls left: 2") and Abandon. Above the
+   cards: "Today: 3 · Saved: +6". Under them, the **Team contract · Contrat d'équipe** card with its
+   Bronze, Silver and Gold bar and who helped. A third tab, **Events · Événements**, shows the same as the
+   Event board, so nobody walks to spawn to see what is on.
 3. **Tracker.** A tracked order shows a one-line tracker under the toasts, hidden in the tutorial plot.
-4. **Completion.** The 027 toast: "Order done · +30 Workshop XP · +20 ⟁" / « Ordre accompli · +30 XP Atelier · +20 ⟁ ».
+4. **Completion.** The 027 toast: "Order done · +30 Workshop XP · +20 Arffs" / « Ordre accompli · +30 XP Atelier · +20 Arffs ».
 5. **Event board · Tableau des événements.** A block at the Station: live and next events, server goal
    bars, tier rewards, the next raid session time. Right-click opens the same view as the website page.
 6. **Live event.** One chat line at start. In a raid zone, a boss bar: "Boss Night · Nuit du boss, 12 min".
 
 **Website**
 
-- **Profile:** Orders panel (today's orders, bank, Order Runner badge progress), and the team contract.
+- **Profile:** Orders panel (today's and saved orders, Order Runner badge progress), and the team contract.
 - **/events · /evenements:** calendar, ICS link, one card per event: dates, what to do, rewards,
   the server bar, past events with their review summary.
 - **Home:** one banner while an event is live.
 
-**Names**
+**Names.** Players see three words for goals: **quests** (path, once), **orders** (daily, repeat) and
+**events** (dated). Contracts and the Directive show inside the Orders and Events tabs.
 
 | EN | FR |
 |---|---|
 | Daily orders | Ordres du jour |
 | Open order | Ordre libre |
-| Order bank | Réserve d'ordres |
+| Saved orders | Ordres en réserve |
+| Elite order | Ordre d'élite |
+| Mastery star | Étoile de maîtrise |
 | Team contract | Contrat d'équipe |
-| Order Runner (badge) | Coursier de la Station |
+| Order Runner (badge) | Coursier des ordres |
 | Event board | Tableau des événements |
 | Orbital Directive | Directive orbitale |
 
@@ -440,7 +450,7 @@ The next event's file must cite the last review.
 
 | # | Question | Recommendation |
 |---|---|---|
-| D1 | Daily orders: how many, and do they bank? | **3 a day, 2 from the active path and 1 open; the bank holds 3 days (9); 1 reroll a day; no streak.** Generous to a 1-hour player, never a chore |
+| D1 | Daily orders: how many, and are missed days kept? | **3 a day, 2 from the active path and 1 open; missed orders saved up to one week (21); 1 reroll a day; no streak.** A 1-hour, 4-day player loses nothing |
 | D2 | Level 5 pacing: add quests, lower 3,000, or let orders fill the gap? | **Keep 3,000; orders fill it** (about a week for a casual player). Add one late quest to Grower anyway, its gap is the largest (350) |
 | D3 | Rewards per order | **30 path XP and 20 Arffs**, active path only. About 13 % more Arffs a day for a regular player, watched by 008's faucet alert |
 | D4 | Team contracts | **Yes, weekly, no deadline**, paid to every member who helped. Gives teams a shared goal besides milestones |
@@ -460,7 +470,7 @@ Effort: S under a day, M one to three days, L about a week.
 | 5 | QW4 Boss Night with loaner kit | Mods | GameTest: kit given at the door, removed at the exit, nothing kept | L | |
 | 6 | `PostToDiscord` job and `/events` page from the news model | Website | Feature tests; announcement preview | M | |
 | 7 | Order templates, generator and `content:check` order rules | Website | Determinism test; 500 generated orders per path and stage pass the check | L | Website#279 |
-| 8 | Orders runtime: fetch, evaluate, outbox, Orders tab | Mods | GameTest: an order completes once; reroll; bank | L | 027 item 7 |
+| 8 | Orders runtime: fetch, evaluate, outbox, Orders tab | Mods | GameTest: an order completes once; reroll; saved orders | L | 027 item 7 |
 | 9 | Team contracts | Website + Mods | Contribution batches idempotent; payout once per member | M | 8 |
 | 10 | Event file schema, `events` table, `events:tick`, EV1 to EV13 | Website | One failing fixture per rule | L | Website#279 |
 | 11 | Mod event runtime and admin commands, kill switch | Mods | GameTest: pause stops counting; kill stops everything without the website | L | 10 |
@@ -477,11 +487,11 @@ cross-checked.
 | Pattern | Game and fact | Use here | Source |
 |---|---|---|---|
 | Fixed small daily set | Genshin: 4 daily commissions; since 4.1 Encounter Points can stand in, same cap | 3 orders, any matching play counts | [Sportskeeda](https://sportskeeda.com/esports/genshin-impact-reveals-new-daily-commission-one-click-expedition-features), [Prima](https://primagames.com/gaming/how-to-get-daily-commission-rewards-with-encounter-points-in-genshin-impact) |
-| Banked catch-up | Warframe Nightwave: missed weekly acts return as "Recovered", 3 at a time | Order bank | [Warframe wiki](https://wiki.warframe.com/w/Night_wave) |
+| Banked catch-up | Warframe Nightwave: missed weekly acts return as "Recovered", 3 at a time | Saved orders | [Warframe wiki](https://wiki.warframe.com/w/Night_wave) |
 | Weekly over daily | Destiny 2 replaced weekly bounties with seasonal challenges and catch-up weeks, framed as less FOMO. Marvel Rivals S3 removed dailies and rolled weeklies over | No streak; contract without deadline | [GamesRadar](https://gamesradar.com/destiny-2-hopes-to-remove-fomo-with-new-weekly-challenges-and-updated-bright-dust-payouts), [PC Gamer](https://www.pcgamer.com/games/third-person-shooter/marvel-rivals-most-exciting-change-in-season-3-is-removing-the-need-to-grind-the-game-every-single-day) |
 | Dailies as pests | Survey of 178 players: engagement rewards felt as benefit, FOMO pressure or chore | P4, rewards stay small | [Frommel, Mandryk](https://research-portal.uu.nl/en/publications/daily-quests-or-daily-pests-the-benefits-and-pitfalls-of-engageme/) |
 | No-penalty board | Stardew Help Wanted: one request a day, 2-day window, abandon free. Special Orders are weekly and larger | Abandon is free; team contract | [Help Wanted](https://stardewvalleywiki.com/Help_Wanted), [Special Orders](https://stardewvalleywiki.com/Special_Orders) |
-| Capped meter | MCC Island Daily Meter, 7 claims; quests capped at 9 (numbers unverified) | Bank of 9 | [MCC wiki](https://mccisland.wiki/Daily_Meter) |
+| Capped meter | MCC Island Daily Meter, 7 claims; quests capped at 9 (numbers unverified) | Cap on saved orders | [MCC wiki](https://mccisland.wiki/Daily_Meter) |
 | Weekly rotations | Deep Rock Galactic: 1 normal and 1 Elite Deep Dive a week; past seasons replayable | Monthly event cadence; seasonal badges come back yearly | [Destructoid](https://www.destructoid.com/deep-rock-galactic-defeats-fomo-by-letting-you-play-old-seasons-whenever-wherever/) |
 | Shared seed | Slay the Spire Daily Climb: same seed and modifiers for everyone | Deterministic seed, replayable by support | [PCGamesN](https://www.pcgamesn.com/slay-the-spire/slay-the-spire-daily-challenge) |
 | Timed mini-contest | Hypixel SkyBlock Jacob's contest: every hour, 20 minutes, 3 random crops, percentile medals | Rejected: percentile ranking breaks P1 | [SkyBlock wiki](https://hypixelskyblock.minecraft.wiki/w/Jacob's_Farming_Contest) |
