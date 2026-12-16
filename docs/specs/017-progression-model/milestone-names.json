@@ -95,7 +95,7 @@
   "ae2/pattern_provider": {
    "name": "Pattern Recognition",
    "name_fr": "Les patrons au boulot",
-   "description": "Pattern provider, interface and crafting accelerator: AE2 crafts for you.",
+   "description": "Pattern provider, interface and co-processing unit: AE2 crafts for you.",
    "description_fr": "Fournisseur de pattern, interface et unité de co-traitement : AE2 crafte pour toi."
   },
   "ae2/vibration_chamber": {
@@ -143,14 +143,14 @@
   "appflux/core_1k": {
    "name": "Flux Core",
    "name_fr": "Cœur de flux",
-   "description": "The 1k FE core, the part every Applied Flux energy cell starts from.",
-   "description_fr": "Le cœur FE 1k, la base de toutes les cellules d'énergie d'Applied Flux."
+   "description": "The 1k ME energy storage component, base of every Applied Flux energy cell.",
+   "description_fr": "Le 1k ME Energy Storage Component, base de toutes les cellules d'énergie d'Applied Flux."
   },
   "appflux/core_4k": {
    "name": "Flux Core 4k",
    "name_fr": "Cœur de flux 4k",
-   "description": "The 4k FE core, needed for 4k energy cells and the next cores.",
-   "description_fr": "Le cœur FE 4k, pour les cellules d'énergie 4k et les cœurs suivants."
+   "description": "The 4k ME energy storage component, for 4k energy cells and the next sizes.",
+   "description_fr": "Le 4k ME Energy Storage Component, pour les cellules d'énergie 4k et les suivantes."
   },
   "appflux/fe_16k_cell": {
    "name": "FE Cells 16k",
@@ -309,8 +309,8 @@
    "description_fr": "Le port de charge remplit tes batteries et tes outils avec l'énergie du réacteur."
   },
   "bigreactors/reinforced_reactorcomputerport": {
-   "name": "Reactor Plumbing",
-   "name_fr": "La plomberie du réacteur",
+   "name": "Reactor Online",
+   "name_fr": "Réacteur connecté",
    "description": "The reactor computer port, to run your reactor from a program.",
    "description_fr": "Le port ordinateur du réacteur, pour le piloter par programme."
   },
@@ -690,7 +690,7 @@
    "name": "Concrete Jungle",
    "name_fr": "Jungle de béton",
    "description": "Reinforced concrete and panzerglass, blast-proof blocks for your base.",
-   "description_fr": "Béton armé et vitre blindée, des blocs qui résistent aux explosions."
+   "description_fr": "Reinforced Concrete et Panzerglass Window : des blocs qui résistent aux explosions."
   },
   "immersiveengineering/hemp_fabric": {
    "name": "Fabric of Industry",
@@ -750,13 +750,13 @@
    "name": "Shoop Da Woop",
    "name_fr": "Kamehamineur",
    "description": "The fluid laser base: draw fluids from the ground with laser drills.",
-   "description_fr": "La base laser à fluide : tire des fluides du sol avec des foreuses laser."
+   "description_fr": "La Fluid Laser Base tire des fluides du sol avec des foreuses laser."
   },
   "industrialforegoing/machine_frame_pity": {
    "name": "Pity Party",
    "name_fr": "On a pitié de toi",
    "description": "The pity machine frame, the base of your first Industrial Foregoing machines.",
-   "description_fr": "Le cadre de machine pity, la base de tes premières machines Industrial Foregoing."
+   "description_fr": "Le Pity Machine Frame, la base de tes premières machines Industrial Foregoing."
   },
   "industrialforegoing/ore_laser_base": {
    "name": "Ore Without Digging",
@@ -828,7 +828,7 @@
    "name": "Blazing Coal",
    "name_fr": "Charbon ardent",
    "description": "Voidflame coal block, a stronger fuel.",
-   "description_fr": "Le bloc de charbon de flamme du vide, un combustible plus fort."
+   "description_fr": "Le Voidflame Coal Block, un combustible plus fort."
   },
   "justdirethings/coalblock_t4": {
    "name": "Peak Coal",
@@ -1295,8 +1295,8 @@
   "mysticalagriculture/awakening_altar": {
    "name": "Wake Up, Neo",
    "name_fr": "Réveille-toi, Neo",
-   "description": "The awakening altar makes awakened supremium; the machine frame starts every machine.",
-   "description_fr": "L'autel d'éveil crée le supremium éveillé ; le châssis lance chaque machine."
+   "description": "Awakening altar for awakened supremium; the machine frame is the base of its machines.",
+   "description_fr": "L'autel d'éveil crée le supremium éveillé ; le châssis sert à fabriquer tes machines."
   },
   "mysticalagriculture/imperium_essence": {
    "name": "Imperium Harvest",
@@ -1380,7 +1380,7 @@
    "name": "Pipes and Pulverizers",
    "name_fr": "Tuyaux et pulvériseurs",
    "description": "Item and energy pipes, pulverizer and industrial chiller.",
-   "description_fr": "Tuyaux d'objets et câbles d'énergie, pulvérisateur et refroidisseur industriel."
+   "description_fr": "Opaque Item Pipe, câble d'énergie, pulvérisateur et Industrial Chiller."
   },
   "oritech/jetpack": {
    "name": "To Infinity and Beyond",
@@ -1422,7 +1422,7 @@
    "name": "Refine and Forge",
    "name_fr": "Raffiner et forger",
    "description": "Refinery for oil and fluids, and the atomic forge for top-tier parts.",
-   "description_fr": "La raffinerie pour pétrole et fluides, la forge atomique pour les pièces haut de gamme."
+   "description_fr": "La Refinery pour pétrole et fluides, la forge atomique pour les pièces haut de gamme."
   },
   "pipez/advanced_upgrade": {
    "name": "Pipe Dreams",
@@ -1674,7 +1674,7 @@
    "name": "Rock and Rolling",
    "name_fr": "Laminoir and roll",
    "description": "Manual rolling machine, receiver and controller circuits, brass nuggets.",
-   "description_fr": "Laminoir manuel, circuits récepteur et de contrôle, pépites de laiton."
+   "description_fr": "Manual Rolling Machine, circuits Receiver et Controller, pépites de laiton."
   },
   "railcraft/radio_circuit": {
    "name": "Signals Ahead",
@@ -1785,8 +1785,8 @@
    "description_fr": "Les deux cœurs qu'il te faut pour les grilles, importateurs, exportateurs et autocrafts."
   },
   "refinedstorage/machine_casing": {
-   "name": "Wreck-It and Fix-It",
-   "name_fr": "Casser pour mieux bâtir",
+   "name": "Case Closed",
+   "name_fr": "Affaire classée",
    "description": "The machine casing, the shell of every Refined Storage block.",
    "description_fr": "Le boîtier de machine, l'enveloppe de chaque bloc Refined Storage."
   },
@@ -1962,31 +1962,31 @@
    "name": "Stacks 1 Plus",
    "name_fr": "Piles 1 plus",
    "description": "Storage stack upgrade tier 1 plus: a bit more per slot.",
-   "description_fr": "L'amélioration de pile niveau 1 plus : un peu plus par case."
+   "description_fr": "L'amélioration de pile de coffre niveau 1 plus : un peu plus par case."
   },
   "sophisticatedstorage/stack_upgrade_tier_2": {
    "name": "Chest Stacks II",
    "name_fr": "Piles de coffre II",
    "description": "Storage stack upgrade tier 2: more items per slot.",
-   "description_fr": "L'amélioration de pile niveau 2 : plus d'objets par case."
+   "description_fr": "L'amélioration de pile de coffre niveau 2 : plus d'objets par case."
   },
   "sophisticatedstorage/stack_upgrade_tier_3": {
    "name": "Chest Stacks III",
    "name_fr": "Piles de coffre III",
    "description": "Storage stack upgrade tier 3: even more items per slot.",
-   "description_fr": "L'amélioration de pile niveau 3 : encore plus d'objets par case."
+   "description_fr": "L'amélioration de pile de coffre niveau 3 : encore plus d'objets par case."
   },
   "sophisticatedstorage/stack_upgrade_tier_4": {
    "name": "Chest Stacks IV",
    "name_fr": "Piles de coffre IV",
    "description": "Storage stack upgrade tier 4: huge stacks in every slot.",
-   "description_fr": "L'amélioration de pile niveau 4 : d'énormes piles par case."
+   "description_fr": "L'amélioration de pile de coffre niveau 4 : d'énormes piles par case."
   },
   "sophisticatedstorage/stack_upgrade_tier_5": {
    "name": "Tetris Champion",
    "name_fr": "Champion de Tetris",
    "description": "Storage stack upgrade tier 5, the biggest stacks.",
-   "description_fr": "L'amélioration de pile niveau 5, les plus grosses piles."
+   "description_fr": "L'amélioration de pile de coffre niveau 5, les plus grosses piles."
   },
   "stellaris/base_module_tier_1": {
    "name": "Rocket Module I",
@@ -2028,7 +2028,7 @@
    "name": "Blank Upgrade",
    "name_fr": "Amélioration vierge",
    "description": "The blank upgrade, the base of every cart assembler upgrade.",
-   "description_fr": "L'amélioration vierge, la base des améliorations de l'assembleur de wagons."
+   "description_fr": "Le Blank Upgrade, la base des améliorations de l'assembleur de wagons."
   },
   "stevescarts/component_hardened_mesh": {
    "name": "Hardened Mesh",
@@ -2130,7 +2130,7 @@
    "name": "Salt and Reform",
    "name_fr": "Sel et réforme",
    "description": "Sal ammoniac accumulator, mercury distiller, calcination oven and reformation pedestal.",
-   "description_fr": "Accumulateur, distillateur de mercure, four de calcination et piédestal de réforme."
+   "description_fr": "Accumulator, Mercury Distiller, Calcination Oven et Reformation Pedestal."
   },
   "trashcans/ultimate_trash_can": {
    "name": "Yeet Into the Void",
