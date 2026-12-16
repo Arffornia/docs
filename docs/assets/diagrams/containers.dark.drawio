@@ -269,7 +269,7 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="c-envoy-bluemap" value="&lt;span style=&quot;font-variant-ligatures:none&quot;&gt;map.arffornia.com&lt;/span&gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;html=1;jumpStyle=arc;jumpSize=10;strokeColor=#94a3b8;strokeWidth=1.5;endArrow=blockThin;endFill=1;endSize=7;exitX=0.5000;exitY=1.0000;exitPerimeter=0;entryX=0.0000;entryY=0.5000;entryPerimeter=0;labelBackgroundColor=#020617;fontFamily=JetBrains Mono,Noto Sans Mono,DejaVu Sans Mono,monospace;fontSize=10;fontColor=#e2e8f0;" edge="1" parent="1" source="envoy" target="bluemap-web__port_left_1230_1395">
-          <mxGeometry x="0.4784" relative="1" as="geometry">
+          <mxGeometry x="0.4727" relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="970" y="1395" />
             </Array>
@@ -559,8 +559,8 @@
         <mxCell id="website__port_top_1445_1090" value="&lt;span style=&quot;font-variant-ligatures:none&quot;&gt;TCP 80&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=6;html=1;fillColor=#34d399;strokeColor=#020617;strokeWidth=1;align=center;verticalAlign=middle;fontStyle=1;fontFamily=JetBrains Mono,Noto Sans Mono,DejaVu Sans Mono,monospace;fontSize=9;fontColor=#020617;movable=0;resizable=0;" vertex="1" parent="website">
           <mxGeometry x="194.79999999999995" y="-8" width="40.4" height="16" as="geometry" />
         </mxCell>
-        <mxCell id="bluemap-web__port_left_1230_1395" value="&lt;span style=&quot;font-variant-ligatures:none&quot;&gt;TCP 8080&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=6;html=1;fillColor=#34d399;strokeColor=#020617;strokeWidth=1;align=center;verticalAlign=middle;fontStyle=1;fontFamily=JetBrains Mono,Noto Sans Mono,DejaVu Sans Mono,monospace;fontSize=9;fontColor=#020617;movable=0;resizable=0;" vertex="1" parent="bluemap-web">
-          <mxGeometry x="-25.59999999999991" y="57" width="51.199999999999996" height="16" as="geometry" />
+        <mxCell id="bluemap-web__port_left_1230_1395" value="&lt;span style=&quot;font-variant-ligatures:none&quot;&gt;TCP 80&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=6;html=1;fillColor=#34d399;strokeColor=#020617;strokeWidth=1;align=center;verticalAlign=middle;fontStyle=1;fontFamily=JetBrains Mono,Noto Sans Mono,DejaVu Sans Mono,monospace;fontSize=9;fontColor=#020617;movable=0;resizable=0;" vertex="1" parent="bluemap-web">
+          <mxGeometry x="-20.200000000000045" y="57" width="40.4" height="16" as="geometry" />
         </mxCell>
         <mxCell id="arcane__port_left_1620_860" value="&lt;span style=&quot;font-variant-ligatures:none&quot;&gt;TCP 8100&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=6;html=1;fillColor=#34d399;strokeColor=#020617;strokeWidth=1;align=center;verticalAlign=middle;fontStyle=1;fontFamily=JetBrains Mono,Noto Sans Mono,DejaVu Sans Mono,monospace;fontSize=9;fontColor=#020617;movable=0;resizable=0;" vertex="1" parent="arcane">
           <mxGeometry x="-25.59999999999991" y="92" width="51.199999999999996" height="16" as="geometry" />

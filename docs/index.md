@@ -89,7 +89,7 @@ the [ecosystem picture](assets/ecosystem.light.svg) of every project, or [where 
 
 | | |
 |---|---|
-| Game | Minecraft 1.21.1, NeoForge 21.1.172, Java 21, 327 server mods <!-- Provisioning config/server/modList.json; infra k8s/config/arffornia/server/base/values.yaml --> |
+| Game | Minecraft 1.21.1, NeoForge 21.1.172, Java 21, 327 server mods <!-- Provisioning config/server/modList.json; infra k8s/config/arffornia/server/base/config.yaml:25 (NeoForge), values.yaml:9 (Java 21 image) --> |
 | Website | Laravel 13, PHP 8.5, Postgres 17 <!-- Arffornia_Website composer.json; infra k8s/config/postgres/postgres-cluster.yaml --> |
 | Launcher | Electron 45, Vue 3 <!-- Arffornia_Launcher_V.5.2 package.json --> |
 | Platform | Kubernetes, Argo CD, Vault, Envoy Gateway, Longhorn, Garage S3, Prometheus <!-- infra k8s/apps --> |

@@ -266,7 +266,7 @@ elements:
     title: "BlueMap web"
     tech: "[nginx 1.27 · map.*]"
     desc: "Tiles from NAS, proxies live"
-    ports: [{name: http, protocol: TCP, port: 8080}]
+    ports: [{name: http, protocol: TCP, port: 80}]
     matches:
       - 'k8s:arffornia-bluemap-web/deployment/bluemap-web'
       - 'k8s:arffornia-bluemap-web/service/bluemap-web-service'
@@ -687,16 +687,16 @@ connections:
   - {id: c-velocity-session, from: velocity, to: mojang-session, kind: auth, port: https, protocol: HTTPS, verb: hasJoined}
 
   # ── Proposed previews (M3) ─────────────────────────────────────────────────
-  - {id: c-maintainer-pr, from: maintainer, to: pr-repos, kind: flow, port: https, protocol: HTTPS, verb: "open PR + label preview, status: planned, target: M3"}
-  - {id: c-bundleci-store, from: bundle-ci, to: bundle-store, kind: flow, port: s3, protocol: S3, verb: "push bundle, status: planned, target: M3"}
-  - {id: c-appset-prs, from: appset, to: pr-repos, kind: async, port: https, protocol: GitHub API, verb: "poll PRs, status: planned, target: M3"}
-  - {id: c-argocd-preview, from: argocd, to: g-preview, kind: async, protocol: K8s API, verb: "sync · CreateNamespace, status: planned, target: M3"}
-  - {id: c-previewserver-store, from: preview-server, to: bundle-store, kind: flow, port: s3, protocol: HTTP, verb: "BASE_URL=<bundle>, status: planned, target: M3"}
-  - {id: c-previewserver-pg, from: preview-server, to: preview-pg, kind: flow, port: pg, protocol: SQL, verb: "query, status: planned, target: M3"}
-  - {id: c-test-server, from: preview-test, to: preview-server, kind: flow, port: rcon, protocol: RCON, verb: "run tests, status: planned, target: M3"}
-  - {id: c-test-pr, from: preview-test, to: pr-repos, kind: flow, port: https, protocol: GitHub API, verb: "comment results, status: planned, target: M3"}
-  - {id: c-maintainer-mcrouter, from: maintainer, to: mc-router, kind: flow, port: minecraft, protocol: Minecraft, verb: "join pr-<n> (LAN/VPN), status: planned, target: M3"}
-  - {id: c-mcrouter-preview, from: mc-router, to: preview-server, kind: flow, port: minecraft, protocol: Minecraft, verb: "route by host, status: planned, target: M3"}
+  - {id: c-maintainer-pr, from: maintainer, to: pr-repos, kind: flow, port: https, protocol: HTTPS, verb: open PR + label preview, status: planned, target: M3}
+  - {id: c-bundleci-store, from: bundle-ci, to: bundle-store, kind: flow, port: s3, protocol: S3, verb: push bundle, status: planned, target: M3}
+  - {id: c-appset-prs, from: appset, to: pr-repos, kind: async, port: https, protocol: GitHub API, verb: poll PRs, status: planned, target: M3}
+  - {id: c-argocd-preview, from: argocd, to: g-preview, kind: async, protocol: K8s API, verb: sync · CreateNamespace, status: planned, target: M3}
+  - {id: c-previewserver-store, from: preview-server, to: bundle-store, kind: flow, port: s3, protocol: HTTP, verb: BASE_URL=<bundle>, status: planned, target: M3}
+  - {id: c-previewserver-pg, from: preview-server, to: preview-pg, kind: flow, port: pg, protocol: SQL, verb: query, status: planned, target: M3}
+  - {id: c-test-server, from: preview-test, to: preview-server, kind: flow, port: rcon, protocol: RCON, verb: run tests, status: planned, target: M3}
+  - {id: c-test-pr, from: preview-test, to: pr-repos, kind: flow, port: https, protocol: GitHub API, verb: comment results, status: planned, target: M3}
+  - {id: c-maintainer-mcrouter, from: maintainer, to: mc-router, kind: flow, port: minecraft, protocol: Minecraft, verb: join pr-<n> (LAN/VPN), status: planned, target: M3}
+  - {id: c-mcrouter-preview, from: mc-router, to: preview-server, kind: flow, port: minecraft, protocol: Minecraft, verb: route by host, status: planned, target: M3}
   - {id: x-preview-prod-db, from: g-preview, to: postgres, kind: flow, verb: prod DB, denied: true, enforced_by: [preview-netpol], status: planned, target: M3}
   - {id: x-preview-nas, from: g-preview, to: nas, kind: flow, verb: NAS + LAN 192.168.1.0/24, denied: true, enforced_by: [preview-netpol], status: planned, target: M3}
 
