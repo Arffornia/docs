@@ -38,7 +38,7 @@ Each one is a parameter with this default, so playtests can move it.
 | # | Rule | Where |
 |---|---|---|
 | 1 | **Tags, not magic or tech.** Each mod has one or more tags: tech, magic, farming, food, storage, logistics, power, processing, automation, tools, mobility, combat, building, exploration, decoration. The magic tag keeps the magic branch rule. Each graph of the snapshot carries its mod's tags (`graphs[].tags`) for the viewer filters; `branch` stays, derived from the magic tag | [`mod-tags.json`](mod-tags.json), `--tags` |
-| 2 | **Stage 1 tutorial picked by hand.** Stage 1 holds only these milestones, in file order: first power (Create water wheel), first automation (Create press, mixer, basin), first electricity (Mekanism heat generator), ore doubling (Mekanism enrichment chamber), first storage network (AE2 drive, 1k cell, terminal), green thumb (Mystical Agriculture infusion altar). The player sees the whole graph; only stage 1 is selectable at first | [`stage1-tutorial.json`](stage1-tutorial.json), `--tutorial` |
+| 2 | **Stage 1 tutorial picked by hand.** Stage 1 holds only these milestones, in file order: first power (Create hand crank), water power (Create water wheel, spec 028), first automation (Create press, mixer), first electricity (Mekanism heat generator), ore doubling (Mekanism enrichment chamber), first storage network (AE2 drive, 1k cell, terminal), green thumb (Mystical Agriculture infusion altar). The player sees the whole graph; only stage 1 is selectable at first | [`stage1-tutorial.json`](stage1-tutorial.json), `--tutorial` |
 | 3 | **The 12 hand graphs are a checklist, not a base.** The generator builds every graph, then lists for each hand graph where each hand unlock went and why, what it adds, and which machines stay free | `--checklist` |
 | 4 | **Cap 60 for mods with more than 80 keystones, 40 for the rest**, after the Mekanism comparison. The cap counts units: a kin of tier ladders or a goal group is one unit, kept or cut whole | `--max-per-big-mod`, `--big-mod` |
 
@@ -103,6 +103,9 @@ no tag; the report lists the graphs without an entry.
    JSON, verbatim>}}`. The title is the curated name once the names file is applied. A player
    crafts the keystone once the milestone is done; a craft with no player (Create mechanical
    crafter, AE2) passes (R2). No unlock uses the Crafter Block, retired on 9 Dec 2026.
+   A dump line the mod already ships inside its own lock (serializer `arffornia:staged`, the stage 1
+   keystones of [spec 028](../028-first-arffornia-materials.md)) is read by `recipe_graph.py` as its
+   inner recipe, so the wrapper carries that body and never a lock inside a lock.
 
    The lock wraps crafting recipes only and writes the inner recipe verbatim, so a candidate is a
    keystone only when every original is a `minecraft:crafting` recipe with codec JSON in the dump,
