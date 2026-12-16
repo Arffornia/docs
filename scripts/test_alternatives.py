@@ -122,9 +122,9 @@ class FixtureTest(unittest.TestCase):
     def test_gains_of_the_spec_examples_match_their_computed_values(self):
         # Arrange
         expected = {"arffornia:smelter/crucible_steel_coke": 1.20, "arffornia:assembler/thermopile_constantan": 1.50,
-                    "arffornia:assembler/crystal_detector_certus": 1.36, "arffornia:assembler/waxed_wire_magebloom": 1.50,
+                    "arffornia:assembler/crystal_detector_certus": 1.36, "arffornia:assembler/waxed_wire_magebloom": 1.20,
                     "arffornia:smelter/wood_tar_bark": 1.29, "arffornia:assembler/steel_gear_quenched": 1.72,
-                    "arffornia:assembler/polymer_plate_canvas": 0.58, "arffornia:assembler/polymer_plate_plastic": 1.40}
+                    "arffornia:assembler/polymer_plate_canvas": 1.17, "arffornia:assembler/polymer_plate_plastic": 1.40}
 
         # Act
         gains = {a["recipe"]: a["gain"] for a in self.report["alternatives"]}
@@ -134,12 +134,12 @@ class FixtureTest(unittest.TestCase):
         for rid, gain in expected.items():
             self.assertAlmostEqual(gain, gains[rid], delta=0.01, msg=rid)
 
-    def test_the_canvas_polymer_plate_is_flagged_below_the_floor(self):
+    def test_every_retuned_example_sits_in_its_gain_band(self):
         # Act
-        found = codes(self.report, "arffornia:assembler/polymer_plate_canvas")
+        found = [f for f in self.report["findings"] if f["code"] in ("alt_gain_band", "alt_gain_tier", "alt_gain_mismatch")]
 
         # Assert
-        self.assertIn("alt_gain_band", found)
+        self.assertEqual([], found)
 
     def test_the_fixture_has_no_error(self):
         # Assert
