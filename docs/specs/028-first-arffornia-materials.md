@@ -22,9 +22,9 @@ This spec designs that base for the first segment, from the tutorial to the end 
    and the crystal detector.
 2. **Twelve items**: one fluid and four materials from the Smelter and the Alloy Furnace, seven parts
    from the Assembler.
-3. **The Assembler**: a 3 x 2 x 3 multiblock. Like the Smelter and the Alloy Furnace kilns it takes any of
-   three drives: a coal firebox (neutral, vanilla fuel), FE from any mod, or Create rotation. None is
-   required.
+3. **The Assembler**: a 5 x 2 x 3 multiblock (was 3 x 2 x 3 until 2026-12-16). Like the Smelter and
+   the Alloy Furnace kilns it takes any of three drives: a coal firebox (neutral, vanilla fuel), FE
+   from any mod, or Create rotation. None is required.
 4. **Six keystone recipes replaced**, the Water Wheel first. A new micro-milestone, Water power,
    unlocks the Water Wheel just after the tutorial.
 5. **Locks only where it is interesting** (owner, 2026-12-09): energies and evolved machines. The
@@ -154,32 +154,47 @@ dislikes Mekanism keeps the firebox or the water wheel.
 
 ### Structure, sketch
 
-Three wide, two deep, three high. Front row faces the player. This sketch is provisional: the
-footprint, the height and the top layer follow the Assembler process sheet once the owner picks it
-(decision log 2026-12-16: low silhouette, nothing busy on top).
+Five wide, two deep, three high (was 3 x 2 x 3; widened on 2026-12-16 so the line of stations reads as a
+chain and holds two or three parts at once). Front row faces the player; west (left) to east (right) is
+the direction the part travels. The model and its process sheet are in Arffornia_Assets
+(`tools/pix/machines/assembler.mjs`, `assembler.process.md`).
 
 ```text
-Layer 1 (floor)     Layer 2               Layer 3 (top)
-C C C               I K O    (front)      R R R
-C C C               D F C    (back)       R R R
+Layer 1 (floor)     Layer 2         Layer 3 (top)
+C C K C O           C C C C C       I C C C C    (front)
+D C C C F           C C C C C       C C C C C    (back)
 ```
 
 | Letter | Block | Count |
 |---|---|---|
-| C | `arffornia:machine_casing` | 7 |
+| C | `arffornia:machine_casing` | 25 |
 | K | `arffornia:assembler_controller` (new) | 1 |
-| I, O | `arffornia:item_input_port`, `arffornia:item_output_port` | 1 + 1 |
-| F | `arffornia:fluid_input_port` (exists) | 1 |
-| D | drive port: firebox, energy input port, or kinetic input port | 1 |
-| R | `minecraft:iron_bars`, the top frame | 6 |
+| I, O | `arffornia:item_input_port` (top front west, over the hopper), `arffornia:item_output_port` (floor front east, at the chute) | 1 + 1 |
+| F | `arffornia:fluid_input_port` (exists), back east, beside the tar bath | 1 |
+| D | drive port: firebox, energy input port, or kinetic input port, back west | 1 |
 
-Process visible from outside (art direction 2026-11-08): the formed model shows three stations:
-a tar dip tank, a press head that rivets, and a bench where the part leaves by the output chute.
-Their layout (a line or a ring) comes with the transfer. No conveyor belts (decision log
-2026-12-16) and no overhead line shaft: the part moves between stations by the visible mechanical
-transfer of the Assembler process sheet, pending the owner's pick (the rotary carousel is liked). Low silhouette, nothing busy on top, no glow. The drive end shows the
-firebox and a short chimney, or the Create shaft coupling. The model and textures are an Assets
-issue; the "process storyboard first" lesson (agent-kit#21) applies.
+Process visible from outside (art direction 2026-11-08): the formed model shows five stops in a line,
+one block apart: load (hopper), heat (brick hearth), hammer (tilt hammer), press, and a tar bath
+from which a swing arm pushes the part down the output chute. An orange walking beam on two cranks
+lifts every part between the rails, carries it one stop east and returns below the rails. No conveyor
+belts (decision log 2026-12-16) and no overhead line shaft: one camshaft along the back, driven from
+the drive cell, turns the cranks through bevel gears and works every tool. Nothing busy on top, no
+glow. The drive end shows the firebox and a short chimney, or the Create shaft coupling.
+
+### Items on the model
+
+The model holds no item geometry. It has empty locator bones where the controller's block entity
+renderer draws the real ItemStacks: `item_slot_0` (input, from the hopper to the hearth),
+`item_slot_1` (input being worked, from the hearth through the hammer to the press), `item_slot_2`
+(result, from the press through the bath down the chute) and `item_out` (the output slot, at the chute
+mouth). The `working` animation moves the locators with the machine; the process sheet maps each one to
+its recipe stage.
+
+- The renderer draws the recipe's input stack on `item_slot_0` and `item_slot_1` and its result stack on
+  `item_slot_2`, and the output slot's stack on `item_out`.
+- It draws them only while a recipe runs (`item_out` whenever the output slot holds items), scaled to
+  fit the locator, and follows the locator's scale: a locator scaled to 2% draws nothing.
+- No recipe, no input or an unknown locator: it draws nothing, never a placeholder.
 
 Block recipes, all from vanilla or ungated items so the Assembler is buildable right after the
 tutorial:
