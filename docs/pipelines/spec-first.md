@@ -8,7 +8,7 @@ expensive step of every pipeline. Agent time spent on the spec is cheap by compa
 | Evidence | Source |
 |---|---|
 | Assembler: six concept directions rejected, then accepted at round 2 once a process sheet (stations, real-world logic, visible transfer) came first. | decisions log 2026-12-16 |
-| Machine screens: v1 was "too simple", and direction C "vanilla grey frame with animated process diagram" came after several mockup rounds. | decisions log 2026-12-16 (v1 too simple, direction C) |
+| Machine screens: v1 was "too simple", direction C "vanilla grey frame with animated process diagram" came after several mockup rounds, and then the screens were rejected as too cheap and direction C was superseded. | decisions log 2026-12-16 (v1 too simple, direction C, screens rejected) |
 | Smelter passed P5 at 7/10, then scored 4/10 in game: "process unreadable". The process was never specified as something to read. | agent-kit#21 |
 | Specs help when they carry executable acceptance criteria and references, not when they are long. | Spec Kit, Kiro, Anthropic "Demystifying evals" (see [Improvement plan](improvement-plan.md)) |
 | Checklists of YES/NO questions agree with humans better than holistic scores. | TICK (arXiv 2410.03608), CheckEval (arXiv 2403.18771) |
@@ -33,10 +33,11 @@ can run.
    the GUI diagram (V6, V7) and the Ponder scene.
 3. **Categories served.** Which `mod-tags.json` categories consume its outputs (target 3 or more).
 4. **Drives.** Neutral drive plus alternatives (firebox, FE, Create rotation, magic flux), per the power and locks
-   principle of 2026-12-09. Never force another mod's flux.
+   principle of 2026-12-09 as amended on 2026-12-16: a machine never requires another mod's energy in its base
+   recipe; it may in an alternative recipe ([decision log](../decisions/log.md)).
 5. **Footprint and silhouette.** Size, low profile, nothing tall and busy on top.
-6. **Art rules** as YES/NO items: no glow or emissive, no conveyor belts in tier 1, realistic mechanics, vanilla grey
-   GUI frame with an animated process diagram.
+6. **Art rules** as YES/NO items: no glow or emissive, no conveyor belts in tier 1, realistic mechanics. The GUI frame
+   rule waits for the new screen art direction (D8).
 7. **References.** 3 to 6 images, one approved asset of the same kind.
 8. **Acceptance block.** Lints (see below), judge questions, GameTests.
 
@@ -68,7 +69,7 @@ Run these first. They are free, deterministic and never drift.
 | No glow or lighting effects | no `emissive` texture, no light level on blocks, no `lamp`/`hot` glow ramps in palettes. Open: live rows (Space Elevator lit rings 2026-12-08, Smelter flames 2026-12-09, tutorial particle trail 2026-12-08) need an owner answer, superseded or exempt via an allowlist |
 | Nothing tall and busy on top | ratio of element volume above the footprint top to total, height profile cap |
 | No conveyor belts in tier-1 machines | no part tagged `belt` in the part plan of a tier-1 machine |
-| Vanilla grey GUI frame | border pixels of the GUI texture equal the vanilla grey palette |
+| GUI frame (once D8 is decided) | border pixels of the GUI texture match the chosen frame palette |
 | Item counts fit their slots | gui-lint rule on slot count overflow |
 | Function fits product | machine declares allowed product classes, each item carries one class from the closed enum of [M1](missing.md#m1-machine-and-component-roster) |
 

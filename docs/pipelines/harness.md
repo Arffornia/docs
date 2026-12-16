@@ -40,7 +40,7 @@ flowchart LR
 | Gates | `evals/run.py check` offline; trigger and reviewer evals with `claude -p` (one reviewer case committed) |
 | Human decides | the agent-kit merge |
 | Owner paths | skills `harness-feedback`, `harness-audit`; `automations/schedule.tsv`, `run-local.sh`; `evals/` |
-| Known weaknesses | 15 open issues, none closed: collection is faster than application. Reinstall is manual, hence X1. #19 session start exits silently on a stale install. #22, #28 orchestrator idles on a clock or an owner decision. |
+| Known weaknesses | Issues are collected faster than they are applied (see the open `harness-feedback` issues). Reinstall is manual, hence X1. #19 session start exits silently on a stale install. #22, #28 orchestrator idles on a clock or an owner decision. |
 
 ## H3 Visual tournament
 

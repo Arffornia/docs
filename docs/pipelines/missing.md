@@ -5,7 +5,8 @@ progression; few shared Arffornia machines that gate big milestones; alternative
 mods and never force them; a playable Create + AE2 + magic + agriculture slice. Every design reuses existing tools
 and follows the runtime rule of the [innovation report](../research/pipelines-2026-12/innovation.md): **AI at authoring time, plain validated data at run time**.
 
-Nothing here is decided. Each design names where the owner decides.
+Decided so far (owner, 2026-12-16): the slice mods, and alternatives visible to every player from the start. Each
+other design names where the owner decides.
 
 ## M1 Machine and component roster
 
@@ -26,7 +27,7 @@ flowchart LR
 |---|---|
 | Inputs | `mod-tags.json`, the dump, spec 028 items, machine inventory |
 | Outputs | `components.json` (component, real-world process, consuming categories, stage, producing machine, product class), `machines.json` (function, product classes, components, drives, mods needed, footprint), process sheets |
-| Gates | few distinct machine kinds (cap set by owner, see [owner decisions](index.md#owner-decisions-needed)); each kind may appear at many points of the graph (2026-12-08 "many big machines"); every `mod-tags.json` tag covered; each machine serves 3 or more tags; no machine per mod; item product class in the machine's classes; every gating machine runs on the neutral drive plus at least one non-tech option (magic flux), per power and locks (2) |
+| Gates | few distinct machine kinds (cap set by owner, see [owner decisions](index.md#owner-decisions-needed)); each kind may appear at many points of the graph (2026-12-08 "many big machines"); every `mod-tags.json` tag covered; each machine serves 3 or more tags; no machine per mod; item product class in the machine's classes; every gating machine runs on the neutral drive plus at least one non-tech option (magic flux), per power and locks (2) as amended on 2026-12-16 (no other mod's energy in a base recipe) |
 | Product classes | closed enum in the schema of `components.json`, each mapped to an allowed real-world process. Proposal for owner approval: `hard-metal-part` (hammer, anvil, forge), `sheet-press` (press, roller), `precision-electronic` (laser, etching, inscriber), `chemical-fluid` (mixer, still, reactor), `organic-agri` (mill, press, ferment), `arcane-catalyst` (infusion without glow), `structural` (assembler, crafting table) |
 | Tests | `scripts/test_roster_lint.py` in `make check`, with fixtures that fail before the code exists: a machine serving 2 tags, an item whose class the machine cannot make, a gating machine with a tech-only drive |
 | Human decides | the roster and each machine's function, on one page, not per image |
@@ -54,11 +55,9 @@ flowchart LR
 | Human decides | target hours per stage, cost band, reward ceiling |
 | Owner paths | proposed: docs `scripts/cost_model.py` (`scipy.optimize.linprog` or a hand LP), `scripts/persona_sim.py` |
 
-The Discovery Bench (idea 1 of the [innovation report](../research/pipelines-2026-12/innovation.md)) is a
-player-facing layer on this pool: part of the alts are hidden until a team finds them, credited to the discoverer.
-Hidden alts will be datamined within days, so the reward is for the first discovery (credit, cosmetic), not secrecy.
-Scope (team or server-wide) is an owner decision. It needs no runtime AI. Prototype in docs only first: 50 candidates for
-the slice, accept rate, persona score.
+The Discovery Bench (idea 1 of the [innovation report](../research/pipelines-2026-12/innovation.md)) proposed
+hiding part of the alts until a team finds them. It is dropped: alternative recipes are visible to all players from
+the start, not hidden for discovery (owner, 2026-12-16, [decision log](../decisions/log.md)).
 
 ## M3 Arffornia items
 
@@ -90,8 +89,32 @@ flowchart LR
 |---|---|
 | Gates | sub-graph completable with base mods only; every alt proved; slice playthrough green; server budget per machine and multiblock (TPS and block-entity tick time, measured on the playtest slot with a 3-player base); recipe viewer labels every alt "Alternative, optional, needs X + Y" and a newcomer can tell from on-screen text that alts are never required; mod tags shown as chips on graph nodes and on the Website `/mods` page |
 | Persona panel | the five personas of [personas and playthroughs](../specs/017-progression-model/personas-and-playthroughs.md) (Newcomer, Modded veteran, Team player, Min-maxer, Builder) plus a proposed magic-and-farming player. Input: screenshots and on-screen text only, judged by an evaluator that did not build the slice. Pass: every persona names the next action and where it happens at each milestone. The C2 playthroughs become a CI report before the owner test |
-| Slice mods | exact `mod-tags.json` tags. Two distinct mods whose first tag is `magic` and `farming`, so one dual-tag mod (botania, mysticalagriculture) cannot fill both. Default proposal: Create + AE2 + Ars Nouveau + Farmer's Delight |
-| Human decides | slice mods, the playtest verdict |
+| Slice mods | exact `mod-tags.json` tags. Two distinct mods whose first tag is `magic` and `farming`, so one dual-tag mod (botania, mysticalagriculture) cannot fill both. Decided 2026-12-16: Create + AE2 + Ars Nouveau + Farmer's Delight |
+| Human decides | the playtest verdict |
+
+## M13 Mod categories shown to players
+
+**Purpose.** Players see which kind of mod (tech, magic, farming...) each milestone and alt recipe belongs to, so they
+can follow their play style and spot routes that use more mods.
+
+**Exists today (Website `main`).** The `/mods` page has tag chips and a search filter (`resources/js/mods.ts`), and
+the graph viewer has a tag filter bar and groups rows by a graph's main tag (`packages/progression-graph/src/tags.ts`),
+both built from `mod-tags.json`. **Missing:** chips on graph nodes, categories on alt recipes in game, EN and FR
+category names, and a tag on every pack mod. Spec 029 (display categories) and the machine catalogue cover these.
+
+```mermaid
+flowchart LR
+    tags["mod-tags.json"] --> snap["Graph snapshot"] --> viewer["Graph viewer:<br/>chips on nodes"]
+    snap --> site["Website /mods:<br/>chips and filter"]
+    tags --> lang["EN + FR tag names"] --> tip["In-game tooltip<br/>on alt recipes"]
+```
+
+| | |
+|---|---|
+| Inputs | `mod-tags.json` (the 15 tags, exactly; no synonyms such as "agriculture" or "energy") |
+| Outputs | tag chips on graph nodes, on the Website `/mods` page and in recipe-viewer tooltips of alts |
+| Gates | every pack mod has a tag; each tag has an EN and FR name (C7); a generated page lists mods per tag; the viewer and the site read the same file, never a hand copy |
+| Human decides | tag display names and colours, once |
 
 ## M5 Kits authoring
 
@@ -218,27 +241,3 @@ flowchart LR
 - Lore and naming style guide with a lint (C7).
 - Server performance budget: promoted to a gate of [M4](#m4-vertical-slice-integration).
 - Named French review queue.
-
-## M13 Mod categories shown to players
-
-**Purpose.** Players see which kind of mod (tech, magic, farming...) each milestone and alt recipe belongs to, so they
-can follow their play style and spot routes that use more mods.
-
-**Exists today (Website `main`).** The `/mods` page has tag chips and a search filter (`resources/js/mods.ts`), and
-the graph viewer has a tag filter bar and groups rows by a graph's main tag (`packages/progression-graph/src/tags.ts`),
-both built from `mod-tags.json`. **Missing:** chips on graph nodes, categories on alt recipes in game, EN and FR
-category names, and a tag on every pack mod. Spec 029 (display categories) and the machine catalogue cover these.
-
-```mermaid
-flowchart LR
-    tags["mod-tags.json"] --> snap["Graph snapshot"] --> viewer["Graph viewer:<br/>chips on nodes"]
-    snap --> site["Website /mods:<br/>chips and filter"]
-    tags --> lang["EN + FR tag names"] --> tip["In-game tooltip<br/>on alt recipes"]
-```
-
-| | |
-|---|---|
-| Inputs | `mod-tags.json` (the 15 tags, exactly; no synonyms such as "agriculture" or "energy") |
-| Outputs | tag chips on graph nodes, on the Website `/mods` page and in recipe-viewer tooltips of alts |
-| Gates | every pack mod has a tag; each tag has an EN and FR name (C7); a generated page lists mods per tag; the viewer and the site read the same file, never a hand copy |
-| Human decides | tag display names and colours, once |

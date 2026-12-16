@@ -24,6 +24,7 @@ Work in this order. Only the first block reaches a player; everything else serve
 
 - **Slice-critical** (column below): M1, M2, M3, M4, M13, C1, C4, V2, V6, V7. Ranked changes are in
   [Improvement plan, ranked priorities](improvement-plan.md#ranked-priorities).
+- **Neither:** M5, M6 and M9 start after the slice and before the parked ones; M9 runs when a new mod is proposed.
 - **Parked until the slice is playtested:** M7, M8, M10, M11, M12. Do not start them; the cap of 5 items in
   progress and "Bêta 1 first" apply.
 - **X1 to X6 are harness hygiene.** They cut owner review rounds but give no player value, so they never take an
@@ -148,10 +149,11 @@ D6 is decided (owner, 2026-12-16, [decision log](../decisions/log.md)). The othe
 | D1 | **Open, for Brian.** Machine count. 2026-12-08 says "many big machines at many points of the graph"; the 2026-12-16 vision says "few shared machines". | (a) few distinct kinds (cap 6 to 8 for Bêta 1), each placed at many points; (b) a new row superseding 2026-12-08 | (a): both rows hold; log the cap |
 | D2 | **Open, for Brian.** No-glow rule (2026-12-16) against live rows: Space Elevator lit rings, Smelter flames, tutorial particle trail. | (a) all superseded; (b) vanilla fire and functional lights exempt via a lint allowlist; (c) per row | (b): flames are fire, not glow; ask about the rings separately |
 | D3 | **Open, for Brian.** Energy exchange rates for `cost_units.json`. | (a) derived from the pack's own generators (1 coal = X FE = Y SU·s = Z source); (b) hand-set | (a), with the owner checking the table once |
-| D4 | **Open, for Brian.** Alt cost band and reward ceiling. Spec 029 proposes the bands (its D2): gain 1.15 to 1.5 for one extra currency, 1.5 to 2.0 for two or more, cap 2.0, measured in raw cost per output | (a) 029's bands; (b) set after the first persona sim | (a), the checker of spec 029 already lints them |
+| D4 | **Open, for Brian.** Alt cost band and reward ceiling. Spec 029 proposes the bands (its D2): gain 1.15 to 1.5 for one extra currency, 1.5 to 2.0 for two or more, cap 2.0, measured in raw cost per output | (a) 029's bands; (b) set after the first persona sim | (a), the checker of spec 029 ([docs#187](https://github.com/Arffornia/docs/pull/187)) lints them |
 | D5 | **Open, for Brian.** Product-class enum (see [M1](missing.md#m1-machine-and-component-roster)). | (a) the seven proposed classes; (b) fewer, merged | (a) |
 | D6 | **Decided 2026-12-16: (a).** Slice mods. | (a) Create + AE2 + Ars Nouveau + Farmer's Delight; (b) Botania as the magic mod; (c) other | The first playable slice uses Create, AE2, Ars Nouveau and Farmer's Delight |
-| D7 | **Open, for Brian.** Progression scope for groups and Discovery Bench credit. | (a) per team; (b) server-wide | (a), matching team-owned machines (2026-12-09) |
+| D7 | **Open, for Brian.** Progression scope for groups. | (a) per team; (b) server-wide | (a), matching team-owned machines (2026-12-09) |
+| D8 | **Open, for Brian.** Machine and elevator screen art direction. Direction C was superseded on 2026-12-16 when the screens were rejected. | the new direction of [docs#190](https://github.com/Arffornia/docs/pull/190) | Decide it there; V6, V7 and the spec-first GUI rules wait for it |
 
 ## Pages
 
@@ -160,21 +162,3 @@ D6 is decided (owner, 2026-12-16, [decision log](../decisions/log.md)). The othe
   [Release and ops pipelines](release-ops.md): one section per pipeline.
 - [Improvement plan](improvement-plan.md): state-of-the-art changes per pipeline, ranked.
 - [Missing pipelines](missing.md): proposed designs.
-
-## Review notes
-
-Two independent critiques (scores 4/10 and 5/10) were applied on 2026-12-16. Rejected or changed points:
-
-- **No new decisions-log row for "few machines".** The 2026-12-08 row ("many big machines at many points") and the
-  2026-12-16 vision ("few shared machines") can both hold: few kinds, placed many times. Writing a superseding owner
-  row without the owner would invent a decision, so it is D1 above.
-- **Glow contradictions are not resolved here.** Only the owner can supersede the 2026-12-08 and 2026-12-09 rows; the
-  lint carries an open note and the question is D2.
-- **Group persona.** The 3-player team the critique asks for is covered by the existing Team player persona
-  (4 members) of spec 017, rather than a new persona. A magic-and-farming persona is added as a proposal.
-- **"X1 to X6 have no player value"** is kept as a scheduling rule, but they still matter: they cut the owner's
-  review rounds, which is the one rule of this page.
-- **Removing alts one by one** is dropped as redundant once the base-mods-only run passes, as the second critique
-  argues.
-- **mkdocs build.** `nix develop -c make check` passes its tests and Noodle lint but stops at mkdocs, missing from the
-  devShell (agent-kit#29). `mkdocs build --strict` was run in a nix shell with mkdocs-material: 0 warnings.

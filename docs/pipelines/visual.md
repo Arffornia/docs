@@ -1,8 +1,8 @@
 # Visual pipelines
 
 Arffornia_Assets unless stated. Standing owner rules for every visual: realistic mechanics, no glow or lighting
-effects (2026-12-16), no conveyor belts in tier-1 machines, nothing tall and busy on top, vanilla grey GUI frame with
-an animated process diagram (2026-12-16).
+effects (2026-12-16), no conveyor belts in tier-1 machines, nothing tall and busy on top. Not a standing rule:
+the machine GUI art direction is open: direction C (vanilla grey frame, animated process diagram) was superseded on 2026-12-16 when the machine and elevator screens were rejected, and a new direction from a state-of-the-art review is in [docs#190](https://github.com/Arffornia/docs/pull/190) (D8).
 
 ## V1 Concept images
 
@@ -87,14 +87,14 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    model["Model"] --> build["render/build.mjs<br/>pipeline.json"] --> media["Icon, card,<br/>turntable, sprites"] --> publish["render/publish.mjs"]
+    model["Model"] --> build["render/build.mjs<br/>pipeline.json"] --> media["Icon, card,<br/>turntable, sprites"]
 ```
 
 | | |
 |---|---|
 | Gates | hero `validate.mjs` with violation lists |
 | Human decides | hero look |
-| Owner paths | `render/build.mjs`, `render/publish.mjs`, `tools/scenes/website-hero` |
+| Owner paths | `render/build.mjs`, `tools/scenes/website-hero`. No publish script in the repo: how media reaches the site is non vérifié |
 | Known weaknesses | site videos show the old Smelter crown; hero uses conveyors and glows (X3); nothing re-renders when a model changes |
 
 ## V6 GUI mockups
