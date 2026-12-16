@@ -229,7 +229,8 @@ is this `shape`; the fit class of each mod is the [register](excluded-mods.md) f
 
 [milestone-names.json](milestone-names.json) holds a `name`, `name_fr`, `description` and
 `description_fr` per milestone, keyed by milestone key. The generator replaces the mechanical
-title and description with them; tutorial milestones keep the titles of the tutorial file.
+title and description with them; tutorial milestones keep the titles of the tutorial file. Generated descriptions carry no list of
+unlocked items: the viewer lists the unlocks with their display names.
 
 | Rule | Detail |
 |---|---|

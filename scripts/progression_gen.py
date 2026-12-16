@@ -846,8 +846,7 @@ class Generator:
                 "graph": graph,
                 "stage": stage,
                 "title": pick["title"] if pick else {"en": title(lead.item) + (f" and {len(chunk) - 1} more" if len(chunk) > 1 else "")},
-                "description": {lang: (text + " " if text else "") + "Unlocks " + ", ".join(k.item for k in chunk) + "."
-                                for lang, text in ((pick or {}).get("teaches") or {"en": ""}).items()},
+                "description": dict((pick or {}).get("teaches") or {"en": ""}),
                 "requires": sorted(requires[key]),
                 "validation": {"type": "deliver", "items": [{"item": x, "count": (pick or {}).get("counts", {}).get(x, 1)}
                                                             for x in deliver]} if deliver else None,
