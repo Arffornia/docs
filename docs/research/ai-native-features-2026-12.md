@@ -12,8 +12,8 @@
 
 - **Stance: authoring-time AI by default.** A model proposes structured data (recipes, report text from facts, IDs). A deterministic validator accepts or rejects it, and the game runs the checked data. Runtime calls (ideas 2 prose layer, 5 embeddings or classifier, 8, 9) happen only after the owner decides on the G3 gateway, and not in season 1 for anything that talks to players (spec 030 D6). No model output from free player text ever reaches other players, except moderated translation (idea 9).
 - **The field looks open.** Search found no official generative AI feature at Hypixel, Wynncraft or Origin Realms (absence from search, not verified). Where Winds Meet's chatbot NPCs drew praise and abuse. Project Sid and Mindcraft show AI agents in Minecraft work but are costly and unreliable.
-- **Top 5 after re-scoring for players:** 1 Alternate pool with pioneer credit, 2 Factory Inspector (numbers first, no AI in v1), 3 Graph Pathfinder, 4 Black-box accident reports, 5 Team Chronicle. Rival Consortium drops to 9: it is blocked on stats (spec 019) and the economy (docs#136).
-- **Idea 1: option (b), decided 2026-12-16.** Every alternate is fully visible from the start (owner: "alternative recipes are visible to all players from the start, not hidden for discovery"). The AI-generated pool and the "first team to run it" credit stay. Masked inputs (option a) break P5, so they would need an explicit owner exception, and they only work with server-only recipes (section 4.1).
+- **Top 5 after re-scoring for players:** 1 Alternate pool with pioneer credit, 2 Graph Pathfinder (its Ctrl+K palette already exists), 3 Factory Inspector (numbers first, no AI in v1), 4 Black-box accident reports, 5 Team Chronicle. Rival Consortium drops to 9: it is blocked on stats (spec 019) and the economy (docs#136).
+- **Idea 1: option (b), decided 2026-12-16.** Every alternate is fully visible from the start (owner: "alternative recipes are visible to all players from the start, not hidden for discovery"). Masked inputs (option a) are out. Still open: whether the pool may be AI-proposed, and the "first team to run it" credit (section 7).
 - **Beta 1 scope.** Only the alternate pool is Beta-1 relevant, and only as part of the playable slice (Create + AE2 + Ars Nouveau + Farmer's Delight). Everything else is "Plus tard" until Brian names it.
 
 ## 1. Ground rules for every proposal
@@ -56,8 +56,8 @@ The full source list is in `ops/burst-2026-12-16/innovation.md`. Retention or co
 | Rank | # | Idea | N | O | M | E | Value | F | Blockers and new subsystems | Score | W |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 1 | Alternate pool with pioneer credit, option (b) | 2 | 5 | 4 | 3 | 14 | 4 | New: `alt_*` lints, `alternate_of` field, ledger | 56 | 5 |
-| 2 | 2 | Factory Inspector, numbers first | 4 | 5 | 2 | 3 | 14 | 3 | New: scan, clipboard item, markers. AI prose layer blocked on G3 | 42 | 4 |
-| 3 | 5 | Graph Pathfinder | 5 | 1 | 4 | 3 | 13 | 3 | Ctrl+K palette not built; intent table. Embeddings blocked on encoder choice | 39 | 3 |
+| 2 | 5 | Graph Pathfinder | 5 | 1 | 4 | 3 | 13 | 4 | Ctrl+K palette exists in the graph (re-scored 2026-12-17); new: intent table. Embeddings blocked on encoder choice | 52 | 3 |
+| 3 | 2 | Factory Inspector, numbers first | 4 | 5 | 2 | 3 | 14 | 3 | New: scan, clipboard item, markers. AI prose layer blocked on G3 | 42 | 4 |
 | 4 | 4 | Black-box accident reports | 3 | 2 | 2 | 5 | 12 | 3 | New: event recorder, batch writer, book-at-login delivery | 36 | 3 |
 | 5 | 7 | Team Chronicle | 2 | 1 | 3 | 4 | 10 | 3 | Needs idea 4 events; batch writer shared with idea 4 | 30 | 3 |
 | 6 | 6 | Lost Expedition caches | 3 | 3 | 3 | 4 | 13 | 2 | Needs idea 1 pool; uses the game slot for review | 26 | 4 |
@@ -81,7 +81,7 @@ Sections keep the idea numbers. Idea 3 (Rival Consortium) keeps its mini-spec be
 
 Issue: [docs#176](https://github.com/Arffornia/docs/issues/176).
 
-**Slice mod set.** Create, AE2, Ars Nouveau (magic) and Farmer's Delight (agriculture), as recommended in `ops/burst-2026-12-16/slice-candidates.md`, plus the stage 1 carry-ins Mekanism and Mystical Agriculture. The four slice mods are an owner decision (2026-12-16); the carry-ins follow the slice plan's D2, still open.
+**Slice mod set.** Create, AE2, Ars Nouveau (magic) and Farmer's Delight (agriculture), as recommended in `ops/burst-2026-12-16/slice-candidates.md`, plus the stage 1 carry-ins Mekanism and Mystical Agriculture. The four slice mods are an owner decision (2026-12-16); the carry-ins follow the slice plan's D2, still open (recommendation there: keep them, they are already stage 1 inputs).
 
 **Player experience, option (b), decided.** In JEI and the graph, `waxed_wire` shows two routes in the Assembler. Base: 1 copper ingot + 1 string + 1 honeycomb → 4. Alternate, dashed, badge "+50 % wire per copper", chip *organic* (Farmer's Delight): 1 copper ingot + 1 canvas + 1 honeycomb → 6. Cloth-wrapped wire is a real historical insulation. The farming player sees a reward for the crops they already grow, with no Create or AE2 needed. The first team on the server to run it gets *"Pioneer: Team Renard"* on the recipe page in the graph and on the website. Every team that runs it for the first time gets its own "found it ourselves" team badge.
 
@@ -103,8 +103,8 @@ Issue: [docs#176](https://github.com/Arffornia/docs/issues/176).
 
 | Code | Check | Level |
 |---|---|---|
-| `alt_gain_band` | Gain above 1.5x warns, above 2x errors (aligned with P3, replaces the burst's 2x/3x) | warning / error |
-| `alt_chain_gain` | Cumulative raw-input gain of a milestone delivery chain above 2x | error |
+| `alt_gain_band` | As spec 029 (its D2, open): outside 1.15-1.5 for one extra currency or 1.5-2.0 for two or more warns, above 2.0 errors | warning / error |
+| `alt_chain_gain` | As spec 029 (its D9, open): chain gain above 3.0 warns, above 4.0 errors | warning / error |
 | `alt_stage_leak` | An alternate input is not reachable at the alternate's stage or earlier | error |
 | `alt_only_route`, `alt_dominated`, `alt_same_currency`, `alt_handcraft`, `ingredient_role_missing` | As in progression-sota section 8 | as there |
 | Completability without alternates | The completability proof passes with every alternate removed | error |
@@ -138,7 +138,7 @@ Issue: [docs#176](https://github.com/Arffornia/docs/issues/176).
 
 Evaluation: the four personas score each accepted alternate 0-10 on machine-function logic, fun and clarity; pass mark 7. Negative cases must be rejected: one dominated alternate, one stage leak, one chain above 2x. Success: 12-20 accepted alternates at 7 or more, quotas met. Sign-off: the evaluator plus Brian on a 5-item sample per batch, not the whole pool.
 
-**Decided 2026-12-16: (b).** Alternates are visible from the start; masked inputs (a) are out. Still open, for Brian: whether the pool may be AI-proposed at all, against (c) no AI in recipe authoring. Recommendation: AI-proposed, owner-reviewed, as spec 030 D6 allows for event preparation.
+**Decided 2026-12-16: (b).** Alternates are visible from the start; masked inputs (a) are out. Still open, for Brian: whether the pool may be AI-proposed at all, against (c) no AI in recipe authoring. Recommendation: AI-proposed, owner-reviewed, validated by the lints. This needs its own decision: spec 030 D6 covers event preparation only, not recipe authoring.
 
 ### 4.2 Idea 2: Factory Inspector, numbers first
 
@@ -166,7 +166,7 @@ Issue: [docs#180](https://github.com/Arffornia/docs/issues/180).
 
 **Design.** The no-AI baseline is lexical FR/EN search with a synonym list plus a curated intent table (fly, infinite water, store lots of stuff, about 50 intents), mapped to item and milestone IDs from the snapshot. The existing graph code computes the path. Optional upgrade: embeddings. Item-name embeddings can be precomputed, but the query must be embedded when typed. Either a small multilingual encoder runs in the browser (tens of MB, cold start), or a server call runs it, which is runtime AI under G3 and G8.
 
-**Feasibility.** F=3. The Ctrl+K palette is decided (2026-11-21) but **to build**: it is not in Arffornia_Website, the launcher or the mod on main.
+**Feasibility.** F=3. The Ctrl+K palette exists in the website graph (`packages/progression-graph/src/view.ts:1084`, e2e `progression-graph.spec.ts`); the intent table and the path ranking are to build, and the launcher and mod have no palette.
 
 **Prototype (1 day).** 40 newcomer-style queries in FR and EN against the stage 1-3 snapshot. Compare top-3 hit rate of the baseline and of embeddings. Success: the baseline reaches 85 %; embeddings are kept only if they add 10 points or more.
 
@@ -240,8 +240,8 @@ Issue: [docs#178](https://github.com/Arffornia/docs/issues/178).
 
 Beta 1 comes first (decision 2026-12-08) and the board allows at most 5 items in progress. Only step 2 is Beta-1 relevant, and only inside the playable-slice item, so it adds no board item. If the slice item is not in progress, step 2 waits.
 
-1. Idea 1: option (b) is decided (2026-12-16). Open, for Brian: the pioneer credit (first team named on the recipe page). Recommendation: yes, cosmetic only.
-2. Inside the slice item, if (a) or (b): move the `alt_*` rules into design-rules.md, implement the lints and checks of 4.1, generate and evaluate the pool for Create, AE2, Ars Nouveau and Farmer's Delight. Put 5-10 accepted alternates live in the slice. Playtest goal for Brian, about 30 minutes: build a base-recipe `waxed_wire` line, then switch it to the canvas alternate, and say whether the gain felt worth it and whether the farming route felt rewarded.
+1. Idea 1: option (b) is decided (2026-12-16). Open, for Brian: (i) may the pool be AI-proposed (recommendation: yes, owner-reviewed, section 4.1); (ii) the pioneer credit, first team named on the recipe page (recommendation: yes, cosmetic only).
+2. Inside the slice item, if (i) is yes: move the `alt_*` rules into design-rules.md, implement the lints and checks of 4.1, generate and evaluate the pool for Create, AE2, Ars Nouveau and Farmer's Delight. Put 5-10 accepted alternates live in the slice. Playtest goal for Brian, about 30 minutes: build a base-recipe `waxed_wire` line, then switch it to the canvas alternate, and say whether the gain felt worth it and whether the farming route felt rewarded.
 3. Ideas 2 (v1 without AI), 4 and 5 stay "Plus tard" until Brian names one.
 4. No runtime AI work (2 prose layer, 5 embeddings by server, 8, 9) before one owner decision on the gateway, quotas, monthly cap and privacy text. Nothing that talks to players in season 1 (spec 030 D6).
 
@@ -260,6 +260,6 @@ Two independent reviews on 2026-12-16 scored the first draft 6/10 (player panel)
 | Critique | Choice | Why |
 |---|---|---|
 | Consume inputs on a wrong try (option a) | Not taken; capped at 3 graded tries per team per day instead | Consuming inputs punishes newcomers more than optimisers, and does not stop bisection over several days anyway. The cap makes it a slow puzzle. Only relevant if (a) is chosen |
-| Name the board item that step 2 displaces | Partly taken | Step 2 runs inside the existing playable-slice item, so it displaces nothing. The board was not checked from this worktree |
-| Factory Inspector example with `waxed_wire` starvation | Used copper ingots and Smelter fuel instead | `waxed_wire` is an Assembler output in spec 028; whether it is also an Assembler input was not checked, while ingots and fuel are certain |
+| Name the board item that step 2 displaces | Partly taken | Step 2 runs inside the existing playable-slice item, so it displaces nothing. Board: playable slice is the Bêta 1 item on project 4 (non vérifié from this worktree) |
+| Factory Inspector example with `waxed_wire` starvation | Used copper ingots and Smelter fuel instead | `waxed_wire` is also an Assembler input (spec 028 thermopile and crystal detector); ingots and fuel were kept as the simpler example |
 | Original Wow x Feasibility ranking | Replaced, W kept as a reference column | The reviews asked for a player-value axis and a checkable F; both are now the basis of the score |
