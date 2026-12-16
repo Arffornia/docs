@@ -4,9 +4,9 @@ type: topology
 title: "Arffornia · System context (C4 level 1) · People and outside systems"
 subtitle: "Who uses Arffornia, and which outside systems does it depend on?"
 meta:
-  - "Scope: Arffornia as two parts, the launcher and game client on the player's PC and the services on the homelab, with every person and outside system they touch · infra@66962ae, Arffornia_Website@ddab672, Arffornia_Launcher_V.5.2@ff15f16, Arffornia_Proxy@177950e, Nexus_Mods@origin/main · derived from code, 2026-12-16"
+  - "Scope: Arffornia as two parts, the launcher and game client on the player's PC and the services on the homelab, with every person and outside system they touch · infra@66962ae, Arffornia_Website@ddab672, Arffornia_Launcher_V.5.2@ff15f16, Arffornia_Proxy@177950e, Nexus_Mods@origin/main · derived from code, 2026-12-16 · step 8: Velocity runs in online mode (infra k8s/config/arffornia/proxy/values.yaml:135)"
   - "Out of scope: what runs inside the services (view containers) · build-time dependencies (Gradle mavens, npm) · the homelab's own tooling (Terraform providers, Tailscale, Proxmox) · Argo CD, Vault and other staff tools are inside the services box"
-  - "Inferred, not read in code: the chat bridge bot's Discord gateway connection (only its token is in config) · Velocity runs in online mode (infra k8s/config/arffornia/proxy/values.yaml:135), hence step 8"
+  - "Inferred, not read in code: the chat bridge bot's Discord gateway connection (only its token is in config)"
   - "v0.1 · source: architecture/arffornia/views/context.yaml"
 
 include:

@@ -75,7 +75,7 @@ labels:
   c-backup-arcane: "RCON save-off"
   c-backup-nas: "daily tar.gz · SMB"
   c-postgres-garage: ""
-  c-envoy-keycloak: "auth.* · HTTP"
+  c-envoy-keycloak: "auth.arffornia.com"
 
 notes:
   - {id: n-online-mode, text: "The server runs **online-mode=false**: it trusts Velocity's forwarding secret. Velocity checks the Mojang session (view player-login)."}
@@ -98,7 +98,7 @@ cards:
     title: "Background · control plane"
     color: violet
     lines:
-      - "[A] vault-secrets-operator reads kvv2 in-cluster every 60 s with one Kubernetes role."
+      - "[A] vault-secrets-operator reads kvv2 in-cluster over plain HTTP every 60 s, with one Kubernetes role."
       - "[B] It writes the Secrets of each VaultSecret into the Arffornia namespaces."
       - "[C] [D] Argo CD pulls infra@HEAD and applies k8s/apps/arffornia/** with prune and selfHeal."
       - "[E] Prometheus scrapes the server's metrics port every 15 s. [F] [G] app=minecraft alerts go to Discord."
