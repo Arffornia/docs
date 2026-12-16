@@ -287,10 +287,11 @@ on docs `main` at 8bf26f5, against the dump of 16 Dec taken before those merges 
 | `progression:import-draft` | Errors 0 | Errors 0 |
 
 No milestone moved stage or delivery. Five Refined Storage unlocks differ only in the order of
-alternatives inside a recipe. The seven stage 1 keystone ids of spec 028 come out wrapped with the
-recipe the mod ships, at their tutorial gates: the Water Wheel (tarred plank, bushed hub) at
-`tutorial/water_power`, the mechanical press and mixer (steel gear), the heat generator
-(thermopile), the enrichment chamber (crusher jaw) and the ME Drive (crystal detector). The hand
+alternatives inside a recipe. The seven stage 1 keystone ids of spec 028 come out wrapped at their tutorial milestones. Six carry
+the recipe the mod ships: the Water Wheel (tarred plank, bushed hub) at `tutorial/water_power`, the
+mechanical press and mixer (steel gear) at `tutorial/first_automation`, the heat generator
+(thermopile) at `tutorial/first_electricity`, the enrichment chamber (crusher jaw) at
+`tutorial/ore_doubling` and the ME Drive (crystal detector) at `tutorial/first_storage`. The hand
 crank keeps its original recipe, locked at `tutorial/first_power`.
 
 On 16 Dec, website packs built before this run overrode those ids. Loaded on the same server, the
