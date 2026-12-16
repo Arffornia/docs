@@ -15,7 +15,7 @@ that one is a batch of PRs that Brian approves at once. An initiative holds many
 | [Machines and multiblocks](https://github.com/Arffornia/docs/issues/30) | Machine framework, fixed and variable multiblocks with hologram, 3D pipeline, first Smelter | 3D pipeline running, [Space Elevator and Builder redesign](specs/025-space-elevator-and-builder.md) accepted |
 | [Unified guide and wiki](https://github.com/Arffornia/docs/issues/31) | One source for the in-game book and the website wiki, multiblocks layer by layer | spec 021 written, prototype in review |
 | [UI framework and shared identity](https://github.com/Arffornia/docs/issues/32) | Premium-grade in-game UIs, graph editor and viewer rework with tests, same look on site and launcher | tokens shipped, D2 decided (web for content screens) |
-| [Rewards and engagement](https://github.com/Arffornia/docs/issues/33) | Typed rewards over an API, kits, ranks, lucky boxes, daily streaks | decisions taken |
+| [Rewards and engagement](https://github.com/Arffornia/docs/issues/33) | Typed rewards over an API, kits, ranks, lucky boxes, daily streaks; daily orders and live events ([spec 030](specs/030-daily-orders-and-live-events.md)) | decisions taken |
 | [Cosmetics and pets](https://github.com/Arffornia/docs/issues/34) | Own hats, clothes and pets from a 3D pipeline | not started |
 | [Platform and ops](https://github.com/Arffornia/docs/issues/35) | Prod release, observability, security fixes, test environments | in progress |
 

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Accepted. Decisions D1 to D6 decided by Brian on 2026-12-16 (all recommendations), [decision log](../decisions/log.md) |
-| **Milestone** | M3 · Gameplay foundations (orders), M4 · Live (events) |
+| **Milestone** | M3 · Gameplay foundations (orders); events are under Later in the [roadmap](../roadmap.md), except the quick wins, which run on merged systems now |
 | **Repos** | Arffornia_Website (orders generator, events table, scheduler, admin, pages), Arffornia_Mods (order runtime, event runtime, admin commands, zones), Arffornia_Playtest (rehearsal), docs (event reviews) |
 | **Related** | Initiative rewards and engagement [#33](https://github.com/Arffornia/docs/issues/33) · [027](027-player-paths-kits-cosmetic-economy.md) (paths, XP, Arffs, quests) · [024](024-achievements-and-badges.md) (trigger engine, seasonal and event badges, `event_result`) · [023](023-tutorials.md) (trigger format) · [020](020-crates-and-keys.md) (keys) · [017](017-progression-model/spec.md) (stages) · [008](008-economy-and-rewards.md) (faucet metrics) · ideas [#116](https://github.com/Arffornia/docs/issues/116) Orbital Directive, [#121](https://github.com/Arffornia/docs/issues/121) stress events, [#178](https://github.com/Arffornia/docs/issues/178) Rival Consortium, [#179](https://github.com/Arffornia/docs/issues/179) black-box reports, [#111](https://github.com/Arffornia/docs/issues/111) Founders Monument · Website [#279](https://github.com/Arffornia/Arffornia_Website/pull/279) (`content:check`, content facts, draft generator) |
 
@@ -132,7 +132,7 @@ Templates per kind:
 | Kind | Trigger | Example (EN · FR) |
 |---|---|---|
 | Craft | `item_crafted` | "Craft 16 andesite alloy" · « Fabrique 16 alliages d'andésite » |
-| Produce | `machine_output`, **Arffornia machines only**: it is fired by the Arffornia machine framework (`RecipeProcessor`), never by Create, Mekanism or AE2. Needs a new `item` argument (today the event carries only `machine`). It fires for every online teammate, so a Produce order counts the team's machines while the player is online | "Make 16 iron ingots in the Smelter" · « Fabrique 16 lingots de fer dans la Fonderie » |
+| Produce | `machine_output`, **Arffornia machines only**: it is fired by the Arffornia machine framework (`RecipeProcessor`), never by Create, Mekanism or AE2. Needs a new `item` argument (today the event carries only `machine`). It fires for every online teammate, so a Produce order counts the team's machines while the player is online | "Make 8 blister steel ingots in the Smelter" · « Fabrique 8 lingots d'acier poule dans la Fonderie » |
 | Cook | `item_crafted` of one meal (whether the cooking pot output fires `ItemCraftedEvent` is unverified) | "Cook 4 beef stews" · « Cuisine 4 ragoûts de bœuf » |
 | Hunt | `entity_killed` of mobs from a per-stage list in the content facts (per-team biome history is not stored) | "Defeat 5 Blazes" · « Bats 5 Blazes » |
 | Explore | `biomes_explored` against a baseline stored on the order (**new**: the trigger carries the absolute Adventuring Time count), `structure_entered` (planned in 027) | "Visit 2 biomes you have never seen" · « Visite 2 biomes jamais vus » |
@@ -159,7 +159,7 @@ team (today `TriggerBus.fireForProgression` fires it for every online member).
 | Saved-order bursts | A returning player may finish many saved orders at once. Orders are not game unlocks, so 024's 20-per-minute pause does not apply; an alert fires above 30 order completions per player per hour |
 | Double grant | Idempotency key `order:<order id>`; `UNIQUE (user, date, slot, reroll)` on `daily_orders` |
 | Tutorial plot, creative, spectator | Ignored (024) |
-| Path hopping for open orders | A path order is tied to the path it was generated for and pays XP to that path, even after a switch. An open order pays XP to the path active at completion; with no path picked, its XP waits in its own bank (not the tour bank `path_xp_banked`, which would log it as tutorial XP and skip the tour grant) until the first pick |
+| Path hopping for open orders | A path order is tied to the path it was generated for and pays XP to that path, even after a switch. An open order pays XP to the path active at completion; with no path picked, its XP waits (not in the tour bank `path_xp_banked`, which would log it as tutorial XP and skip the tour grant): the order row stays `done` with `path` null, and the first pick credits every such row to the new path with the same key `order:<order id>`, so a replay credits nothing twice |
 | AFK machines | Allowed: automation is the game. The order count is the limit. `machine_output` orders name the output item, never "any item", so a cheap loop does not count |
 | Autocrafters | `item_crafted` fires only for crafts by the player (NeoForge `ItemCraftedEvent`): Create mechanical crafters and AE2 do not count, and no order asks for them |
 
@@ -191,7 +191,7 @@ team (today `TriggerBus.fireForProgression` fires it for every online member).
 | `world` | Something happens in the world (meteor, comet, aurora) | server | 1 to 7 days |
 | `market` | Economy weekend: market list, multipliers, stalls | server | 2 to 3 days |
 | `story` | Narrative arc across weeks, written at authoring time | server | a season |
-| `seasonal` | Calendar event: Halloween, winter, anniversary | server | 1 to 3 weeks |
+| `seasonal` | Dated event: Halloween, winter, anniversary, or a one-off night such as Launch Night | server | one evening to 3 weeks |
 
 ### Ideas, scored
 
@@ -205,7 +205,7 @@ economy, moderation). **QW** = quick win, about a week with what is merged.
 | 3 | **Build contest** · *Concours de construction* | contest | A theme, two weeks, entries in the player's own claim, screenshot on the website, Discord poll, `event_result` badges | 4 | 2 | 2 | QW |
 | 4 | **Boss Night** · *Nuit du boss* | raid | **v0 (QW):** two hosted evenings against an early Twilight boss (Naga, Lich) with own gear; an admin enters participants with `event_result`. **v1:** an arena built with `mc-zone-build`, open all week to any group. Normal mode with a loaner kit (a new `ArenaLoan` attachment reusing `SavedInventory`, keep-inventory in the arena), Heroic mode with own gear and scaled health, threshold badges ("no deaths", "under 10 minutes"), never a ranking | 4 | 2 | 3 | QW (v0) |
 | 5 | **Founders Monument** · *Monument des fondateurs* | story | Statues of closed-beta players at spawn and a site page, frozen at the end of the beta (#111) | 3 | 1 | 1 | QW |
-| 6 | **Launch Night** · *Nuit des lancements* | community_goal | Teams that want to deliver to their Elevator in a 2-hour session on two evenings; fireworks at the Station; two `milestone_delivered` achievements, one window each, either one gives the badge step. Optional: nobody should hold deliveries for it (P2) | 3 | 1 | 1 | QW |
+| 6 | **Launch Night** · *Nuit des lancements* | seasonal | Teams that want to deliver to their Elevator in a 2-hour session on two evenings; fireworks at the Station; two `milestone_delivered` achievements, one window each, each with its own dated badge. Optional: nobody should hold deliveries for it (P2) | 3 | 1 | 1 | QW |
 | 7 | **Double Arffs weekend** · *Week-end double Arffs* | market | Market and order Arffs x2 inside a window from config. Login Arffs stay x1. Waits until the mod earns Arffs at all: today nothing in the mod calls `wallet/earn` | 2 | 1 | 2 | |
 | 8 | **Pack quiz night** · *Quiz du pack* | story | A Discord quiz, questions drafted by AI from the recipe dump, checked by a human; prizes by admin grant | 2 | 1 | 1 | QW |
 | 9 | **Orbital Directive** · *Directive orbitale* | community_goal | Weekly server goal delivered on a Directive pad, a target type that never completes milestones; scales to 7-day actives; global tiers unlock Station decor (#116) | 5 | 3 | 2 | |
@@ -352,7 +352,7 @@ The rules extend `app/Content/ContentLint` of Website#279. Errors block the merg
 | EV7 Cosmetics | A cosmetic reward is missing from the catalogue, or is not `event_only` while being event-exclusive |
 | EV8 Effort | The player goal costs more than an evening, by recipe depth x count (024: "less than an evening"). Needs recipe depth in the content facts (not in Website#279); until then a manual review line on the Brian card |
 | EV9 Loops | Counters on `place_block`, `break_block` without `distinct_positions`, or on `item_obtained` |
-| EV10 Window | Window under 48 hours, unless the event has at least 2 sessions (raids, Launch Night) or `"short": true` for one-evening social events (Market Day, quiz night); two events with `"major": true` overlapping |
+| EV10 Window | Window under 48 hours, unless the event has at least 2 sessions (raids, Launch Night) or `"short": true` for one-evening or one-day social events (Market Day, quiz night); two events with `"major": true` overlapping |
 | EV11 Texts | Name, pitch, lore or news missing in `en` or `fr` |
 | EV12 Kill switch and keys | No `kill_switch`; reward idempotency keys not derivable (`event:<key>:<goal>:<tier>:<user>`) |
 | EV13 Competition | A `contest` with a reward other than cosmetics or badges, or any ranking on resources or speed (P1). Threshold badges ("under 10 minutes") are allowed |
@@ -472,8 +472,8 @@ Decided by Brian, chat with orchestrator, 2026-12-16 ~23:30: every recommendatio
 |---|---|---|
 | D1 | Daily orders: how many, and are missed days kept? | **3 a day, 2 from the active path and 1 open; missed orders saved up to one week (21); 1 reroll a day; no streak.** A 1-hour, 4-day player loses nothing if they come back within a week |
 | D2 | Level 5 pacing: add quests, lower 3,000, or let orders fill the gap? | **Keep 3,000; orders fill it** (about a week for a casual player). Add one late quest to Grower anyway, its gap is the largest (350) |
-| D3 | Rewards per order, and keys from events | **30 path XP and 20 Arffs per order**, to the order's path: about 13 % more Arffs a day for a regular player, watched by 008's faucet alert. **Events give no crate keys.** 024 caps keys at 15 over the whole catalogue, 13 are used today, and events recur every year, so any event key would fill it for good; keys stay with the login streak and achievements |
-| D4 | Team contracts | **Yes, weekly, no deadline**, paid to every member who helped. Gives teams a shared goal besides milestones |
+| D3 | Rewards per order, and keys from events | **30 path XP and 20 Arffs per order**, to the order's path: about 13 % more Arffs a day for a regular player, watched by 008's faucet alert. **Events give no crate keys.** 024 caps keys at 15 over the whole catalogue, 13 are used today, and events recur every year, so any event key would fill it for good; keys keep their other sources (login streak, votes, stage completion, achievements outside events). Amends spec 024 D3 for event winners: `arffornia:champion` loses its legendary key (work item 19) |
+| D4 | Team contracts | **Yes, weekly, no deadline**, paid to members present at the opening who added at least 5 % of Bronze (see Team contract). Gives teams a shared goal besides milestones |
 | D5 | Competitive formats | **Contests by vote with cosmetic-only prizes and a participation badge for all. No ranking on resources or speed.** Fits "chill server for friends" |
 | D6 | AI in events | **Authoring time only for the first season**: AI drafts lore, riddles, puzzles and layouts, reviewed before release. No live AI chat with players (minors, cost, prompt injection) |
 
@@ -501,6 +501,8 @@ Effort: S under a day, M one to three days, L about a week.
 | 16 | Event metrics and review template | Website, docs | Counters exported; review drafted after the first event | M | 14 |
 | 17 | Orbital Directive (#116) | Mods + Website | Directive target never completes a milestone (GameTest) | L | 14 |
 | 18 | First AI-built event: Ghost Signal or Meteor shower | all | Solver proves the chain; rehearsal passes | L | 14, 16 |
+| 19 | Drop the legendary key from `arffornia:champion` (D3), version bump | Website (achievement data) | `AchievementLint` passes; key budget recount | S | |
+| 20 | One late Grower quest (D2), about 350 XP | Website (`resources/paths/quests.json`) | `paths:seed-quests` passes; Grower reaches level 5 on quests plus orders | S | |
 
 ## Research appendix
 
