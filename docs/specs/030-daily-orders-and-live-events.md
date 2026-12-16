@@ -78,15 +78,16 @@ Arcane 3,100, against 3,000 for level 5.
 
 | Player | Orders a week | Path XP a week from orders | Gap closed (350 XP worst case) |
 |---|---|---|---|
-| Casual, 1 h a day, 4 days a week | 12 | 360 | about one week |
+| Casual, 1 h a day, 4 days a week | 12 to 21 (saved orders) | 360 to 630 | 4 days to a week |
 | Regular, 1 h a day, every day | 21 (3 a day) | 630 | under 4 days |
 | Orders only, no path quests | 21 | 630 | level 5 in about 5 weeks |
 
 Orders alone reach level 5 in about 5 weeks at 3 a day, which matches 027's "several weeks". The 3,000
 threshold stays. Orders do not replace path quests: a path quest gives 25 to 400 XP, an order 30.
 
-**Arffs.** 420 a week at most (60 a day on average), about 13 % of the regular player's 450 a day (027). Watched with 008's faucet
-metric; the value is in `config/orders.php`.
+**Arffs.** Standard orders give 420 a week at most (60 a day), about 13 % of the regular player's 450 a
+day (027). With one elite order a day (stage 6 and up) and a Bronze contract, the most is about 655 a
+week, about 21 %. Watched with 008's faucet metric; the values are in `config/orders.php`.
 
 ### Team contract (weekly)
 
@@ -121,7 +122,7 @@ flowchart LR
 |---|---|
 | Seed | `sha256(date, player uuid, slot, reroll)`. Replay also needs the player's 14-day history and the content facts version, both stored on the order row |
 | Template | A curated list. Each has a trigger, a target selector (by path mods, tag, item class), a count formula and a size |
-| Target | Drawn from `obtainable.json`: earliest stage at or below the **team's current stage**. Gated targets carry the `team_has` condition by construction |
+| Target | Earliest stage of the item at or below the **team's current stage**. That fact is new: Website#279 ships `items.json`, `progression.json` and `meta.json`, and work item 8 adds the earliest stage per item. Gated targets carry the `team_has` condition by construction |
 | Count | From recipe depth and the template's size, rounded to a stack-friendly number |
 | No repeats | Weighted draw that excludes the targets of the player's last 14 days |
 | Path scope | Path orders use only that path's `mods` (027 P9); open orders use any mod but never a denylisted one |
@@ -131,12 +132,15 @@ Templates per kind:
 | Kind | Trigger | Example (EN · FR) |
 |---|---|---|
 | Craft | `item_crafted` | "Craft 16 andesite alloy" · « Fabrique 16 alliages d'andésite » |
-| Produce | `machine_output` with an `item` argument (**new**: today the event carries only `machine`) | "Make 64 steel ingots in any machine" |
-| Cook | `item_crafted` of one meal (cooking pot output firing `ItemCraftedEvent` is non vérifié) | "Cook 4 beef stews" |
-| Hunt | `entity_killed` of mobs from a per-stage list in the content facts (per-team biome history is not stored) | "Defeat 5 Blazes" |
-| Explore | `biomes_explored` against a baseline stored on the order (**new**: the trigger carries the absolute Adventuring Time count), `structure_entered` (planned in 027) | "Visit 2 biomes you have never seen" |
-| Deliver | `market_delivered` (new, 027) | "Bring 64 carrots to the market bin" |
-| Place | `place_block` with `distinct_positions: true` | "Place 4 source jars" |
+| Produce | `machine_output`, **Arffornia machines only**: it is fired by the Arffornia machine framework (`RecipeProcessor`), never by Create, Mekanism or AE2. Needs a new `item` argument (today the event carries only `machine`) | "Run 64 items through the Smelter" · « Passe 64 objets dans la Fonderie » |
+| Cook | `item_crafted` of one meal (whether the cooking pot output fires `ItemCraftedEvent` is unverified) | "Cook 4 beef stews" · « Cuisine 4 ragoûts de bœuf » |
+| Hunt | `entity_killed` of mobs from a per-stage list in the content facts (per-team biome history is not stored) | "Defeat 5 Blazes" · « Bats 5 Blazes » |
+| Explore | `biomes_explored` against a baseline stored on the order (**new**: the trigger carries the absolute Adventuring Time count), `structure_entered` (planned in 027) | "Visit 2 biomes you have never seen" · « Visite 2 biomes jamais vus » |
+| Deliver | `market_delivered` (new, 027) | "Bring 64 carrots to the market bin" · « Apporte 64 carottes au bac du marché » |
+| Place | `place_block` with `distinct_positions: true` | "Place 4 source jars" · « Pose 4 jarres de source » |
+
+Production in pack machines (Create, Mekanism, AE2) cannot be counted today. Counting it needs a hook per
+mod; that is outside this spec and unverified.
 
 **Criteria extensions needed** (Mods, before the orders runtime). `TriggerArgs` matches exact strings
 and `min_` values and skips arrays. Orders need: an `item` field on `machine_output`, a stored baseline
@@ -155,9 +159,9 @@ team (today `TriggerBus.fireForProgression` fires it for every online member).
 | Saved-order bursts | A returning player may finish many saved orders at once. Orders are not game unlocks, so 024's 20-per-minute pause does not apply; an alert fires above 30 order completions per player per hour |
 | Double grant | Idempotency key `order:<order id>`; `UNIQUE (user, date, slot, reroll)` on `daily_orders` |
 | Tutorial plot, creative, spectator | Ignored (024) |
-| Path hopping for open orders | Orders are tied to the path at generation; switching path keeps them for that path |
-| AFK machines | Allowed: automation is the game. The order count is the limit. `machine_output` orders name the output item, never "any item", so a cobble-gravel-sand loop does not count |
-| Autocrafters | `item_crafted` fires only for crafts by the player (NeoForge `ItemCraftedEvent`): Create mechanical crafters and AE2 do not count. Those use `machine_output` templates |
+| Path hopping for open orders | A path order is tied to the path it was generated for and pays XP to that path, even after a switch. An open order pays XP to the path active at completion; with no path picked, its XP waits for the first pick, like the tour XP |
+| AFK machines | Allowed: automation is the game. The order count is the limit. `machine_output` orders name the output item, never "any item", so a cheap loop does not count |
+| Autocrafters | `item_crafted` fires only for crafts by the player (NeoForge `ItemCraftedEvent`): Create mechanical crafters and AE2 do not count, and no order asks for them |
 
 ### Data and API
 
@@ -196,12 +200,12 @@ economy, moderation). **QW** = quick win, about a week with what is merged.
 
 | # | Idea | Type | What happens | I | E | R | QW |
 |---|---|---|---|---|---|---|---|
-| 1 | **Winter Lights 2026** · *Lumières d'hiver* | seasonal | Light your base: place 20 lanterns (`distinct_positions`), craft a cake, deliver a milestone during the window. Seasonal achievements with `available` (website data, no mod release), a dated badge, no key (024's key budget is full). Station decor built by hand. A hat comes in a later edition, once cosmetics render | 3 | 1 | 1 | QW |
-| 2 | **Station treasure hunt** · *Chasse au trésor de la Station* | hunt | 12 hidden chests around spawn, FR/EN riddles, crate keys inside, a badge at 12. Each chest sits on a block no player can obtain (reinforced deepslate): the achievement is `interact_block` on a Lootr chest with `block_nearby` (`below: true, radius: 1`) and `distinct_positions`, so other chests do not count and every finder gets the loot | 3 | 1 | 1 | QW |
+| 1 | **Winter Lights 2026** · *Lumières d'hiver* | seasonal | Light your base: place 20 lanterns (`distinct_positions`), craft a cake, place 10 candles. Seasonal achievements with `available` (website data, no mod release), a dated badge, no key (024's key budget is full). Station decor built by hand. A hat comes in a later edition, once cosmetics render | 3 | 1 | 1 | QW |
+| 2 | **Station treasure hunt** · *Chasse au trésor de la Station* | hunt | 12 hidden chests around spawn, FR/EN riddles, decor and fireworks inside (no keys: they would bypass the ledger and the key budget), a badge at 12. Each chest sits on a block no player can obtain (reinforced deepslate): the achievement is `interact_block` on a Lootr chest with `block_nearby` (`below: true, radius: 1`) and `distinct_positions`, so other chests do not count and every finder gets the loot | 3 | 1 | 1 | QW |
 | 3 | **Build contest** · *Concours de construction* | contest | A theme, two weeks, entries in the player's own claim, screenshot on the website, Discord poll, `event_result` badges | 4 | 2 | 2 | QW |
 | 4 | **Boss Night** · *Nuit du boss* | raid | **v0 (QW):** two hosted evenings against an early Twilight boss (Naga, Lich) with own gear; an admin enters participants with `event_result`. **v1:** an arena built with `mc-zone-build`, open all week to any group. Normal mode with a loaner kit (a new `ArenaLoan` attachment reusing `SavedInventory`, keep-inventory in the arena), Heroic mode with own gear and scaled health, threshold badges ("no deaths", "under 10 minutes"), never a ranking | 4 | 2 | 3 | QW (v0) |
 | 5 | **Founders Monument** · *Monument des fondateurs* | story | Statues of closed-beta players at spawn and a site page, frozen at the end of the beta (#111) | 3 | 1 | 1 | QW |
-| 6 | **Launch Night** · *Nuit des lancements* | community_goal | Teams that want to deliver to their Elevator in a 2-hour window; fireworks at the Station; a `milestone_delivered` achievement with that window. Optional: nobody should hold deliveries for it (P2) | 3 | 1 | 1 | QW |
+| 6 | **Launch Night** · *Nuit des lancements* | seasonal | Teams that want to deliver to their Elevator in one of two 2-hour sessions; fireworks at the Station; a `milestone_delivered` achievement with that window. Optional: nobody should hold deliveries for it (P2) | 3 | 1 | 1 | QW |
 | 7 | **Double Arffs weekend** · *Week-end double Arffs* | market | Market and order Arffs x2 inside a window from config. Login Arffs stay x1. Waits until the mod earns Arffs at all: today nothing in the mod calls `wallet/earn` | 2 | 1 | 2 | |
 | 8 | **Pack quiz night** · *Quiz du pack* | story | A Discord quiz, questions drafted by AI from the recipe dump, checked by a human; prizes by admin grant | 2 | 1 | 1 | QW |
 | 9 | **Orbital Directive** · *Directive orbitale* | community_goal | Weekly server goal delivered on a Directive pad, a target type that never completes milestones; scales to 7-day actives; global tiers unlock Station decor (#116) | 5 | 3 | 2 | |
@@ -233,7 +237,7 @@ economy, moderation). **QW** = quick win, about a week with what is merged.
 ### Quick wins
 
 Each one runs on merged systems, with no mod release: seasonal achievements with `available` (website
-catalogue, honoured by `Achievements.inWindow` and `UnlockService`, retired automatically), the
+catalogue, honoured by `AchievementDef.inWindow` and `UnlockService`, retired automatically), the
 `event_result` admin page and API (`/admin/achievements/events`), the reward ledger, crates and keys
 (020), admin wallet and XP grants (027), news on the website and in the launcher. Discord posts are made by
 hand until the webhook job exists. Mod-side work (zones, `in_zone`, loaner kit) moves an idea out of this list.
@@ -241,15 +245,15 @@ hand until the webhook job exists. Mod-side work (zones, `in_zone`, loaner kit) 
 | QW | Event | Needs | Days | First date |
 |---|---|---|---|---|
 | 1 | Winter Lights 2026 | 3 seasonal achievements (window with an offset, `+01:00`), decor by hand, news FR/EN. Go/no-go on 19 December | 2 | 20 December to 4 January |
-| 2 | Station treasure hunt | 12 chests on marker blocks, riddles, keys in the loot, one achievement | 3 | January |
-| 3 | Build contest | Theme, news, Discord thread for entries, `event_result` for participants and podium (exists) | 2 | January |
+| 2 | Station treasure hunt | 12 chests on marker blocks, riddles, decor loot, one achievement | 3 | January |
+| 3 | Build contest | Theme, news, Discord thread for entries, `event_result` (exists) for participants and podium. The podium uses a new contest achievement with a badge and a title only: the admin page defaults the winner to `arffornia:champion`, which pays a legendary key, against EV13 | 2 | January |
 | 4 | Boss Night v0 | Two hosted evenings, Twilight boss, `event_result` for participants | 1 | January |
 | 5 | Founders Monument | Statues placed by hand and a page; list of beta accounts | 2 | End of beta |
-| 6 | Launch Night | `milestone_delivered` achievement with a 2-hour window, fireworks by hand | 1 | Once 3 teams have an Elevator |
+| 6 | Launch Night | `milestone_delivered` achievement over two 2-hour sessions, fireworks by hand | 1 | Once 3 teams have an Elevator |
 | 7 | Photo safari v0 | Discord thread, categories, `event_result` | 1 | February |
 | 8 | Pack quiz night | Questions drafted from the recipe dump, admin grants | 1 | Any evening |
 
-Keys from these events count against 024's key budget (EV6).
+None of these events gives a crate key (EV6, D3).
 
 ### Top crazy ideas
 
@@ -303,14 +307,14 @@ One folder per event in the Website repo: `resources/events/<key>/`.
     {"key": "lanterns", "scope": "player",
      "criteria": {"trigger": "place_block", "block": "minecraft:lantern", "count": 20, "distinct_positions": true}},
     {"key": "station_lights", "scope": "server", "target": {"per_active_player": 10},
+     "team_cap": 0.4, "min_teams": 3,
      "criteria": {"trigger": "place_block", "block": "minecraft:candle", "distinct_positions": true}}
   ],
   "tiers": [
-    {"goal": "station_lights", "at": 0.5, "rewards": [{"type": "cosmetic", "key": "arffornia:hat/winter_beanie"}]},
-    {"goal": "station_lights", "at": 1.0, "rewards": [{"type": "key", "crate": "arffornia:streak", "count": 1}]}
+    {"goal": "station_lights", "at": 0.5, "rewards": [{"type": "currency", "amount": 200}]},
+    {"goal": "station_lights", "at": 1.0, "rewards": [{"type": "cosmetic", "key": "arffornia:title/winter_lights_2026"}]}
   ],
   "achievements": ["arffornia:winter_lights_2026"],
-  "zone": "arffornia:event/winter_station",
   "announce": {"news": true, "discord": true, "launcher": true, "in_game": true, "lead_days": 5},
   "kill_switch": "events.winter_lights_2026",
   "metrics": ["participants", "goal_completion", "arffs_granted"]
@@ -318,7 +322,8 @@ One folder per event in the Website repo: `resources/events/<key>/`.
 ```
 
 Goals use the 023/024 criteria format, so the mod's `TriggerBus` and `Criteria` evaluate them. Rewards use
-the `RewardCatalog` format. Text lives in `lore.en.md` and `lore.fr.md` next to the file.
+the `RewardCatalog` format; a cosmetic must exist in the catalogue with `event_only` (EV7). `zone` is
+optional. Text lives in `lore.en.md` and `lore.fr.md` next to the file.
 
 ### 3. Content generation
 
@@ -343,11 +348,11 @@ The rules extend `app/Content/ContentLint` of Website#279. Errors block the merg
 | EV3 Not gated | A goal target's earliest stage is above 1 without a per-stage variant. A server event must be playable by a team at stage 1. **Stretch tiers** (`"stretch": true`) may need a higher stage; they pay cosmetics or badges only and are exempt from EV8 |
 | EV4 Reachable for all stages | A `scope: server` goal has no way for a stage 1 team to add to it |
 | EV5 Never a milestone | A goal or reward completes a milestone, or names a keystone (P5) |
-| EV6 Economy bounds | Per player per event: Arffs above 1,500, path XP above 600, keys above 2, or a reward item gated above stage 1. Event keys and achievement keys share one yearly cap with 024's budget. Today 14 of 15 are used by achievements, so event rewards are cosmetics and badges until Brian raises the cap (D3) |
+| EV6 Economy bounds | Per player per event: Arffs above 1,500, path XP above 600, keys above 2, or a reward item gated above stage 1. Event keys count against 024's key budget, a cap over the whole catalogue (not per year) with 14 of 15 used. So events give no keys (D3) |
 | EV7 Cosmetics | A cosmetic reward is missing from the catalogue, or is not `event_only` while being event-exclusive |
 | EV8 Effort | The player goal costs more than an evening, by recipe depth x count (024: "less than an evening"). Needs recipe depth in the content facts (not in Website#279); until then a manual review line on the Brian card |
 | EV9 Loops | Counters on `place_block`, `break_block` without `distinct_positions`, or on `item_obtained` |
-| EV10 Window | Window under 48 hours for non-raid events; a raid with fewer than 2 sessions; two events with `"major": true` overlapping |
+| EV10 Window | Window under 48 hours, unless the event has at least 2 sessions (raids, Launch Night, Market Day, quiz nights); two events with `"major": true` overlapping |
 | EV11 Texts | Name, pitch, lore or news missing in `en` or `fr` |
 | EV12 Kill switch and keys | No `kill_switch`; reward idempotency keys not derivable (`event:<key>:<goal>:<tier>:<user>`) |
 | EV13 Competition | A `contest` with a reward other than cosmetics or badges, or any ranking on resources or speed (P1). Threshold badges ("under 10 minutes") are allowed |
@@ -424,8 +429,8 @@ The next event's file must cite the last review.
 
 1. **Login.** If there are new orders, one quiet chat line: "3 new orders on your path board (P)" /
    « 3 nouveaux ordres sur ton tableau de voie (P) ». No pop-up.
-2. **Path screen, key `P`.** A new tab **Orders · Ordres du jour** beside the path quests. Three to nine
-   cards: icon of the target, one line ("Craft 16 andesite alloy"), a progress bar, the reward
+2. **Path screen, key `P`.** A new tab **Orders · Ordres du jour** beside the path quests. Today's
+   3 cards, then the saved orders in a folded list ("Saved: +6", opens on click). Each card: icon of the target, one line ("Craft 16 andesite alloy"), a progress bar, the reward
    ("+30 Workshop XP · +20 Arffs ⟁"), buttons Track, Reroll ("Rerolls left: 2") and Abandon. Above the
    cards: "Today: 3 · Saved: +6", and before 10 minutes of play that day "Orders count after 10 minutes of
    play" / « Les ordres comptent après 10 minutes de jeu ». Under them, the **Team contract · Contrat d'équipe** card with its
@@ -463,9 +468,9 @@ The next event's file must cite the last review.
 
 | # | Question | Recommendation |
 |---|---|---|
-| D1 | Daily orders: how many, and are missed days kept? | **3 a day, 2 from the active path and 1 open; missed orders saved up to one week (21); 1 reroll a day; no streak.** A 1-hour, 4-day player loses nothing |
+| D1 | Daily orders: how many, and are missed days kept? | **3 a day, 2 from the active path and 1 open; missed orders saved up to one week (21); 1 reroll a day; no streak.** A 1-hour, 4-day player loses nothing if they come back within a week |
 | D2 | Level 5 pacing: add quests, lower 3,000, or let orders fill the gap? | **Keep 3,000; orders fill it** (about a week for a casual player). Add one late quest to Grower anyway, its gap is the largest (350) |
-| D3 | Rewards per order, and keys from events | **30 path XP and 20 Arffs per order**, active path only: about 13 % more Arffs a day for a regular player, watched by 008's faucet alert. **Raise 024's yearly key cap from 15 to 25** so events can give a few keys (today 14 of 15 are used by achievements) |
+| D3 | Rewards per order, and keys from events | **30 path XP and 20 Arffs per order**, active path only: about 13 % more Arffs a day for a regular player, watched by 008's faucet alert. **Events give no crate keys.** 024 caps keys at 15 over the whole catalogue, with 14 used, and events recur every year; keys stay with the login streak and achievements |
 | D4 | Team contracts | **Yes, weekly, no deadline**, paid to every member who helped. Gives teams a shared goal besides milestones |
 | D5 | Competitive formats | **Contests by vote with cosmetic-only prizes and a participation badge for all. No ranking on resources or speed.** Fits "chill server for friends" |
 | D6 | AI in events | **Authoring time only for the first season**: AI drafts lore, riddles, puzzles and layouts, reviewed before release. No live AI chat with players (minors, cost, prompt injection) |
