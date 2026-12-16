@@ -1295,7 +1295,7 @@
   "mysticalagriculture/awakening_altar": {
    "name": "Wake Up, Neo",
    "name_fr": "Réveille-toi, Neo",
-   "description": "Awakening altar for awakened supremium; the machine frame is the base of its machines.",
+   "description": "Awakening altar for awakened supremium; machine frame for Mystical Agriculture machines.",
    "description_fr": "L'autel d'éveil crée le supremium éveillé ; le châssis sert à fabriquer tes machines."
   },
   "mysticalagriculture/imperium_essence": {
@@ -1674,7 +1674,7 @@
    "name": "Rock and Rolling",
    "name_fr": "Laminoir and roll",
    "description": "Manual rolling machine, receiver and controller circuits, brass nuggets.",
-   "description_fr": "Manual Rolling Machine, circuits Receiver et Controller, pépites de laiton."
+   "description_fr": "Manual Rolling Machine, Receiver Circuit, Controller Circuit et Brass Nugget."
   },
   "railcraft/radio_circuit": {
    "name": "Signals Ahead",
@@ -1962,31 +1962,31 @@
    "name": "Stacks 1 Plus",
    "name_fr": "Piles 1 plus",
    "description": "Storage stack upgrade tier 1 plus: a bit more per slot.",
-   "description_fr": "L'amélioration de pile de coffre niveau 1 plus : un peu plus par case."
+   "description_fr": "Le Stack Upgrade Tier 1 Plus pour coffres et barils : un peu plus par case."
   },
   "sophisticatedstorage/stack_upgrade_tier_2": {
    "name": "Chest Stacks II",
    "name_fr": "Piles de coffre II",
    "description": "Storage stack upgrade tier 2: more items per slot.",
-   "description_fr": "L'amélioration de pile de coffre niveau 2 : plus d'objets par case."
+   "description_fr": "Le Stack Upgrade Tier 2 pour coffres et barils : plus d'objets par case."
   },
   "sophisticatedstorage/stack_upgrade_tier_3": {
    "name": "Chest Stacks III",
    "name_fr": "Piles de coffre III",
    "description": "Storage stack upgrade tier 3: even more items per slot.",
-   "description_fr": "L'amélioration de pile de coffre niveau 3 : encore plus d'objets par case."
+   "description_fr": "Le Stack Upgrade Tier 3 pour coffres et barils : encore plus d'objets par case."
   },
   "sophisticatedstorage/stack_upgrade_tier_4": {
    "name": "Chest Stacks IV",
    "name_fr": "Piles de coffre IV",
    "description": "Storage stack upgrade tier 4: huge stacks in every slot.",
-   "description_fr": "L'amélioration de pile de coffre niveau 4 : d'énormes piles par case."
+   "description_fr": "Le Stack Upgrade Tier 4 pour coffres et barils : d'énormes piles par case."
   },
   "sophisticatedstorage/stack_upgrade_tier_5": {
    "name": "Tetris Champion",
    "name_fr": "Champion de Tetris",
    "description": "Storage stack upgrade tier 5, the biggest stacks.",
-   "description_fr": "L'amélioration de pile de coffre niveau 5, les plus grosses piles."
+   "description_fr": "Le Stack Upgrade Tier 5 pour coffres et barils : les plus grosses piles."
   },
   "stellaris/base_module_tier_1": {
    "name": "Rocket Module I",
@@ -2105,20 +2105,20 @@
   "theurgy/divination_rod_t2": {
    "name": "Dowsing Rod II",
    "name_fr": "Baguette de sourcier II",
-   "description": "The iron divination rod finds higher-tier ores like gold, and lasts longer.",
-   "description_fr": "La baguette en fer trouve des minerais plus rares, comme l'or, et dure plus longtemps."
+   "description": "The Iron Divination Rod finds ores that need an iron tool, like gold and diamond.",
+   "description_fr": "L'Iron Divination Rod trouve les minerais qui demandent un outil en fer, comme l'or."
   },
   "theurgy/divination_rod_t3": {
    "name": "Dowsing Rod III",
    "name_fr": "Baguette de sourcier III",
-   "description": "The diamond divination rod finds high-tier ores like diamond, and lasts longer.",
-   "description_fr": "La baguette en diamant trouve les minerais de haut niveau, comme le diamant, et dure plus."
+   "description": "The Diamond Divination Rod also finds ancient debris and obsidian, and lasts longer.",
+   "description_fr": "La Diamond Divination Rod trouve aussi les débris antiques et l'obsidienne, et dure plus."
   },
   "theurgy/divination_rod_t4": {
    "name": "Ore Whisperer",
    "name_fr": "Le chuchoteur de minerais",
-   "description": "The netherite divination rod finds ores of any tier and almost never breaks.",
-   "description_fr": "La baguette en netherite trouve les minerais de tout niveau et ne casse presque jamais."
+   "description": "The Netherite Divination Rod finds the same blocks and lasts the longest.",
+   "description_fr": "La Netherite Divination Rod trouve les mêmes blocs et dure le plus longtemps."
   },
   "theurgy/liquefaction_cauldron": {
    "name": "Melt It to Sulfur",
@@ -2129,8 +2129,8 @@
   "theurgy/sal_ammoniac_accumulator": {
    "name": "Salt and Reform",
    "name_fr": "Sel et réforme",
-   "description": "Sal ammoniac accumulator, mercury distiller, calcination oven and reformation pedestal.",
-   "description_fr": "Accumulator, Mercury Distiller, Calcination Oven et Reformation Pedestal."
+   "description": "Sal ammoniac accumulator, mercury distiller, calcination oven: alchemy's first tools.",
+   "description_fr": "Sal Ammoniac Accumulator, Mercury Distiller, Calcination Oven : l'alchimie commence."
   },
   "trashcans/ultimate_trash_can": {
    "name": "Yeet Into the Void",
