@@ -12,7 +12,8 @@
 
 The owner rated the current machine screens 2 to 5 out of 10: "cheap, not modern, not impressive". The
 2026-12-16 ruling stands (decisions log: direction C "Schéma vanilla" chosen): game screens use the vanilla frame,
-side tabs, input left, process in the middle, output right. This page proposes the tabs on the left edge. This page says how to make that frame rich and alive without leaving Minecraft.
+side tabs, input left, process in the middle, output right. Tabs stay on the left edge, where `MachineScreen` puts
+them today. This page says how to make that frame rich and alive without leaving Minecraft.
 
 ## What the best mod GUIs do
 
@@ -79,7 +80,9 @@ blockers for 8, all cheap:
 
 Multiblock ports cannot change role: each port block (`PortKind`) has one mode, and each of its faces is either that
 mode or off (`SideConfig` per part, toggled per face with the Wrench). The gear tab therefore opens a Ports panel,
-one row per port (kind, position), with an on/off toggle per open face, not a Mekanism-style role picker per face.
+one row per port (kind, position) with its on/off, not a Mekanism-style role picker per face. The mockup shows one
+toggle per port; a port with mixed faces shows "partly off" and the toggle acts on the face the port exposes outside
+the structure.
 
 ## Texture kit
 
@@ -93,7 +96,7 @@ All sprites are 1 px = 1 GUI px, drawn on the vanilla 4 px border nine-slice (`d
 | `slot`, `slot_big` | 18, 26 | no | Vanilla `container/slot`; the 26 px result slot of the crafting table |
 | `slot_ghost` | 18 | no | Item rendered at 30 % over the slot fill: the missing input, or the overflow output slot |
 | `slot_role_<in,out,energy,upgrade>` | 20 | no | 1 px outline in the role colour, only where a slot has a role a player could confuse |
-| `tab`, `tab_open` | 24x28 | no | Vanilla `advancements/tab_left_*` sprites, as `MachineScreen` uses today; open tab joins the panel |
+| `tab`, `tab_open` | 32x28 (24 px hit box) | no | Vanilla `advancements/tab_left_*` sprites, as `MachineScreen` uses today; open tab joins the panel |
 | `flyout` | any | 4 px | Same as `frame`; overlaps the world, never the player inventory |
 | `chip_<idle,active,done,blocked>` | 10x11 | no | Step number chips, placed in the scene margin with a 1 px leader to their part; never over the drawing |
 | `stepper_rail` | 1 px line | no | Chips 14 px apart; the current chip opens into a pill with the step name |
@@ -126,7 +129,7 @@ Roles (all directions): input `#3C6EC8`, output `#E08A2C`, energy `#C83228`, upg
 | `FluidGauge` | yes (`client/screen/FluidGauge`) | ticks, surface line, tooltip with port side |
 | `EnergyGauge` | no | new, small |
 | `SideTab` + `Flyout` | tabs yes, flyouts no | new: one flyout at a time, JEI exclusion area |
-| `PortsPanel` | no | new: lists the machine's ports from `PortKind`, with each face's on/off from `SideConfig` |
+| `PortsPanel` | no | new: lists the machine's ports from `PortKind`. Needs `SideConfig` synced to the client (today `getUpdateTag` sends only `original` and `master`) and a serverbound toggle packet that calls `cycleSide` |
 | `UpgradePanel` | no | later, when upgrades exist |
 | Direction B only: `MaterialFrame`, `Nameplate`, `GlassGauge` | no | new textures per family |
 | Direction C only: `ModelView` (renders the multiblock's blocks in the GUI) | no | new: block model rendering in a scissored, lit-flat viewport, callouts |
@@ -139,7 +142,7 @@ recommended mix, one developer:
 | Work | Effort |
 |---|---|
 | `ProcessWindow`, `StepperRail`, `BigSlot`, `GhostSlot`, `EnergyGauge`, filled progress arrow | 2 to 3 days |
-| `SideTab` flyouts (one open at a time, JEI exclusion area) and `PortsPanel` from `PortKind` | 2 to 3 days |
+| `SideTab` flyouts (one open at a time, JEI exclusion area) and `PortsPanel` (sync + validated toggle packet) | 3 to 4 days |
 | `Nameplate` and `GlassGauge` sprites per family (heat, workshop, electric, space) | 1 day |
 | Space Elevator: ready stamp, launch button state, stock count line | 1 day |
 | Per new machine: its `MachineDiagram` drawing and step states | about 1 day each |
