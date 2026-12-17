@@ -163,6 +163,7 @@ nav:
           - 027 Player paths, kits and cosmetic economy: specs/027-player-paths-kits-cosmetic-economy.md
           - 028 First Arffornia materials and the Assembler: specs/028-first-arffornia-materials.md
           - 030 Daily orders and live events: specs/030-daily-orders-and-live-events.md
+          - 032 Performance budgets and architecture: specs/032-performance-budgets.md
       - Research:
           - specs/research.md
           - 004 In-game E2E testing: specs/004-in-game-e2e-testing.md
