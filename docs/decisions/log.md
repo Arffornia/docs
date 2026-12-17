@@ -200,6 +200,8 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-17 | Machine screens: direction A "vanilla schematic" (drawn process window as the hero) with direction B's glass tank gauge. The letters A, B, C are those of the game screens page, not the superseded 2026-12-16 "direction C Schéma vanilla" ([docs#190](https://github.com/Arffornia/docs/pull/190), [game screens](../design/game-screens.md)). | owner, chat (via orchestrator, 2026-12-17) |
+| 2026-12-17 | Space Elevator screen: concept 1 "Portrait" (the tower full height in a sky window) with concept 2's numbered ladder of the stage's milestones, one numbered stop per milestone of the stage (6 in the mockup) ([docs#190](https://github.com/Arffornia/docs/pull/190)). | owner, chat (via orchestrator, 2026-12-17) |
 | 2026-12-16 | Machine and space elevator screens ([Mods#240](https://github.com/Arffornia/Arffornia_Mods/pull/240) and the elevator screens) are rejected as too cheap (owner rated 2-5/10). A new art direction based on a state-of-the-art review of mod GUIs is being made. Mods#240 is on hold. Supersedes 2026-12-16 "Machine screens: direction C" and "Machine GUIs: v1 was too simple" until the new direction lands; those rows are marked superseded. | owner, chat (via orchestrator, 'all good pour tes recommandations', ~18:45) |
 | 2026-12-16 | Item icons: set I1 is chosen. | owner, chat |
 | 2026-12-16 | Standing rule: no glow or lighting effects in visuals (models, textures, icons, renders). Extends the 2026-12-15 rule for in-game UI panels. | owner, chat |
@@ -213,5 +215,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 |---|---|
 | Resolved 2026-12-09: place the current station on the playtest slot (ADR 0016, test.arffornia.com:25566) so stage crates can be tested? | On 2026-12-09 the owner said yes to placing it on arcane, but the agent's question called arcane a test server; arcane is production and the 2026-12-08 row keeps the station off prod, so that yes is withdrawn. The playtest slot is the test server to use. Resolved: the owner decided the Station is tested on the playtest slot, not on production (D1). |
 | Which spawn to use? | The owner is searching. |
+| Machine screens: add direction B's nameplate, and C's "ready" stamp on the elevator? | Open after the 2026-12-17 pick; recommendation in [game screens](../design/game-screens.md): no nameplate on machine screens, possible for the elevator stock and goal titles; no stamp, the full green bars, the green Launch frame and the ready caption already say it. |
+| Show previews of the custom in-game screens in the website and launcher art direction? | Owner ask, 2026-12-17. Open: which screens, and where (website guide pages, launcher news). See [game screens](../design/game-screens.md). |
 | Resolved 2026-12-09: fox pet silhouette, then the sparrow, in Blockbench at P1. | Resolved: agents own the pet models end to end, the owner does not model by hand. |
 | Stripe account with Managed Payments, terms of sale, and when to create the micro-enterprise. | Needed before regular sales. |
