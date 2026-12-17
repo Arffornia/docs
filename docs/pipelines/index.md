@@ -1,164 +1,198 @@
+---
+type: reference
+status: current
+audience: [admin, contributor, agent]
+owner: docs-agent
+reviewed: 2026-12-17
+sources: [docs/decisions/log.md, docs/specs/030-daily-orders-and-live-events.md]
+---
+
 # Pipelines
 
-A pipeline is a repeatable path from an idea to something a player, the owner or an agent uses: a machine model, a
-recipe pack, a release, a quest. This section lists every Arffornia pipeline, how it runs, where it is weak, how to
-improve it, and which pipelines are still missing.
+A pipeline is a repeatable path from an idea to something a player, the owner or an agent uses: a machine in game,
+a recipe pack, a release, a quest, an event. This section lists **every** Arffornia pipeline in one format, rates
+how automated it is, names who decides at each human step, and says what to improve first.
 
-**Sources.** The [pipelines inventory](../research/pipelines-2026-12/pipelines-inventory.md), the
-[pipelines state-of-the-art report](../research/pipelines-2026-12/pipelines-sota.md) and the
-[innovation report](../research/pipelines-2026-12/innovation.md) of the 2026-12-16 research burst, read against
-`origin/main` of each repo, the [decisions log](../decisions/log.md) and the open `harness-feedback` issues of
-agent-kit (#19 to #33, checked 2026-12-16). **Not verified:** apart from the docs `make check` noted in the
-catalogue, no stage or gate below was run for this page. A gate listed here exists in a Makefile, skill or CI file.
+Every entry has the same fields: purpose, steps (diagram), **who decides** at each human step, gates, maturity,
+where it lives, what is missing, and the top state-of-the-art improvement.
 
-## What matters to players first
+## How to read the maturity
 
-Work in this order. Only the first block reaches a player; everything else serves it.
-
-| Order | Pipelines | What the player feels |
-|---|---|---|
-| 1 | [M1 roster](missing.md#m1-machine-and-component-roster) | few shared machines whose function fits what they make |
-| 2 | [M2 alt recipes and balance](missing.md#m2-alternative-recipes-and-balance) | optional multi-mod routes that pay off and are never required |
-| 3 | [M4 vertical slice](missing.md#m4-vertical-slice-integration), with M3, C1, C4, V2, V6, V7 | a playable Create + AE2 + magic + farming slice |
-| 4 | [M5 kits](missing.md#m5-kits-authoring), [M6 quests](missing.md#m6-quests-authoring) | guidance after the tutorial |
-
-- **Slice-critical** (column below): M1, M2, M3, M4, M13, C1, C4, V2, V6, V7. Ranked changes are in
-  [Improvement plan, ranked priorities](improvement-plan.md#ranked-priorities).
-- **Neither:** M5, M6 and M9 start after the slice and before the parked ones; M9 runs when a new mod is proposed.
-- **Parked until the slice is playtested:** M7, M8, M10, M11, M12. Do not start them; the cap of 5 items in
-  progress and "Bêta 1 first" apply.
-- **X1 to X6 are harness hygiene.** They cut owner review rounds but give no player value, so they never take an
-  in-progress slot from the slice.
-
-Player protections the slice must prove (details in [M2](missing.md#m2-alternative-recipes-and-balance) and the
-[alt-recipe proofs](improvement-plan.md#alternative-recipe-proofs)):
-
-| Protection | Gate |
+| Maturity | Meaning |
 |---|---|
-| Never forced | every milestone completable with alt recipes, alt-only machines and their fluids removed, on the neutral drive |
-| Every play style | each milestone reachable by a tech, a magic and a farming route; gating machines accept a non-tech drive. This answers the tech-first example "Create rotation plus a fluid": that machine is an alt, never the base route |
-| No exploit loop | no cycle with net yield above 1 across the slice mods, energy priced through `cost_units.json` |
-| Rewarded, not overpowered | cost band, renewability priced, no dominant route (blocking), each alt best for at least one persona |
-| Readable | the recipe viewer labels alts "Alternative, optional, needs X + Y" |
-| Groups | per-team progression, 2-hour session goals with a checkpoint reward, a server budget per multiblock |
+| **Automated with checks** | runs from one command or CI, and gates fail the run when a rule breaks |
+| **Partly automated** | some steps are scripts or CI; others are done by hand or judged by eye |
+| **Manual** | a document, a habit or a one-off; nothing fails when it is skipped |
+| **Spec only** | designed in an accepted or proposed spec, not built |
+| **Missing** | no spec, no tool |
+| **In progress** | an agent is designing it now; the entry is a placeholder |
 
-## The one rule: spec first
+**Verified.** Gates named here exist in a Makefile, skill or CI file on `origin/main` (checked 2026-12-17). Only R5
+(docs `make check`) and the slice proof of M4 were run for this page; every other gate is "not run here".
 
-Every review round the owner does costs more than any amount of agent time spent before it. The Assembler went
-through six rejected concept directions and the machine screens through several rounds, because no process sheet
-came first. The fix is upstream, not in the judge. Read [Spec-first quality](spec-first.md) before any other page
-here.
+## Your example: a machine from idea to its screen in game
 
-## How the pipelines chain
+The machine pipeline is five catalogue entries chained. Colour = maturity of each step today.
 
 ```mermaid
 flowchart LR
-    idea["Ideation and<br/>player feedback"] --> design["Game design:<br/>roster, components,<br/>alt recipes"]
-    intake["Mod intake"] --> design
-    design --> balance["Balance and<br/>cost proofs"]
-    balance --> graph["Progression graph<br/>generator + checks"]
-    design --> items["Arffornia items"]
-    design --> visual["Visual pipelines:<br/>concept, model, GUI, icon"]
-    items --> code["Mod code:<br/>machines, recipes, GameTests"]
-    graph --> code
-    visual --> code
-    code --> content["Kits, quests,<br/>events, shop"]
-    content --> slice["Vertical slice<br/>playthrough"]
-    slice --> release["Release and<br/>playtest slots"]
-    release --> feedback["Telemetry and<br/>player feedback"]
-    feedback --> idea
-    classDef missing stroke-dasharray: 5 5
-    class idea,intake,design,balance,items,content,slice,feedback missing
+    idea["Idea"] --> place["Place in the graph:<br/>milestone, categories served"]
+    place --> sheet["Spec + process sheet"]
+    sheet --> cost["Recipes, crafts,<br/>cost and alternatives"]
+    cost --> gpu["Concept images<br/>on the GPU (V1)"]
+    gpu --> pick["Tournament,<br/>then Brian picks (H3)"]
+    pick --> model["Blockbench model<br/>P1-P5 (V2)"]
+    model --> physics["Physics lint:<br/>gears, stability, ports"]
+    physics --> code["Mod code, datagen,<br/>GameTests (C4)"]
+    code --> ingame["In game: scene,<br/>Brian's verdict (V9)"]
+    code --> gui["Screen: open machine<br/>(V6)"]
+    gui --> guiqa["Screen QA:<br/>FR/EN, 4 scales (V7)"]
+    ingame --> sound["Sounds (M12)"]
+    classDef auto stroke:#2e9e63,stroke-width:3px
+    classDef part stroke:#d39e1e,stroke-width:3px
+    classDef manual stroke:#8a8f97,stroke-width:3px
+    classDef missing stroke:#d9534f,stroke-width:3px,stroke-dasharray:6 4
+    class physics,guiqa auto
+    class cost,gpu,pick,model,code,ingame part
+    class idea,sheet,gui manual
+    class place,sound missing
 ```
 
-Dashed boxes do not exist yet as repeatable pipelines (E), or exist only as a document or a spec (C, D). They are
-designed in [Missing pipelines](missing.md).
+Green: automated with checks. Amber: partly automated. Grey: manual. Red dashed: missing.
+
+| Step | Who decides | Where | State |
+|---|---|---|---|
+| Idea | Brian or an agent proposal | chat, docs issues | manual |
+| Place in the graph | nobody yet | missing: [M1 roster](missing.md#m1-machine-and-component-roster) | the catalogue draft [docs#184](https://github.com/Arffornia/docs/pull/184) is its first content |
+| Spec and process sheet | an agent validates the sheet (owner rule) | `machine-model` skill P0, [spec-first](spec-first.md) | manual |
+| Recipes, cost, alternatives | Brian sets the gain band (D4) | spec 029 checker [docs#187](https://github.com/Arffornia/docs/pull/187), slice proof [docs#194](https://github.com/Arffornia/docs/pull/194) | partly automated, both in PR |
+| Concept images | Brian picks among 2 or 3 finalists | [V1](visual.md#v1-concept-images), [H3](harness.md#h3-visual-tournament) | partly automated |
+| 3D model and physics lint | lint and a fresh reviewer per phase; Brian at P6 | [V2](visual.md#v2-machine-model-p0-to-p6) | partly automated |
+| Code and GameTests | CI | [C4](content.md#c4-mod-machines-code) | partly automated |
+| Screen | Brian picks the direction | [V6](visual.md#v6-machine-screens-design), spike [Mods#244](https://github.com/Arffornia/Arffornia_Mods/pull/244) | manual |
+| Screen QA | gui-lint, then `ux-evaluator` | [V7](visual.md#v7-in-game-gui-qa) | automated with checks |
+| Sounds | nobody yet | [M12](missing.md#m12-sound-and-particles) | missing |
+
+**Weakest links:** nothing places a machine in the graph before art starts, and nothing makes its sounds.
 
 ## Catalogue
 
-Maturity: **A** runs with automated gates; **B** runs, gates are partly manual; **C** a document or one-off, not a
-repeatable tool; **D** specified, not built; **E** missing. A row is graded A only once its gates were run and
-recorded under "Last verified"; an unverified A is capped at B and marked "(A claimed)".
+Slice: needed for the first playable slice (Create, AE2, Ars Nouveau, Farmer's Delight; owner, 2026-12-16).
 
-| ID | Pipeline | Repo and owner path | Maturity | Last verified | Slice | Page |
-|---|---|---|---|---|---|---|
-| H1 | Code delivery: ticket to merged PR | agent-kit skills `work-ticket`, `review`, `publish`, hooks | B (A claimed) | not run | | [Harness](harness.md#h1-code-delivery) |
-| H2 | Harness improvement loop | agent-kit `harness-feedback`, `harness-audit`, `automations/` | B | not run | | [Harness](harness.md#h2-harness-improvement-loop) |
-| H3 | Visual tournament | agent-kit `skills/visual-tournament` | B | not run | | [Harness](harness.md#h3-visual-tournament) |
-| H4 | Framing, challenge, planning, handoff | agent-kit `cadrage`, `challenge`, `exec-plan`, `prio`, `handoff` | B | not run | | [Harness](harness.md#h4-framing-challenge-planning-handoff) |
-| V1 | Concept images (image lab) | Assets `tools/pix/round.sh`, `tools/concepts/`, image-generation-lab | B | not run | | [Visual](visual.md#v1-concept-images) |
-| V2 | Machine model P0 to P6 | Assets skill `machine-model`, `tools/pix/phase.mjs`, `tools/lint` | B until X1, X3, X6 are fixed | not run | yes | [Visual](visual.md#v2-machine-model-p0-to-p6) |
-| V3 | Cosmetics and pets | Assets skill `cosmetic-pet`, `tools/wardrobe/` | B (A claimed) | not run | | [Visual](visual.md#v3-cosmetics-and-pets) |
-| V4 | Item and UI icons | Assets `tools/pix/items/icon.mjs`, `tools/icons/iso`; Website `scripts/icons` | C | not run | | [Visual](visual.md#v4-item-and-ui-icons) |
-| V5 | Renders and website hero | Assets `render/build.mjs`, `tools/scenes/website-hero` | B | not run | | [Visual](visual.md#v5-renders-and-website-hero) |
-| V6 | GUI mockups | Assets `ingame-ui-mockup/` (uncommitted) | C | not run | yes | [Visual](visual.md#v6-gui-mockups) |
-| V7 | In-game GUI QA | Mods `make screens`, `gui-lint`; skills `mc-ui-check`, `mc-ux-gate` | B (A claimed) | not run | yes | [Visual](visual.md#v7-in-game-gui-qa) |
-| V8 | Zones | Mods `tools/build`; skill `mc-zone-build` | B | not run | | [Visual](visual.md#v8-zones) |
-| V9 | Machine scenes | Mods `make scene` | B | not run | | [Visual](visual.md#v9-machine-scenes) |
-| C1 | Progression graph: dump to recipe pack | Mods `/arffornia dump recipes`; docs `scripts/`; Website editor | B (A claimed) | docs `test_*.py` only, see R5 | yes | [Content](content.md#c1-progression-graph) |
-| C2 | Persona playthroughs | docs `specs/017-progression-model/personas-and-playthroughs.md` | C | not run | via M4 | [Content](content.md#c2-persona-playthroughs) |
-| C3 | Tutorials and first hour | Mods `tutorials`, `make playthrough`, CI `playthrough.yml` | B (A claimed) | not run | | [Content](content.md#c3-tutorials-and-first-hour) |
-| C4 | Mod machines (code) | Mods skill `mc-machine`, `mc-gametest`, datagen | B (recipe-to-datagen link is manual) | not run | yes | [Content](content.md#c4-mod-machines-code) |
-| C5 | Achievements, crates, rewards | Website seeders; Mods tests | B | not run | | [Content](content.md#c5-achievements-crates-rewards) |
-| C6 | Guide and wiki | Mods guide source; Website `scripts/wiki-sync.sh` | B | not run | | [Content](content.md#c6-guide-and-wiki) |
-| C7 | Translations | agent-kit `i18n-sync`; Website `make lint-i18n`; Mods `LangFilesTest` | B | not run | | [Content](content.md#c7-translations) |
-| C8 | Paths, kits and quests | Website `resources/paths`, `resources/kits`; spec 027 | D | not run | | [Content](content.md#c8-paths-kits-and-quests) |
-| R1 | Mod release | Mods `prerelease.yml`; agent-kit `release-notes` | B | not run | | [Release and ops](release-ops.md#r1-mod-release) |
-| R2 | Modpack change | agent-kit `modpack-change`; Provisioning `make indexes locks` | B | not run | | [Release and ops](release-ops.md#r2-modpack-change) |
-| R3 | Launcher build and release | Launcher `make check`, `make smoke`, `beta.yml`, `release.yml` | B (A claimed) | not run | | [Release and ops](release-ops.md#r3-launcher) |
-| R4 | Playtest slots | Arffornia_Playtest `playtest up <pr>`, `checklists/` | B | not run | | [Release and ops](release-ops.md#r4-playtest-slots) |
-| R5 | Docs and architecture | docs `make check`, skill `noodle-arffornia` | A | 2026-12-16: `make check` tests and Noodle lint green; `mkdocs build --strict` green via a nix shell (the devShell lacks mkdocs, agent-kit#29) | | [Release and ops](release-ops.md#r5-docs-and-architecture) |
-| R6 | Board sync | docs `scripts/sync_board.py`, `chantiers.py` | B | not run | | [Release and ops](release-ops.md#r6-board-sync) |
-| R7 | Ideation (one-off) | docs `research/opportunity-landscape-2026-12/` | C | n/a | | [Release and ops](release-ops.md#r7-ideation-one-off) |
-| M1 | Machine and component roster | none | E | n/a | yes | [Missing](missing.md#m1-machine-and-component-roster) |
-| M2 | Alternative recipes and balance | none | E | n/a | yes | [Missing](missing.md#m2-alternative-recipes-and-balance) |
-| M3 | Arffornia items (mod items) | none | E | n/a | yes | [Missing](missing.md#m3-arffornia-items) |
-| M4 | Vertical slice integration | none | E | n/a | yes | [Missing](missing.md#m4-vertical-slice-integration) |
-| M5 | Kits authoring | spec 027, `check-content` not built | D | n/a | | [Missing](missing.md#m5-kits-authoring) |
-| M6 | Quests authoring | spec 027, no generator, no mod consumer | D | n/a | | [Missing](missing.md#m6-quests-authoring) |
-| M7 | Events and live loop | none | E | n/a | parked | [Missing](missing.md#m7-events-and-live-loop) |
-| M8 | Shop and cosmetic catalogue | none | E | n/a | parked | [Missing](missing.md#m8-shop-and-cosmetic-catalogue) |
-| M9 | Mod intake | spec 011 draft, decisions open, no tool | E | n/a | | [Missing](missing.md#m9-mod-intake) |
-| M10 | Feature ideation and innovation loop | none | E | n/a | parked | [Missing](missing.md#m10-feature-ideation-and-innovation) |
-| M11 | Player feedback loop | none | E | n/a | parked | [Missing](missing.md#m11-player-feedback-loop) |
-| M12 | Sound and particles | none | E | n/a | parked | [Missing](missing.md#m12-sound-and-particles) |
-| M13 | Mod categories shown to players | Website `/mods` tag chips and filter (`resources/js/mods.ts`); graph viewer tag filter bar and rows grouped by tag (`packages/progression-graph/src/tags.ts`); both from `mod-tags.json` | B (filter exists; node chips, alt tooltips and category names missing) | 2026-12-17: code read on Website `origin/main` | yes | [Missing](missing.md#m13-mod-categories-shown-to-players) |
+| ID | Pipeline | Maturity | Slice | Where it lives |
+|---|---|---|---|---|
+| [H1](harness.md#h1-code-delivery) | Code delivery: ticket to merged PR | Automated with checks | | agent-kit `work-ticket`, `review`, `publish`, hooks |
+| [H2](harness.md#h2-harness-improvement-loop) | Harness improvement loop | Partly automated | | agent-kit `harness-feedback`, `automations/` |
+| [H3](harness.md#h3-visual-tournament) | Visual tournament | Partly automated | | agent-kit `visual-tournament` |
+| [H4](harness.md#h4-framing-challenge-planning-handoff) | Framing, challenge, planning, handoff | Manual | | agent-kit `cadrage`, `challenge`, `exec-plan`, `handoff` |
+| [V1](visual.md#v1-concept-images) | Concept images on the GPU | Partly automated | yes | Assets `tools/pix/round.sh`, image-generation-lab |
+| [V2](visual.md#v2-machine-model-p0-to-p6) | Machine model P0 to P6 | Partly automated | yes | Assets skill `machine-model`, `tools/lint` |
+| [V3](visual.md#v3-cosmetics-and-pets) | Cosmetics and pets | Partly automated | | Assets skill `cosmetic-pet`, `tools/wardrobe` |
+| [V4](visual.md#v4-item-and-ui-icons) | Item and UI icons | Manual | yes | Assets `tools/pix/items/icon.mjs` |
+| [V5](visual.md#v5-renders-and-website-hero) | Renders and website hero | Partly automated | | Assets `render/build.mjs` |
+| [V6](visual.md#v6-machine-screens-design) | Machine screens design (open machine) | Manual | yes | Assets `ingame-ui-mockup/` (uncommitted); spike Mods#244 |
+| [V7](visual.md#v7-in-game-gui-qa) | In-game GUI QA | Automated with checks | yes | Mods `make screens`, `make gui-lint` |
+| [V8](visual.md#v8-zones) | Zones | Partly automated | | Mods `tools/build`, skill `mc-zone-build` |
+| [V9](visual.md#v9-machine-scenes) | Machine scenes in a world | Partly automated | | Mods `make scene` |
+| [C1](content.md#c1-progression-graph) | Progression graph: dump to recipe pack | Partly automated | yes | docs `scripts/`, Website `/admin/progression` |
+| [C2](content.md#c2-persona-playthroughs) | Persona playthroughs | Manual | yes | docs spec 017 personas page |
+| [C3](content.md#c3-tutorials-and-first-hour) | Tutorials and first hour | Automated with checks | | Mods `make playthrough`, CI `playthrough.yml` |
+| [C4](content.md#c4-mod-machines-code) | Mod machines (code) | Partly automated | yes | Mods skills `mc-machine`, `mc-gametest` |
+| [C5](content.md#c5-achievements-crates-rewards) | Achievements, crates, rewards | Partly automated | | Website seeders and lints |
+| [C6](content.md#c6-guide-and-wiki) | Guide and wiki | Partly automated | | Mods guide; Website `scripts/wiki-sync.sh` |
+| [C7](content.md#c7-translations) | Translations | Partly automated | yes | agent-kit `i18n-sync`; lang tests |
+| [C8](content.md#c8-paths-kits-and-quests-today) | Paths, kits and quests (today) | Manual; checks in a draft PR | | Website `resources/paths`, `resources/kits`; Website#279 |
+| [C9](content.md#c9-mod-categories-shown-to-players) | Mod categories shown to players | Partly automated | yes | Website `/mods` filter, graph tag filter |
+| [R1](release-ops.md#r1-mod-release) | Mod release | Partly automated | | Mods `prerelease.yml`; agent-kit `release-notes` |
+| [R2](release-ops.md#r2-modpack-change) | Modpack change | Partly automated | | agent-kit `modpack-change`; Provisioning |
+| [R3](release-ops.md#r3-launcher-release) | Launcher release | Automated with checks | | Launcher `make check`, `make smoke` |
+| [R4](release-ops.md#r4-playtest-slots) | Playtest slots | Partly automated | yes | Arffornia_Playtest `playtest up` |
+| [R5](release-ops.md#r5-docs-and-architecture) | Docs and architecture | Automated with checks (run 2026-12-17) | | docs `make check` |
+| [R6](release-ops.md#r6-board-sync) | Board sync | Partly automated | | docs `scripts/sync_board.py` |
+| [R7](release-ops.md#r7-ideation-one-off) | Ideation (one-off) | Manual | | docs `research/opportunity-landscape-2026-12/` |
+| [R8](release-ops.md#r8-website-release-to-production) | Website release to production | Manual (runbook) | | Website tag, infra bump, runbook |
+| [R9](release-ops.md#r9-performance-budgets-benchmark) | Performance (budgets, benchmark) | **In progress** | yes | follow-up PR |
+| [M1](missing.md#m1-machine-and-component-roster) | Machine and component roster | Missing (draft content in docs#184) | yes | proposed: docs data + lint |
+| [M2](missing.md#m2-alternative-recipes-and-balance) | Alternative recipes and balance | Spec only (spec 029 and checker in PR) | yes | docs#185, docs#187 |
+| [M3](missing.md#m3-arffornia-items) | Arffornia items | Missing | yes | |
+| [M4](missing.md#m4-vertical-slice-integration) | Vertical slice integration | Partly automated (proof in PR) | yes | Mods#243 merged; docs#194 |
+| [M5](missing.md#m5-kits-authoring) | Kits authoring | Spec only (check in draft PR) | | spec 027; Website#279 |
+| [M6](missing.md#m6-quests-authoring) | Quests authoring | Spec only (check and drafts in PR) | | spec 027; Website#279 |
+| [M7](missing.md#m7-events-and-daily-orders) | Events and daily orders | Spec only (spec 030 accepted) | | spec 030 |
+| [M8](missing.md#m8-shop-and-cosmetic-catalogue) | Shop and cosmetic catalogue | Missing | | |
+| [M9](missing.md#m9-mod-intake) | Mod intake | Spec only (spec 011 draft) | | spec 011 |
+| [M10](missing.md#m10-feature-ideation-and-innovation) | Feature ideation and innovation | Missing | | |
+| [M11](missing.md#m11-player-feedback-loop) | Player feedback loop | Missing | | |
+| [M12](missing.md#m12-sound-and-particles) | Sound and particles | Missing | | |
 
-Counts (milestones, GameTests) are not written here on purpose: each `make check` reports them.
+Totals: 30 running pipelines (4 automated with checks plus R5, 18 partly automated, 7 manual), 1 in progress, 12
+missing or spec only. No running pipeline starts from game design: that is M1.
 
-## Cross-cutting problems (fix before the next art round)
+## Missing pipelines, by priority
 
-X1 to X6 are harness hygiene: no player value, no slice slot. X7 is the gap the slice depends on.
+| Priority | Pipeline | Why now | Next step |
+|---|---|---|---|
+| **1, slice** | [M1 Machine and component roster](missing.md#m1-machine-and-component-roster) | art starts before anyone decides what a machine makes | Brian answers D1 and D5; turn docs#184 into `machines.json` with a lint |
+| **1, slice** | [M2 Alternative recipes and balance](missing.md#m2-alternative-recipes-and-balance) | the multi-mod vision needs proofs, not prose | Brian answers spec 029 D2 (gain band, D4 below); merge docs#185 and docs#187 |
+| **1, slice** | [M4 Vertical slice integration](missing.md#m4-vertical-slice-integration) | first thing a player can play | merge docs#194 (`make slice-proof`), then a scripted slice playthrough |
+| **1, slice** | [M3 Arffornia items](missing.md#m3-arffornia-items) | Mods#243 added slice items by hand | one catalogue row per item, generated recipe and GameTest |
+| 2, Bêta 1 | [R9 Performance](release-ops.md#r9-performance-budgets-benchmark) | Brian asked; spec in progress | follow-up PR |
+| 2, Bêta 1 | [M6 Quests](missing.md#m6-quests-authoring), [M5 Kits](missing.md#m5-kits-authoring) | guidance after the tutorial | merge Website#279 (`content:check`); mod quest consumer |
+| 2, Bêta 1 | [M7 Events and daily orders](missing.md#m7-events-and-daily-orders) | daily orders close the level 5 gap (spec 030 D2) | spec 030 work items 8 to 14 |
+| 2 | [M9 Mod intake](missing.md#m9-mod-intake) | a new mod enters the pack, not the progression | when the next mod is proposed |
+| 3, parked | [M8 Shop](missing.md#m8-shop-and-cosmetic-catalogue), [M10 Ideation](missing.md#m10-feature-ideation-and-innovation), [M11 Player feedback](missing.md#m11-player-feedback-loop), [M12 Sound](missing.md#m12-sound-and-particles) | no player value before the slice is playtested; M11 needs players | do not start; cap of 5 in progress, Bêta 1 first |
 
-| # | Problem | Fix |
-|---|---|---|
-| X1 | The installed agent-kit plugin dates from 2026-12-09 and has no `visual-tournament` skill, yet the Assets skills require it at P0. | Reinstall the plugin from agent-kit main at session start when its commit is behind (agent-kit#19). |
-| X2 | Stale local checkouts. Dead worktrees still register `machine-model` and `cosmetic-pet` six times. | Prune worktrees after merge, pull local mains at session start. |
-| X3 | The no-glow rule of 2026-12-16 is missing from `machine-model`, `cosmetic-pet` and the website hero README. | Patch the skills and add the code lint of [V2](visual.md#v2-machine-model-p0-to-p6), once the exemptions question below is answered. |
-| X4 | Owner verdicts are not tied to a dated source (agent-kit#33). | Owner-verdict ledger, see [Improvement plan](improvement-plan.md#cross-cutting). |
-| X5 | The judge is calibrated on 10 owner pairs. The research asks for 30 to 50 and 80 % agreement. | Log every rejected round as pairs. |
-| X6 | P1 to P5 still gate on an absolute 7/10 score. Absolute VLM scores bunch at 6 to 7. | Pairwise against the previous phase plus YES/NO checklists. |
-| X7 | No pipeline starts from game design. Every visual pipeline starts at "a machine to draw". | [M1](missing.md#m1-machine-and-component-roster) and [M2](missing.md#m2-alternative-recipes-and-balance). |
+## What changed on 2026-12-16 and 2026-12-17
 
-## Owner decisions needed
+| Change | Effect on the catalogue |
+|---|---|
+| Spec 030 daily orders and live events accepted, D1 to D6 decided ([decision log](../decisions/log.md)) | M7 moves from missing to spec only; M6 pacing follows 030 D2 |
+| Website#279 `content:check`, content facts and quest drafts (draft PR, CI green) | C8, M5 and M6 gain an automated check once merged |
+| Mods#243 merged: slice-only base routes for the stage 2-3 basics | M4 has its first content in the game |
+| docs#194 `make slice-proof` (open, stacked on docs#187) | M4 and C1 gain a CI proof that the slice completes with and without alternatives |
+| agent-kit#34: divergent paradigms before restyling | V1, V6 and H3 gain a mandatory divergent step |
+| "Open machine" screen direction, spike Mods#244 | V6 has a direction; FPS cost measured |
+| Category filter already on the website | M13 is not missing; it is now [C9](content.md#c9-mod-categories-shown-to-players) |
+| Website v0.4.6 shipped: tag and infra bump by Brian, manual migrate and seed | new entry [R8](release-ops.md#r8-website-release-to-production) |
+| Performance spec started by another agent | placeholder [R9](release-ops.md#r9-performance-budgets-benchmark) |
 
-D6 is decided (owner, 2026-12-16, [decision log](../decisions/log.md)). The others are open for Brian; each has a recommendation.
+## Owner decisions open
+
+D6 (slice mods) is decided. D8 (screens) has a direction. The others wait for Brian; each has a recommendation.
 
 | # | Question | Options | Recommendation |
 |---|---|---|---|
-| D1 | **Open, for Brian.** Machine count. 2026-12-08 says "many big machines at many points of the graph"; the 2026-12-16 vision says "few shared machines". | (a) few distinct kinds (cap 6 to 8 for Bêta 1), each placed at many points; (b) a new row superseding 2026-12-08 | (a): both rows hold; log the cap |
-| D2 | **Open, for Brian.** No-glow rule (2026-12-16) against live rows: Space Elevator lit rings, Smelter flames, tutorial particle trail. | (a) all superseded; (b) vanilla fire and functional lights exempt via a lint allowlist; (c) per row | (b): flames are fire, not glow; ask about the rings separately |
-| D3 | **Open, for Brian.** Energy exchange rates for `cost_units.json`. | (a) derived from the pack's own generators (1 coal = X FE = Y SU·s = Z source); (b) hand-set | (a), with the owner checking the table once |
-| D4 | **Open, for Brian.** Alt cost band and reward ceiling. Spec 029 proposes the bands (its D2): gain 1.15 to 1.5 for one extra currency, 1.5 to 2.0 for two or more, cap 2.0, measured in raw cost per output | (a) 029's bands; (b) set after the first persona sim | (a), the checker of spec 029 ([docs#187](https://github.com/Arffornia/docs/pull/187)) lints them |
-| D5 | **Open, for Brian.** Product-class enum (see [M1](missing.md#m1-machine-and-component-roster)). | (a) the seven proposed classes; (b) fewer, merged | (a) |
-| D6 | **Decided 2026-12-16: (a).** Slice mods. | (a) Create + AE2 + Ars Nouveau + Farmer's Delight; (b) Botania as the magic mod; (c) other | The first playable slice uses Create, AE2, Ars Nouveau and Farmer's Delight |
-| D7 | **Open, for Brian.** Progression scope for groups. | (a) per team; (b) server-wide | (a), matching team-owned machines (2026-12-09) |
-| D8 | **Open, for Brian.** Machine and elevator screen art direction. Direction C was superseded on 2026-12-16 when the screens were rejected. | the new direction of [docs#190](https://github.com/Arffornia/docs/pull/190) | Decide it there; V6, V7 and the spec-first GUI rules wait for it |
+| D1 | How many machine kinds? The 2026-12-08 log row says "many big machines at many points of the graph". Brian's 2026-12-16 request asked for few shared Arffornia machines whose function fits the product (draft [docs#184](https://github.com/Arffornia/docs/pull/184); not a log row yet) | (a) few kinds, cap 6 to 8 for Bêta 1, each placed at many points; (b) many kinds | (a): both wishes hold; log the cap |
+| D2 | The no-glow rule (2026-12-16) against older rows: Space Elevator lit rings, Smelter flames, tutorial particle trail | (a) all superseded; (b) fire and functional lights exempt through a lint allowlist; (c) row by row | (b); ask about the rings separately |
+| D3 | Energy exchange rates for pricing alternatives | (a) derived from the pack's generators; (b) hand-set | (a), Brian checks the table once |
+| D4 | Gain band of alternatives. Gain = base raw cost / alternative raw cost (spec 029 D2, [docs#185](https://github.com/Arffornia/docs/pull/185)) | (a) 1.15 to 1.5 for one extra currency, 1.5 to 2.0 for two or more, cap 2.0; (b) flat 1.1 to 2.0 | (a); Mods#243's alternatives sit at 1.46 to 1.84 |
+| D5 | Product classes a machine may make (closed list, see [M1](missing.md#m1-machine-and-component-roster)) | (a) the seven proposed; (b) fewer | (a) |
+| D6 | **Decided 2026-12-16.** Slice mods | | Create, AE2, Ars Nouveau, Farmer's Delight |
+| D7 | Progression scope for groups | (a) per team; (b) server-wide | (a), matching team-owned machines (2026-12-09) |
+| D8 | **Direction set 2026-12-17.** Machine screens | | "Open machine" (the real model in cutaway inside the screen), with opening animations ([decision log](../decisions/log.md), art direction). Open: how it combines with the A + B pick logged the same day |
+
+## Cross-cutting problems
+
+X1 to X6 are harness hygiene: they cut owner review rounds but give no player value, so they never take an
+in-progress slot from the slice.
+
+| # | Problem | Fix |
+|---|---|---|
+| X1 | A stale installed agent-kit plugin lacks skills the Assets skills require (agent-kit#19) | reinstall from agent-kit main when behind, at session start |
+| X2 | Dead worktrees register skills several times | prune worktrees after merge |
+| X3 | The no-glow rule is missing from `machine-model`, `cosmetic-pet` and the hero README | patch the skills; add the lint once D2 is answered |
+| X4 | Owner verdicts lack a dated source (agent-kit#33) | owner-verdict ledger ([plan](improvement-plan.md#cross-cutting)) |
+| X5 | The judge is calibrated on 10 owner pairs; research asks for 30 to 50 | log every rejected round as pairs |
+| X6 | Absolute 7/10 gates bunch at 6 to 7 | pairwise plus YES/NO checklists |
+| X7 | Visual agents restyle the existing layout instead of trying new paradigms (agent-kit#34) | 10 to 12 structurally different ideas before any mockup |
 
 ## Pages
 
-- [Spec-first quality](spec-first.md): the spec ladder, acceptance blocks, the checklist compiler.
-- [Harness pipelines](harness.md), [Visual pipelines](visual.md), [Game content pipelines](content.md),
-  [Release and ops pipelines](release-ops.md): one section per pipeline.
-- [Improvement plan](improvement-plan.md): state-of-the-art changes per pipeline, ranked.
-- [Missing pipelines](missing.md): proposed designs.
+- [Spec-first quality](spec-first.md): the rule that cuts owner review rounds. Read it first.
+- [Harness](harness.md), [Visual](visual.md), [Game content](content.md), [Release and ops](release-ops.md),
+  [Missing](missing.md): one entry per pipeline.
+- [Improvement plan](improvement-plan.md): ranked state-of-the-art changes and their evidence.
+- Sources: the [pipelines inventory](../research/pipelines-2026-12/pipelines-inventory.md),
+  [state-of-the-art report](../research/pipelines-2026-12/pipelines-sota.md) and
+  [innovation report](../research/pipelines-2026-12/innovation.md) of 2026-12-16, read against `origin/main` of
+  each repo on 2026-12-17.

@@ -1,3 +1,11 @@
+---
+type: reference
+status: current
+audience: [contributor, agent]
+owner: docs-agent
+reviewed: 2026-12-17
+---
+
 # Improvement plan
 
 State-of-the-art changes per pipeline, from the 2026-12-16 research burst. Evidence labels: **Strong** (peer-reviewed
@@ -47,8 +55,8 @@ spec-as-source workflows.
 | V3 Cosmetics | Same ledger and checklist; drop glow ramps; build `make cosmetic-preview` for in-game proof. | X3, X4 |
 | V4 Icons | 16x16 lint: palette count, contrast against slot background, top-left light, silhouette fill. Pairwise round per new item family. | inventory |
 | V5 Renders | Rebuild media when a model's hash changes; hero validator gains the no-glow and no-belt rules. | inventory |
-| V6 GUI mockups | Commit `ingame-ui-mockup/`. Generate the process diagram from the machine's process sheet steps. Run gui-lint on mockup shots. | owner direction C, 2026-12-16, superseded the same day: redo once D8 is decided |
-| V7 GUI QA | New rules: frame pixels of the chosen direction (D8), slot count overflow, process diagram present and animated. A think-aloud panel answers "what does this machine do, what do I put where". | CSUA (Moderate, one study) |
+| V6 Screens design | Divergent step first: 10 to 12 structurally different paradigms, wow and usability scored apart, at least one high-wow concept shortlisted. Commit the prototypes. Build the open-machine screen from the process sheet's steps and the model's anchor points. | agent-kit#34; the open-machine concept came out of this method (2026-12-17) |
+| V7 GUI QA | New rules: slot count overflow, the machine viewport present and animated, a frame-time budget for the viewport (Mods#244 measured about 0.06 ms CPU). A think-aloud panel answers "what does this machine do, what do I put where". | CSUA (Moderate, one study) |
 | V8 Zones | Evaluator separate from the builder sees only screenshots. | root CLAUDE.md rule |
 
 ## Game content
@@ -69,7 +77,7 @@ spec-as-source workflows.
 | Never forced | Run completability for every milestone with all alt recipes **and** the alt-only machines and fluids removed, and with only the neutral drive (firebox) available, per power and locks (2) as amended on 2026-12-16 (a machine never requires another mod's energy in its base recipe). One run with base mods only covers the per-alt removals, so they are not run one by one. |
 | Every play style | For each milestone and each style (tech, magic, farming), completability finds a route whose drives and energy are allowed for that style. A gating Arffornia machine accepts the neutral drive plus rotation, FE or a magic flux. A route that is completable only by forcing Create on a magic player fails. |
 | No arbitrage | Search the merged recipe graph of the slice mods (Create crushing and washing, AE2, the magic mod's conversions, every alt) for a cycle with net yield above 1 after energy is priced. A positive-yield loop fails CI. |
-| Rewarded, bounded | Cost per output of base and alt by linear programming over the graph: raw items, time and energy converted through `cost_units.json` (one exchange rate per unit: FE, SU·s, mana, derived from the pack's own generators). Renewable inputs (farms, infinite fluids) carry a time and space cost so they do not undercut ore routes forever. `alt_cost / base_cost` must sit in a band; spec 029 states it as a gain `base / alt` of 1.15 to 2.0 (cost ratio 0.5 to 0.87), its D2. Power and locks (3) allows better yield or power; the band (example 0.6-0.85) and any yield cap are **proposals awaiting an owner decision**, not rules. |
+| Rewarded, bounded | Raw cost per output of base and alternative by linear programming over the graph: raw items, time and energy converted through one exchange rate per unit (FE, SU·s, mana), derived from the pack's own generators (D3). Renewable inputs carry a time and space cost so farms do not undercut ore routes forever. **Gain** = base raw cost / alternative raw cost, in the band of spec 029 D2 (proposed, open for Brian as D4): 1.15 to 1.5 for one extra currency, 1.5 to 2.0 for two or more, cap 2.0. |
 | No dominant route | Blocking, not a flag: no single mod's route may be the cheapest for every persona at every stage, within a stated tolerance (proposal: 10 %). Each multi-mod alt must be the best choice for at least one persona at its stage, or it is cut. |
 | Multi-mod | Inputs or machine needs from 2 or more `mod-tags.json` tags. |
 | Shared machines | Each Arffornia machine's outputs are consumed by 3 or more tags. No mod tier is reachable **only** through an alt recipe. Base gating by one shared Arffornia machine is allowed and expected (Assembler, spec 028). |
@@ -81,6 +89,7 @@ spec-as-source workflows.
 | Pipeline | Change |
 |---|---|
 | R1 Release | Slice playthrough joins the release replay once M4 exists. |
+| R8 Website release | Argo CD PreSync Job: database dump, then `migrate --force`; seeds idempotent; a check after deploy. |
 | R2 Modpack change | Chain into [M9 mod intake](missing.md#m9-mod-intake). |
 | R4 Playtest | Generated checklist card per slice or PR; wire the autonomous playtester for smoke only. |
 | R5 Docs | Vale in CI as warnings, promoted to errors when clean; link checker; generated category pages. |
