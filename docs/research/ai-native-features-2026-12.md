@@ -166,7 +166,7 @@ Issue: [docs#180](https://github.com/Arffornia/docs/issues/180).
 
 **Design.** The no-AI baseline is lexical FR/EN search with a synonym list plus a curated intent table (fly, infinite water, store lots of stuff, about 50 intents), mapped to item and milestone IDs from the snapshot. The existing graph code computes the path. Optional upgrade: embeddings. Item-name embeddings can be precomputed, but the query must be embedded when typed. Either a small multilingual encoder runs in the browser (tens of MB, cold start), or a server call runs it, which is runtime AI under G3 and G8.
 
-**Feasibility.** F=3. The Ctrl+K palette exists in the website graph (`packages/progression-graph/src/view.ts:1084`, e2e `progression-graph.spec.ts`); the intent table and the path ranking are to build, and the launcher and mod have no palette.
+**Feasibility.** F=4 (re-scored 2026-12-17). The Ctrl+K palette exists in the website graph (`packages/progression-graph/src/view.ts:1084`, e2e `progression-graph.spec.ts`); the intent table and the path ranking are to build, and the launcher and mod have no palette.
 
 **Prototype (1 day).** 40 newcomer-style queries in FR and EN against the stage 1-3 snapshot. Compare top-3 hit rate of the baseline and of embeddings. Success: the baseline reaches 85 %; embeddings are kept only if they add 10 points or more.
 
@@ -243,7 +243,7 @@ Beta 1 comes first (decision 2026-12-08) and the board allows at most 5 items in
 1. Idea 1: option (b) is decided (2026-12-16). Open, for Brian: (i) may the pool be AI-proposed (recommendation: yes, owner-reviewed, section 4.1); (ii) the pioneer credit, first team named on the recipe page (recommendation: yes, cosmetic only).
 2. Inside the slice item, if (i) is yes: move the `alt_*` rules into design-rules.md, implement the lints and checks of 4.1, generate and evaluate the pool for Create, AE2, Ars Nouveau and Farmer's Delight. Put 5-10 accepted alternates live in the slice. Playtest goal for Brian, about 30 minutes: build a base-recipe `waxed_wire` line, then switch it to the canvas alternate, and say whether the gain felt worth it and whether the farming route felt rewarded.
 3. Ideas 2 (v1 without AI), 4 and 5 stay "Plus tard" until Brian names one.
-4. No runtime AI work (2 prose layer, 5 embeddings by server, 8, 9) before one owner decision on the gateway, quotas, monthly cap and privacy text. Nothing that talks to players in season 1 (spec 030 D6).
+4. No runtime AI work (2 prose layer, 5 embeddings by server, 8, 9) before one owner decision on the gateway, quotas, monthly cap and privacy text. Nothing that talks to players in season 1 (spec 030 D6). Batch AI text players read (idea 4 reports, 7 chronicle, 3 dispatches, 10 radar line) is reviewed by a human before it ships, as spec 030 P8 asks, or waits for season 2. Open, for Brian; recommendation: wait for season 2, since a daily review costs owner time every day.
 
 ## Gaps
 
@@ -260,6 +260,6 @@ Two independent reviews on 2026-12-16 scored the first draft 6/10 (player panel)
 | Critique | Choice | Why |
 |---|---|---|
 | Consume inputs on a wrong try (option a) | Not taken; capped at 3 graded tries per team per day instead | Consuming inputs punishes newcomers more than optimisers, and does not stop bisection over several days anyway. The cap makes it a slow puzzle. Only relevant if (a) is chosen |
-| Name the board item that step 2 displaces | Partly taken | Step 2 runs inside the existing playable-slice item, so it displaces nothing. Board: playable slice is the Bêta 1 item on project 4 (non vérifié from this worktree) |
+| Name the board item that step 2 displaces | Partly taken | Step 2 runs inside the existing playable-slice item, so it displaces nothing. Board: playable slice is the Bêta 1 item on project 4 (not verified from this worktree) |
 | Factory Inspector example with `waxed_wire` starvation | Used copper ingots and Smelter fuel instead | `waxed_wire` is also an Assembler input (spec 028 thermopile and crystal detector); ingots and fuel were kept as the simpler example |
 | Original Wow x Feasibility ranking | Replaced, W kept as a reference column | The reviews asked for a player-value axis and a checkable F; both are now the basis of the score |
