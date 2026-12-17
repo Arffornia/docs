@@ -83,7 +83,7 @@ Rule numbers X, M and K are those of spec 029 ([docs#185](https://github.com/Arf
 | Lock only interesting steps | log 2026-12-09 (4) | Components are never gated themselves; the keystone that uses them is the gate |
 | Never break own mechanics | R4, log 2026-11-28 | Magic altars and rituals keep their types; Arffornia parts replace inputs only in crafting-table keystones |
 | Caps on scalable shapes | log 2026-11-29 | Only the kilns, the Tunnel Kiln, the Settling Tank and the accelerator scale, with caps |
-| Art | log 2026-12-16 | Realistic mechanics; no glow or emissive light; no conveyor belts; low silhouette, nothing tall and busy on top; vanilla grey GUI frame with an animated process diagram, input left, output right, side tabs |
+| Art | log 2026-12-16 and 2026-12-17 | Realistic mechanics; no glow or emissive light; no conveyor belts in tier-1 machines; low silhouette, nothing tall and busy on top; screens follow the game screens direction (direction A with B's glass tank gauge, owner 2026-12-17, [docs#190](https://github.com/Arffornia/docs/pull/190)); the earlier "vanilla grey frame, animated diagram" direction is superseded |
 | Team ownership | log 2026-12-09 | Machines belong to a team (D9). A team may build as many of each machine as it can pay for; there is no per-team cap |
 | Player-facing names only | this spec | The C1-C22 family numbers are design labels. Players see item names, never a C-number |
 
@@ -443,7 +443,7 @@ category, there is no colour per category, and alternates are not drawn.
 | # | Proposal | Where | Effort |
 |---|---|---|---|
 | D1 | **Fix the tag data.** Drop `botania`, `bloodmagic` and `ars_additions` (not in the pack). Tag the about 45 untagged content mods (machine inventory, section 2.4). Add `transport` for carts, trains and rockets, separate from `mobility` for the player. Keep the key `farming`, shown as "Agriculture" in labels | docs `mod-tags.json`, then `RefreshModCatalog` | S |
-| D2 | **One colour and one pixel icon per category**, defined once in the UI framework tokens (018). Icons carry the meaning so colour is never alone. Muted hues that sit in the vanilla grey frame | Website `packages/progression-graph`, ArfKit tokens | S |
+| D2 | **One colour and one pixel icon per category**, defined once in the UI framework tokens (018). Icons carry the meaning so colour is never alone. Muted hues that sit in the vanilla panel of the game screens direction | Website `packages/progression-graph`, ArfKit tokens | S |
 | D3 | **Graph rows**: a category stripe and icons on each row header. **Nodes**: a thin left stripe in the graph's main category colour | Website graph package | S |
 | D4 | **Machines in the snapshot**: a `machines` list from the 017 `machines.json` (029 `machines` field). Each milestone with `gate_mode: machine` shows a machine badge. **Serves** is derived from consuming graphs' main tags | docs generator, Website | M |
 | D5 | **Routes panel** per component: base route first, then each alternate with mod chips, drive and gain badge. Dashed edges only in that panel, so the spine stays readable (log 2026-12-08) | Website graph package | M |
@@ -541,7 +541,7 @@ on-screen text and must say what the player does next and where.
 | 5 | Reaction Vat: same, plus the M1 and M3 recipes (mill scale, dynamo, pile, polymer plate per 029 E7, energy lattice) | Mods | Same | L |
 | 6 | Basics' base recipes (Q3), slice snapshot proof and throughput numbers for the time budget | docs | `progression-check --mods <slice mod set per Q10>` reaches the Relay Core; full graph still `clean`; time budget rows replaced by register numbers | M |
 | 7 | Run 029's checker on the stage 2 recipes (overrides, as for 029 E1-E8); then, if Brian agrees, the proposed additions: `alt_circular`, `alt_dominated`, mono-category runs, `--mods` filter, and `machine_serves_narrow` and `category_orphan` merged into 029's `machine_single_category` and `category_no_component` | docs | Gains computed and the [stage 2 table](#stage-2-alternates) updated, 0 error; each added lint has a failing and a passing fixture | M |
-| 8 | Machine GUIs for M4 and M5 in the vanilla frame with the animated per-station diagram and the Routes tab | Mods | `mc-ux-gate` pass at GUI scales 2-4, FR and EN | M each |
+| 8 | Machine GUIs for M4 and M5 in the game screens direction (docs#190: A with B's glass tank gauge) and the Routes tab | Mods | `mc-ux-gate` pass at GUI scales 2-4, FR and EN | M each |
 | 9 | D2-D5: colours, row stripes, machine badges, routes panel | Website | Playwright screenshots, FR and EN; evaluator reads a category and an alternate from the graph alone | M |
 | 10 | Bookkeeping at merge: mark 003's machine list superseded. The 2026-12-16 vision is already logged ("Progression vision" in the [decision log](../decisions/log.md), with spec 029), as is Q4; add a row only if it must say that the vision supersedes 2026-12-08 "many big machines". Log the answers to the open questions | docs | Rows in the decision log; 003 banner | S |
 | 11 | Later specs: Engraving Bench with templates; Tunnel Kiln and Settling Tank roles (amends 022's Tunnel Kiln stage); D6-D7 | docs | One spec each | M each |
