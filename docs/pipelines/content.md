@@ -23,7 +23,7 @@ flowchart LR
 
 | | |
 |---|---|
-| Maturity | Partly automated: script tests run in `make check`; the full-pack proof is a manual run until [docs#194](https://github.com/Arffornia/docs/pull/194) merges |
+| Maturity | Partly automated: script tests run in `make check`; the full-pack proof (`progression-proof`) joins `make check` with [docs#187](https://github.com/Arffornia/docs/pull/187), the slice proof with [docs#194](https://github.com/Arffornia/docs/pull/194) |
 | Where it lives | Mods `/arffornia dump recipes`; docs `scripts/recipe_graph.py`, `progression_gen.py`, `progression_check.py`, `make progression-check`; Website `/admin/progression` |
 | Gates | same input gives the same bytes; completability of every milestone; design lint ([design rules](../specs/017-progression-model/design-rules.md)). In PR: spec 029 alternative checks (docs#187) and `make slice-proof` (docs#194) |
 | Who decides | Tags, caps, tutorial list: **Brian**. Publishing to production: **Brian** |
@@ -39,7 +39,7 @@ slice 21/21, both with and without alternatives.
 
 ```mermaid
 flowchart LR
-    graph["Graph"] --> walk["Hand walk,<br/>5 personas"] --> doc["Hours table<br/>in a document"]
+    tree["Graph"] --> walk["Hand walk,<br/>5 personas"] --> doc["Hours table<br/>in a document"]
 ```
 
 | | |
@@ -64,7 +64,7 @@ flowchart LR
 | | |
 |---|---|
 | Maturity | Automated with checks: CI `playthrough.yml` replays the tutorials on every PR (Mods#237) |
-| Where it lives | Mods `tutorials`, `make playthrough TUT=new_player\|first_steps`; Website `TutorialFunnel` |
+| Where it lives | Mods `tutorials`, `make playthrough TUT=<new_player or first_steps>`; Website `TutorialFunnel` |
 | Gates | `TutorialLintTest`; playthrough CI; `ux-evaluator` |
 | Who decides | Release replay result: the agent, before Brian tags |
 | Missing | only two tutorials; no slice scenario |
@@ -159,7 +159,7 @@ flowchart LR
 | Where it lives | Website `resources/paths`, `resources/kits`; spec 027 |
 | Gates | on `main`: shape only. With #279: schemas, the mod's quest grammar, pack items, milestone gates, 36 slots, EN and FR, pacing |
 | Who decides | Names and rewards: **Brian** |
-| Missing | #279 found 21 of 60 quests the mod cannot evaluate; paths fall 50 to 350 XP short of level 5 from quests alone (spec 030 D2 fills it with daily orders) |
+| Missing | an audit (G11, 2026-12-16) found 21 of 60 quests the mod cannot evaluate; #279 fixes most and moves 2 to draft. Workshop, Grower and Frontier fall 50 to 350 XP short of level 5 with published quests plus the tour (spec 030 D2 fills it with daily orders) |
 | Top improvement | Merge #279 so the check runs in `make test`; then generate quests from the graph (M6) |
 
 ## C9 Mod categories shown to players

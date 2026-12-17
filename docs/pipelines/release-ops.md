@@ -9,8 +9,8 @@ sources: [docs/runbooks/rewards-progression-prod-rollout.md]
 
 # Release and ops pipelines
 
-Tags, releases, infra merges and production changes are Brian's, unless he grants them for one session
-([decision log](../decisions/log.md); infra#197: agents never merge infra PRs). Only R5 was run for this page.
+Tags, releases and production changes are Brian's unless he grants them for one session. Infra PRs are
+never merged by agents ([decision log](../decisions/log.md) 2026-12-08; infra#197). Only R5 was run for this page.
 
 ## R1 Mod release
 
@@ -25,7 +25,7 @@ flowchart LR
 |---|---|
 | Maturity | Partly automated |
 | Where it lives | Mods `build.yml`, `prerelease.yml`; agent-kit `release-notes` |
-| Gates | CI on main; tutorial replay on final main (`make playthrough TUT=new_player\|first_steps NO_SKIP=1`) |
+| Gates | CI on main; tutorial replay on final main (`make playthrough TUT=<new_player or first_steps> NO_SKIP=1`) |
 | Who decides | Tag and release: **Brian**. The GitHub `latest` release reaches the launcher at next start and the server at next pod start |
 | Missing | no slice replay; staging sleeps 03:00 to 07:00 |
 | Top improvement | Add the slice playthrough to the release replay once M4 has one |
@@ -97,7 +97,7 @@ flowchart LR
 |---|---|
 | Maturity | Automated with checks. **Run 2026-12-17** for this PR: `nix develop -c make check` green |
 | Where it lives | docs `Makefile`; skill `noodle-arffornia` |
-| Gates | `make check` (CI); front matter per the [docs blueprint](../contributing/docs-blueprint.md) |
+| Gates | `make check` (CI). Front matter per the [docs blueprint](../contributing/docs-blueprint.md) is a convention; its check (`doccheck.py`) is planned, not built |
 | Who decides | Merge: the agent, after green CI and review stamp |
 | Missing | no style lint; no link checker beyond mkdocs; the Stop hook runs outside the devShell (agent-kit#29) |
 | Top improvement | Vale in CI as warnings, then errors once clean |

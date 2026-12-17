@@ -29,7 +29,7 @@ flowchart LR
 | | |
 |---|---|
 | Maturity | Partly automated: rendering, sheets and tournament are scripts; brief and pick are by hand |
-| Where it lives | `tools/pix/lab.sh`, `tools/pix/round.sh` (`THEME=magic\|wardrobe`), `tools/pix/picker/pack.mjs`, older `tools/concepts/`; image-generation-lab (ComfyUI in Docker, stop after use) |
+| Where it lives | `tools/pix/lab.sh`, `tools/pix/round.sh` (`THEME=magic` or `wardrobe`), `tools/pix/picker/pack.mjs`, older `tools/concepts/`; image-generation-lab (ComfyUI in Docker, stop after use) |
 | Gates | `tools/concepts/generate.py check` (lineage, older tooling); picker prediction score |
 | Who decides | Process sheet: an agent (owner rule). Concept pick: **Brian**, among 2 or 3 finalists |
 | Missing | rounds were run without a process sheet (Assembler x6); the divergent step is not in the skills yet (agent-kit#34); two generations of tooling |

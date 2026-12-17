@@ -2,7 +2,7 @@
 
 > **Superseded on two points (2026-12-17).** Alternative recipes are priced as one unit, the **gain** = base raw
 > cost / alternative raw cost, in the band of spec 029 D2 (catalogue question Q4). Alternatives are visible to
-> every player from the start (decision log 2026-12-16), so hidden discoveries are dropped. Kept as written on 2026-12-16.
+> every player from the start (decision log 2026-12-16), so hidden discoveries are dropped. The two rows on alternative pricing were reworded to the gain; the rest is as written on 2026-12-16.
 
 Burst research, 2026-12-16. Scope: spec-first agent workflows, LLM-as-judge calibration, pairwise tournaments,
 game asset generation, procedural content generation with constraint checking, persona playtesting, balance

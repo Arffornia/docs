@@ -53,11 +53,11 @@ flowchart LR
     classDef manual stroke:#8a8f97,stroke-width:3px
     classDef spec stroke:#d9534f,stroke-width:3px,stroke-dasharray:2 2
     classDef missing stroke:#d9534f,stroke-width:3px,stroke-dasharray:6 4
-    class physics,guiqa auto
-    class gpu,pick,model,code,ingame part
+    class guiqa auto
+    class gpu,pick,model,physics,code,ingame part
     class idea,sheet,gui manual
-    class cost spec
-    class place,sound missing
+    class place,cost spec
+    class sound missing
 ```
 
 Green: automated with checks. Amber: partly automated. Grey: manual. Red dotted: spec only, tools in PR. Red dashed: missing.
@@ -65,7 +65,7 @@ Green: automated with checks. Amber: partly automated. Grey: manual. Red dotted:
 | Step | Who decides | Where | State |
 |---|---|---|---|
 | Idea | Brian or an agent proposal | chat, docs issues | manual |
-| Place in the graph | nobody yet | missing: [M1 roster](missing.md#m1-machine-and-component-roster) | `machines.json` in [docs#184](https://github.com/Arffornia/docs/pull/184) and [docs#187](https://github.com/Arffornia/docs/pull/187), not merged |
+| Place in the graph | nobody yet | spec only: [M1 roster](missing.md#m1-machine-and-component-roster) | `machines.json` in [docs#184](https://github.com/Arffornia/docs/pull/184) and [docs#187](https://github.com/Arffornia/docs/pull/187), not merged |
 | Spec and process sheet | an agent validates the sheet (owner rule) | `machine-model` skill P0, [spec-first](spec-first.md) | manual |
 | Recipes, cost, alternatives | Brian: gain band (Q4) and energy exchange rates (Q3) | spec 029 checker [docs#187](https://github.com/Arffornia/docs/pull/187), slice proof [docs#194](https://github.com/Arffornia/docs/pull/194) | spec only; checker and proof in PR |
 | Concept images | Brian picks among 2 or 3 finalists | [V1](visual.md#v1-concept-images), [H3](harness.md#h3-visual-tournament) | partly automated |

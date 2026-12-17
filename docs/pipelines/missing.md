@@ -126,7 +126,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    graph["Graph + paths"] --> gen["content:draft<br/>deterministic"] --> check["content:check"]
+    paths["Graph + paths"] --> gen["content:draft<br/>deterministic"] --> check["content:check"]
     check --> panel["Persona panel<br/>on quest text"] --> owner["Brian: names<br/>and rewards"] --> seed["Seed + mod<br/>quest consumer"]
 ```
 

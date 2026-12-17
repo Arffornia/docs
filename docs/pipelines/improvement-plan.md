@@ -89,7 +89,7 @@ spec-as-source workflows.
 | Pipeline | Change |
 |---|---|
 | R1 Release | Slice playthrough joins the release replay once M4 exists. |
-| R8 Website release | Argo CD PreSync Job: database dump, then `migrate --force`; seeds idempotent; a check after deploy. |
+| R8 Website release | Migrate on deploy: compare a chart bump with `migrations.enabled` against an Argo CD PreSync Job that dumps first; seeds idempotent; a check after deploy. |
 | R2 Modpack change | Chain into [M9 mod intake](missing.md#m9-mod-intake). |
 | R4 Playtest | Generated checklist card per slice or PR; wire the autonomous playtester for smoke only. |
 | R5 Docs | Vale in CI as warnings, promoted to errors when clean; link checker; generated category pages. |

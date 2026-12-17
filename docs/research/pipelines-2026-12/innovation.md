@@ -2,7 +2,7 @@
 
 > **Superseded on two points (2026-12-17).** Alternative recipes are priced as one unit, the **gain** = base raw
 > cost / alternative raw cost, in the band of spec 029 D2 (catalogue question Q4). Alternatives are visible to
-> every player from the start (decision log 2026-12-16), so hidden discoveries are dropped. Kept as written on 2026-12-16.
+> every player from the start (decision log 2026-12-16), so hidden discoveries are dropped. The body below is as written on 2026-12-16.
 
 Date: 2026-12-16. Author: agent (innovation burst). Data confidence: **desk research only**, from web search summaries. No full papers read, no lab measurement, no player data. Nothing here is decided. It feeds the "à décider" list, not the board.
 
