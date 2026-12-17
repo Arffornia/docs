@@ -215,6 +215,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 |---|---|
 | Resolved 2026-12-09: place the current station on the playtest slot (ADR 0016, test.arffornia.com:25566) so stage crates can be tested? | On 2026-12-09 the owner said yes to placing it on arcane, but the agent's question called arcane a test server; arcane is production and the 2026-12-08 row keeps the station off prod, so that yes is withdrawn. The playtest slot is the test server to use. Resolved: the owner decided the Station is tested on the playtest slot, not on production (D1). |
 | Which spawn to use? | The owner is searching. |
+| Machine screens: add direction B's nameplate, and C's "ready" stamp on the elevator? | Open after the 2026-12-17 pick; recommendation in [game screens](../design/game-screens.md): nameplate on the elevator only, stamp on the elevator only. |
 | Show previews of the custom in-game screens in the website and launcher art direction? | Owner ask, 2026-12-17. Open: which screens, and where (website guide pages, launcher news). See [game screens](../design/game-screens.md). |
 | Resolved 2026-12-09: fox pet silhouette, then the sparrow, in Blockbench at P1. | Resolved: agents own the pet models end to end, the owner does not model by hand. |
 | Stripe account with Managed Payments, terms of sale, and when to create the micro-enterprise. | Needed before regular sales. |

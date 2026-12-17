@@ -53,7 +53,7 @@ tooltip on the glass gauge reads FR "Goudron de bois, 1 200 / 4 000 mB, Sort par
 
 ### Layout
 
-The mockups are drawn 232 px wide to give the drawing room; the spec is the geometry of PR #240.
+The mockups are drawn 232 px wide to give the drawing room; the spec is the geometry of PR #240. Do not measure the PNGs.
 
 | Element | Spec (GUI px, from the panel's top-left) | Source |
 |---|---|---|
@@ -84,7 +84,7 @@ Taken from direction B; the only B element in the pick.
 | Fluid | fills from the bottom over the tube's inner 10 px, height = amount / capacity. Drawn with the fluid's still texture tinted by its client tint, as `FluidGauge.render` does today (PR #240 `client/screen/FluidGauge.java:19-40`). Top row of the fluid: a 1 px surface line at 150 % of the tint, so dark fluids (tar) read on the dark tube |
 | Highlight | one opaque 1 px vertical line `#C8D2DC` at x + 2, from 2 px under the top cap to 2 px over the bottom cap, drawn over the fluid. No blur, no alpha ramp, no second line: this is the glass, not a glow |
 | Ticks | quarter marks, 2 x 1 px `#C8C8C8` on the right inner edge, at 1/4, 1/2, 3/4 |
-| Empty | tube interior only; if the recipe needs the fluid, the gauge gets the red blocked frame of principle 3 |
+| Empty | tube interior only; if the recipe needs the fluid as an input, the gauge gets the red blocked frame of principle 3 (an empty output gauge, such as the Assembler's wax in the mockup, stays unframed) |
 | Tooltip | line 1 fluid name (white), line 2 `amount / capacity mB` (grey), line 3 where it goes or comes from (blue, e.g. "Leaves through the fluid port"). Empty: "Empty" / "Vide" |
 | Variants | one sprite, cap colour per family; no per-family glass. Energy keeps its own column (`gauge_energy`), not glass |
 
@@ -117,7 +117,7 @@ hotbar gets a 2 px outline.*
 | Player inventory | x 8, label y 140, slots from y 150; the stack that would finish the order gets a 2 px `#FFD640` outline |
 | Tabs | Left edge as on the machine screens: goal, build site, guide |
 
-Width: 30 px tabs + 140 + 2 + 274 = 446 px, wider than today's 320 x 208 screen
+Width: 32 px tabs + 140 + 2 + 274 = 448 px, wider than today's 320 x 208 screen
 (`client/screen/SpaceElevatorScreen.java:52-53`). It fits the 480 x 270 canvas of a 1080p window at GUI scale 4,
 not a 1280 x 720 window at scale 3 (426 px). See the open questions.
 
@@ -181,6 +181,7 @@ What each value reads today and how it reaches the client. "Not synced" rows are
 | Stock (70 slots) and `have` counts | `itemHandler` of 70 slots (`SpaceElevatorBlockEntity.java:80`) | Menu slots (`SpaceElevatorMenu.java:71-72`), live; the screen counts with `countItems` (`SpaceElevatorBlockEntity.java:155`) and enables Launch with `areRequirementsMet` (`SpaceElevatorBlockEntity.java:167`, `client/screen/SpaceElevatorScreen.java:146-147`) |
 | Unlock icons | `details.unlocks()`, up to 8 | Display slots filled on the client (`SpaceElevatorMenu.java:93-95, 114-122`) |
 | Ladder: N (position) and M (milestones in the stage) | **Not in `MilestoneDetails`.** The stage of each milestone is in the progression model (`progression/ProgressionModel.java:20`, `Rule.stage`); done and total per stage exist in the website's `StageState(number, open, done, total, threshold)` (`ArfforniaApiDtos.java:130`), which the client reads only on the title screen (`client/screen/title/StageProgress.java:8-17`). The client's synced state has the open stage and completed ids, not the stage's total (`network/ClientboundProgressionStatePacket.java:28-34`) | **Must be synced.** Compute on the server at open (milestones of `details.stageNumber()` from the model, completed ones from the snapshot) and write `N`, `M` and the per-chip names into the open buffer next to the details JSON. Stages are graphs, not lines: N = completed in the stage + 1, chips ordered by completion then by model order |
+| Ladder with no stage | Tutorial sandbox (`SpaceElevator.java:186-193`, no progression model), `stageNumber` null (`ArfforniaApiDtos.java:105`) or no target (`SpaceElevator.java:164-166`): the ladder is hidden and the title reads the milestone name only |
 
 ## Texture kit
 
