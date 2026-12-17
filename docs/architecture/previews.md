@@ -1,9 +1,9 @@
-# Preview environments (planned)
+# Preview environments (superseded)
 
 ![Preview environments, proposed](../assets/diagrams/previews.light.png#only-light)
 ![Preview environments, proposed](../assets/diagrams/previews.dark.png#only-dark)
 
-Status: **proposed** in [ADR-0007](../decisions/0007-preview-environments.md), milestone M3.
+Status: **superseded**. [ADR-0007](../decisions/0007-preview-environments.md) proposed this; [ADR-0016](../decisions/0016-playtest-slots.md) (playtest slots) replaced it. Kept for the record.
 
 1. A pull request labelled `preview` builds a **preview bundle** (jars + regenerated index) and
    stores it at an immutable location.

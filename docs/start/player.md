@@ -20,6 +20,6 @@ to start playing.
 | 4 | Play as a team: split roles by category, share the progression | How-to "Play as a team": planned ([ADR-0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) for how milestones complete) |
 | 5 | Which mods are in which category, and why combining them pays | Categories and alternative recipes: planned in [Game reference](../game/index.md) |
 | 6 | Where to read in game and on the web, in English or French | Coming with [spec 021](../specs/021-unified-guide.md) (in-game guide and website wiki) |
-| 7 | Where to ask and how to report a bug | The Arffornia Discord (invite link: ask an admin, not published yet); the launcher sends crash reports to the website on its own |
+| 7 | Where to ask and how to report a bug | The Arffornia Discord (invite link: ask an admin, not published yet); after a crash the launcher offers to send the report: click Send |
 
 Done when: you joined the server and delivered milestone 1 in the Space Elevator.
