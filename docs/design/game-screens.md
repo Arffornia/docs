@@ -27,7 +27,7 @@ vanilla grammar: vanilla frame, side tabs on the left edge, input left, process 
    shows its name. Blocked: the step turns red on the drawing and on the rail, the slot or gauge to act on gets a
    red frame, the title row says what to do in one short sentence.
 4. Inputs left, outputs right, consumables (fuel, fluid, energy) next to the step that uses them.
-5. Tabs on the left edge, 28 px apart as in `MachineScreen` today, open into flyouts: status, ports, upgrades,
+5. Tabs on the left edge, 28 px apart as in PR #240 `MachineScreen` (`client/screen/MachineScreen.java:67-69`), open into flyouts: status, ports, upgrades,
    recipes.
 6. No glow anywhere: no light halos, no blur, no alpha gradients. Also no ALL CAPS, no orange text on green, no
    hold-to interactions.
@@ -58,7 +58,7 @@ The mockups are drawn 232 px wide to give the drawing room; the spec is the geom
 | Element | Spec (GUI px, from the panel's top-left) | Source |
 |---|---|---|
 | Panel | **190 x 222** | PR #240 `machine/MachineScreenLayout.java:15-16` |
-| Process window | 106 x 106 at (27, 19); the drawing is 104 x 104 inside the 1 px sunken edge | `MachineScreenLayout.java:21-24`, PR #240 `client/screen/diagram/MachineDiagram.java:18` |
+| Process window | 106 x 106 at (27, 19); the drawing is 104 x 90 inside the 1 px sunken edge, over the 14 px stepper band | `MachineScreenLayout.java:21-24`, PR #240 `client/screen/diagram/MachineDiagram.java:18-19` (`H = WINDOW_H - 2 - STEPPER_H`), `client/gui/MachineKit.java:29` |
 | Progress arrow | right of the window at (133, 44), filled to the real percentage | `MachineScreenLayout.java:26-27` |
 | Result slot | 26 px at (157, 39); overflow slot at x 147 under it, ghost of the product, tooltip "overflow" | `MachineScreenLayout.java:29-30, 37` |
 | Glass tank gauge | 12 x 47 at (171, 78), right edge aligned with the result slot, bottom aligned with the window | `MachineScreenLayout.java:32-35` |
@@ -67,7 +67,7 @@ The mockups are drawn 232 px wide to give the drawing room; the spec is the geom
 Why 190: it is the width PR #240 already ships, it leaves 14 px of margin on each side of the 162 px inventory
 instead of the 35 px empty gutters of the 232 px mockups (an evaluator blocker), and the gauge fits in the right
 column under the outputs, so nothing needs the extra width. The cost is a smaller drawing: each `MachineDiagram`
-is drawn for 104 x 104, not the mockups' 132 x 102.
+is drawn for 104 x 90, not the mockups' 132 x 102.
 
 Other blockers from the evaluations, all in scope: the arrow fills to the real percentage; waiting steps put their
 fire out when the machine is blocked.
@@ -169,7 +169,7 @@ What each value reads today and how it reaches the client. "Not synced" rows are
 | Energy | `energy` storage | Data slots `ENERGY_LOW/HIGH`, `CAPACITY_LOW/HIGH` (`MachineData.java:11-14`) |
 | Time left, drive (fire, shaft, cable) | recipe time | PR #240 adds data slots `TIME` and `DRIVE` (PR #240 `machine/MachineData.java:23-25`) |
 | Step states (idle, active, done, blocked) | none: derived on the client | PR #240 `client/screen/diagram/ProcessDiagram.java:69-87` maps `PROGRESS` to the current phase and `STATUS` to a blocked step (`NO_ENERGY` blocks the fire step, `OUTPUT_FULL` / `NO_FLUID_PORT` the output step); `DiagramState.java:56-62` |
-| Missing ingredient ("Manque : rayon de miel", red input slot, red wax step) | **Not available.** With no matching recipe `find` returns null and `tick` returns before any status update (`RecipeProcessor.java:142-154`); the selected recipe is known (`RecipeProcessor.java:89-99, 103`, `MachineBlockEntity.java:262`) | **Must be synced.** Add a `MachineStatus` value for a missing input and a data slot with the missing item's registry id (like `FLUID_ID`), computed from the selected recipe against the inputs. The step to turn red comes from the diagram's step for that ingredient |
+| Missing ingredient ("Manque : rayon de miel", red input slot, red wax step) | None on the server: with no matching recipe `find` returns null and `tick` returns before any status update (`RecipeProcessor.java:142-154`) | **Computed on the client** in PR #240: `RecipeHints.of` matches the input slots against the client's recipe manager (PR #240 `client/screen/RecipeHints.java:27-64`), refreshed each tick (`MachineScreen.java:204-210`). It drives the ghost item (`MachineScreen.java:362-375, 689-692`) and the red "Manque :" title (`MachineScreen.java:252-253, 809-811`). Still to do on the client: the red frame on the empty input slot (`drawBlocked`, `MachineScreen.java:832-860`, has no missing-input case) and the red step, from the diagram's step for that ingredient. Known gaps: `match` ignores counts and fluid ingredients (`RecipeHints.java:43-64`; the tank is synced, so both stay client-side). The one case the client cannot know: a machine with `RecipeSelection.SELECTED` (`machine/MachineType.java:18`), whose chosen recipe (`RecipeProcessor.java:89-104`, `MachineBlockEntity.java:276`) is not in the menu; `RecipeHints` guesses the first recipe by id instead. Sync the selected recipe id only when such a machine ships |
 
 ### Space Elevator screen
 
@@ -195,7 +195,7 @@ All sprites are 1 px = 1 GUI px, drawn on the vanilla 4 px border nine-slice (`d
 | `slot`, `slot_big` | 18, 26 | no | Vanilla `container/slot`; the 26 px result slot of the crafting table |
 | `slot_ghost` | 18 | no | Item at 30 % over the slot fill: the missing input, or the overflow output slot |
 | `slot_role_<in,out,energy,upgrade>` | 20 | no | 1 px outline in the role colour, only where a slot has a role a player could confuse |
-| `tab`, `tab_open` | 32x28 (24 px hit box) | no | Vanilla `advancements/tab_left_*` sprites, as `MachineScreen` uses today |
+| `tab`, `tab_open` | 32x28 (24 px hit box) | no | Vanilla `advancements/tab_left_*` sprites, as PR #240 `MachineScreen` uses (`MachineScreen.java:84-87`) |
 | `flyout` | any | 4 px | Same as `frame`; overlaps the world, never the player inventory |
 | `chip_<idle,active,done,blocked>` | 10x11 | no | Step chips on the drawing's margin with a 1 px leader to their part |
 | `stepper_rail` | 1 px line | no | Chips 14 px apart; the current chip opens into a pill with the step name |
@@ -222,22 +222,25 @@ Multiblock ports cannot change role: each port block (`PortKind`) has one mode, 
 
 ## Widgets
 
-| Widget | Exists (PR #240) | Work |
+Paths below are on PR #240 (tip `7560be2`): `MachineKit` is `client/gui/MachineKit.java`, `MachineScreen` is
+`client/screen/MachineScreen.java`.
+
+| Widget | Exists | Work |
 |---|---|---|
-| `VanillaGui.panel`, `slot`, flame, arrow | yes | arrow fills to the real percentage |
-| `MachineDiagram` per machine, `StepState` | yes | draw into the 104 px window with a backdrop; add the stepper; blocked step from the missing-input status |
-| `ProcessWindow` (inset + backdrop + floor) | no | new, small |
-| `StepperRail` | no | new, small |
-| `BigSlot`, `GhostSlot` | no | new, small (positions stay in `MachineScreenLayout`) |
-| `GlassGauge` | `FluidGauge` draws the fluid and ticks | new: caps, tube, highlight, surface line around the existing fluid draw; tooltip |
-| `EnergyGauge` | no | new, small |
-| `SideTab` + `Flyout` | tabs yes, flyouts no | one flyout at a time, JEI exclusion area |
-| `PortsPanel` | no | lists the machine's ports from `PortKind`. Needs `SideConfig` synced to the client and a serverbound toggle packet that calls `cycleSide` |
-| Missing-input sync | no | new `MachineStatus` value and data slot (see [Data sources](#machine-screen)) |
+| `VanillaGui.panel`, `slot`, flame, arrow | in PR #240; arrow fills to the real progress (`MachineScreen.java:711`) | none |
+| `MachineDiagram` per machine, `StepState` | in PR #240 | draw into the 104 x 90 area with a backdrop; red step for a missing ingredient |
+| Process window | in PR #240, `MachineKit.processWindow` (`MachineKit.java:72`) | none |
+| Stepper rail | in PR #240, `MachineKit.stepper` (`MachineKit.java:130-167`, drawn at `MachineScreen.java:739`) | none |
+| Big slot, ghost item | in PR #240, `MachineKit.bigSlot`, `ghostItem` (`MachineKit.java:169, 179`; `MachineScreen.java:684, 691`) | none |
+| Glass gauge | in PR #240, `MachineKit.glassGauge` with caps in the family colour (`MachineKit.java:207-233`), tooltip (`MachineScreen.java:301-305`) | check against [the spec](#glass-tank-gauge) |
+| Energy gauge | in PR #240, `MachineKit.energyGauge` (`MachineKit.java:188`) | none |
+| Side tabs and flyouts | in PR #240: one flyout at a time, JEI exclusion areas (`MachineScreen.java:180-190, 534-568`) | none |
+| Ports panel | in PR #240: `renderPorts` (`MachineScreen.java:592`), rows from `MachinePorts` (`multiblock/MachinePorts.java:23-36`), toggled by `ServerboundTogglePortPacket` (`network/ServerboundTogglePortPacket.java:18-27`) | none |
+| Missing input | in PR #240 on the client, `RecipeHints` (see [Data sources](#machine-screen)) | red frame on the empty input slot; counts and fluid ingredients |
+| Nameplate (B), ready stamp (C) | in PR #240 on every machine screen: `MachineKit.plaque` (`MachineKit.java:317-342`, drawn at `MachineScreen.java:764`), `MachineKit.readyStamp` (`MachineKit.java:345-357`, drawn at `MachineScreen.java:734`) | **remove or config-gate both**: the 2026-12-17 pick leaves them out, they are [open questions](#open-questions). Without the plaque the title is the vanilla label |
 | `TowerPortrait`, `MilestoneLadder` | no | sprite plus chips and capsule in code |
 | Elevator ladder sync | no | N, M and chip names in the menu's open buffer |
 | `UpgradePanel` | no | later, when upgrades exist |
-| `Nameplate`, ready stamp | no | open, not in scope (cost below if added) |
 
 Dropped: B's `MaterialFrame` and corner plates, C's `ModelView` (block model rendering in the GUI).
 
@@ -247,15 +250,17 @@ Rough effort, one developer, on top of PR #240.
 
 | Work | Effort | Status |
 |---|---|---|
-| `ProcessWindow`, `StepperRail`, `BigSlot`, `GhostSlot`, `EnergyGauge`, filled arrow | 2 to 3 days | in scope |
-| `GlassGauge` (cap sprite, tube and highlight in code, tooltip) | 0.5 day | in scope |
-| Missing-input status and data slot, red step and slot | 1 day | in scope |
-| `SideTab` flyouts and `PortsPanel` (sync + validated toggle packet) | 3 to 4 days | in scope |
+| Remove or config-gate the plaque and the ready stamp, vanilla title label | 0.5 day | in scope |
+| Fit each `MachineDiagram` to 104 x 90 with a backdrop; check the glass gauge against the spec | 1 day | in scope |
+| Missing input: red frame on the empty slot, red step, counts and fluid ingredients in `RecipeHints` | 1 day | in scope |
 | Space Elevator: `TowerPortrait`, ladder, layout, missing caption | 2 days | in scope |
 | Space Elevator: N / M / chip names in the open buffer | 0.5 day | in scope |
 | Per new machine: its `MachineDiagram` drawing and step states | about 1 day each | in scope |
-| B's `Nameplate` per family | 1 day | open, if added |
-| C's "ready" stamp (elevator only) | 0.5 day | open, if added |
+| Selected-recipe sync for `RecipeSelection.SELECTED` machines | 0.5 day | when such a machine ships |
+| Keep B's nameplate per family | 0 (in PR #240) | open, if kept |
+| Keep C's "ready" stamp | 0 (in PR #240) | open, if kept |
+
+Total in scope: about 5 days plus 1 day per new machine, down from about 9 to 11 before counting what PR #240 ships.
 
 ## Open questions
 
@@ -264,7 +269,7 @@ Rough effort, one developer, on top of PR #240.
 | **Open, for Brian.** Add B's nameplate (name on a strip of the family material) to the A screens? | No for machine screens: A's title row is calmer. Possible for the elevator stock and goal titles |
 | **Open, for Brian.** C's "Prêt" / "Ready" stamp when the elevator is ready? | No: the full green bars, the green Launch frame and the ready caption already say it |
 | **Open, for Brian.** Previews of the custom in-game screens in the website and launcher art direction (owner ask, 2026-12-17): which screens, and where? | The Smelter, the Assembler and the Space Elevator from this page, on the website guide pages and in the launcher news, rendered from `tools/decided.py` so they never drift from the spec |
-| **Open, for the developer.** The elevator screen is 446 px wide: it does not fit a 1280 x 720 window at GUI scale 3. | Take screenshots at 1280 x 720 scale 3 and 1080p scale 4 first; if it does not fit, narrow the requirement column (168 px) before the sky window |
+| **Open, for the developer.** The elevator screen is 448 px wide: it does not fit a 1280 x 720 window at GUI scale 3. | Take screenshots at 1280 x 720 scale 3 and 1080p scale 4 first; if it does not fit, narrow the requirement column (168 px) before the sky window |
 
 ## Appendix: how the picks were made
 
