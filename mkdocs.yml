@@ -152,6 +152,7 @@ nav:
           - 026 Noyau modules, stage 1: specs/026-noyau-stage-1.md
           - 027 Player paths, kits and cosmetic economy: specs/027-player-paths-kits-cosmetic-economy.md
           - 028 First Arffornia materials and the Assembler: specs/028-first-arffornia-materials.md
+          - 029 Cross-mod alternatives and multi-mod machines: specs/029-cross-mod-alternatives.md
           - 030 Daily orders and live events: specs/030-daily-orders-and-live-events.md
       - Research:
           - specs/research.md
