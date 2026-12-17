@@ -9,7 +9,8 @@ meta:
   - "v0.1 · source: architecture/arffornia/views/content-delivery.yaml"
 
 include:
-  - z-team/**
+  - z-team
+  - maintainer
   - z-github
   - provisioning-repo
   - index-bot
@@ -18,7 +19,12 @@ include:
   - updater-build
   - ghcr
   - launcher-releases
-  - z-downloads/**
+  - z-downloads
+  - curse-tools
+  - modrinth
+  - azul
+  - neoforge-maven
+  - mojang-files
   - z-cluster
   - g-apps
   - g-server
@@ -89,9 +95,6 @@ cards:
       - "!!G11!! **Unverified downloads.** Java and NeoForge installer have no checksum."
 
 hidden_annotations:
-  G1: not on this flow; drawn in the runtime, tech-stack views
-  G2: not on this flow; drawn in the previews, runtime, tech-stack, vote-and-reward views
-  G3: not on this flow; drawn in the player-login, runtime, tech-stack, vote-and-reward views
-  G4: not on this flow; drawn in the runtime, tech-stack views
-  G6: not on this flow; drawn in the runtime, tech-stack views
-  G12: not on this flow; drawn in the runtime, tech-stack, vote-and-reward views
+  G1: not on this flow; drawn in the containers, tech-stack views
+  G4: not on this flow; drawn in the containers, tech-stack views
+  G12: not on this flow; drawn in the containers, tech-stack, vote-and-reward views

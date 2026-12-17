@@ -29,6 +29,8 @@ elements:
   alertmanager: {x: 330, y: 50, w: 190, h: 80}
   g-gitops: {x: 1660, y: 60, w: 300, h: 150}
   argocd: {x: 20, y: 50, w: 260, h: 80}
+  g-identity: {x: 40, y: 280, w: 300, h: 170}
+  keycloak: {x: 20, y: 60, w: 260, h: 90}
   g-gateway: {x: 40, y: 830, w: 300, h: 170}
   envoy: {x: 20, y: 60, w: 260, h: 90}
   g-data: {x: 1600, y: 290, w: 360, h: 340}
@@ -40,8 +42,8 @@ elements:
   g-server: {x: 400, y: 70, w: 700, h: 380}
   mc-backup: {x: 40, y: 60, w: 260, h: 80}
   arcane: {x: 40, y: 200, w: 380, h: 130}
-  g-web: {x: 30, y: 540, w: 300, h: 170}
-  website: {x: 20, y: 60, w: 260, h: 90}
+  g-web: {x: 30, y: 540, w: 330, h: 170}
+  website: {x: 20, y: 60, w: 290, h: 90}
   g-map: {x: 30, y: 780, w: 300, h: 170}
   bluemap-web: {x: 20, y: 60, w: 260, h: 90}
 
@@ -57,7 +59,7 @@ edges:
   c-client-router: {from: mc-client.right@20px, to: router.left@290px}
   c-router-velocity: {from: router.right@105px, to: velocity.left@55px, label_at: [965, 775]}
   c-velocity-arcane: {from: velocity.right@95px, to: arcane.left@55px}
-  c-arcane-envoy: {from: arcane.bottom@60px, to: envoy.top@220px, waypoints: [[1680, 1000], [1060, 1000]], label_at: [1410, 1000]}
+  c-arcane-website: {from: arcane.bottom@60px, to: website.top@275px, waypoints: [[1680, 1000], [1505, 1000]], label_at: [1625, 1000]}
   c-envoy-website: {from: envoy.right@65px, to: website.left@65px}
   c-website-postgres: {from: website.right@20px, to: postgres.left@110px, waypoints: [[2350, 1110], [2350, 640]], label_at: [1700, 1110]}
 
@@ -69,7 +71,7 @@ edges:
   c-votesite-router: {from: vote-sites.right@90px, to: router.left@80px}
   c-router-velocity-vote: {from: router.right@132px, to: velocity.left@82px, label_at: [965, 802]}
   c-router-envoy: {from: router.right@485px, to: envoy.left@65px}
-  c-velocity-envoy: {from: velocity.bottom@210px, to: envoy.top@160px, waypoints: [[1440, 965], [1000, 965]], label_at: [1215, 965]}
+  c-velocity-website: {from: velocity.bottom@215px, to: website.top@215px, label_at: [1445, 940]}
   c-envoy-bluemap: {from: envoy.bottom@130px, to: bluemap-web.left@65px, waypoints: [[970, 1395]]}
   c-bluemap-arcane: {from: bluemap-web.right@20px, to: arcane.left@100px, waypoints: [[1550, 1350], [1550, 860]], label_at: [1550, 1250]}
   c-arcane-postgres: {from: arcane.right@30px, to: postgres.left@85px, waypoints: [[2335, 790], [2335, 615]], label_at: [2110, 790]}
@@ -81,7 +83,7 @@ edges:
   # background
   c-vso-vault: {from: vso.right@60px, to: vault.left@60px}
   c-vso-apps: {from: vso.bottom@120px, to: g-apps.top@140px}
-  c-argocd-infra: {from: argocd.right@60px, to: infra-repo.left@60px}
+  c-argocd-infra: {from: argocd.right@60px, to: infra-repo.left@60px, label_at: [2800, 370]}
   c-argocd-apps: {from: argocd.bottom@60px, to: g-apps.top@1020px, waypoints: [[2520, 450], [2200, 450]], label_at: [2360, 450]}
   c-prometheus-arcane: {from: prometheus.bottom@75px, to: arcane.top@315px, label_at: [1935, 450]}
   c-prometheus-alertmanager: {from: prometheus.right@60px, to: alertmanager.left@60px}
@@ -89,6 +91,7 @@ edges:
   c-backup-arcane: {from: mc-backup.bottom@130px, to: arcane.top@130px}
   c-backup-nas: {from: mc-backup.right@20px, to: nas.left@60px, waypoints: [[2260, 640], [2260, 1330]], label_at: [2560, 1330]}
   c-postgres-garage: {from: postgres.bottom, to: garage.top}
+  c-envoy-keycloak: {from: envoy.right@20px, to: keycloak.top@230px, waypoints: [[1150, 1110], [1150, 510], [1070, 510]], label_at: [1150, 700]}
 
 notes:
   n-cloudflare: {x: 420, y: 200, w: 300, h: 150}

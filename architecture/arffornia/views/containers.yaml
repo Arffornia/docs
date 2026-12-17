@@ -1,0 +1,123 @@
+apiVersion: noodle/v1alpha1
+kind: View
+type: topology
+title: "Arffornia · Container view (C4 level 2) · Production runtime"
+subtitle: "What runs in production for Arffornia, and what talks to what?"
+meta:
+  - "Scope: the production Arffornia namespaces on the homelab cluster and the shared services they use · infra@66962ae, Arffornia_Website@ddab672 (image v0.4.5), Arffornia_Mods@a7a8513 (release v1.0.34), Arffornia_Proxy@177950e, Provisioning@d37008a · derived from code, refreshed 2026-12-16 (first drawn 2026-10-29 at infra@b1e7bdc)"
+  - "Out of scope: staging, test slot and playtest slots pr1-pr3 (namespaces arffornia-staging, arffornia-slot, arffornia-pr1..3: environments view, planned) · server nexus (deployed, but Velocity does not route to it) · mc-monitor and the website's server-list ping to Velocity · TLS: cert-manager issues Envoy's *.arffornia.com certificate from Let's Encrypt (view context) · mod and config delivery (view content-delivery) · login order (view player-login)"
+  - "Inferred, not read in code: the server's LuckPerms connection to Postgres (its DB secret is injected) · router port forwards and NAT loopback (router config is not in a repo): staff tools that call auth.arffornia.com, such as Argo CD, reach Keycloak back through the router and Envoy"
+  - "v0.2 · source: architecture/arffornia/views/containers.yaml"
+
+include:
+  - z-player-pc
+  - mc-client
+  - z-internet/**
+  - z-cloudflare/**
+  - z-home/**
+  - z-cluster
+  - g-lb
+  - metallb
+  - g-gateway/**
+  - g-secrets/**
+  - g-obs/**
+  - g-gitops
+  - argocd
+  - g-apps
+  - g-proxy/**
+  - g-web/**
+  - g-map/**
+  - g-server
+  - arcane
+  - mc-backup
+  - g-identity/**
+  - g-data
+  - postgres
+  - garage
+  - z-nas/**
+  - z-saas
+  - discord
+  - z-github
+  - infra-repo
+
+steps: [c-client-router, c-router-velocity, c-velocity-arcane, c-arcane-website, c-website-postgres]
+background: [c-vso-vault, c-vso-apps, c-argocd-infra, c-argocd-apps, c-prometheus-arcane, c-prometheus-alertmanager, c-alertmanager-discord, c-backup-arcane, c-backup-nas, c-postgres-garage]
+
+labels:
+  c-client-router: "join · TCP"
+  c-router-velocity: "DNAT · TCP"
+  c-velocity-arcane: "forward"
+  c-arcane-website: "/api · HTTP"
+  c-envoy-website: "route"
+  c-website-postgres: "db arffornia · SQL"
+  c-client-router-api: "API · HTTPS"
+  c-browser-router: "arffornia.com · HTTPS"
+  c-browser-cf: "map.arffornia.com"
+  c-cf-router: "origin · HTTPS"
+  c-votesite-router: "vote · Votifier"
+  c-router-velocity-vote: "NuVotifier · TCP"
+  c-router-envoy: "DNAT"
+  c-velocity-website: "vote · HTTP"
+  c-envoy-bluemap: "map.arffornia.com"
+  c-bluemap-arcane: "/maps/*/live/"
+  c-arcane-postgres: "LuckPerms · SQL"
+  c-velocity-postgres: "LuckPerms · SQL"
+  c-arcane-discord: "chat bridge bot · WSS"
+  c-arcane-nas: "map tiles · SMB"
+  c-bluemap-nas: "webroot · SMB"
+  c-vso-vault: ""
+  c-vso-apps: "write Secrets"
+  c-argocd-infra: "pull"
+  c-argocd-apps: "apply"
+  c-prometheus-arcane: "scrape 15 s"
+  c-prometheus-alertmanager: ""
+  c-alertmanager-discord: "webhook"
+  c-backup-arcane: "RCON save-off"
+  c-backup-nas: "daily tar.gz · SMB"
+  c-postgres-garage: ""
+  c-envoy-keycloak: "auth.arffornia.com"
+
+notes:
+  - {id: n-online-mode, text: "The server runs **online-mode=false**: it trusts Velocity's forwarding secret. Velocity checks the Mojang session (view player-login)."}
+  - {id: n-cloudflare, text: "Only proxied records cross Cloudflare: map, www, vault, argocd… The apex **arffornia.com is DNS-only** and hits dc_ip directly."}
+
+cards:
+  - {id: card-legend, title: "Legend", color: slate, legend: true}
+  - id: card-data-plane
+    title: "Request path · data plane"
+    color: cyan
+    lines:
+      - "A player joins and the server loads their progression."
+      - "[1] The client connects to play.arffornia.com:25565, a DNS-only record on the home IP."
+      - "[2] The router forwards to the Velocity LoadBalancer IP announced by MetalLB."
+      - "[3] Velocity checks the Mojang session, then forwards the player to arcane with modern forwarding."
+      - "[4] The mod calls the website /api on its in-cluster Service: player, progression, rewards (role reward_service)."
+      - "[5] Laravel reads and writes the arffornia database (sessions, cache and queue are in it too)."
+      - "Votes: vote site → router :8192 → NuVotifier on Velocity → POST /api/vote/nuvotifier (view vote-and-reward)."
+  - id: card-control-plane
+    title: "Background · control plane"
+    color: violet
+    lines:
+      - "[A] vault-secrets-operator reads kvv2 in-cluster over plain HTTP every 60 s, with one Kubernetes role."
+      - "[B] It writes the Secrets of each VaultSecret into the Arffornia namespaces."
+      - "[C] [D] Argo CD pulls infra@HEAD and applies k8s/apps/arffornia/** with prune and selfHeal."
+      - "[E] Prometheus scrapes the server's metrics port every 15 s. [F] [G] app=minecraft alerts go to Discord."
+      - "[H] [I] The mc-backup sidecar pauses saves over RCON and writes a daily tar.gz to the NAS, kept 14."
+      - "[J] Postgres ships WAL-G backups to in-cluster Garage. Keycloak also backs up its realm DB there."
+      - "Envoy routes auth.arffornia.com to Keycloak (Arffornia ID): staff sign-in for Argo CD and Vault. Players never use Keycloak."
+  - id: card-gaps
+    title: "Gaps and risks found in code"
+    color: orange
+    lines:
+      - "!!G1!! **No Cloudflare for the site.** Apex A record proxied = false; only map, www and staff tools are proxied."
+      - "!!G4!! **One Vault identity.** VSO's single service account is bound to every Vault role."
+      - "!!G5!! **No NetworkPolicy in prod.** RCON, game port (online-mode=false), metrics and BlueMap live open to every pod."
+      - "!!G12!! **Credential in git history.** An old proxy service secret; rotation not verified."
+      - "!!G13!! **Unused DB secret.** The server still mounts the website DB credentials it no longer uses."
+
+hidden_annotations:
+  G7: not on this flow; drawn in the content-delivery, tech-stack views
+  G8: not on this flow; drawn in the content-delivery, player-login, tech-stack views
+  G9: not on this flow; drawn in the content-delivery, tech-stack views
+  G10: not on this flow; drawn in the content-delivery, tech-stack views
+  G11: not on this flow; drawn in the content-delivery, tech-stack views

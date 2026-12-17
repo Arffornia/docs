@@ -10,7 +10,8 @@ meta:
   - "v0.1 · source: architecture/arffornia/views/previews.yaml"
 
 include:
-  - z-team/**
+  - z-team
+  - maintainer
   - z-github
   - pr-repos
   - bundle-ci
@@ -76,13 +77,11 @@ cards:
       - "Prerequisite: per-namespace Vault roles (G4), or previews could read every Arffornia secret."
 
 hidden_annotations:
-  G1: not on this flow; drawn in the runtime, tech-stack views
-  G3: not on this flow; drawn in the player-login, runtime, tech-stack, vote-and-reward views
-  G4: not on this flow; drawn in the runtime, tech-stack views
-  G6: not on this flow; drawn in the runtime, tech-stack views
+  G1: not on this flow; drawn in the containers, tech-stack views
+  G4: not on this flow; drawn in the containers, tech-stack views
   G7: not on this flow; drawn in the content-delivery, tech-stack views
   G8: not on this flow; drawn in the content-delivery, player-login, tech-stack views
   G9: not on this flow; drawn in the content-delivery, tech-stack views
   G10: not on this flow; drawn in the content-delivery, tech-stack views
   G11: not on this flow; drawn in the content-delivery, tech-stack views
-  G12: not on this flow; drawn in the runtime, tech-stack, vote-and-reward views
+  G12: not on this flow; drawn in the containers, tech-stack, vote-and-reward views

@@ -1,0 +1,80 @@
+apiVersion: noodle/v1alpha1
+kind: Layout
+canvas: {width: 3100, height: 1880}
+
+# Rows: people and callers (y 160-400) · Arffornia services (500-980) · outside systems (1160-1360).
+# The player PC spans the first two rows on the left. Launcher egress runs down the corridor
+# x 470-590 (nested lanes, outermost turns first), then along y 1000-1060 to its targets.
+# Row 1 starts at x 1000 so no arrow crosses the ARFFORNIA SERVICES title. The contributor
+# reaches GitHub down the same corridor (x 575) and along y 985. Arrows into the bottom row
+# land right of each region title.
+
+elements:
+  z-player-pc: {x: 40, y: 160, w: 420, h: 820}
+  player: {x: 182, y: 40, w: 56, h: 56}
+  launcher: {x: 30, y: 420, w: 360, h: 100}
+  mc-client: {x: 30, y: 700, w: 360, h: 100}
+
+  z-team: {x: 1000, y: 160, w: 520, h: 240}
+  staff: {x: 120, y: 90, w: 56, h: 56}
+  contributor: {x: 360, y: 90, w: 56, h: 56}
+  z-internet: {x: 1580, y: 160, w: 620, h: 240}
+  vote-sites: {x: 40, y: 60, w: 260, h: 100}
+  browser: {x: 480, y: 70, w: 56, h: 56}
+  z-cloudflare: {x: 2260, y: 160, w: 300, h: 240}
+  cf-edge: {x: 30, y: 120, w: 240, h: 90}
+
+  z-arffornia: {x: 600, y: 500, w: 2400, h: 480}
+  sys-services: {x: 40, y: 60, w: 2320, h: 380}
+
+  z-microsoft: {x: 40, y: 1160, w: 600, h: 200}
+  ms-identity: {x: 30, y: 60, w: 240, h: 100}
+  mojang-session: {x: 300, y: 60, w: 240, h: 100}
+  z-downloads: {x: 700, y: 1160, w: 600, h: 200}
+  runtime-downloads: {x: 30, y: 60, w: 240, h: 100}
+  mod-hosts: {x: 300, y: 60, w: 240, h: 100}
+  z-github: {x: 1360, y: 1160, w: 470, h: 200}
+  github: {x: 30, y: 60, w: 410, h: 100}
+  z-saas: {x: 1890, y: 1160, w: 1110, h: 200}
+  discord: {x: 30, y: 60, w: 240, h: 100}
+  stripe: {x: 300, y: 60, w: 240, h: 100}
+  lets-encrypt: {x: 570, y: 60, w: 240, h: 100}
+  gmail-smtp: {x: 840, y: 60, w: 240, h: 100}
+
+edges:
+  # request path
+  c-player-launcher: {from: player.right@28px, to: launcher.top@230px, waypoints: [[300, 228]]}
+  c-launcher-msidentity: {from: launcher.right@92px, to: ms-identity.top@160px, waypoints: [[485, 672], [485, 1060], [230, 1060]], label_at: [300, 1060]}
+  c-launcher-github: {from: launcher.right@55px, to: github.top@210px, waypoints: [[545, 635], [545, 1000], [1600, 1000]], label_at: [1300, 1000]}
+  c-launcher-modhosts: {from: launcher.right@68px, to: mod-hosts.top@60px, waypoints: [[525, 648], [525, 1020], [1060, 1020]], label_at: [800, 1020]}
+  c-launcher-client: {from: launcher.bottom@180px, to: mc-client.top@180px}
+  c-client-session: {from: mc-client.bottom@330px, to: mojang-session.top@60px, label_at: [400, 1140]}
+  c-client-services: {from: mc-client.right@40px, to: sys-services.left@340px, label_at: [597, 900]}
+  c-services-session: {from: sys-services.bottom@60px, to: mojang-session.top@190px, waypoints: [[700, 1100], [530, 1100]], label_at: [615, 1100]}
+
+  # other traffic
+  c-launcher-rtdownloads: {from: launcher.right@80px, to: runtime-downloads.top@110px, waypoints: [[505, 660], [505, 1040], [840, 1040]], label_at: [840, 1125]}
+  c-launcher-services: {from: launcher.right@40px, to: sys-services.left@60px, label_at: [520, 620]}
+  c-browser-services: {from: browser.right@42px, to: sys-services.top@1535px, waypoints: [[2175, 272]], label_at: [2175, 470]}
+  c-browser-cf: {from: browser.right@14px, to: cf-edge.top@120px, waypoints: [[2410, 244]], label_at: [2200, 244]}
+  c-cf-services: {from: cf-edge.bottom@120px, to: sys-services.top@1770px, label_at: [2410, 470]}
+  c-staff-services: {from: staff.right@28px, to: sys-services.top@580px, waypoints: [[1220, 278]], label_at: [1220, 470]}
+  c-contributor-github: {from: contributor.right@28px, to: github.top@280px, waypoints: [[1460, 278], [1460, 420], [3040, 420], [3040, 1130], [1670, 1130]], label_at: [2940, 1130]}
+  c-votesite-services: {from: vote-sites.bottom@100px, to: sys-services.top@1080px, label_at: [1720, 470]}
+  c-services-votesite: {from: sys-services.top@1180px, to: vote-sites.bottom@200px, against_flow: true, label_at: [1820, 445]}
+  c-services-msidentity: {from: sys-services.bottom@40px, to: ms-identity.top@220px, waypoints: [[680, 1080], [290, 1080]], label_at: [580, 1080]}
+  c-services-stripe: {from: sys-services.bottom@1620px, to: stripe.top@70px, label_at: [2260, 1050]}
+  c-stripe-services: {from: stripe.top@170px, to: sys-services.bottom@1720px, against_flow: true, label_at: [2360, 1100]}
+  c-services-discord: {from: sys-services.bottom@1460px, to: discord.top@180px, label_at: [2100, 1070]}
+  c-services-gmail: {from: sys-services.bottom@2210px, to: gmail-smtp.top@120px, label_at: [2850, 1070]}
+
+  # background
+  c-services-github: {from: sys-services.bottom@1100px, to: github.top@350px, label_at: [1740, 1090]}
+  c-services-modhosts: {from: sys-services.bottom@510px, to: mod-hosts.top@150px, label_at: [1150, 1090]}
+  c-services-letsencrypt: {from: sys-services.bottom@1940px, to: lets-encrypt.top@120px, label_at: [2580, 1070]}
+
+cards:
+  card-legend: {x: 40, y: 1420, w: 600, h: 420}
+  card-data-plane: {x: 670, y: 1420, w: 1000, h: 420}
+  card-control-plane: {x: 1700, y: 1420, w: 680, h: 420}
+  card-gaps: {x: 2410, y: 1420, w: 590, h: 420}
