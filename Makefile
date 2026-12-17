@@ -7,9 +7,9 @@ INFRA   ?= ../infra
 DRAWIO  ?= $(shell command -v drawio 2>/dev/null || echo /Applications/draw.io.app/Contents/MacOS/draw.io)
 ICONS   := -icons .noodle/icons
 
-.PHONY: check build serve lint-diagrams diagrams discover test-scripts stack clean progression-lint progression-check progression-generate
+.PHONY: check build serve lint-diagrams diagrams discover test-scripts stack clean progression-lint progression-check progression-generate progression-alt-check progression-proof
 
-check: test-scripts lint-diagrams build
+check: test-scripts progression-alt-check progression-proof lint-diagrams build
 
 test-scripts:     ## offline tests of the board, chantier and progression scripts (Python 3.9+; schema tests need jsonschema)
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p 'test_*.py'
@@ -63,3 +63,27 @@ progression-generate: ## propose milestones for every mod from a recipe dump (DU
 	python3 -B scripts/progression.py convert docs/specs/017-progression-model/current-tree-2026-07-31.json -o /tmp/arffornia-model-v1.json
 	python3 -B scripts/recipe_graph.py compact $(DUMP) -o /tmp/arffornia-recipe-graph.json --equivalents $(PROGRESSION)/staged-equivalents.json $(if $(RECIPES),--recipes $(RECIPES))
 	python3 -B scripts/progression_gen.py /tmp/arffornia-recipe-graph.json -o /tmp/arffornia-proposal.json --checks /tmp/arffornia-proposal-checks.json --report /tmp/arffornia-proposal.md --register /tmp/arffornia-excluded-mods.md --design /tmp/arffornia-proposal-design.json --throughput /tmp/progression-throughput.json --compare /tmp/arffornia-model-v1.json --checklist /tmp/arffornia-checklist.json --tags $(PROGRESSION)/mod-tags.json --tutorial $(PROGRESSION)/stage1-tutorial.json --names $(PROGRESSION)/milestone-names.json --basics $(PROGRESSION)/basics.json $(GEN_ARGS)
+
+progression-alt-check: ## spec 029 gains and lints on the 028 recipes and the 029 examples (no dump needed; CI)
+	python3 -B scripts/recipe_graph.py compact scripts/fixtures/029-alternatives -o /tmp/arffornia-alt-graph.json
+	python3 -B scripts/alternatives.py /tmp/arffornia-alt-graph.json --tags $(PROGRESSION)/mod-tags.json -o /tmp/arffornia-alternatives.json --markdown /tmp/arffornia-alternatives.md
+
+PROOF_DUMP ?= scripts/fixtures/pack-2026-12-16/nopack.tar.xz
+PROOF_ALTS ?= scripts/fixtures/029-alternatives/recipes.jsonl
+# One directory per run, so two worktrees running make check at once do not share files. A failing step prints its
+# own report.
+progression-proof: ## generate the tree from the committed full-pack dump and fail on any completability, milestone or machine error; then the same pack with the spec 029 examples, so the base-only pass runs (CI)
+	@set -e; D=$$(mktemp -d "$${TMPDIR:-/tmp}/arffornia-proof.XXXXXX"); trap 'rm -rf "$$D"' EXIT; \
+	run() { log="$$D/step.log"; "$$@" > "$$log" 2>&1 || { cat "$$log"; echo "progression-proof failed: $$*"; exit 1; }; }; \
+	mkdir "$$D/dump"; tar -xJf $(PROOF_DUMP) -C "$$D/dump"; \
+	(cd "$$D/dump" && shasum -a 256 -c "$(CURDIR)/$(dir $(PROOF_DUMP))SHA256SUMS" > /dev/null) || { echo "progression-proof: dump checksum mismatch"; exit 1; }; \
+	run python3 -B scripts/recipe_graph.py compact "$$D/dump" -o "$$D/graph.json" --equivalents $(PROGRESSION)/staged-equivalents.json; \
+	run python3 -B scripts/progression_gen.py "$$D/graph.json" -o "$$D/proposal.json" --report "$$D/proposal.md" --tags $(PROGRESSION)/mod-tags.json --tutorial $(PROGRESSION)/stage1-tutorial.json --names $(PROGRESSION)/milestone-names.json --basics $(PROGRESSION)/basics.json; \
+	run python3 -B scripts/recipe_graph.py check "$$D/graph.json" "$$D/proposal.json" --json "$$D/completability.json"; \
+	run python3 -B scripts/progression_check.py "$$D/proposal.json" --graph "$$D/graph.json" -o "$$D/checks.json"; \
+	run python3 -B scripts/alternatives.py "$$D/graph.json" --tags $(PROGRESSION)/mod-tags.json --model "$$D/proposal.json" -o "$$D/alternatives.json"; \
+	run python3 -B scripts/recipe_graph.py compact "$$D/dump" -o "$$D/graph-alts.json" --equivalents $(PROGRESSION)/staged-equivalents.json --recipes $(PROOF_ALTS); \
+	run python3 -B scripts/progression_gen.py "$$D/graph-alts.json" -o "$$D/proposal-alts.json" --report "$$D/proposal-alts.md" --tags $(PROGRESSION)/mod-tags.json --tutorial $(PROGRESSION)/stage1-tutorial.json --names $(PROGRESSION)/milestone-names.json --basics $(PROGRESSION)/basics.json; \
+	run python3 -B scripts/progression_check.py "$$D/proposal-alts.json" --graph "$$D/graph-alts.json" -o "$$D/checks-alts.json"; \
+	run python3 -B scripts/alternatives.py "$$D/graph-alts.json" --tags $(PROGRESSION)/mod-tags.json --model "$$D/proposal-alts.json" -o "$$D/alternatives-alts.json"; \
+	python3 -c "import json,sys; L=lambda p: json.load(open(p))['summary']; c,a,b=L(sys.argv[1]),L(sys.argv[2]),L(sys.argv[3]); print(f\"proof: {c['milestones']} milestones, {c['ok']} ok, {c['error']} error; machine routes {a['routes']}, {a['error']} error, {a['warning']} warning; with the 029 examples {b['alternatives']} alternatives, {b['error']} error\")" "$$D/checks.json" "$$D/alternatives.json" "$$D/alternatives-alts.json"
