@@ -51,7 +51,7 @@ flowchart LR
 | Where it lives | skill `.claude/skills/machine-model`; `docs/MACHINE-PIPELINE.md`, `MODEL-PHASES.md`, `MODEL-RULES.md`; `tools/pix/phase.mjs`; `tools/lint/`; viewer `tools/pix/viewer/pack.mjs` |
 | Gates | physics and build lint (overlap, floating, stability, footprint, ports, cantilever, z-fight, texel density, gears, belts, drives, joints); `visibility.mjs` at 420 px; fresh reviewer at least 7/10, 3 loops then escalation; `npm test` |
 | Who decides | P0 pick and P6 keep, maybe or no: **Brian**. Process sheet: an agent alone (owner rule). P1 to P5: lint plus a fresh reviewer |
-| Missing | an absolute 7/10 gate lets weak models through (Smelter passed P5, then 4/10 in game); no-glow rule not in the skill (X3); lint does not prove material flow or fluid levels |
+| Missing | an absolute 7/10 gate does not catch what Brian rejects (Space Elevator P2 looped 4, 5, 6 on the same blocker; the Smelter, shipped before the phase gates, scored 4/10 in game); no-glow rule not in the skill (X3); lint does not prove material flow or fluid levels |
 | Top improvement | Pairwise against the previous phase plus a YES/NO checklist compiled from the spec, instead of 7/10 ([spec-first](spec-first.md#checklist-compiler)) |
 
 ## V3 Cosmetics and pets
@@ -127,7 +127,7 @@ flowchart LR
 | Where it lives | Assets `ingame-ui-mockup/` (on one disk, not committed); spike [Mods#244](https://github.com/Arffornia/Arffornia_Mods/pull/244) (do not merge); earlier direction A + B in [Mods#240](https://github.com/Arffornia/Arffornia_Mods/pull/240) (open) and [game screens](../design/game-screens.md) |
 | Gates | none on mockups. The spike measured the cutaway viewport at about 0.06 ms CPU per frame on 1 and 11 Smelters, inside run-to-run noise (Mods#244 body; not re-run here) |
 | Who decides | Direction and opening timing: **Brian** (GIFs at 0.35, 0.6 and 0.9 s are being prepared). Paradigm shortlist: three judge agents |
-| Missing | mockups not in a repo; the process diagram is not generated from the process sheet; how the open machine combines with the A + B pick of the same day is open (D8) |
+| Missing | mockups not in a repo; the process diagram is not generated from the process sheet; how the open machine combines with the A + B pick of the same day is open (Q8) |
 | Top improvement | The divergent step as a skill rule (agent-kit#34), then a committed prototype per machine built from the process sheet's steps and anchor points |
 
 ## V7 In-game GUI QA
@@ -160,7 +160,7 @@ flowchart LR
 | | |
 |---|---|
 | Maturity | Partly automated |
-| Where it lives | Mods `tools/build` (`BUILD_RULES.md`, `build.py`, `check.py`); skill `mc-zone-build`; `tools/elevator` |
+| Where it lives | Mods `tools/build` (`BUILD_RULES.md`, `build.py`, `check.py`); agent-kit skill `mc-zone-build`; `tools/elevator` |
 | Gates | `check.py`: palette shares, accent share, no spawnable dark surfaces |
 | Who decides | Placement: **Brian**; nothing reaches production without his validation |
 | Missing | the agent that builds also reads its screenshots |

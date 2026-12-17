@@ -61,10 +61,10 @@ flowchart LR
 |---|---|
 | Maturity | Automated with checks |
 | Where it lives | Arffornia_Launcher_V.5.2 `Makefile`, `.github/workflows/beta.yml`, `release.yml` |
-| Gates | `make check`; `make smoke` |
+| Gates | `make check`; CI launch smoke of the packaged app (`ci.yml` macOS, `beta.yml` Linux AppImage and Windows NSIS); `make smoke` (launch to the game's title screen) runs locally only |
 | Who decides | Release: **Brian** |
 | Missing | the launcher rework is out of Bêta 1 |
-| Top improvement | Run `make smoke` in CI on a release candidate, not only locally |
+| Top improvement | Run the game launch (`make smoke`) in CI on a release candidate; CI today only starts the launcher |
 
 ## R4 Playtest slots
 
@@ -156,7 +156,7 @@ flowchart LR
 | Gates | Website CI before the tag; image build. Nothing checks that migrations and seeds ran |
 | Who decides | Tag and infra merge: **Brian**. Dump, migrate and seed: run by Brian, or by an agent when he grants it for the session (v0.4.6: 7 migrations, balances reset to 500 per the 2026-12-17 log row) |
 | Missing | a pre-release list of pending migrations and destructive steps; a check after deploy |
-| Top improvement | An Argo CD PreSync Job that takes the dump and runs `migrate --force`, with seeds idempotent, so a merged bump deploys in one step (Argo CD resource hooks, common practice) |
+| Top improvement | Migrate on deploy. Two options to compare: bump production's chart (pinned `arffornia-website-chart` 0.1.1) to one with `migrations.enabled`, which runs `migrate --force` at pod start; or an Argo CD PreSync Job that takes the dump first (resource hooks, common practice). Seeds made idempotent |
 
 ## R9 Performance (budgets, benchmark)
 

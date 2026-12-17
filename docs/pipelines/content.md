@@ -82,7 +82,7 @@ flowchart LR
 | | |
 |---|---|
 | Maturity | Partly automated |
-| Where it lives | Mods skills `mc-machine`, `mc-gametest`; `make data` |
+| Where it lives | agent-kit skills `mc-machine`, `mc-gametest`; Mods `make data` |
 | Gates | GameTests in CI; `make check` |
 | Who decides | Function and look: **Brian**, upstream in V2 and M1 |
 | Missing | spec table to datagen to dump is copied by hand (Mods#243 did it for seven components) |
@@ -169,16 +169,16 @@ to, so they can follow their play style.
 
 ```mermaid
 flowchart LR
-    tags["mod-tags.json"] --> site["Website /mods:<br/>chips and filter"]
-    tags --> viewer["Graph viewer:<br/>tag filter bar"]
+    tags["mod-tags.json"] -- "mods:refresh<br/>(by hand)" --> site["Website /mods:<br/>chips and filter"]
+    tags -- "generator<br/>snapshot tags" --> viewer["Graph viewer:<br/>tag filter bar"]
     tags -.-> nodes["Chips on graph nodes,<br/>categories on alts"]
 ```
 
 | | |
 |---|---|
-| Maturity | Partly automated: the website and the graph viewer read the same file |
-| Where it lives | Website `resources/js/mods.ts`, `packages/progression-graph/src/tags.ts`, both from `mod-tags.json` |
+| Maturity | Partly automated: both views derive from docs `mod-tags.json`, the website through a manual refresh |
+| Where it lives | `/mods`: `php artisan mods:refresh <modList.json> <mod-tags.json>` writes `resources/mods.json`, shown by `resources/js/mods.ts`. Graph viewer: `packages/progression-graph/src/tags.ts` reads graph tags from the snapshot |
 | Gates | none on tag coverage |
 | Who decides | Category names and colours: **Brian**, once |
 | Missing | colours on graph nodes, categories on alternatives in game, a tag on every pack mod; the machine workshop view is proposed in [Website#285](https://github.com/Arffornia/Arffornia_Website/issues/285) |
-| Top improvement | One file drives the site, the graph and the game; a lint fails on an untagged pack mod |
+| Top improvement | Refresh `/mods` from `mod-tags.json` in CI instead of by hand; a lint fails on an untagged pack mod |

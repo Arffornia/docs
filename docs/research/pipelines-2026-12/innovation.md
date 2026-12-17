@@ -1,5 +1,9 @@
 # Innovation burst: AI-enabled server features almost nobody has
 
+> **Superseded on two points (2026-12-17).** Alternative recipes are priced as one unit, the **gain** = base raw
+> cost / alternative raw cost, in the band of spec 029 D2 (catalogue question Q4). Alternatives are visible to
+> every player from the start (decision log 2026-12-16), so hidden discoveries are dropped. Kept as written on 2026-12-16.
+
 Date: 2026-12-16. Author: agent (innovation burst). Data confidence: **desk research only**, from web search summaries. No full papers read, no lab measurement, no player data. Nothing here is decided. It feeds the "à décider" list, not the board.
 
 Read first: `docs/docs/research/opportunity-landscape-2026-12/SYNTHESIS.md`. That catalogue already holds E08 "AI guide NPC" (parked: minors in chat, prompt injection), the auto-generated weekly briefing and timelapse (chapter I), the crash-log matcher (C) and the generator plus completability proofs (spec 017). None of the 15 ideas below repeats them. Idea 5 is a deliberate, safer reframe of E08 and says so.

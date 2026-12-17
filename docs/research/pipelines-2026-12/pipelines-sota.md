@@ -1,5 +1,9 @@
 # AI-assisted content pipelines and quality gates: state of the art, 2025-2026
 
+> **Superseded on two points (2026-12-17).** Alternative recipes are priced as one unit, the **gain** = base raw
+> cost / alternative raw cost, in the band of spec 029 D2 (catalogue question Q4). Alternatives are visible to
+> every player from the start (decision log 2026-12-16), so hidden discoveries are dropped. Kept as written on 2026-12-16.
+
 Burst research, 2026-12-16. Scope: spec-first agent workflows, LLM-as-judge calibration, pairwise tournaments,
 game asset generation, procedural content generation with constraint checking, persona playtesting, balance
 simulation, docs-as-code. Each section ends with what Arffornia could adopt and the expected gain.
@@ -203,11 +207,11 @@ Brian's rule is "rewarded, not overpowered, never forced". Each part is checkabl
 | Proof | Method | Expected gain |
 |---|---|---|
 | **Never forced** | For every alternative recipe R: remove R from the graph and rerun the completability check of `completability.md`. It must still pass for every persona's mod set. Also run with only the base mods (Create + AE2 + chosen magic + agriculture): every milestone must be reachable without any alternative. | Formal guarantee of "never forced". Catches the classic bug where the alt recipe silently becomes the only route after a later edit. |
-| **Rewarded, bounded** | Compute raw-material cost of base and alt per output by solving the recipe graph as a linear program (Kirk McDonald method), including fluids and energy converted to a common unit. Require `alt_cost / base_cost` in a band, for example 0.6-0.85 (the band is Brian's call), and an output ratio cap. | Removes "overpowered" and "pointless" alts before playtest. Gives a number Brian can tune once, globally. |
+| **Rewarded, bounded** | Compute raw-material cost of base and alt per output by solving the recipe graph as a linear program (Kirk McDonald method), including fluids and energy converted to a common unit. Require the gain (base cost / alt cost) in a band (the band is Brian's call, see spec 029 D2). | Removes "overpowered" and "pointless" alts before playtest. Gives a number Brian can tune once, globally. |
 | **Multi-mod** | Each alt needs inputs or a machine requirement from at least 2 categories in `mod-tags.json`, for example Create rotation plus a magic fluid. | Enforces the design intent mechanically. |
 | **Shared machines, wide reach** | For each Arffornia machine: count categories whose milestones consume its outputs. Lint if under a threshold (for example 3), and lint if a mod's whole tier is gated by one machine only. | Keeps "few shared machines" true as content grows. |
 | **Function fits product** | A checklist judge question per recipe: "Does the machine's physical process plausibly make this item?" (hammer for hard metal parts, laser engraving for microelectronics). Code fallback: each machine declares allowed product classes, each item has a class tag. | Catches "laser makes a gear" errors early. Code tags make it deterministic. |
-| **Generate then repair** | An LLM proposes candidate alts from a short brief; the solver rejects with reasons ("forced on path X", "ratio 0.4"); bounded retry (3 rounds), then a pairwise round among survivors. | More candidate designs at no review cost; only valid ones reach Brian. |
+| **Generate then repair** | An LLM proposes candidate alts from a short brief; the solver rejects with reasons ("forced on path X", "gain 2.5 above the cap"); bounded retry (3 rounds), then a pairwise round among survivors. | More candidate designs at no review cost; only valid ones reach Brian. |
 | **Classic tree lints** | Dead-end items (made but never consumed and not a reward), recipes available before their ingredients' stage, redundant prerequisites. | Cheap; matches what experienced pack makers check by hand. |
 
 Implementation note: the generator already has the graph. A Datalog-style fixpoint (or a small Python

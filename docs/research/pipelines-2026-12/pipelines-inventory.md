@@ -1,5 +1,9 @@
 # Pipelines inventory (2026-12-16)
 
+> **Superseded on two points (2026-12-17).** Alternative recipes are priced as one unit, the **gain** = base raw
+> cost / alternative raw cost, in the band of spec 029 D2 (catalogue question Q4). Alternatives are visible to
+> every player from the start (decision log 2026-12-16), so hidden discoveries are dropped. Kept as written on 2026-12-16.
+
 Read-only inventory of every content and production pipeline Arffornia has. For each: stages, quality gates, where a
 human decides, known failures. Then the pipelines that are missing for the owner's vision of 2026-12-16 (logical,
 tested, fun progression; Arffornia machines that gate milestones; multi-mod alternative recipes; a playable

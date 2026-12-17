@@ -34,11 +34,12 @@ flowchart LR
 
 | | |
 |---|---|
-| Maturity | Missing. First content: the machine catalogue draft [docs#184](https://github.com/Arffornia/docs/pull/184) (3 shipped machines, 3 new, component families) |
-| Where it would live | docs `docs/specs/017-progression-model/components.json`, `machines.json`, `scripts/roster_lint.py` (proposed) |
-| Gates | machine kinds capped (D1); each machine serves 3 or more `mod-tags.json` categories; no machine per mod; each item's product class is one its machine may make (D5); every gating machine runs on the neutral drive |
-| Product classes (D5 proposal) | `hard-metal-part` (hammer, forge), `sheet-press`, `precision-electronic` (laser, etching), `chemical-fluid`, `organic-agri`, `arcane-catalyst` (no glow), `structural` |
+| Maturity | Spec only, data in PR: [docs#184](https://github.com/Arffornia/docs/pull/184) adds `docs/specs/031-machine-catalogue/machines.json` (9 machines, 22 components) with items and recipes; [docs#187](https://github.com/Arffornia/docs/pull/187) adds `017-progression-model/machines.json`, read by its checker |
+| Where it would live | the two `machines.json` files above, merged into one; a roster lint in docs `scripts/` (proposed) |
+| Gates | machine kinds capped (Q1); each machine serves 3 or more `mod-tags.json` categories; no machine per mod; each item's product class is one its machine may make (Q5); every gating machine runs on the neutral drive |
+| Product classes (Q5 proposal) | `hard-metal-part` (hammer, forge), `sheet-press`, `precision-electronic` (laser, etching), `chemical-fluid`, `organic-agri`, `arcane-catalyst` (no glow), `structural` |
 | Who decides | The roster and each machine's function: **Brian**, on one page, once. Not image by image |
+| Missing | one roster file instead of two; a product-class field and its lint (spec 029 already has `machine_single_category`, #187 `machine_process_mismatch`); Brian's one sitting |
 | Top improvement | Function fits product as data: a hammer for hard metal parts, etching for microelectronics, checked by a lint instead of a judge |
 
 ## M2 Alternative recipes and balance
@@ -55,9 +56,9 @@ flowchart LR
 | | |
 |---|---|
 | Maturity | Spec only, with tools in PR: spec 029 ([docs#185](https://github.com/Arffornia/docs/pull/185)) and its checker ([docs#187](https://github.com/Arffornia/docs/pull/187)) |
-| Where it lives | docs `scripts/recipe_graph.py` (alternative checks in #187) |
-| Gates | spec 029 lints: gain = base raw cost / alternative raw cost, inside the band of D4 (proposed 1.15 to 1.5 for one extra currency, 1.5 to 2.0 for two or more, cap 2.0); never the only route (also proved by `make slice-proof` in #194); no positive-yield loop; no dominant route |
-| Who decides | Gain band and target hours: **Brian** (D4, spec 029 D2 and others open) |
+| Where it lives | docs `scripts/alternatives.py` (in #187), plumbing in `scripts/recipe_graph.py` |
+| Gates | spec 029 lints: gain = base raw cost / alternative raw cost, inside the band of Q4 (proposed 1.15 to 1.5 for one extra currency, 1.5 to 2.0 for two or more, cap 2.0); never the only route (also proved by `make slice-proof` in #194); no positive-yield loop. Proposed, not in spec 029: no dominant route |
+| Who decides | Gain band and target hours: **Brian** (Q4, spec 029 D2 and others open) |
 | Missing | generation and the persona simulation |
 | Top improvement | Generate then repair: the LLM proposes, the solver rejects with a reason, 3 bounded retries ([proofs](improvement-plan.md#alternative-recipe-proofs)) |
 
@@ -75,7 +76,9 @@ flowchart LR
 |---|---|
 | Maturity | Missing. Mods#243 added slice items and routes by hand |
 | Gates | id in the catalogue; icon lint; lang parity; made by an allowed machine class; no dead end (consumed or a reward) |
+| Where it would live | Mods datagen (`make data`); Assets `tools/pix/items/icon.mjs`; docs C1 check |
 | Who decides | Names, in a batch: **Brian** |
+| Missing | one catalogue row as the single source; today recipe, icon and names are added by hand per PR |
 | Top improvement | Refuse an item that nothing consumes and no reward gives |
 
 ## M4 Vertical slice integration
@@ -94,6 +97,7 @@ flowchart LR
 | Maturity | Partly automated, in PR. Mods#243 (merged) moved seven stage 2-3 components to slice-only base routes; [docs#194](https://github.com/Arffornia/docs/pull/194) adds `make slice-proof` to `make check` (stacked on docs#187); slice plan [docs#183](https://github.com/Arffornia/docs/pull/183) |
 | Verified | 2026-12-17, docs#194 branch: full pack 370/370 milestones and slice 21/21, with and without alternatives |
 | Gates | slice completable with slice mods only; every alternative optional; slice playthrough green (missing); server budget per machine (R9) |
+| Where it lives | docs `scripts/slice.py`, `make slice-proof` (#194); Mods `make playthrough` (slice scenario to add); a playtest slot (R4) |
 | Who decides | Slice mods: **Brian** (decided). Playtest verdict: **Brian** |
 | Missing | scripted playthrough, persona panel, playtest card |
 | Top improvement | Each persona must name, from screenshots and on-screen text only, the next action and where, at each milestone |
@@ -111,7 +115,9 @@ flowchart LR
 |---|---|
 | Maturity | Spec only (spec 027); the check is in draft [Website#279](https://github.com/Arffornia/Arffornia_Website/pull/279) |
 | Gates | ids exist in the pack; items not gated at the kit's stage; path kits hold only their own mods' tools; 36 slots; no overpowered gear; never checked at server start |
+| Where it would live | Website `resources/kits`; `content:check` (#279) |
 | Who decides | Contents per path level and supporter rank: **Brian** |
+| Missing | a review table for Brian; #279 merged |
 | Top improvement | Kit candidates generated from content facts (`content:draft` in #279), then checked |
 
 ## M6 Quests authoring
@@ -128,6 +134,7 @@ flowchart LR
 |---|---|
 | Maturity | Spec only (spec 027); generator and check in draft [Website#279](https://github.com/Arffornia/Arffornia_Website/pull/279) |
 | Gates | criteria in the mod's quest grammar; target items craftable at the quest's stage; `team_has` on gated quests. Pacing per spec 030 D2: level 5 stays at 3,000 path XP; quests plus daily orders reach it, plus one late Grower quest |
+| Where it would live | Website `resources/paths`, `content:draft` and `content:check` (#279); quest evaluation in Mods |
 | Who decides | Names and rewards, in one table: **Brian** |
 | Missing | the mod does not evaluate every quest shape |
 | Top improvement | Generated from the graph, never FTB Quests (spec 023), read by a persona panel before Brian |
@@ -148,7 +155,8 @@ flowchart LR
 | Maturity | Spec only: [spec 030](../specs/030-daily-orders-and-live-events.md) accepted, D1 to D6 decided 2026-12-16. Winter Lights 2026 badges shipped by hand (website v0.4.6) |
 | Where it will live | Website `content:check` event rules, `events` table, `events:tick`; Mods event runtime and admin commands (spec 030 work items 8 to 16) |
 | Gates | an order or event goal never names gated content; events are data checked in CI, never at boot; rehearsal on the playtest slot; contests by vote, cosmetic-only prizes, no crate keys from events |
-| Who decides | Each event, its dates and rewards: **Brian**, on one status-page card. AI only prepares events, reviewed before release (D6) |
+| Who decides | Each event, its dates and rewards: **Brian**, on one status-page card. AI only prepares events, reviewed before release (spec 030 D6) |
+| Missing | spec 030 items 8 to 16 unbuilt; no rehearsal checklist in Arffornia_Playtest |
 | Top improvement | One kill switch that stops an event without the website and survives a restart (spec 030 item 14) |
 
 ## M8 Shop and cosmetic catalogue
@@ -164,12 +172,14 @@ flowchart LR
 |---|---|
 | Maturity | Missing |
 | Gates | earnable without paying (ADR 0018); cosmetic currency only; odds sum to 1; EN and FR |
+| Where it would live | proposed: one catalogue file in Website, synced to the mod |
 | Who decides | Prices and exclusives: **Brian** |
+| Missing | everything after the V3 keep: no price, preview or catalogue step |
 | Top improvement | One catalogue file for the website and the mod, linted in CI |
 
 ## M9 Mod intake
 
-**Priority 2, when a mod is proposed.** A new mod enters the progression, not only the pack.
+**Priority 2, after the Bêta 1 items, when a mod is proposed.** A new mod enters the progression, not only the pack.
 
 ```mermaid
 flowchart LR
@@ -180,7 +190,9 @@ flowchart LR
 |---|---|
 | Maturity | Spec only ([spec 011](../specs/011-mod-intake.md), draft) |
 | Gates | completability unchanged elsewhere; mod tagged; never unlock a whole mod at once (2026-11-08); a link to Arffornia components or a reason why not |
+| Where it would live | agent-kit `modpack-change`, then docs `make progression-check` on a fresh dump |
 | Who decides | The mod and its place: **Brian** |
+| Missing | the per-mod generator diff and the roster impact step |
 | Top improvement | `make slice-proof`-style proof per new mod: the pack still completes with and without it |
 
 ## M10 Feature ideation and innovation
@@ -196,7 +208,9 @@ flowchart LR
 |---|---|
 | Maturity | Missing; one-off research in R7 and [docs#175](https://github.com/Arffornia/docs/pull/175) |
 | Gates | no duplicate of an idea issue; runtime-AI ideas need gateway, quota and privacy decisions first |
+| Where it would live | proposed: an agent-kit automation that files docs `idea` issues |
 | Who decides | Which prototypes become board items: **Brian** |
+| Missing | a cadence and a scoring step |
 | Top improvement | Run at each milestone, at session start when due, never on a timer |
 
 ## M11 Player feedback loop
@@ -214,7 +228,9 @@ flowchart LR
 |---|---|
 | Maturity | Missing |
 | Gates | stage times compared to M2 targets; drop-offs above a threshold draft an issue |
+| Where it would live | Website `TutorialFunnel` and the beta metrics counters; a summary automation (proposed) |
 | Who decides | Triage: **Brian** |
+| Missing | players first; then the summary and triage step |
 | Top improvement | Starts with the closed beta; compares real stage times to the persona simulation |
 
 ## M12 Sound and particles
@@ -229,5 +245,8 @@ flowchart LR
 | | |
 |---|---|
 | Maturity | Missing |
+| Where it would live | proposed: Assets sound sources, Mods `sounds.json` |
+| Gates | loudness and length lint (proposed) |
 | Who decides | The sound palette, once: **Brian** |
+| Missing | everything |
 | Top improvement | One sound per gesture of the process sheet (strike, press, kiln), so sound and animation share one source |

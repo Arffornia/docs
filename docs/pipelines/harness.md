@@ -27,7 +27,7 @@ flowchart LR
 | Maturity | Automated with checks: the Stop hook blocks until `make check` is green and the tree is stamped |
 | Where it lives | skills `work-ticket`, `debug`, `verify`, `review`, `publish`; agents `review-finder`, `review-verifier`, `reviewer`, `test-writer`, `verifier`; `plugins/arffornia/hooks` |
 | Gates | `make check` per repo; review keeps only verified findings; CI per repo |
-| Who decides | Merge after green CI and stamp: the **agent** (owner rule 2026-11-07). Tags, releases, production and infra merges: **Brian** |
+| Who decides | Merge after green CI and stamp: the **agent** (decision log 2026-12-08). Tags, releases, production and infra merges: **Brian** |
 | Missing | the hook runs `make check` outside `nix develop` (agent-kit#29); stacked branches have no base (#23) |
 | Top improvement | Run every hook inside the repo's devShell, so local and CI gates agree |
 
