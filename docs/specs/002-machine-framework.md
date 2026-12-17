@@ -120,7 +120,7 @@ Design rules:
 | Client chunk unload | Rendering uses the master's synced state only; parts carry no render data. |
 | Capability lookups | Ports cache neighbour capabilities with `BlockCapabilityCache` (invalidated by NeoForge), never per-tick lookups. |
 | Save size | Parts store only the master offset (a few bytes); the master stores the original block states once, palette-compressed. |
-| Profiling | Every flagship machine PR attaches a **spark** profile (spark is in the pack) of 50 running machines on the preview server. Superseded by the benchmark report of [spec 032](032-performance-budgets.md) (`make perf`); the chunk rule above is open there as D1. |
+| Profiling | Every flagship machine PR attaches a **spark** profile (spark is in the pack) of 50 running machines on the preview server. [Spec 032](032-performance-budgets.md) (proposed) would replace this with the `make perf` benchmark report and reopens the chunk rule above as D1. |
 
 ### Art direction research (next step)
 

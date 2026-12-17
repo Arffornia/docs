@@ -113,7 +113,7 @@ Slice: needed for the first playable slice (Create, AE2, Ars Nouveau, Farmer's D
 | [R6](release-ops.md#r6-board-sync) | Board sync | Partly automated | | docs `scripts/sync_board.py` |
 | [R7](release-ops.md#r7-ideation-one-off) | Ideation (one-off) | Manual | | docs `research/opportunity-landscape-2026-12/` |
 | [R8](release-ops.md#r8-website-release-to-production) | Website release to production | Manual (runbook) | | Website tag, infra bump, runbook |
-| [R9](release-ops.md#r9-performance-budgets-benchmark) | Performance (budgets, benchmark) | **In progress** | yes | follow-up PR |
+| [R9](release-ops.md#r9-performance-budgets-benchmark) | Performance (budgets, benchmark) | Partly automated, in PR | yes | Mods `make perf`, `perf.yml`; [spec 032](../specs/032-performance-budgets.md) |
 | [M1](missing.md#m1-machine-and-component-roster) | Machine and component roster | Spec only (data in docs#184, docs#187) | yes | docs `machines.json` (in PR) |
 | [M2](missing.md#m2-alternative-recipes-and-balance) | Alternative recipes and balance | Spec only (spec 029 and checker in PR) | yes | docs#185, docs#187 |
 | [M3](missing.md#m3-arffornia-items) | Arffornia items | Missing | yes | proposed: Mods datagen from catalogue rows |
@@ -127,7 +127,7 @@ Slice: needed for the first playable slice (Create, AE2, Ars Nouveau, Farmer's D
 | [M11](missing.md#m11-player-feedback-loop) | Player feedback loop | Missing | | Website `TutorialFunnel`, beta metrics |
 | [M12](missing.md#m12-sound-and-particles) | Sound and particles | Missing | | proposed: Assets sources, Mods `sounds.json` |
 
-Totals: 30 running pipelines (5 automated with checks, 18 partly automated, 7 manual), 1 in progress (R9), 12
+Totals: 30 running pipelines (5 automated with checks, 18 partly automated, 7 manual), 1 partly automated in PR (R9), 12
 proposed: 5 missing, 6 spec only, 1 partly automated in PR (M4). No running pipeline starts from game design: that is M1.
 
 ## Missing pipelines, by priority
@@ -138,7 +138,7 @@ proposed: 5 missing, 6 spec only, 1 partly automated in PR (M4). No running pipe
 | **1, slice** | [M2 Alternative recipes and balance](missing.md#m2-alternative-recipes-and-balance) | the multi-mod vision needs proofs, not prose | Brian answers spec 029 D2 (gain band, Q4 below); merge docs#185 and docs#187 |
 | **1, slice** | [M4 Vertical slice integration](missing.md#m4-vertical-slice-integration) | first thing a player can play | merge docs#194 (`make slice-proof`), then a scripted slice playthrough |
 | **1, slice** | [M3 Arffornia items](missing.md#m3-arffornia-items) | Mods#243 added slice items by hand | one catalogue row per item, generated recipe and GameTest |
-| 2, Bêta 1 | [R9 Performance](release-ops.md#r9-performance-budgets-benchmark) | Brian asked; spec in progress | follow-up PR |
+| 2, Bêta 1 | [R9 Performance](release-ops.md#r9-performance-budgets-benchmark) | Brian asked; framework machines vanish past 64 blocks, kilns send 14.5 KB/s | Brian answers spec 032 D1 (chunk rule); merge [Mods#249](https://github.com/Arffornia/Arffornia_Mods/pull/249); fix Mods#245 to #247 |
 | 2, Bêta 1 | [M6 Quests](missing.md#m6-quests-authoring), [M5 Kits](missing.md#m5-kits-authoring) | guidance after the tutorial | merge Website#279 (`content:check`); spec 030 item 20 (one late Grower quest, D2); mod quest consumer |
 | 2, Bêta 1 | [M7 Events and daily orders](missing.md#m7-events-and-daily-orders) | daily orders close the level 5 gap (spec 030 D2) | spec 030 work items 8 to 16 |
 | 2, after the Bêta 1 items, when a mod is proposed | [M9 Mod intake](missing.md#m9-mod-intake) | a new mod enters the pack, not the progression | when the next mod is proposed |
@@ -156,7 +156,7 @@ proposed: 5 missing, 6 spec only, 1 partly automated in PR (M4). No running pipe
 | "Open machine" screen direction, spike Mods#244 | V6 has a direction; FPS cost measured |
 | Category filter already on the website | M13 is not missing; it is now [C9](content.md#c9-mod-categories-shown-to-players) |
 | Website v0.4.6 shipped: tag and infra bump by Brian, manual migrate and seed | new entry [R8](release-ops.md#r8-website-release-to-production) |
-| Performance spec started by another agent | placeholder [R9](release-ops.md#r9-performance-budgets-benchmark) |
+| Performance spec and benchmark | [R9](release-ops.md#r9-performance-budgets-benchmark), [spec 032](../specs/032-performance-budgets.md) |
 
 ## Owner decisions open
 
