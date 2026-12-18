@@ -84,6 +84,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-18 | Elevator console: option 3, the c3 lectern ([Assets#34](https://github.com/Arffornia/Arffornia_Assets/issues/34), [Mods#239](https://github.com/Arffornia/Arffornia_Mods/issues/239)). | owner, review page 2026-12-18 |
 | 2026-12-16 | Space Elevator detail pass: option 2, leg detail on the outer faces ([Assets#29](https://github.com/Arffornia/Arffornia_Assets/issues/29)). The Blockbench model is rendered in game (Mods#227). | owner, chat |
 | 2026-12-15 | Space Elevator costs stay as they are after the resize to 19x19x55 (Mods#217), not scaled with size. The first build of a tier-1 structure must stay affordable, so a cost out of proportion to its size is fine, as with the Factory. Costs still follow a logic (iron, then copper, then redstone) and stay reachable. Total: 32 iron blocks, 16 copper blocks, 320 stone bricks, 64 smooth stone, 32 glass, 1 redstone block. Refines the 2026-12-08 row "Proportional to its size". Later-tier upgrade as a quest is an undecided idea: [docs#160](https://github.com/Arffornia/docs/issues/160). | owner, chat |
 | 2026-12-15 | Idea, not decided: upgrading the Space Elevator at later tiers could be a quest or milestone with higher costs. Manual or automatic on tier unlock is open ([docs#160](https://github.com/Arffornia/docs/issues/160)). | owner, chat |
@@ -103,6 +104,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-18 | Tutorial rewards may include materials used in the tutorial, as a smoother transition. Nothing after the tutorial may require it: a player who skips it must still be able to do everything, for example the Space Elevator delivery, only with more effort. | owner, review page 2026-12-18 |
 | 2026-12-15 | A6: keep the tutorial lock on the Create hand crank. | owner, chat |
 | 2026-12-15 | In-game UI: welcome direction A. No full-caps small labels, no glow or lighting effects on in-game UI panels, and one "Revoir l'accueil" entry point (Mods#223). | owner, chat |
 | 2026-12-08 | Add "previous step" and "restart from the beginning" to the tutorial. | owner, chat |
@@ -141,6 +143,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-18 | Winter Lights badges are kept as they are in prod, for later reuse (possibly a February launch) and for testing. | owner, review page 2026-12-18 |
 | 2026-12-17 | Spec 008 D3 = (a): the website migration `2026_12_08_000001_create_money_ledger` may reset every production balance to the starting amount (500) when v0.4.6 ships. Production has no real players yet, only the owner's tests. A `pg_dump` is taken first. | owner, chat (via orchestrator, ~01:00: "Pour la DB de prod, il n'y a aucun problème. De toute façon, il n'y a pas d'autre joueur que moi qui ai testé la chose... La DB de prod, il n'y a pas encore de joueurs, donc c'est pas réellement une DB de prod.") |
 | 2026-12-16 | Pets: the puff sparrow is approved after the fix (dark bar under the beak and dark eye rings removed), "ok moineau" (Assets#25). | owner, chat |
 | 2026-12-16 | Pets: the robot fox is approved. The puff sparrow is approved once the dark bar under the beak and the dark rings around the eyes are removed; the owner read them as an unhappy, almost scary face. | owner, chat |
@@ -183,6 +186,9 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-18 | Perf spec 032 D1, rule (b): a formed machine runs while its master chunk ticks. Parts in unloaded chunks are trusted through the cached structure. Ports in unloaded chunks are paused ([docs#196](https://github.com/Arffornia/docs/pull/196)). | owner, review page 2026-12-18 |
+| 2026-12-18 | Perf spec 032 D2: performance budgets are set on a simulated mid-range PC and a simulated low-end PC. The owner's RTX 5080 is used only to catch regressions. To start, a game instance limited in CPU, GPU and RAM on the owner's workstation serves as the lab. The homelab iGPU is not set up yet. Check on other real PCs later ([docs#196](https://github.com/Arffornia/docs/pull/196)). | owner, review page 2026-12-18 |
+| 2026-12-18 | docs PRs: #183 and #175 merged as they are. #187, #185, #184 and #194 are to be reworked. Assets#31 closed. | owner, review page 2026-12-18 |
 | 2026-12-16 | Nights: agents use the full usage window, decide when confident and log the choice for Brian's morning review, and park only what needs his eye. Quality over time, aiming at the state of the art. By day, keep usage light. | owner, chat |
 | 2026-12-15 | Admin account reset: staging and test slot only, behind a config flag (Mods#221). | owner, chat |
 | 2026-12-15 | Staging: agents may deploy to staging without asking. Production stays the owner's. | owner, chat |
@@ -201,6 +207,8 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-18 | Smelter GUI: the interior model ([Assets#36](https://github.com/Arffornia/Arffornia_Assets/issues/36)) is accepted as a first pass. The shell-opening animation on GUI open is rejected. It is replaced by an "arrival" animation that is more standard but very impressive; 3 options are coming. The menu must have every classic machine-menu feature. The owner will test in game before giving more feedback. | owner, review page 2026-12-18 |
+| 2026-12-18 | Machine screens: the vanilla-frame screens ([Mods#240](https://github.com/Arffornia/Arffornia_Mods/issues/240), closed) are deprecated. Machine GUIs use 3D "open machine" models, or another 3D presentation when a machine cannot sensibly be opened (for example the particle accelerator). Roll-out to other machines waits until the Smelter version is fully validated. | owner, review page 2026-12-18 |
 | 2026-12-17 | Machine screens: the "open machine" concept is the base: the machine's real model, cut open, is the screen's centre, next to the vanilla slots. Brian wants an opening animation and animations inside the screen, and asked about the FPS cost; a throwaway spike measured about 0.06 ms CPU per frame for the cutaway viewport ([Mods#244](https://github.com/Arffornia/Arffornia_Mods/pull/244), not merged). How it combines with the A + B row below is not stated. | owner, chat (via orchestrator, 2026-12-17 morning: "très très très bonne base") |
 | 2026-12-17 | Machine screens adopt the open-machine cutaway paradigm, Smelter first; opening duration decided in game. Quote: "Yes, let's do the animated Smelter in the game, it suits me. The opening animation seems really too short: 0.3 s, you don't have time to see it; on the GIF it looks almost instant. It must be fairly fast, but find a good compromise between slow enough to be visual and stylish and fast enough to be practical. Maybe it's only the preview; we'll decide for real in game." | owner, chat |
 | 2026-12-17 | Each machine has two models: an exterior-only world model (no interior, element count kept low for lag) and a separate screen model with the interior, part locators and the opening animation, loaded only by its screen. | owner, chat |
