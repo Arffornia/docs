@@ -11,6 +11,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-18 | Automated crafts vs milestone locks (D8 of [spec 001](../specs/001-recipes-datapack.md)): the owner will reconsider. It stays open for now and D8 still applies. | owner, review page 2026-12-18 round 2 |
 | 2026-12-16 | The first playable slice uses Create, AE2, Ars Nouveau and Farmer's Delight (draft spec [docs#183](https://github.com/Arffornia/docs/pull/183)). | owner, chat (via orchestrator, 'all good pour tes recommandations', ~18:45) |
 | 2026-12-15 | A1: spec 028 is a go. Implement the items, the Assembler and the keystone recipes; Mods#206, #207 and #208 follow from it. | owner, chat |
 | 2026-12-09 | Power and locks principle. (1) Not electricity only: machines may run on FE, Create rotation, magic or other fluxes. (2) Never force another mod's flux: a machine that serves mod X never requires mod Y's power; Arffornia machines accept several sources or work on a neutral one. (3) Combining mods or energies gives an optional alternative recipe with better yield or power, never a requirement ([docs#152](https://github.com/Arffornia/docs/issues/152)). (4) Lock only what is interesting: energies and evolved machines. Never lock a basic path another mod already makes with coal or a hand tool, and never add an Arffornia coal machine just to gate it; avoid many tedious locks. Supersedes 2026-12-08 "Arffornia machines take FE only" and amends 2026-12-08 "Generic Arffornia machines take FE". | owner, chat |
@@ -84,7 +85,8 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
-| 2026-12-18 | Elevator console: option 3, the c3 lectern ([Assets#34](https://github.com/Arffornia/Arffornia_Assets/issues/34), [Mods#239](https://github.com/Arffornia/Arffornia_Mods/issues/239)). | owner, review page 2026-12-18 |
+| 2026-12-18 | Elevator console: option 2, the c3 concept exactly, including the orange pad. This overrides the ~15% orange guideline for this block. The lever is tilted as in the earlier desk version ([Assets#34](https://github.com/Arffornia/Arffornia_Assets/issues/34), [Mods#239](https://github.com/Arffornia/Arffornia_Mods/issues/239)). Supersedes 2026-12-18 "option 3, the c3 lectern". | owner, review page 2026-12-18 round 2 |
+| 2026-12-18 | Elevator console: option 3, the c3 lectern ([Assets#34](https://github.com/Arffornia/Arffornia_Assets/issues/34), [Mods#239](https://github.com/Arffornia/Arffornia_Mods/issues/239)). Superseded the same evening by option 2 (round 2). | owner, review page 2026-12-18 |
 | 2026-12-16 | Space Elevator detail pass: option 2, leg detail on the outer faces ([Assets#29](https://github.com/Arffornia/Arffornia_Assets/issues/29)). The Blockbench model is rendered in game (Mods#227). | owner, chat |
 | 2026-12-15 | Space Elevator costs stay as they are after the resize to 19x19x55 (Mods#217), not scaled with size. The first build of a tier-1 structure must stay affordable, so a cost out of proportion to its size is fine, as with the Factory. Costs still follow a logic (iron, then copper, then redstone) and stay reachable. Total: 32 iron blocks, 16 copper blocks, 320 stone bricks, 64 smooth stone, 32 glass, 1 redstone block. Refines the 2026-12-08 row "Proportional to its size". Later-tier upgrade as a quest is an undecided idea: [docs#160](https://github.com/Arffornia/docs/issues/160). | owner, chat |
 | 2026-12-15 | Idea, not decided: upgrading the Space Elevator at later tiers could be a quest or milestone with higher costs. Manual or automatic on tier unlock is open ([docs#160](https://github.com/Arffornia/docs/issues/160)). | owner, chat |
@@ -165,6 +167,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-18 | Progression page: no rework. [Website#285](https://github.com/Arffornia/Arffornia_Website/issues/285) is put on hold and the current graph is kept. The owner only wants to see the Arffornia machines in the graph, meaning which machine is needed at which stage, if feasible. A list of candidate additions is on the status page for him to pick from. | owner, review page 2026-12-18 round 2 |
 | 2026-12-18 | The Winter Lights 2026 event is not run. No launch date is set; the official launch is possibly February 2027. Quality over speed: no deadline pressure, no events to fill the gap. | owner, chat |
 | 2026-12-16 | "Roadmap" and "Chantiers" leave the docs top menu ([docs#182](https://github.com/Arffornia/docs/pull/182), [docs#186](https://github.com/Arffornia/docs/pull/186)). | owner, chat (via orchestrator, 'all good pour tes recommandations', ~18:45) |
 | 2026-12-06 | Launcher background captions: option D (museum plaque per background). UI sounds dropped. | owner, chat |
@@ -207,6 +210,9 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-18 | Smelter GUI arrival: a mix of fly-in and ignition. Frame 0 matches the player's own view of the clicked block, then the camera turns to the GUI pose while the kiln ignites ([Mods#250](https://github.com/Arffornia/Arffornia_Mods/issues/250)). | owner, review page 2026-12-18 round 2 |
+| 2026-12-18 | Smelter GUI panel: the current panel around the model is rejected as empty and unstructured. It is to be redesigned in the website and launcher art direction, with a header, a slot grid and a structured status area ([Mods#250](https://github.com/Arffornia/Arffornia_Mods/issues/250)). | owner, review page 2026-12-18 round 2 |
+| 2026-12-18 | Assembler v4: the owner likes the faired direction and chose option A, one more pass. The fairing applies to the upper part only, held by pillars or frames and never by full opaque walls. Animations must be visible from every side. Side faces need relief; a flat top is fine ([Assets#35](https://github.com/Arffornia/Arffornia_Assets/issues/35)). | owner, review page 2026-12-18 round 2 |
 | 2026-12-18 | Smelter GUI: the interior model ([Assets#36](https://github.com/Arffornia/Arffornia_Assets/issues/36)) is accepted as a first pass. The shell-opening animation on GUI open is rejected. It is replaced by an "arrival" animation that is more standard but very impressive; 3 options are coming. The menu must have every classic machine-menu feature. The owner will test in game before giving more feedback. | owner, review page 2026-12-18 |
 | 2026-12-18 | Machine screens: the vanilla-frame screens ([Mods#240](https://github.com/Arffornia/Arffornia_Mods/issues/240), closed) are deprecated. Machine GUIs use 3D "open machine" models, or another 3D presentation when a machine cannot sensibly be opened (for example the particle accelerator). Roll-out to other machines waits until the Smelter version is fully validated. | owner, review page 2026-12-18 |
 | 2026-12-17 | Machine screens: the "open machine" concept is the base: the machine's real model, cut open, is the screen's centre, next to the vanilla slots. Brian wants an opening animation and animations inside the screen, and asked about the FPS cost; a throwaway spike measured about 0.06 ms CPU per frame for the cutaway viewport ([Mods#244](https://github.com/Arffornia/Arffornia_Mods/pull/244), not merged). How it combines with the A + B row below is not stated. | owner, chat (via orchestrator, 2026-12-17 morning: "très très très bonne base") |
@@ -225,6 +231,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Question | Context |
 |---|---|
+| Automated crafts vs milestone locks: keep D8 of [spec 001](../specs/001-recipes-datapack.md)? | The owner will reconsider (review page 2026-12-18 round 2). D8 still applies until he decides. |
 | Resolved 2026-12-09: place the current station on the playtest slot (ADR 0016, test.arffornia.com:25566) so stage crates can be tested? | On 2026-12-09 the owner said yes to placing it on arcane, but the agent's question called arcane a test server; arcane is production and the 2026-12-08 row keeps the station off prod, so that yes is withdrawn. The playtest slot is the test server to use. Resolved: the owner decided the Station is tested on the playtest slot, not on production (D1). |
 | Which spawn to use? | The owner is searching. |
 | Machine screens: add direction B's nameplate, and C's "ready" stamp on the elevator? | Open after the 2026-12-17 pick; recommendation in [game screens](../design/game-screens.md): no nameplate on machine screens, possible for the elevator stock and goal titles; no stamp, the full green bars, the green Launch frame and the ready caption already say it. |
