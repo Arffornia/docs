@@ -162,6 +162,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-18 | The Winter Lights 2026 event is not run. No launch date is set; the official launch is possibly February 2027. Quality over speed: no deadline pressure, no events to fill the gap. | owner, chat |
 | 2026-12-16 | "Roadmap" and "Chantiers" leave the docs top menu ([docs#182](https://github.com/Arffornia/docs/pull/182), [docs#186](https://github.com/Arffornia/docs/pull/186)). | owner, chat (via orchestrator, 'all good pour tes recommandations', ~18:45) |
 | 2026-12-06 | Launcher background captions: option D (museum plaque per background). UI sounds dropped. | owner, chat |
 | 2026-12-06 | The launcher Stages page is native, reusing the website progression-graph code. No embedded web page. | owner, chat |
