@@ -85,6 +85,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-19 | Elevator console: c3 is validated as the model. The lever base is dark grey. At launch the lever animation is a smooth swing, done through a dedicated renderer ([Assets#34](https://github.com/Arffornia/Arffornia_Assets/issues/34), [Mods#239](https://github.com/Arffornia/Arffornia_Mods/issues/239)). | owner, review page 2026-12-19 round 3 |
 | 2026-12-18 | Elevator console: option 2, the c3 concept exactly, including the orange pad. This overrides the ~15% orange guideline for this block. The lever is tilted as in the earlier desk version ([Assets#34](https://github.com/Arffornia/Arffornia_Assets/issues/34), [Mods#239](https://github.com/Arffornia/Arffornia_Mods/issues/239)). Supersedes 2026-12-18 "option 3, the c3 lectern". | owner, review page 2026-12-18 round 2 |
 | 2026-12-18 | Elevator console: option 3, the c3 lectern ([Assets#34](https://github.com/Arffornia/Arffornia_Assets/issues/34), [Mods#239](https://github.com/Arffornia/Arffornia_Mods/issues/239)). Superseded the same evening by option 2 (round 2). | owner, review page 2026-12-18 |
 | 2026-12-16 | Space Elevator detail pass: option 2, leg detail on the outer faces ([Assets#29](https://github.com/Arffornia/Arffornia_Assets/issues/29)). The Blockbench model is rendered in game (Mods#227). | owner, chat |
@@ -210,6 +211,10 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-19 | Smelter GUI arrival animation (dive from the player's view, then ignition, 0.85 s) is accepted as is ([Mods#250](https://github.com/Arffornia/Arffornia_Mods/issues/250)). | owner, review page 2026-12-19 round 3 |
+| 2026-12-19 | Smelter screen card layout (mockup A) is a good base. The owner will test it in game before final sign-off ([Mods#250](https://github.com/Arffornia/Arffornia_Mods/issues/250)). | owner, review page 2026-12-19 round 3 |
+| 2026-12-19 | Smelter screen: short card labels yes. The numbers view is removed. The French name "Bain" is kept for the molten bath. No pixel font ([Mods#250](https://github.com/Arffornia/Arffornia_Mods/issues/250)). | owner, review page 2026-12-19 round 3 |
+| 2026-12-19 | Assembler v5: direction accepted with a targeted readability pass. Elbowed chimneys are replaced by straight stacks going through the roof, with no 90-degree elbows ([Assets#35](https://github.com/Arffornia/Arffornia_Assets/issues/35)). | owner, review page 2026-12-19 round 3 |
 | 2026-12-18 | Smelter GUI arrival: a mix of fly-in and ignition. Frame 0 matches the player's own view of the clicked block, then the camera turns to the GUI pose while the kiln ignites ([Mods#250](https://github.com/Arffornia/Arffornia_Mods/issues/250)). | owner, review page 2026-12-18 round 2 |
 | 2026-12-18 | Smelter GUI panel: the current panel around the model is rejected as empty and unstructured. It is to be redesigned in the website and launcher art direction, with a header, a slot grid and a structured status area ([Mods#250](https://github.com/Arffornia/Arffornia_Mods/issues/250)). | owner, review page 2026-12-18 round 2 |
 | 2026-12-18 | Assembler v4: the owner likes the faired direction and chose option A, one more pass. The fairing applies to the upper part only, held by pillars or frames and never by full opaque walls. Animations must be visible from every side. Side faces need relief; a flat top is fine ([Assets#35](https://github.com/Arffornia/Arffornia_Assets/issues/35)). | owner, review page 2026-12-18 round 2 |
