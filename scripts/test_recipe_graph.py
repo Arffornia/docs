@@ -557,6 +557,77 @@ class CompactTest(unittest.TestCase):
                          ([ids[i] for i in g["alts"][inputs[0][0]]], [ids[i] for i in g["alts"][outputs[0][0]]],
                           [ids[i] for i in g["types"][0][1]]))
 
+    def slots_of(self, recipe, items):
+        """The item alternatives of each slot `compact` reads from a recipe JSON, then the machine of its type."""
+        row = {"id": "mod:x", "type": recipe["type"], "serializer": recipe["type"], "ingredients": [], "json": recipe}
+        g = rg.compact(self.dump([row], items))
+        ids = [e[0] for e in g["entries"]]
+        type_idx, inputs, _, _ = g["recipes"][0]
+        return [[ids[i] for i in g["alts"][s[0]]] for s in inputs], [ids[i] for i in g["types"][type_idx][1]]
+
+    def test_a_recipe_type_without_a_registered_name_reads_its_type_from_the_json(self):
+        # Arrange: the dump writes "null" for the Advanced AE reaction type.
+        recipe = {"id": "advanced_ae:charge", "type": "null", "serializer": "advanced_ae:reaction", "ingredients": [],
+                  "json": {"type": "advanced_ae:reaction", "input_items": [{"ingredient": {"item": "mod:crystal"}, "amount": 64}],
+                           "output": {"id": "mod:charged", "count": 64}}}
+        directory = self.dump([recipe], ["mod:crystal", "mod:charged", "advanced_ae:reaction_chamber"])
+
+        # Act
+        g = rg.compact(directory)
+
+        # Assert
+        ids = [e[0] for e in g["entries"]]
+        self.assertEqual(["advanced_ae:reaction", ["advanced_ae:reaction_chamber"]],
+                         [g["types"][0][0], [ids[i] for i in g["types"][0][1]]])
+
+    def test_a_ritual_needs_its_pedestal_items_and_its_activation_item(self):
+        cases = {
+            "ars_nouveau:imbuement": {"input": {"item": "mod:gem"}, "pedestalItems": [{"item": "mod:sugar"}]},
+            "occultism:ritual": {"ingredients": [{"item": "mod:gem"}], "activation_item": {"item": "mod:sugar"}},
+            "immersiveengineering:metal_press": {"input": {"item": "mod:gem"}, "mold": "mod:sugar"},
+            "immersiveengineering:cloche": {"input": {"item": "mod:gem"}, "soil": {"item": "mod:sugar"}},
+            "extendedae:crystal_fixer": {"input": {"id": "mod:gem", "count": 1}, "fuel": {"ingredient": {"item": "mod:sugar"}}},
+            "mysticalagriculture:infusion": {"input": {"item": "mod:gem"}, "ingredients": [
+                {"type": "neoforge:components", "items": "mod:sugar", "components": {}}]},
+        }
+        for rtype, body in cases.items():
+            with self.subTest(rtype):
+                # Arrange
+                recipe = {"type": rtype, "result": {"id": "mod:out", "count": 1}, **body}
+
+                # Act
+                slots, _ = self.slots_of(recipe, ["mod:gem", "mod:sugar", "mod:out"])
+
+                # Assert
+                self.assertEqual([["mod:gem"], ["mod:sugar"]], sorted(slots))
+
+    def test_a_sequenced_assembly_needs_the_items_and_machines_of_its_steps(self):
+        # Arrange
+        half = {"item": "mod:unfinished"}
+        recipe = {"type": "create:sequenced_assembly", "ingredient": {"item": "mod:sheet"},
+                  "transitional_item": {"id": "mod:unfinished"}, "results": [{"id": "mod:sturdy"}], "loops": 1,
+                  "sequence": [{"type": "create:deploying", "ingredients": [half, {"item": "mod:cog"}], "results": [{"id": "mod:unfinished"}]},
+                               {"type": "create:pressing", "ingredients": [half], "results": [{"id": "mod:unfinished"}]}]}
+
+        # Act
+        slots, machine = self.slots_of(recipe, ["mod:sheet", "mod:unfinished", "mod:cog", "mod:sturdy", "create:deployer",
+                                                "create:mechanical_press"])
+
+        # Assert
+        self.assertEqual(([["create:deployer"], ["create:mechanical_press"], ["mod:cog"], ["mod:sheet"]], []),
+                         (sorted(slots), machine))
+
+    def test_superheated_mixing_needs_a_blaze_cake(self):
+        # Arrange
+        recipe = {"type": "create:mixing", "ingredients": [{"item": "mod:gem"}], "results": [{"id": "mod:out"}],
+                  "heat_requirement": "superheated"}
+
+        # Act
+        slots, _ = self.slots_of(recipe, ["mod:gem", "mod:out", "create:blaze_cake"])
+
+        # Assert
+        self.assertEqual([["create:blaze_cake"], ["mod:gem"]], sorted(slots))
+
     def test_a_two_by_two_crafting_recipe_needs_no_crafting_table(self):
         # Arrange
         recipe = {"id": "mod:plank", "type": "minecraft:crafting", "serializer": "minecraft:crafting_shaped",
