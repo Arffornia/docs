@@ -33,6 +33,7 @@ are answered, its tasks become `agent-ready` issues.
 | [028](028-first-arffornia-materials.md) | First Arffornia materials and the Assembler: wood tar to crystal detector, Water Wheel and stage 1 keystone recipes replaced | M3 | Proposed | — |
 | [029](029-cross-mod-alternatives.md) | Cross-mod alternative recipes and multi-mod Arffornia machines: base routes, gain bands, proof, lints and display | M3 | Accepted | — |
 | [030](030-daily-orders-and-live-events.md) | Daily orders and live events: saved daily orders, team contracts, event catalogue and event pipeline | M3, Later | Accepted | — |
+| [033](033-server-life.md) | Server life: live launch, Orbital contract, paths in game, return recap, two events | M3 | Proposed | Q1–Q5 |
 
 Specs 004–006 are in an open PR ([#1](https://github.com/Arffornia/docs/pull/1)).
 
