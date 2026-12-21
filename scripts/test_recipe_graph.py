@@ -83,6 +83,50 @@ class ReachTest(unittest.TestCase):
         # Assert
         self.assertEqual({"mod/a": "unreachable"}, statuses(report))
 
+    def test_a_certus_crystal_drops_from_a_meteorite_cluster(self):
+        # Arrange: the crystal's recipes unpack blocks made of it, or grow it from the charged crystal.
+        g = graph([("minecraft:crafting", ["ae2:quartz_block"], ["ae2:certus_quartz_crystal"], "unpack"),
+                   ("minecraft:crafting", ["ae2:certus_quartz_crystal"], ["ae2:quartz_block"], "pack"),
+                   ("minecraft:crafting", ["ae2:quartz_cluster"], ["mod:lamp"], "lamp")])
+
+        # Act
+        report = rg.check(g, model(milestone("mod/a", 1, deliver=["ae2:certus_quartz_crystal"])))
+
+        # Assert
+        self.assertEqual({"mod/a": "ok"}, statuses(report))
+
+    def test_a_charged_certus_crystal_still_needs_the_charger(self):
+        # Arrange
+        g = graph([("ae2:charger", ["ae2:certus_quartz_crystal"], ["ae2:charged_certus_quartz_crystal"], "charge"),
+                   ("minecraft:crafting", ["mod:iron"], ["ae2:charger"], "charger"),
+                   ("minecraft:crafting", ["ae2:quartz_cluster"], ["mod:lamp"], "lamp")],
+                  machines={"ae2:charger": "ae2:charger"})
+
+        # Act
+        report = rg.check(g, model(staged("mod/a", 1, "ae2:charger", ["charger"],
+                                          deliver=["ae2:charged_certus_quartz_crystal"])))
+
+        # Assert
+        self.assertEqual({"mod/a": "unreachable"}, statuses(report))
+
+    def test_cyanite_needs_every_block_of_a_running_reactor(self):
+        # Arrange: cyanite is the waste a reactor ejects; its only recipe unpacks its own block.
+        parts = [f"bigreactors:basic_reactor{x}" for x in ("casing", "controller", "fuelrod", "controlrod",
+                                                          "solidaccessport", "powertapfe_passive")]
+        recipes = [("minecraft:crafting", ["bigreactors:cyanite_block"], ["bigreactors:cyanite_ingot"], "unpack"),
+                   ("minecraft:crafting", ["bigreactors:cyanite_ingot"], ["bigreactors:cyanite_block"], "pack"),
+                   ("minecraft:crafting", ["bigreactors:yellorium_ingot"], ["mod:lamp"], "lamp")]
+        recipes += [("minecraft:crafting", ["mod:iron"], [part], part) for part in parts]
+        asks = milestone("mod/a", 1, deliver=["bigreactors:cyanite_ingot"])
+
+        # Act
+        built = statuses(rg.check(graph(recipes), model(asks)))["mod/a"]
+        locked = {part: statuses(rg.check(graph(recipes), model(asks, staged("mod/b", 2, part, [part], ["mod:iron"]))))["mod/a"]
+                  for part in parts}
+
+        # Assert
+        self.assertEqual(("ok", dict.fromkeys(parts, "unreachable")), (built, locked))
+
     def test_items_without_a_recipe_are_world_resources(self):
         # Arrange
         pack = rg.Pack(graph([("minecraft:crafting", ["mod:log"], ["mod:plank"], "plank")]), model())

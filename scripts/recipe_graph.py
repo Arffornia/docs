@@ -157,6 +157,12 @@ EXTRA_SOURCES = (
     (("justdirethings:raw_coal_t4_ore",), "justdirethings:coal_t4"),
     (("justdirethings:time_crystal_budding_block",), "justdirethings:time_crystal"),
     (("ae2:condenser",), "ae2:matter_ball"),
+    # ae2 19.2.10: MeteoritePlacer puts budding quartz in meteorites; loot_table/blocks/quartz_cluster.json drops it.
+    (("ae2:quartz_cluster",), "ae2:certus_quartz_crystal"),
+    # ExtremeReactors2 2.4.22, erguide reactor/reactants: a running reactor ejects its waste as cyanite ingots.
+    (("bigreactors:basic_reactorcasing", "bigreactors:basic_reactorcontroller", "bigreactors:basic_reactorfuelrod",
+      "bigreactors:basic_reactorcontrolrod", "bigreactors:basic_reactorsolidaccessport",
+      "bigreactors:basic_reactorpowertapfe_passive", "bigreactors:yellorium_ingot"), "bigreactors:cyanite_ingot"),
     (("integrateddynamics:menril_leaves",), "integrateddynamics:menril_berries"),
     (("pneumaticcraft:empty_pcb", "pneumaticcraft:uv_light_box", "pneumaticcraft:etching_acid_bucket"),
      "pneumaticcraft:unassembled_pcb"),
