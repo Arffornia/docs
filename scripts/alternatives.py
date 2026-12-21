@@ -507,31 +507,50 @@ def _positive_loop(book: Book, recipes: list[Recipe], inside: set[int]) -> tuple
     from scipy.optimize import linprog  # docs dev shell and requirements.txt; only needed when a cycle holds an alternative
     from scipy.sparse import lil_matrix
 
+    # One column per recipe (its runs), then one per item of the cycle a tag slot may take, tied to the recipe's runs.
     net: list[dict[int, float]] = []
-    for r in recipes:
+    choices: list[tuple[int, float, list[int]]] = []
+    for j, r in enumerate(recipes):
         row: dict[int, float] = collections.defaultdict(float)
         for x, amount in r.outputs:
             if x not in book.free:
                 row[x] += amount * book.unit(x)
         for options, amount in r.inputs:
-            x = next((o for o in options if o in inside), options[0])
-            if x not in book.free:
-                row[x] -= amount * book.unit(x)
+            if any(o in book.free for o in options):
+                continue
+            usable = [o for o in options if o in inside] or [options[0]]
+            if len(usable) == 1:
+                row[usable[0]] -= amount * book.unit(usable[0])
+            else:
+                choices.append((j, amount, usable))
         net.append(row)
+    ties: list[tuple[int, float, range]] = []
+    for j, amount, usable in choices:
+        ties.append((j, amount, range(len(net), len(net) + len(usable))))
+        net += [{o: -book.unit(o)} for o in usable]
     items = sorted({x for row in net for x in row})
     if not recipes or not items:
         return 0.0, []
     where = {x: i for i, x in enumerate(items)}
-    a = lil_matrix((len(items), len(recipes)))
-    cost = [0.0] * len(recipes)
+    a = lil_matrix((len(items), len(net)))
+    cost = [0.0] * len(net)
     for j, row in enumerate(net):
         for x, v in row.items():
             a[where[x], j] = -v
             cost[j] -= v
-    result = linprog(cost, A_ub=a.tocsr(), b_ub=[0.0] * len(items), bounds=[(0, 1)] * len(recipes), method="highs")
-    if result.status != 0 or -result.fun <= LOOP_EPSILON:
+    tie = lil_matrix((len(ties), len(net)))
+    for i, (j, amount, columns) in enumerate(ties):
+        tie[i, j] = -amount
+        for k in columns:
+            tie[i, k] = 1.0
+    result = linprog(cost, A_ub=a.tocsr(), b_ub=[0.0] * len(items), A_eq=tie.tocsr() if ties else None,
+                     b_eq=[0.0] * len(ties) if ties else None,
+                     bounds=[(0, 1)] * len(recipes) + [(0, None)] * (len(net) - len(recipes)), method="highs")
+    if result.status != 0:
+        raise RuntimeError(f"alt_loop: the solver did not finish ({result.message})")
+    if -result.fun <= LOOP_EPSILON:
         return 0.0, []
-    return -result.fun, sorted(recipes[j].id for j, x in enumerate(result.x) if x > EPSILON)
+    return -result.fun, sorted(r.id for r, x in zip(recipes, result.x) if x > EPSILON)
 
 
 def analyse(graph: dict, model: dict | None = None, mod_tags: dict | None = None, catalogue: dict | None = None) -> dict:
@@ -555,6 +574,9 @@ def analyse(graph: dict, model: dict | None = None, mod_tags: dict | None = None
         skipped.append("stages: no model (opening stages, breadth, base_forces_mod, alt_earlier_than_base, FE-only machines)")
 
     findings += machine_findings(ctx, book, fe_stage, model is not None, opens)
+    if model is not None:
+        findings += controller_findings(ctx, graph, model)
+        findings += decided_input_findings(ctx, book)
     rows = []
     for rid, route in sorted(ctx.routes.items()):
         process = route.get("process")
@@ -620,6 +642,35 @@ def machine_findings(ctx: Context, book: Book, fe_stage: int | None, with_model:
             out.append(finding("error", "machine_forces_mod",
                                f"{m} needs FE or another mod's drive at stage {stage}, and FE is neutral only after "
                                f"stage {fe_stage}", m, stage=stage))
+    return out
+
+
+def controller_findings(ctx: Context, graph: dict, model: dict) -> list[dict]:
+    """M1: the controller of a machine is makeable without alternatives by the end of its catalogue stage."""
+    pack = rg.Pack(graph, model, mod_locks=True, base_only=True)
+    out = []
+    reached: dict[int, list] = {}
+    for m, spec in sorted(ctx.machines.items()):
+        stage, x = spec.get("stage"), pack.index.get((rg.ITEM, spec["controller"]))
+        if stage is None or x is None:
+            continue
+        if stage not in reached:
+            reached[stage] = pack.reach(frozenset(k["key"] for k in model["milestones"] if k["stage"] <= stage)
+                                        | rg.stage_tokens(stage))
+        if not reached[stage][x]:
+            out.append(finding("error", "machine_forces_mod",
+                               f"controller {spec['controller']} of {m} cannot be made by the end of stage {stage}, "
+                               "its catalogue stage, without alternatives", m, stage=stage))
+    return out
+
+
+def decided_input_findings(ctx: Context, book: Book) -> list[dict]:
+    """Every id of the catalogue's `decided_inputs` is an item or a filled tag of the full pack."""
+    out = []
+    for d in ctx.catalogue.get("decided_inputs", []):
+        for key in [d["item"], *d["inputs"]]:
+            if not (ctx.tags.get(key[1:]) if key.startswith("#") else book.item(key) is not None):
+                out.append(finding("error", "decided_input_unknown", f"decided input {key} is not in the dump", d["item"]))
     return out
 
 

@@ -220,13 +220,22 @@ def _base_only(model, graph, report, per_milestone, per_stage) -> None:
     full = {row["key"]: row["status"] for row in report["milestones"]}
     alternatives = {rid: r for rid, r in graph["routes"].items() if r.get("kind") == "alternative"}
     for row in base["milestones"]:
-        if full.get(row["key"]) in ("ok", "needs_link") and row["status"] == "unreachable":
+        before = full.get(row["key"])
+        if (before in ("ok", "needs_link") and row["status"] == "unreachable") or (before == "ok" and row["status"] == "needs_link"):
             items = sorted(row["blockers"])
             relied = _relied_on(alternatives, row["blockers"])
             per_milestone[row["key"]].append(finding(
                 "error", "alt_only_route",
                 f"completable only through alternative recipes ({', '.join(relied) or 'see items'}): "
                 f"no base route makes {', '.join(items)}", items=items, recipes=relied))
+    known = _unlock_problems(report)
+    for (key, item), blockers in sorted(_unlock_problems(base).items()):
+        if (key, item) not in known:
+            relied = _relied_on(alternatives, {item: blockers})
+            per_milestone[key].append(finding(
+                "error", "alt_only_route",
+                f"unlocks {item}, which only alternative recipes make usable ({', '.join(relied) or 'see items'})",
+                item=item, recipes=relied))
     full_modules = {(m["stage"], m["item"]): m["status"] for m in report["modules"]}
     for row in base["modules"]:
         if full_modules.get((row["stage"], row["item"])) != "not_completable" and row["status"] == "not_completable":
@@ -235,6 +244,13 @@ def _base_only(model, graph, report, per_milestone, per_stage) -> None:
                 "error", "alt_only_route",
                 f"the Noyau module asks for {row['item']}, which only alternative recipes make by stage {row['stage']}",
                 item=row["item"], recipes=_relied_on(alternatives, blockers)))
+
+
+def _unlock_problems(report: dict) -> dict[tuple[str, str], list[dict]]:
+    """(milestone, unlocked item) -> blockers, for every unlock a player cannot use right after its milestone or ever."""
+    out = {(u["milestone"], u["item"]): u["missing"] for u in report["unusable_unlocks"]}
+    out.update({(key, n["item"]): [] for n in report["never_craftable"] for key in n["unlocked_by"]})
+    return out
 
 
 def _relied_on(alternatives: dict[str, dict], blockers: dict[str, list[dict]]) -> list[str]:

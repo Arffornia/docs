@@ -19,6 +19,9 @@
  },
  "decided_inputs": [
   {"item": "arffornia:gunmetal_ingot", "inputs": ["#c:ingots/tin", "#c:ingots/zinc", "create:zinc_ingot"], "decision": "2026-12-15 spec 028 A1"},
+  {"item": "arffornia:steel_gear", "inputs": ["create:cogwheel"], "decision": "2026-12-21 spec 029 D11"},
+  {"item": "arffornia:bushed_hub", "inputs": ["create:shaft"], "decision": "2026-12-21 spec 029 D11"},
+  {"item": "arffornia:galena_crystal", "inputs": ["#c:ingots/lead"], "decision": "2026-12-21 spec 029 D11"},
   {"item": "arffornia:relay_core", "inputs": ["create:crushed_raw_osmium"], "decision": "2026-12-09 N2/N7"},
   {"item": "arffornia:matrix_core", "inputs": ["mekanism:clump_osmium"], "decision": "2026-12-09 N2/N7"}
  ]

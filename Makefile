@@ -69,7 +69,7 @@ progression-alt-check: ## spec 029 gains and lints on the 028 recipes and the 02
 	python3 -B scripts/alternatives.py /tmp/arffornia-alt-graph.json --tags $(PROGRESSION)/mod-tags.json -o /tmp/arffornia-alternatives.json --markdown /tmp/arffornia-alternatives.md
 
 PROOF_DUMP ?= scripts/fixtures/pack-2026-12-16/nopack.tar.xz
-PROOF_ALTS ?= scripts/fixtures/029-alternatives/recipes.jsonl
+PROOF_ALTS ?= scripts/fixtures/029-alternatives/pack-overlay.jsonl
 # One directory per run, so two worktrees running make check at once do not share files. A failing step prints its
 # own report.
 progression-proof: ## generate the tree from the committed full-pack dump and fail on any completability, milestone or machine error; then the same pack with the spec 029 examples, so the base-only pass runs (CI)
@@ -86,4 +86,4 @@ progression-proof: ## generate the tree from the committed full-pack dump and fa
 	run python3 -B scripts/progression_gen.py "$$D/graph-alts.json" -o "$$D/proposal-alts.json" --report "$$D/proposal-alts.md" --tags $(PROGRESSION)/mod-tags.json --tutorial $(PROGRESSION)/stage1-tutorial.json --names $(PROGRESSION)/milestone-names.json --basics $(PROGRESSION)/basics.json; \
 	run python3 -B scripts/progression_check.py "$$D/proposal-alts.json" --graph "$$D/graph-alts.json" -o "$$D/checks-alts.json"; \
 	run python3 -B scripts/alternatives.py "$$D/graph-alts.json" --tags $(PROGRESSION)/mod-tags.json --model "$$D/proposal-alts.json" -o "$$D/alternatives-alts.json"; \
-	python3 -c "import json,sys; L=lambda p: json.load(open(p))['summary']; c,a,b=L(sys.argv[1]),L(sys.argv[2]),L(sys.argv[3]); print(f\"proof: {c['milestones']} milestones, {c['ok']} ok, {c['error']} error; machine routes {a['routes']}, {a['error']} error, {a['warning']} warning; with the 029 examples {b['alternatives']} alternatives, {b['error']} error\")" "$$D/checks.json" "$$D/alternatives.json" "$$D/alternatives-alts.json"
+	python3 -c "import json,sys; L=lambda p: json.load(open(p))['summary']; c,a,b=L(sys.argv[1]),L(sys.argv[2]),L(sys.argv[3]); print(f\"proof: {c['milestones']} milestones, {c['ok']} ok, {c['error']} error; machine routes {a['routes']}, {a['error']} error, {a['warning']} warning; with the 029 examples {b['alternatives']} alternatives, {b['error']} error\"); sys.exit('progression-proof: no alternative reached the base-only pass' if not b['alternatives'] else 0)" "$$D/checks.json" "$$D/alternatives.json" "$$D/alternatives-alts.json"

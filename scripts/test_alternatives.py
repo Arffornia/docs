@@ -181,6 +181,20 @@ class FixtureTest(unittest.TestCase):
                            and c != "alt_gain_mismatch"]))
 
 
+class PackOverlayTest(unittest.TestCase):
+    def test_the_pack_overlay_is_the_alternatives_of_the_fixture_and_the_polymer_plate_base(self):
+        # Arrange
+        rows = [json.loads(line) for line in (FIXTURE / "recipes.jsonl").read_text(encoding="utf-8").splitlines()]
+        expected = [r for r in rows if r["json"].get("route", {}).get("kind") == "alternative"
+                    or r["id"] == "arffornia:assembler/polymer_plate"]
+
+        # Act
+        overlay = [json.loads(line) for line in (FIXTURE / "pack-overlay.jsonl").read_text(encoding="utf-8").splitlines()]
+
+        # Assert
+        self.assertEqual(expected, overlay)
+
+
 class RawCostTest(unittest.TestCase):
     def costs(self, lines, tags=None, **kwargs):
         book = alt.Book(compact(lines, tags))
@@ -350,6 +364,17 @@ class AlternativeLintTest(unittest.TestCase):
         self.assert_lint("alt_loop", failing, passing, "arffornia:assembler/part_alt")
 
     @unittest.skipIf(scipy is None, "scipy not installed")
+    def test_alt_loop_flags_a_duplication_through_any_member_of_a_tag(self):
+        back = craft("othermod:thing", ["arffornia:part"], "othermod:thing")
+        other = craft("othermod:aaa", ["arffornia:part"] * 9, "othermod:aaa")
+        alternative_part = machine("arffornia:assembler/part_alt", [("#c:x", 1, "structure")], [("arffornia:part", 2)],
+                                   time=400, energy=4000, route=alternative("arffornia:assembler/part", 2.0))
+        for members in (["othermod:aaa", "othermod:thing"], ["othermod:thing", "othermod:aaa"]):
+            with self.subTest(members=members):
+                report = analyse([BASE_PART, back, other, alternative_part], tags={"c:x": members})
+                self.assertIn("alt_loop", codes(report, "arffornia:assembler/part_alt"))
+
+    @unittest.skipIf(scipy is None, "scipy not installed")
     def test_alt_loop_passes_the_real_logs_charcoal_and_wood_tar_recipes(self):
         report = alt.analyse(rg.compact(FIXTURE))
         self.assertNotIn("alt_loop", codes(report))
@@ -403,6 +428,32 @@ class AlternativeLintTest(unittest.TestCase):
 
     def test_machine_unmapped_flags_a_catalogue_controller_missing_from_the_full_pack(self):
         self.assertEqual(self.machine_codes(["firebox"], 1, 1, controllers=[]), ["machine_unmapped"])
+
+    def test_machine_forces_mod_flags_a_controller_not_makeable_by_its_catalogue_stage(self):
+        # Arrange
+        catalogue = {"machines": {ASSEMBLER: {"controller": CONTROLLER, "processes": ["joining"], "stage": 1, "drives": ["firebox"]}}}
+        lines = [craft("othermod:gear", ["minecraft:iron_ingot"], "othermod:gear"), craft(CONTROLLER, ["othermod:gear"], CONTROLLER), BASE_PART]
+        graph = compact(lines, catalogue=catalogue)
+
+        # Act
+        found = [[f["code"] for f in alt.analyse(graph, model_of([("m/a", stage, [("minecraft:iron_ingot", 1)], ["othermod:gear"])],
+                                                                  {"m": "othermod"}), None, catalogue)["findings"]
+                  if f["code"] == "machine_forces_mod"] for stage in (3, 1)]
+
+        # Assert
+        self.assertEqual([["machine_forces_mod"], []], found)
+
+    def test_decided_input_unknown_flags_an_id_the_full_pack_lacks(self):
+        # Arrange
+        catalogue = {"machines": {}, "decided_inputs": [
+            {"item": "arffornia:part", "inputs": ["minecraft:iron_ingot", "#c:filled", "othermod:nope", "#c:nope"], "decision": "test"}]}
+        graph = compact([BASE_PART], tags={"c:filled": ["minecraft:iron_ingot"]}, catalogue=catalogue)
+
+        # Act
+        found = alt.decided_input_findings(alt.Context(graph, None, None, catalogue), alt.Book(graph))
+
+        # Assert
+        self.assertEqual(["othermod:nope", "#c:nope"], [f["message"].split()[2] for f in found])
 
     def test_ingredient_role_mismatch_flags_a_role_the_source_mod_cannot_fill(self):
         mod_tags = {"categories": {"magic": {"tags": ["magic"]}, "storage": {"tags": ["storage"]}},
@@ -518,6 +569,37 @@ class BaseOnlyPassTest(unittest.TestCase):
         # Assert
         self.assertIn("alt_only_route", [f["code"] for f in doc["milestones"]["m/a"]["findings"]])
 
+    PART_ONLY_BY_ALTERNATIVE = [
+        machine("arffornia:assembler/part", [("mod:late", 1)], [("arffornia:part", 1)]),
+        craft("mod:late", ["minecraft:iron_ingot"], "mod:late"),
+        machine("arffornia:assembler/part_alt", [("minecraft:iron_ingot", 2), ("othermod:thing", 1, "structure")],
+                [("arffornia:part", 1)], route=alternative("arffornia:assembler/part", 2.0))]
+
+    def alt_only_findings(self, milestones):
+        doc = pc.build(model_of(milestones, {"m": "mod"}), compact(CONTROLLERS + self.PART_ONLY_BY_ALTERNATIVE + [
+            craft("mod:gadget", ["arffornia:part"], "mod:gadget")]))
+        return {key: [f["code"] for f in m["findings"] if f["code"] == "alt_only_route"] for key, m in doc["milestones"].items()}
+
+    def test_a_milestone_that_needs_a_missing_link_without_alternatives_is_alt_only_route(self):
+        # Arrange: the base needs mod:late, which m/a unlocks and m/b does not require.
+        milestones = [("m/a", 1, [("minecraft:iron_ingot", 1)], ["mod:late"]), ("m/b", 1, [("arffornia:part", 1)], [])]
+
+        # Act
+        found = self.alt_only_findings(milestones)
+
+        # Assert
+        self.assertEqual({"m/a": [], "m/b": ["alt_only_route"]}, found)
+
+    def test_an_unlock_usable_only_through_an_alternative_is_alt_only_route(self):
+        # Arrange: mod:gadget needs the part; without the alternative it waits for m/late at stage 2.
+        milestones = [("m/a", 1, [("minecraft:iron_ingot", 1)], ["mod:gadget"]), ("m/late", 2, [("minecraft:iron_ingot", 1)], ["mod:late"])]
+
+        # Act
+        found = self.alt_only_findings(milestones)
+
+        # Assert
+        self.assertEqual({"m/a": ["alt_only_route"], "m/late": []}, found)
+
     def test_a_milestone_the_base_reaches_passes_the_base_only_pass(self):
         # Arrange
         lines = [BASE_PART, machine("arffornia:assembler/part_alt", [("othermod:thing", 3, "structure")], [("arffornia:part", 1)],
@@ -554,6 +636,39 @@ class MachineMappingTest(unittest.TestCase):
 
         # Assert
         self.assertIn((pack.index[(rg.ITEM, CONTROLLER)],), pack.slots[r])
+
+    def test_each_stage_1_machine_recipe_needs_its_own_controller(self):
+        controllers = {"assembler": "assembler_controller", "smelter": "smelter_controller", "alloy_furnace": "alloy_crucible"}
+        for name, controller in controllers.items():
+            with self.subTest(machine=name):
+                # Arrange
+                controller = f"arffornia:{controller}"
+                g = compact([craft(controller, ["minecraft:iron_ingot"], controller),
+                             machine(f"arffornia:{name}/part", [("minecraft:iron_ingot", 4)], [("arffornia:part", 1)],
+                                     machine_id=f"arffornia:{name}")])
+
+                # Act
+                pack = rg.Pack(g, model_of([], {}))
+
+                # Assert
+                self.assertIn((pack.index[(rg.ITEM, controller)],), pack.slots[pack.recipe_ids.index(f"arffornia:{name}/part")])
+
+    def test_a_smelter_recipe_yields_its_fluid_result_once_its_controller_is_made(self):
+        # Arrange
+        controller = "arffornia:smelter_controller"
+        tar = machine("arffornia:smelter/wood_tar", [("minecraft:oak_log", 4)], [("minecraft:charcoal", 1)],
+                      machine_id="arffornia:smelter")
+        tar["json"]["fluid_results"] = [{"fluid": "arffornia:wood_tar", "amount": 250}]
+        locked = craft(controller, ["arffornia:part"], controller)
+        needs_itself = craft("arffornia:part", [controller], "arffornia:part")
+        packs = [rg.Pack(compact(lines), model_of([], {})) for lines in (
+            [tar, craft(controller, ["minecraft:iron_ingot"], controller)], [tar, locked, needs_itself])]
+
+        # Act
+        reachable = [bool(p.reach(frozenset())[p.index[(rg.FLUID, "arffornia:wood_tar")]]) for p in packs]
+
+        # Assert
+        self.assertEqual([True, False], reachable)
 
     def test_a_machine_missing_from_the_catalogue_is_unmapped(self):
         # Act
