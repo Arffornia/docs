@@ -157,8 +157,10 @@ WORLD_ITEMS = (
     "ae2:sky_stone_block", "ae2:silicon_press", "ae2:logic_processor_press", "ae2:calculation_processor_press",
     "ae2:engineering_processor_press", "mysticalagriculture:prosperity_shard", "mysticalagriculture:inferium_essence",
     "enderio:grains_of_infinity",
+    # ars_nouveau 5.8.3: worldgen patch_berry.json, and the shards Starbuncle.class gives when a wild one is tamed.
+    "ars_nouveau:sourceberry_bush", "ars_nouveau:starbuncle_shards",
 )
-# Sources that are not recipes: a block mined for its drop, a machine fed with anything.
+# Sources that are not recipes: a block mined for its drop, a machine fed with anything (`#` names a tag).
 EXTRA_SOURCES = (
     (("justdirethings:raw_celestigem_ore",), "justdirethings:celestigem"),
     (("justdirethings:raw_blazegold_ore",), "justdirethings:raw_blazegold"),
@@ -170,16 +172,40 @@ EXTRA_SOURCES = (
     (("justdirethings:raw_coal_t4_ore",), "justdirethings:coal_t4"),
     (("justdirethings:time_crystal_budding_block",), "justdirethings:time_crystal"),
     (("ae2:condenser",), "ae2:matter_ball"),
+    # ae2 19.2.10 CondenserBlockEntity.getStorage: 8 per byte, and a singularity costs 256,000, so the 64k component.
+    (("ae2:condenser", "ae2:cell_component_64k"), "ae2:singularity"),
     # ae2 19.2.10: MeteoritePlacer puts budding quartz in meteorites; loot_table/blocks/quartz_cluster.json drops it.
     (("ae2:quartz_cluster",), "ae2:certus_quartz_crystal"),
     # ExtremeReactors2 2.4.22, erguide reactor/reactants: a running reactor ejects its waste as cyanite ingots.
+    # ReactorGameData takes c:ingots/uranium as fuel; Almost Unified leaves no yellorium ingot in the pack.
     (("bigreactors:basic_reactorcasing", "bigreactors:basic_reactorcontroller", "bigreactors:basic_reactorfuelrod",
       "bigreactors:basic_reactorcontrolrod", "bigreactors:basic_reactorsolidaccessport",
-      "bigreactors:basic_reactorpowertapfe_passive", "bigreactors:yellorium_ingot"), "bigreactors:cyanite_ingot"),
+      "bigreactors:basic_reactorpowertapfe_passive", "#c:ingots/uranium"), "bigreactors:cyanite_ingot"),
     (("integrateddynamics:menril_leaves",), "integrateddynamics:menril_berries"),
     (("pneumaticcraft:empty_pcb", "pneumaticcraft:uv_light_box", "pneumaticcraft:etching_acid_bucket"),
      "pneumaticcraft:unassembled_pcb"),
 )
+# Recipes a slice has and the full-pack dump lost: Almost Unified keeps one of several equal recipes, here another mod's.
+# Mekanism 10.7.14 data/mekanism/recipe/processing/steel/ingot/from_dust_smelting.json (Oritech's copy was kept).
+SLICE_SOURCES = ((("mekanism:dust_steel", "minecraft:furnace"), "mekanism:ingot_steel"),)
+# Immersive Engineering 12.4.2 multiblocks: the item has no recipe, a player builds the blocks of
+# data/immersiveengineering/structure/multiblocks/*.nbt and hits them with the hammer.
+_ENGINEERING = ("rs_engineering", "steel_scaffolding_standard")
+IE_MULTIBLOCKS = {
+    "alloy_smelter": ("alloybrick",), "blast_furnace": ("blastbrick",), "coke_oven": ("cokebrick",),
+    "arc_furnace": (*_ENGINEERING, "blastbrick_reinforced", "heavy_engineering", "light_engineering", "sheetmetal_steel",
+                    "slab_sheetmetal_steel", "storage_steel"),
+    "bottling_machine": (*_ENGINEERING, "conveyor_basic", "fluid_pump", "light_engineering", "sheetmetal_iron"),
+    "crusher": (*_ENGINEERING, "light_engineering", "steel_fence"),
+    "fermenter": (*_ENGINEERING, "fluid_pipe", "light_engineering", "sheetmetal_iron"),
+    "metal_press": (*_ENGINEERING, "conveyor_basic", "heavy_engineering"),
+    "mixer": (*_ENGINEERING, "fluid_pipe", "light_engineering", "sheetmetal_iron", "steel_fence"),
+    "refinery": (*_ENGINEERING, "fluid_pipe", "heavy_engineering", "light_engineering", "sheetmetal_iron"),
+    "sawmill": (*_ENGINEERING, "conveyor_basic", "heavy_engineering", "light_engineering", "sheetmetal_iron"),
+    "squeezer": (*_ENGINEERING, "fluid_pipe", "light_engineering", "steel_fence", "wooden_barrel"),
+}
+EXTRA_SOURCES += tuple((tuple(f"immersiveengineering:{x}" for x in ("hammer", *blocks)), f"immersiveengineering:{machine}")
+                       for machine, blocks in IE_MULTIBLOCKS.items())
 # Recipe JSON keys that hold a processing time in ticks, by mod: Create, vanilla, Oritech, IE, ID, XyCraft...
 DURATION_KEYS = ("processing_time", "processingTime", "cookingtime", "cooking_time", "time", "duration", "ticks")
 # Almost Unified keeps one item per `c:<form>/<material>` tag and hides the others, so a full-pack dump lists only the
@@ -190,10 +216,16 @@ UNIFIED_FORMS = {"ingots": ("ingot",), "plates": ("plate", "sheet"), "dusts": ("
 MATERIAL_ADJECTIVES = {"gold": ("gold", "golden"), "wood": ("wood", "wooden")}
 # Namespaces a slice always has (`check --mods`): vanilla, Arffornia, common tags and the drive pseudo-items.
 SLICE_BASE = frozenset({"minecraft", "arffornia", "c", "neoforge", "drive"})
+# Forms no one finds in the world: an item of these that nothing makes any more, while a twin of its tag is made, was
+# replaced by Almost Unified (config/almostunified/unification). Gems stay out: each mod's ores drop its own.
+CRAFTED_FORMS = frozenset(UNIFIED_FORMS) - {"raw_materials"}
+WORLD_FLUIDS = ("minecraft:water", "minecraft:lava")
+# Items the pack retired (kubejs/startup_scripts/01_globals.js): stripped of their tags, their recipes give a twin.
+HIDDEN_TAG = "c:hidden_from_recipe_viewers"
 # What a Create recipe burns, by `heat_requirement`.
 BLAZE_FUEL = {"superheated": "create:blaze_cake"}
 NEVER_WORLD = re.compile(r"creative|spawn_egg|command_block|barrier|structure_block|structure_void|jigsaw"
-                         r"|debug_stick|knowledge_book|^minecraft:light$|^drive:")
+                         r"|debug_stick|knowledge_book|^minecraft:light$|^drive:|^enderio:vat$")
 
 
 def read_overrides(path: pathlib.Path | None) -> dict[str, dict]:
@@ -814,9 +846,9 @@ class Pack:
             if id_.startswith("mysticalagriculture:") and id_.endswith("_seeds") and essence in self.index:
                 self._add_recipe([(i,)], [self.index[essence]], f"grow:{id_}", None)
                 produced.add(self.index[essence])
-        for sources, product in EXTRA_SOURCES:
-            if all((ITEM, x) in self.index for x in (*sources, product)):
-                self._add_recipe([(self.index[(ITEM, x)],) for x in sources], [self.index[(ITEM, product)]],
+        for sources, product in EXTRA_SOURCES + (SLICE_SOURCES if mods is not None else ()):
+            if (ITEM, product) in self.index and all(x[1:] in tags if x[0] == "#" else (ITEM, x) in self.index for x in sources):
+                self._add_recipe([self._ingredient(x, tags) for x in sources], [self.index[(ITEM, product)]],
                                  f"source:{sources[0]}", None)
                 produced.add(self.index[(ITEM, product)])
 
@@ -853,7 +885,12 @@ class Pack:
         # calling it a world item would grow any resource from nothing.
         infused = {i for i in produced if self.ids[i].startswith("mysticalagriculture:") and self.ids[i].endswith("_seeds")}
         world |= {self.index[(ITEM, x)] for t in WORLD_TAGS for x in tags.get(t, []) if (ITEM, x) in self.index} - infused
+        world -= {self.index[(ITEM, x)] for t, members in tags.items() if t.startswith("c:") and t[2:].split("/")[0] in CRAFTED_FORMS
+                  and "/" in t and any(self.index.get((ITEM, x)) in produced for x in members)
+                  for x in members if (ITEM, x) in self.index and self.index[(ITEM, x)] not in produced}
+        world -= {self.index[(ITEM, x)] for x in tags.get(HIDDEN_TAG, []) if (ITEM, x) in self.index}
         world |= {self.index[(ITEM, x)] for x in WORLD_ITEMS if (ITEM, x) in self.index}
+        world |= {canon[self.index[(FLUID, x)]] for x in WORLD_FLUIDS if (FLUID, x) in self.index}
         self.world = sorted(i for i in world if i not in self.gated and not NEVER_WORLD.search(self.ids[i])
                             and self.ids[i] not in self.unknown_items and self.in_slice(self.ids[i]))
 

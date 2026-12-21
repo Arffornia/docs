@@ -115,17 +115,105 @@ class ReachTest(unittest.TestCase):
                                                           "solidaccessport", "powertapfe_passive")]
         recipes = [("minecraft:crafting", ["bigreactors:cyanite_block"], ["bigreactors:cyanite_ingot"], "unpack"),
                    ("minecraft:crafting", ["bigreactors:cyanite_ingot"], ["bigreactors:cyanite_block"], "pack"),
-                   ("minecraft:crafting", ["bigreactors:yellorium_ingot"], ["mod:lamp"], "lamp")]
+                   ("minecraft:crafting", ["mod:uranium"], ["mod:lamp"], "lamp")]
         recipes += [("minecraft:crafting", ["mod:iron"], [part], part) for part in parts]
+        fuel = {"c:ingots/uranium": ["mod:uranium"]}
         asks = milestone("mod/a", 1, deliver=["bigreactors:cyanite_ingot"])
 
         # Act
-        built = statuses(rg.check(graph(recipes), model(asks)))["mod/a"]
-        locked = {part: statuses(rg.check(graph(recipes), model(asks, staged("mod/b", 2, part, [part], ["mod:iron"]))))["mod/a"]
+        built = statuses(rg.check(graph(recipes, tags=fuel), model(asks)))["mod/a"]
+        locked = {part: statuses(rg.check(graph(recipes, tags=fuel), model(asks, staged("mod/b", 2, part, [part], ["mod:iron"]))))["mod/a"]
                   for part in parts}
 
         # Assert
         self.assertEqual(("ok", dict.fromkeys(parts, "unreachable")), (built, locked))
+
+    def test_an_item_almost_unified_replaced_is_not_found_in_the_world(self):
+        # Arrange: every plate recipe was rewritten to give create's sheet, so nothing makes the railcraft plate any more.
+        g = graph([("create:pressing", ["mod:ingot"], ["create:iron_sheet"], "press"),
+                   ("minecraft:crafting", [["create:iron_sheet", "railcraft:iron_plate"]], ["mod:casing"], "casing")],
+                  machines={"create:pressing": "create:mechanical_press"},
+                  tags={"c:plates/iron": ["create:iron_sheet", "railcraft:iron_plate"]})
+        press = staged("mod/press", 2, "create:mechanical_press", ["none"], deliver=["mod:ore"])
+
+        # Act
+        report = rg.check(g, model(milestone("mod/a", 1, deliver=["mod:casing"]), press))
+
+        # Assert
+        self.assertEqual("unreachable", statuses(report)["mod/a"])
+
+    def test_an_item_the_pack_hides_is_not_found_in_the_world(self):
+        # Arrange: the pack strips create's sheet of its tags and its recipes give another mod's plate.
+        g = graph([("minecraft:crafting", ["create:iron_sheet"], ["mod:casing"], "casing")],
+                  tags={"c:hidden_from_recipe_viewers": ["create:iron_sheet"]})
+
+        # Act
+        report = rg.check(g, model(milestone("mod/a", 1, deliver=["create:iron_sheet"])))
+
+        # Assert
+        self.assertEqual({"mod/a": "unreachable"}, statuses(report))
+
+    def test_an_immersive_multiblock_needs_the_hammer_and_its_blocks(self):
+        # Arrange
+        blocks = ["immersiveengineering:cokebrick", "immersiveengineering:hammer"]
+        g = graph([("minecraft:crafting", ["mod:ore"], [x], x) for x in blocks]
+                  + [("immersiveengineering:coke_oven", ["mod:ore"], ["mod:gem"], "coke")],
+                  machines={"immersiveengineering:coke_oven": "immersiveengineering:coke_oven"})
+        asks = milestone("mod/a", 1, deliver=["mod:gem"])
+
+        # Act
+        built = statuses(rg.check(g, model(asks)))["mod/a"]
+        locked = statuses(rg.check(g, model(asks, staged("mod/b", 2, blocks[0], [blocks[0]], deliver=["mod:ore"]))))["mod/a"]
+
+        # Assert
+        self.assertEqual(("ok", "unreachable"), (built, locked))
+
+    def test_a_condenser_with_a_64k_component_makes_a_singularity(self):
+        # Arrange
+        parts = ["ae2:cell_component_64k", "ae2:condenser"]
+        g = graph([("minecraft:crafting", ["mod:iron"], [x], x) for x in parts]
+                  + [("minecraft:crafting", ["ae2:singularity"], ["ae2:card"], "card")])
+        asks = milestone("mod/a", 1, deliver=["ae2:card"])
+
+        # Act
+        built = statuses(rg.check(g, model(asks)))["mod/a"]
+        locked = {x: statuses(rg.check(g, model(asks, staged("mod/b", 2, x, [x], ["mod:iron"]))))["mod/a"] for x in parts}
+
+        # Assert
+        self.assertEqual(("ok", dict.fromkeys(parts, "unreachable")), (built, locked))
+
+    def test_mekanism_smelts_its_own_steel_only_where_almost_unified_kept_no_other_copy(self):
+        # Arrange: no recipe of the dump smelts the dust.
+        g = graph([("minecraft:crafting", ["mod:ore"], ["mekanism:dust_steel"], "mekanism:dust"),
+                   ("minecraft:crafting", ["mod:ore"], ["minecraft:furnace"], "minecraft:furnace"),
+                   ("minecraft:crafting", ["mekanism:ingot_steel"], ["mekanism:steel_casing"], "mekanism:casing"),
+                   ("minecraft:crafting", ["mekanism:steel_casing"], ["mekanism:ingot_steel"], "oritech:unpack")])
+        asks = model(milestone("mod/a", 1, deliver=["mekanism:steel_casing"]))
+
+        # Act
+        in_slice = statuses(rg.check(g, asks, mods=frozenset({"mekanism", "mod"})))
+        in_pack = statuses(rg.check(g, asks))
+
+        # Assert
+        self.assertEqual(({"mod/a": "ok"}, {"mod/a": "unreachable"}), (in_slice, in_pack))
+
+    def test_water_is_a_world_resource_even_when_a_recipe_gives_it_back(self):
+        # Arrange
+        g = graph([("mod:squeezing", ["mod:machine"], ["mod:product"], "squeeze"),
+                   ("mod:mixing", ["mod:ore"], ["mod:gem"], "mix")])
+        water = len(g["entries"])
+        g["entries"].append(["minecraft:water", rg.FLUID])
+        g["alts"].append([water])
+        slot = [len(g["alts"]) - 1, 1000, rg.FLUID]
+        g["recipes"][0][2].append(slot)
+        g["recipes"][1][1].append(slot)
+
+        # Act
+        report = rg.check(g, model(milestone("mod/a", 1, deliver=["mod:gem"]),
+                                   staged("mod/b", 2, "mod:machine", ["none"], deliver=["mod:ore"])))
+
+        # Assert
+        self.assertEqual("ok", statuses(report)["mod/a"])
 
     def test_items_without_a_recipe_are_world_resources(self):
         # Arrange
