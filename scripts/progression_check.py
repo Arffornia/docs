@@ -224,17 +224,20 @@ def _base_only(model, graph, report, per_milestone, per_stage) -> None:
         if (before in ("ok", "needs_link") and row["status"] == "unreachable") or (before == "ok" and row["status"] == "needs_link"):
             items = sorted(row["blockers"])
             relied = _relied_on(alternatives, row["blockers"])
-            per_milestone[row["key"]].append(finding(
-                "error", "alt_only_route",
-                f"completable only through alternative recipes ({', '.join(relied) or 'see items'}): "
-                f"no base route makes {', '.join(items)}", items=items, recipes=relied))
+            through = ", ".join(relied) or "one behind the items below"
+            message = (f"needs a link to {', '.join(row['proposed_links']) or 'another milestone'} without alternative recipes "
+                       f"({through}), for {', '.join(items)}" if row["status"] == "needs_link" else
+                       f"completable only through alternative recipes ({through}): no base route makes {', '.join(items)}")
+            per_milestone[row["key"]].append(finding("error", "alt_only_route", message, items=items, recipes=relied))
+    never = {n["item"] for n in report["never_craftable"]}
     known = _unlock_problems(report)
+    newly_never = {n["item"] for n in base["never_craftable"]} - never
     for (key, item), blockers in sorted(_unlock_problems(base).items()):
-        if (key, item) not in known:
+        if (key, item) not in known or item in newly_never:
             relied = _relied_on(alternatives, {item: blockers})
             per_milestone[key].append(finding(
                 "error", "alt_only_route",
-                f"unlocks {item}, which only alternative recipes make usable ({', '.join(relied) or 'see items'})",
+                f"unlocks {item}, which only alternative recipes make usable ({', '.join(relied) or 'one behind its inputs'})",
                 item=item, recipes=relied))
     full_modules = {(m["stage"], m["item"]): m["status"] for m in report["modules"]}
     for row in base["modules"]:

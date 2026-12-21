@@ -669,7 +669,7 @@ def decided_input_findings(ctx: Context, book: Book) -> list[dict]:
     out = []
     for d in ctx.catalogue.get("decided_inputs", []):
         for key in [d["item"], *d["inputs"]]:
-            if not (ctx.tags.get(key[1:]) if key.startswith("#") else book.item(key) is not None):
+            if not (key.startswith("#") and ctx.tags.get(key[1:])) and book.item(key) is None:
                 out.append(finding("error", "decided_input_unknown", f"decided input {key} is not in the dump", d["item"]))
     return out
 

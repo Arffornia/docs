@@ -600,6 +600,24 @@ class BaseOnlyPassTest(unittest.TestCase):
         # Assert
         self.assertEqual({"m/a": ["alt_only_route"], "m/late": []}, found)
 
+    def test_an_unlock_late_with_alternatives_and_never_made_without_is_alt_only_route(self):
+        # Arrange: othermod:thing comes with m/late, so mod:gadget is late with the alternative and never made without it.
+        lines = CONTROLLERS + [
+            machine("arffornia:assembler/part", [("mod:never", 1)], [("arffornia:part", 1)]),
+            craft("mod:never", ["mod:never_source"], "mod:never"), craft("mod:never_source", ["mod:never"], "mod:never_source"),
+            craft("othermod:thing", ["minecraft:iron_ingot"], "othermod:thing"),
+            machine("arffornia:assembler/part_alt", [("othermod:thing", 1, "structure")], [("arffornia:part", 1)],
+                    route=alternative("arffornia:assembler/part", 2.0)),
+            craft("mod:gadget", ["arffornia:part"], "mod:gadget")]
+        model = model_of([("m/a", 1, [("minecraft:iron_ingot", 1)], ["mod:gadget"]),
+                          ("m/late", 2, [("minecraft:iron_ingot", 1)], ["othermod:thing"])], {"m": "mod"})
+
+        # Act
+        found = [f["code"] for f in pc.build(model, compact(lines))["milestones"]["m/a"]["findings"]]
+
+        # Assert
+        self.assertIn("alt_only_route", found)
+
     def test_a_milestone_the_base_reaches_passes_the_base_only_pass(self):
         # Arrange
         lines = [BASE_PART, machine("arffornia:assembler/part_alt", [("othermod:thing", 3, "structure")], [("arffornia:part", 1)],

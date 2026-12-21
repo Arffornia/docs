@@ -287,7 +287,7 @@ the unlocked items: the viewer shows them with their display names.
 | Gain | `R_base / R_alt` of the component, inputs priced without alternatives. Extra currencies: mod items, mod-only tags, fluid tags no fluid of the pack matches, and a drive other than the firebox |
 | Opening stage | First stage where the recipe, its drive and its controller are reachable with every milestone of that stage and earlier done; `first_milestone` is the milestone of that stage that opens it |
 | Breadth | Per stage, `L_base` and `L_best` over the counts its milestones and module ask, components only and whole stage |
-| `alt_loop` | Linear program (scipy) per strongly connected component holding an alternative. Only a loop the alternatives add is reported: the full pack already has loops of its own (AE2 sky stone and quartz blocks) |
+| `alt_loop` | Linear program (scipy) per strongly connected component holding an alternative. Only a loop the alternatives add is reported: the full pack already has loops of its own (AE2 sky stone and quartz blocks). On the safe side: an honest alternative that feeds on a loop the pack already has can be reported too; none is on the 16 Dec dump |
 | CI | `make progression-alt-check`, part of `make check`: the 028 recipes and the E1 to E7 examples of spec 029 in [scripts/fixtures/029-alternatives](https://github.com/Arffornia/docs/tree/main/scripts/fixtures/029-alternatives) |
 | Full-pack proof | `make progression-proof`, part of `make check`: compacts the 16 Dec 2026 dump (35,812 recipes dumped, 33,412 kept by `compact`; `nopack`, 1.6 MB as [nopack.tar.xz](https://github.com/Arffornia/docs/tree/main/scripts/fixtures/pack-2026-12-16)), generates the tree and fails on any error of `recipe_graph.py check`, `progression_check.py` or `alternatives.py --model`. It then adds the spec 029 alternatives E1 to E7, and the Polymer Plate base the dump lacks (`scripts/fixtures/029-alternatives/pack-overlay.jsonl`), over the same pack; every other recipe stays the pack's own. It generates a second tree from that graph and checks it, so the base-only pass (`alt_only_route`) runs on a tree the generator built with alternatives present. The dump is checked against `SHA256SUMS` first. On that dump: 370 milestones, 370 ok, 15 machine routes, 0 error; with the examples 8 alternatives, 0 error. About 4 minutes. A failing step prints its report. To move it to a newer dump, replace the archive and its `SHA256SUMS` in the same PR as the code that needs it |
 
@@ -304,7 +304,7 @@ Lints in code: `alt_only_route`, `base_needs_drive`, `base_forces_mod`, `alt_han
 `alt_same_currency`, `alt_gain_band`, `alt_gain_tier`, `alt_gain_mismatch`, `alt_cheap_filler`,
 `alt_speed`, `alt_random_output`, `alt_loop`, `alt_why_missing`, `alt_earlier_than_base`,
 `alt_chain_gain`, `breadth_reward_band`, `breadth_stage_share`, `machine_unmapped`,
-`machine_forces_mod`, `machine_process_mismatch`, and from part b `ingredient_role_mismatch` and
+`machine_forces_mod`, `machine_process_mismatch`, `decided_input_unknown`, and from part b `ingredient_role_mismatch` and
 `alt_crowded`. Not yet: `machine_single_category`, `category_no_component`, `alt_coverage`,
 `alt_native_magic_agri` and the skip-one-mod report.
 
