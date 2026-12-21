@@ -572,8 +572,28 @@ a64100343de8d0d5d44e54344c13e5e586867c2b1288225689285422bd6b6cac  nopack/recipes
   `PersonaSimTest`, `SliceLadderGameTest`, the press, vessel and codec GameTests, and a Playwright
   `/progression` slice spec.
 - Manual / e2e evidence: none yet.
+- Static proof on `DUMP16`, 2026-12-21, `make slice-proof` of docs#194 (not merged), Arffornia recipes overlaid from
+  Mods `9c9f511`: **not a clean verdict**. The command prints 21 of 21 slice milestones and 370 of 370 for the full
+  pack, but only because the checker lets craftable Mystical Agriculture seeds count as found in the world:
+
+| Measure, seeds with an infusion recipe no longer free | Slice | Full pack |
+|---|---|---|
+| Same tree, only `fluix_seeds` corrected | 19 of 21 | 350 of 370 |
+| Same tree, all 106 seeds corrected | 17 of 21 | 274 of 370 |
+| Tree generated again with the corrected list | cut stops: `create/millstone` and `create/encased_fan` are gone | 326 of 352, base recipes only 313 |
+| Same, certus quartz crystal also a world item | cut stops: `create/millstone` and `ae2/charger` are gone | 332 of 356, base recipes only 320 |
+
 
 ## Surprises and follow-ups
+
+- The slice has a likely deadlock at the AE2 charger, hidden by the free seeds: `ae2/charger` asks for wireless
+  boosters, which need fluix, which needs charged certus, whose only slice recipe runs in the charger that milestone
+  unlocks. Five `tutorial/first_storage` unlocks (drive, terminal, glass cable, both cores) wait for the same fluix.
+  Loot is not modelled, so a real slice dump must confirm it. Options: open the charger before `first_storage`, or
+  change that delivery and those unlocks. Next for M2: correct `WORLD_TAGS`, then settle this content. Evidence:
+  review of docs#194, 2026-12-21.
+- No shipped alternative runs in the slice yet (0 of 7: each needs a mod outside it), so the slice shows no mod
+  interaction before spec 029 item a5.
 
 - The two research reports disagree on the new machines: Steam Digester and Hydraulic Press, against
   Reaction Vat, Engraving Bench and Drop Forge. They describe the same two processes, chemistry and heavy
