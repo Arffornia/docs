@@ -808,7 +808,10 @@ class Pack:
             # recipe in the full pack).
             slice_made = {x for outs in self.outputs for x in outs}
             world |= {i for i, id_ in enumerate(self.ids) if id_.startswith("minecraft:") and i not in slice_made}
-        world |= {self.index[(ITEM, x)] for t in WORLD_TAGS for x in tags.get(t, []) if (ITEM, x) in self.index}
+        # `c:seeds` also holds the resource seeds of Mystical Agriculture. One with a recipe is only ever infused, so
+        # calling it a world item would grow any resource from nothing.
+        infused = {i for i in produced if self.ids[i].startswith("mysticalagriculture:") and self.ids[i].endswith("_seeds")}
+        world |= {self.index[(ITEM, x)] for t in WORLD_TAGS for x in tags.get(t, []) if (ITEM, x) in self.index} - infused
         world |= {self.index[(ITEM, x)] for x in WORLD_ITEMS if (ITEM, x) in self.index}
         self.world = sorted(i for i in world if i not in self.gated and not NEVER_WORLD.search(self.ids[i])
                             and self.ids[i] not in self.unknown_items and self.in_slice(self.ids[i]))

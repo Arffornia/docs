@@ -71,6 +71,18 @@ def statuses(report):
 
 
 class ReachTest(unittest.TestCase):
+    def test_a_resource_seed_with_a_recipe_is_not_found_in_the_world(self):
+        # Arrange: the seed is infused from the crystal, and the crystal only comes from the seed's essence.
+        seed, essence = "mysticalagriculture:fluix_seeds", "mysticalagriculture:fluix_essence"
+        g = graph([("mysticalagriculture:infusion", ["mod:crystal"], [seed], "seed"),
+                   ("minecraft:crafting", [essence], ["mod:crystal"], "crystal")], tags={"c:seeds": [seed]})
+
+        # Act
+        report = rg.check(g, model(milestone("mod/a", 1, deliver=["mod:crystal"])))
+
+        # Assert
+        self.assertEqual({"mod/a": "unreachable"}, statuses(report))
+
     def test_items_without_a_recipe_are_world_resources(self):
         # Arrange
         pack = rg.Pack(graph([("minecraft:crafting", ["mod:log"], ["mod:plank"], "plank")]), model())
