@@ -27,8 +27,11 @@
   "farmersdelight/canvas"
  ],
  "links": {
-  "ae2/charger": [
-   "create/millstone"
+  "ae2/vibration_chamber": [
+   "tutorial/first_storage"
+  ],
+  "create/encased_fan": [
+   "tutorial/first_farm"
   ],
   "farmersdelight/canvas": [
    "tutorial/first_automation"

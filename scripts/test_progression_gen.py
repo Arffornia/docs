@@ -471,6 +471,70 @@ class RulesOf28NovTest(unittest.TestCase):
         # Assert
         self.assertLess(weights[0], weights[1])
 
+    # The part needs alpha's press; beta's mixer needs nothing of alpha.
+    PART_BEHIND_A_PRESS = graph(
+        [(HAND, ["mod:iron"], ["alpha:press"], "alpha:press"),
+         ("alpha:pressing", ["mod:iron"], ["arffornia:plate_pack"], "arffornia:plate_pack"),
+         (HAND, ["mod:gold"], ["beta:mixer"], "beta:mixer"),
+         ("beta:mixing", ["mod:gold"], ["beta:alloy"], "beta:alloy")],
+        machines={"alpha:pressing": "alpha:press", "beta:mixing": "beta:mixer"}, blocks={"alpha:press", "beta:mixer"})
+
+    def test_a_milestone_requires_the_one_that_opens_the_part_it_asks(self):
+        # Arrange
+        params = pg.Params(stage_weights=(1,), basics={1: ["arffornia:plate_pack"]}, spine=False)
+
+        # Act
+        model, _, _ = pg.generate(self.PART_BEHIND_A_PRESS, params)
+
+        # Assert
+        rows = unlocked(model)
+        self.assertEqual([rows["alpha:press"]["key"]], rows["beta:mixer"]["requires"])
+
+    def test_a_milestone_with_only_locked_ingredients_asks_what_the_one_before_it_unlocks(self):
+        # Arrange: the panel is cut from the display, and nothing else of the mod is craftable.
+        g = graph([(HAND, ["mod:iron"], ["alpha:display"], "alpha:display"),
+                   (HAND, ["alpha:display"], ["alpha:advanced_display"], "alpha:advanced_display")],
+                  blocks={"alpha:display", "alpha:advanced_display"})
+
+        # Act
+        model, _, _ = pg.generate(g, pg.Params(stage_weights=(1, 1), shared_min=1))
+
+        # Assert
+        asked = (unlocked(model)["alpha:advanced_display"]["validation"] or {"items": []})["items"]
+        self.assertEqual(["alpha:display"], [i["item"] for i in asked])
+
+    def test_a_tutorial_pick_brings_only_the_machines_it_cannot_do_without(self):
+        # Arrange: the drive needs dust and a chip. The press makes both; gamma's crusher is a shallower way to dust.
+        g = graph([(HAND, ["mod:iron"], ["gamma:crusher"], "gamma:crusher"),
+                   (HAND, ["mod:iron"], ["alpha:frame"], "alpha:frame"), (HAND, ["alpha:frame"], ["alpha:body"], "alpha:body"),
+                   (HAND, ["alpha:body"], ["alpha:press"], "alpha:press"),
+                   ("gamma:crushing", ["mod:iron"], ["alpha:dust"], "gamma:dust"),
+                   ("alpha:pressing", ["mod:iron"], ["alpha:dust"], "alpha:dust"),
+                   ("alpha:pressing", ["mod:gold"], ["alpha:chip"], "alpha:chip"),
+                   (HAND, ["alpha:dust", "alpha:chip"], ["alpha:drive"], "alpha:drive")],
+                  machines={"gamma:crushing": "gamma:crusher", "alpha:pressing": "alpha:press"},
+                  blocks={"alpha:drive", "alpha:press", "gamma:crusher"})
+        pick = tutorial_pick(unlocks=["alpha:drive"], deliver=["mod:iron"])
+
+        # Act
+        model, _, _ = pg.generate(g, pg.Params(stage_weights=(1, 1), tutorial=(pick,)))
+
+        # Assert
+        first = next(m for m in model["milestones"] if m["graph"] == "tutorial")
+        self.assertEqual((["alpha:press", "alpha:drive"], 2),
+                         ([u["item"] for u in first["unlocks"]], unlocked(model)["gamma:crusher"]["stage"]))
+
+    def test_a_milestone_never_asks_a_part_that_needs_its_own_unlock(self):
+        # Arrange
+        params = pg.Params(stage_weights=(1,), basics={1: ["arffornia:plate_pack", "mod:iron"]}, basics_per_milestone=1)
+
+        # Act
+        model, _, _ = pg.generate(self.PART_BEHIND_A_PRESS, params)
+
+        # Assert
+        asked = [i["item"] for i in unlocked(model)["alpha:press"]["validation"]["items"]]
+        self.assertNotIn("arffornia:plate_pack", asked)
+
     def test_deliveries_take_basics_of_the_stage_and_one_item_of_the_mod(self):
         # Arrange
         params = pg.Params(stage_weights=(1, 1, 1, 1),
@@ -1086,6 +1150,23 @@ class FlagshipModuleTest(unittest.TestCase):
 
         # Assert
         self.assertEqual(["arffornia:seed_core"], [i["item"] for i in model["stages"][1]["module"]])
+
+    def test_a_machine_the_module_needs_comes_no_later_than_the_module(self):
+        # Arrange: the flagship needs the crusher, by far the most powerful of the three machines.
+        frames = [(HAND, ["mod:iron"], ["alpha:f1"], "f1"), (HAND, ["alpha:f1"], ["alpha:f2"], "f2")]
+        g = graph([*frames, (HAND, ["alpha:f2"], ["alpha:crusher"], "alpha:crusher"),
+                   ("alpha:crushing", ["mod:iron"], ["mod:dust"], "dust"), (HAND, ["mod:dust"], ["arffornia:core"], "core"),
+                   *((HAND, ["mod:iron"], [f"{m}:press"], f"{m}:press") for m in ("beta", "gamma")),
+                   *((f"{m}:pressing", ["mod:iron"], [f"{m}:plate"], f"{m}:plate") for m in ("beta", "gamma"))],
+                  machines={"alpha:crushing": "alpha:crusher", "beta:pressing": "beta:press", "gamma:pressing": "gamma:press"},
+                  blocks={"alpha:crusher", "beta:press", "gamma:press"})
+        params = pg.Params(stage_weights=(1, 1, 1), basics={1: ["mod:iron"]}, flagships={1: "arffornia:core"})
+
+        # Act
+        model, _, _ = pg.generate(g, params)
+
+        # Assert
+        self.assertEqual(1, unlocked(model)["alpha:crusher"]["stage"])
 
     def test_the_module_divides_its_share_of_the_load_by_the_flagship_pack_items(self):
         # Arrange: stage 2 load 6,900 and stage 3 15,870; Relay Core 54 and Matrix Core 44 pack items (spec 026 sketch).

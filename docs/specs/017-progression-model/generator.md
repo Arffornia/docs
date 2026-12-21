@@ -139,7 +139,9 @@ no tag; the report lists the graphs without an entry.
    For each keystone: `needs` (keystones on its route), `reach` (items whose route goes through it),
    `tier` (from its name) and
    `power = depth + weight_tier × tier + weight_reach × log2(1 + reach)`.
-5. **Stages.** The tutorial picks and the keystones they need go to stage 1; the other keystones are
+5. **Stages.** The tutorial picks go to stage 1 with the keystones they cannot do without, a machine of
+   the pick's own mod first (the AE2 drive brings the charger and the inscriber, not another mod's
+   crusher). A keystone the stage's flagship needs sits no later than that stage. The other keystones are
    ranked by power and cut along the stage weights, stage 1 excluded when there is a tutorial. A
    keystone of a mod tagged magic is moved to `magic_from` at the earliest. Then a keystone is moved later until it is never
    before a keystone it needs, and never before a lower tier of its own family
@@ -162,9 +164,10 @@ no tag; the report lists the graphs without an entry.
    spine), reduced to the direct links. Every link points to an earlier layer or an earlier spine
    step, so the graph has no cycle by construction.
 7. **Deliveries.** A milestone asks for `basics_per_milestone` Arffornia basics of its stage, taken in
-   turn from the `--basics` list, plus one intermediate of its own mod: an ungated item its
+   turn from the `--basics` list, and requires the milestones that open them; a basic behind its own
+   unlocks is passed over for the next one. It adds one intermediate of its own mod: an ungated item its
    prerequisites let the player make, a material (not a placed block) first, then an ingredient of
-   its unlocks. The stage load `load_base × load_growth^(stage − 1)`, in pack items, is split between
+   its unlocks. With neither, it asks an item its direct prerequisites unlock. The stage load `load_base × load_growth^(stage − 1)`, in pack items, is split between
    the Noyau module (`module_share`, when the stage has basics or a flagship) and the material
    deliveries, by weight: 1 for an item a machine can mass-produce, 0.25 for an assembled item, 0.02
    for an item made only by a ritual, altar or other hand step, which is also capped at 16
