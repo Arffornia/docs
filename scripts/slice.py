@@ -10,8 +10,8 @@ recipes of an Arffornia_Mods checkout instead of the ones the dump's server had.
 `overlay` evaluates each recipe's `neoforge:conditions` against the dump's mods and tags, as the game does at load.
 `dump` writes a dump whose `arffornia:` recipes are exactly those lines, so a recipe the Mods branch removed is gone.
 `cut` keeps the slice's graphs up to its last full stage plus the named preview milestones; `recipe_graph.py check
---mods` then proves the cut model with only the slice's mods installed. `verdict` fails unless every milestone and
-module passes both with and without the alternative recipes."""
+--mods` then proves the cut model with only the slice's mods installed. `verdict` fails unless every milestone,
+unlock and module passes both with and without the alternative recipes, and no locked item leaks."""
 from __future__ import annotations
 
 import argparse
@@ -162,6 +162,9 @@ def cut(model: dict, spec: dict) -> dict:
 def failures(report: dict) -> list[str]:
     rows = [f"{m['key']}: {m['status']}" for m in report["milestones"] if m["status"] != "ok"]
     rows += [f"stage {m['stage']} module {m['item']}: {m['status']}" for m in report["modules"] if m["status"] != "ok"]
+    rows += [f"{u['milestone']}: unlock {u['item']} unusable" for u in report["unusable_unlocks"]]
+    rows += [f"{n['item']}: never craftable" for n in report["never_craftable"]]
+    rows += [f"{x['item']}: craftable before its milestone" for x in report["leaks"]]
     return rows
 
 
@@ -173,6 +176,9 @@ def verdict(full: dict, base_only: dict) -> tuple[bool, str]:
         lines.append(f"{name}: {s['ok']}/{s['milestones']} milestones ok, "
                      f"{sum(m['status'] == 'ok' for m in report['modules'])}/{len(report['modules'])} modules ok"
                      + (f"; {len(bad)} failing: " + "; ".join(bad) if bad else ""))
+    kept, known = full["alternatives"]["kept"], full["alternatives"]["known"]
+    lines.append(f"alternatives that run in this pack: {len(kept)} of {known}"
+                 + ("; both runs above check the same recipes" if known and not kept else ""))
     ok = not failures(full) and not failures(base_only)
     return ok, "\n".join(lines)
 

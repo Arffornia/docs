@@ -1186,6 +1186,7 @@ def check(graph: dict, model: dict, base_only: bool = False, mods: frozenset[str
     """`base_only`: the same check with the alternative recipes left out (spec 029). `mods`: only these mods are
     installed (a slice, see `Pack`)."""
     pack = Pack(graph, model, unwrapped_equivalents=False, mod_locks=True, base_only=base_only, mods=mods)
+    alternatives = {rid for rid, r in graph.get("routes", {}).items() if r.get("kind") == "alternative"}
     anc = pack.ancestors
     descendants: dict[str, set[str]] = collections.defaultdict(set)
     for child, parents in anc.items():
@@ -1287,6 +1288,7 @@ def check(graph: dict, model: dict, base_only: bool = False, mods: frozenset[str
         "base_only": base_only,
         "mods": sorted(mods) if mods is not None else None,
         "off_slice_recipes": len(pack.off_slice_recipes),
+        "alternatives": {"known": len(alternatives), "kept": sorted(alternatives & set(pack.recipe_ids))},
     }
 
 

@@ -140,6 +140,18 @@ class SliceModeTest(unittest.TestCase):
 
 
 class BaseOnlyTest(unittest.TestCase):
+    def test_the_report_lists_the_alternatives_the_slice_keeps(self):
+        # Arrange
+        g = graph([("minecraft:crafting", ["mod:ore"], ["mod:gear"], "mod:kept"),
+                   ("minecraft:crafting", ["other:ore"], ["mod:gear"], "mod:lost")])
+        g["routes"] = {"mod:kept": {"kind": "alternative"}, "mod:lost": {"kind": "alternative"}}
+
+        # Act
+        report = rg.check(g, model(), mods=SLICE)
+
+        # Assert
+        self.assertEqual({"known": 2, "kept": ["mod:kept"]}, report["alternatives"])
+
     def test_an_item_only_an_alternative_makes_is_not_a_world_resource_without_alternatives(self):
         # Arrange
         g = graph([("minecraft:crafting", ["mod:ore"], ["mod:gear"], "mod:gear_alt")])
@@ -182,10 +194,31 @@ class BaseOnlyTest(unittest.TestCase):
 
 class VerdictTest(unittest.TestCase):
     @staticmethod
-    def report(milestone_status: str = "ok", module_status: str = "ok") -> dict:
+    def report(milestone_status: str = "ok", module_status: str = "ok", **extra) -> dict:
         return {"summary": {"ok": int(milestone_status == "ok"), "milestones": 1},
                 "milestones": [{"key": "mod/a", "status": milestone_status}],
-                "modules": [{"stage": 2, "item": "arffornia:relay_core", "status": module_status}]}
+                "modules": [{"stage": 2, "item": "arffornia:relay_core", "status": module_status}],
+                "unusable_unlocks": [], "never_craftable": [], "leaks": [], "alternatives": {"known": 1, "kept": ["arffornia:alt"]},
+                **extra}
+
+    def test_fails_on_an_unusable_unlock_a_never_craftable_item_or_a_leak(self):
+        cases = {"unusable_unlocks": [{"milestone": "mod/a", "item": "mod:gear"}], "never_craftable": [{"item": "mod:gear"}],
+                 "leaks": [{"item": "mod:gear"}]}
+        for name, rows in cases.items():
+            with self.subTest(name):
+                # Act
+                ok, text = sl.verdict(self.report(), self.report(**{name: rows}))
+
+                # Assert
+                self.assertFalse(ok)
+                self.assertIn("mod:gear", text)
+
+    def test_says_when_no_alternative_runs_in_the_pack(self):
+        # Act
+        _, text = sl.verdict(self.report(alternatives={"known": 7, "kept": []}), self.report())
+
+        # Assert
+        self.assertIn("alternatives that run in this pack: 0 of 7; both runs above check the same recipes", text)
 
     def test_passes_when_every_milestone_and_module_is_ok_both_ways(self):
         # Act
