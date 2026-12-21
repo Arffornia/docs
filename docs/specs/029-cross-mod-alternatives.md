@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposed. D1 and D4 are decided (owner, 2026-12-16: option A). D2, D3 and D5 to D13 are open for Brian, each with a recommendation. Examples re-checked on the 16 Dec dump with the checker of [docs#187](https://github.com/Arffornia/docs/pull/187) (2026-12-17) |
+| **Status** | Accepted, reversible on the rows an agent settled. D1 and D4 are decided (owner, 2026-12-16: option A). D2, D3 and D5 to D13 follow their recommendation: agent, under the owner's delegation of 2026-12-21 (decide at about 80% confidence), reversible. Examples re-checked on the 16 Dec dump with the checker of [docs#187](https://github.com/Arffornia/docs/pull/187) (2026-12-17) |
 | **Milestone** | M3 · Gameplay foundations; board 4, Jalon Bêta 2. Part **029a** serves the playable slice; part **029b** follows the slice playtest |
 | **Repos** | Arffornia_Mods (recipe fields, machine logic, JEI), docs (generator, proof, lints, schema), Arffornia_Website (graph viewer, also bundled by the launcher's native Stages page and the in-game CEF graph) |
 | **Related** | Owner vision of 2026-12-16 (logged the same day) · power and locks principle 2026-12-09 · "stages cost Arffornia items made by assembly chains that take inputs from several mods" 2026-11-08 · Relay Core and Matrix Core osmium 2026-12-09 ([decision log](../decisions/log.md)) · cross-mod synergy idea [docs#152](https://github.com/Arffornia/docs/issues/152) · machine mapping [docs#155](https://github.com/Arffornia/docs/issues/155) · [017](017-progression-model/spec.md) with [generator](017-progression-model/generator.md), [completability](017-progression-model/completability.md), [design rules](017-progression-model/design-rules.md), [mod tags](017-progression-model/mod-tags.json) · [026](026-noyau-stage-1.md) (basics, N1-N8) · [028](028-first-arffornia-materials.md) (Assembler, three combos) · research of 2026-12-16 in `ops/burst-2026-12-16/` |
@@ -13,7 +13,7 @@
 Brian wants players to be **rewarded, never forced**, for running more mods. Today that idea has three
 recipes (spec 028 combos), no field in the model, no proof and no display. This spec makes it a system:
 
-1. **Every Arffornia component has one base recipe** (target; three shipped stage 1 bases miss it today, see D11). It runs on the firebox and needs no other mod's
+1. **Every Arffornia component has one base recipe** (target; three shipped stage 1 bases take a Create or lead input, kept as decided inputs by D11). It runs on the firebox and needs no other mod's
    drive. Its material inputs follow 2026-11-08 and 026 N2: they may come from several mods, but only
    from mods the player can have opened by that stage. The generator prices every count on it, so a
    player who never uses an alternative still finishes each stage on budget.
@@ -169,7 +169,17 @@ Severity is the day-one severity. Warnings may be raised to errors after one rel
 ingot prices at 0.02 through Ender IO and IE powdered iron, paper at 0.13. Gains of recipes that eat
 iron or paper are then off. The examples below give both the design gain (hand prices, the fixture of
 `make progression-alt-check`) and the pack gain; a retune is accepted only when both sit in the band.
-Fixing the multiplier test and the stage filter is work item a3b.
+Fixing this and the stage filter is work item a3b. Diagnosis of 2026-12-21, two causes:
+
+- An ore line split over several recipes (slurry, clumps, nickel byproducts) multiplies the metal without any
+  single recipe looking like a multiplier. A floor of one raw ore per ingot fixes iron and gold.
+- A cycle cut counts any item as 1, so a storage block that unpacks into 9 ingots prices each at 0.11
+  (constantan, coal coke; certus from its 4-crystal block).
+
+The floor alone is not enough: with it, `thermopile_constantan` prices at 2.01 on the pack, above the cap, because
+constantan is still 0.11. A price pass that never cuts a cycle (cheapest first from the raw items) is needed, then a
+retune of the examples. Paper is really cheap in the pack (Mekanism sawdust), so E7 B likely drops. None of this
+changes completability: `R` feeds gains only.
 
 Pack items (026 N5) stay the budget unit. `R` is used only for gains, chain gain and breadth.
 
@@ -344,7 +354,7 @@ Controller ids other than the three stage 1 machines, `stage: null` values and t
 |---|---|
 | `processes` | The operations of the machine's process sheet: `heat_treatment`, `distillation`, `alloying`, `joining`, `forming` (hammer, press), `coating` (tar and wax pots, quench), `engraving` (scribe, lap, etch), `chemistry` (mix, ferment), `firing` (kiln), `separation`, `exotic` (accelerator). The Assembler's accepted process sheet (2026-12-16) has a tilt hammer and a lever press (forming) and tar and wax pots (coating) |
 | `drives` | The drive blocks the structure accepts, checked against `MultiblockStructureProvider` by a Mods test. Must contain a neutral drive, or be empty for a passive machine (no energy buffer). FE alone is allowed only from the stage where it is neutral, and for `exotic` (FE is the endgame gate, spec 022). Else `machine_forces_mod` |
-| `stage` | The stage its base recipes open. Checked against `MachineRecipe.stage` when a recipe sets it |
+| `stage` | Integer, the stage its base recipes open. `MachineRecipe.stage` is a string key (`arffornia:stage/<n>` or `arffornia:milestone/<key>`): a check reads `<n>`, or the stage of that milestone, before comparing |
 | `status` | `shipped`, `planned`. A planned machine may carry proposal recipes through `RECIPES=` overrides |
 
 The French names are proposals for the i18n pass. The Smelter takes no FE: its structure accepts
@@ -598,7 +608,7 @@ nor a catalogue stage, so its energy rule cannot be checked yet.
 | a3 | Mods: `drive`, `process`, `role`, `route` fields; processor order, recipe mode, `ALTERNATIVE` status, recent crafts; annotate E1, retune E1 time, E2 and E3 | E3 halves the certus output: existing detectors stay; new crafts give 1 |
 | a4 | Mods: E4, E5, E6 | Each behind `neoforge:conditions` on its mod or tag |
 | b1 | Mod tags: `categories` block, `transport` tag, tag fixes, categories export to Mods | Viewer chips change names; no data loss |
-| b2 | Stage 2 and 3 basics (026) get machine base recipes; today's crafting recipes become alternatives in the machine (E7 first), per the answer to D11 | Changes counts of stages 2 and 3; re-run the generator. Coordinate with the slice |
+| b2 | Stage 2 and 3 basics (026) get machine base recipes; today's crafting recipes become alternatives in the machine (E7 first), per D11 (A) | Changes counts of stages 2 and 3; re-run the generator. Coordinate with the slice |
 | b3 | Reader release: website and launcher ship the schema with the optional fields. Then the generator emits with `--emit-029` | An old reader rejects a new snapshot: never emit before both readers are deployed |
 | b4 | Source drive block and E8 | Needs a mechanical, non-glowing model through the machine-model pipeline |
 
@@ -611,23 +621,24 @@ data with a default (Auto), so old machines load unchanged.
 ## Decisions needed
 
 D1 and "alternatives are visible to every player from the start" (X10) are logged owner decisions of
-2026-12-16. The others wait for Brian; each row gives the recommendation the spec is written for.
+2026-12-16, and D4 follows from the same row. The others were settled on their recommendation by an agent, under
+the owner's delegation of 2026-12-21 (decide at about 80% confidence), reversible. The owner did not pick them.
 
 | # | Question | Options | Recommendation |
 |---|---|---|---|
 | D1 | **Decided 2026-12-16: A** ([decision log](../decisions/log.md)). Where does a multi-mod requirement sit? | A. On alternative recipes only: the Assembler runs on coal for everyone; with Create rotation and plant oil it also makes quenched gears cheaper (E6). B. On the machine | An Arffornia machine never requires another mod's energy in its base recipe; it may in an alternative. Amends 2026-12-09 (2) and 2026-12-08 "Create power for Create content" |
-| D2 | **Open, for Brian.** Gain bands | A. Tiered: 1.15 to 1.5 for one extra currency, 1.5 to 2.0 for two or more, cap 2.0. B. Flat: 1.1 to 2.0 for all | **A.** Rewards combining more mods, keeps a single-mod bonus near the DSP and Foundry range. Tradeoff: E2 and E3 must be retuned |
-| D3 | **Open, for Brian.** Measure the +100 % cap in raw cost per output, not in output count per craft | A. Raw cost. B. Output count | **A.** Output count can be gamed with batch sizes and ignores cheaper inputs (E3 is 2.73x in raw cost while showing "x2") |
+| D2 | **Decided 2026-12-21 (agent, reversible): A.** Gain bands | A. Tiered: 1.15 to 1.5 for one extra currency, 1.5 to 2.0 for two or more, cap 2.0. B. Flat: 1.1 to 2.0 for all | **A.** Rewards combining more mods, keeps a single-mod bonus near the DSP and Foundry range. Tradeoff: E2 and E3 must be retuned |
+| D3 | **Decided 2026-12-21 (agent, reversible): A.** Measure the +100 % cap in raw cost per output, not in output count per craft | A. Raw cost. B. Output count | **A.** Output count can be gamed with batch sizes and ignores cheaper inputs (E3 is 2.73x in raw cost while showing "x2") |
 | D4 | **Decided 2026-12-16 (A)**, by the same log row as D1: another mod's energy "may" be required "in an alternative recipe". Drive-conditioned alternatives (needs rotation at 64 RPM) | A. Allowed on alternatives. B. Not at all | **A.** Base recipes never have one (`base_needs_drive` is an error) |
-| D5 | **Open, for Brian.** Ars Nouveau Source as a fourth drive | A. Model `source` in 029b with E8 and build the block after the slice. B. Not at all | **A**, in 029b only. 029a does not depend on it. The block must look mechanical (a jar housing), no glow |
-| D6 | **Open, for Brian.** How the graph shows machines and alternatives | A. Machine badges on cards and new machines in stage headers; alternatives as a badge and a Routes panel. B. Machines as nodes and dashed alternative edges | **A.** Keeps 2026-12-08 "shown only if readable". Tradeoff: alternatives are one click away, not on the canvas |
-| D7 | **Open, for Brian.** Display categories | A. The 11 categories above, mapped from tags, plus a `transport` tag. B. Show raw tags | **A.** Brian's words (agriculture, energy, transport), each with a glyph |
-| D8 | **Open, for Brian.** Alternatives never make more per tick or per energy unit | A. Keep the 2026-12-08 rule, per output item. B. Allow an energy discount | **A** for the playtest. Revisit if alternatives feel too weak |
-| D9 | **Open, for Brian.** Chain gain bound | A. Warning above 3.0, error above 4.0. B. No bound | **A.** Mekanism's x5 ore line is the upper bound players accept |
-| D10 | **Open, for Brian.** Breadth saving targets | A. Components 10 % to 40 % (target 25 %) and whole stage at least 5 % (target 8 %). B. Higher, 30 % to 60 % | **A.** Felt but not mandatory. A higher saving makes the alternatives the real game and the base a trap |
-| D11 | **Open, for Brian, first.** Decides whether "never forced" holds at stage 1: today `assembler/steel_gear` needs `create:cogwheel` (and loads only with Create), `galena_crystal` needs lead, gunmetal needs tin. Base recipes of shared components and the 026 basics | A. Keep 2026-11-08 and 026 N2: bases take inputs from several mods, limited to mods open at that stage and decided inputs; move the hand basics into machines. B. Make every shared base fully neutral (vanilla and Arffornia inputs only), superseding 2026-11-08, 026 N2/N3 and the 2026-12-09 osmium rows | **A.** It keeps every logged decision. B would make "never forced" literal but removes the multi-mod chains Brian asked for and changes gunmetal, the Relay Core and the Matrix Core |
-| D12 | **Open, for Brian.** Default recipe mode of a new machine | A. Auto. B. Base only | **A.** The reward is visible without a menu; teams switch to Base only when they protect stock. Tradeoff: one player's drive can redirect a shared machine until someone sets the mode |
-| D13 | **Open, for Brian.** Split the spec | A. 029a for the slice, 029b after the playtest. B. One block | **A.** The slice needs fields, processor, proof, gains and the examples the slice mods can run: E3 (AE2), E4 (Ars Nouveau), E5 and E7 A (Farmer's Delight). E1, E2, E6 and E7 B need Immersive Engineering, Create Crafts & Additions or Industrial Foregoing and ship with the full pack; categories, Source drive and coverage lints can wait for playtest feedback |
+| D5 | **Decided 2026-12-21 (agent, reversible): A.** Ars Nouveau Source as a fourth drive | A. Model `source` in 029b with E8 and build the block after the slice. B. Not at all | **A**, in 029b only. 029a does not depend on it. The block must look mechanical (a jar housing), no glow |
+| D6 | **Decided 2026-12-21 (agent, reversible): A.** How the graph shows machines and alternatives | A. Machine badges on cards and new machines in stage headers; alternatives as a badge and a Routes panel. B. Machines as nodes and dashed alternative edges | **A.** Keeps 2026-12-08 "shown only if readable". Tradeoff: alternatives are one click away, not on the canvas |
+| D7 | **Decided 2026-12-21 (agent, reversible): A.** Display categories | A. The 11 categories above, mapped from tags, plus a `transport` tag. B. Show raw tags | **A.** Brian's words (agriculture, energy, transport), each with a glyph |
+| D8 | **Decided 2026-12-21 (agent, reversible): A.** Alternatives never make more per tick or per energy unit | A. Keep the 2026-12-08 rule, per output item. B. Allow an energy discount | **A** for the playtest. Revisit if alternatives feel too weak |
+| D9 | **Decided 2026-12-21 (agent, reversible): A.** Chain gain bound | A. Warning above 3.0, error above 4.0. B. No bound | **A.** Mekanism's x5 ore line is the upper bound players accept |
+| D10 | **Decided 2026-12-21 (agent, reversible): A.** Breadth saving targets | A. Components 10 % to 40 % (target 25 %) and whole stage at least 5 % (target 8 %). B. Higher, 30 % to 60 % | **A.** Felt but not mandatory. A higher saving makes the alternatives the real game and the base a trap |
+| D11 | **Decided 2026-12-21 (agent, reversible): A.** Decides whether "never forced" holds at stage 1: today `assembler/steel_gear` needs `create:cogwheel` (and loads only with Create), `galena_crystal` needs lead, gunmetal needs tin. Base recipes of shared components and the 026 basics | A. Keep 2026-11-08 and 026 N2: bases take inputs from several mods, limited to mods open at that stage and decided inputs; move the hand basics into machines. B. Make every shared base fully neutral (vanilla and Arffornia inputs only), superseding 2026-11-08, 026 N2/N3 and the 2026-12-09 osmium rows | **A.** It keeps every logged decision. B would make "never forced" literal but removes the multi-mod chains Brian asked for and changes gunmetal, the Relay Core and the Matrix Core |
+| D12 | **Decided 2026-12-21 (agent, reversible): A.** Default recipe mode of a new machine | A. Auto. B. Base only | **A.** The reward is visible without a menu; teams switch to Base only when they protect stock. Tradeoff: one player's drive can redirect a shared machine until someone sets the mode |
+| D13 | **Decided 2026-12-21 (agent, reversible): A.** Split the spec | A. 029a for the slice, 029b after the playtest. B. One block | **A.** The slice needs fields, processor, proof, gains and the examples the slice mods can run: E3 (AE2), E4 (Ars Nouveau), E5 and E7 A (Farmer's Delight). E1, E2, E6 and E7 B need Immersive Engineering, Create Crafts & Additions or Industrial Foregoing and ship with the full pack; categories, Source drive and coverage lints can wait for playtest feedback |
 
 ## Work breakdown
 
@@ -638,8 +649,8 @@ D1 and "alternatives are visible to every player from the start" (X10) are logge
 | a1 | Machine catalogue and machine mapping | docs | `machines.json` with all seven machine types and `decided_inputs`; `recipe_graph.py` uses it; unit tests (Assembler recipe needs `assembler_controller`; every machine type mapped); `machine_unmapped` error; 16 Dec dump re-run and stage 1 figure recorded here. Closes docs#155 | S | none |
 | a2 | Drives, machine stage and route fields in the recipe graph; base-only pass | docs | `DRIVES` table with `drive:rotation@N`; `MachineRecipe.stage` honoured; `compact` emits `kind`, `base`, `drive`, `process`, `mods`; `check --base-only`; `alt_only_route` with its fixture | M | a1 |
 | a3 | Raw cost, gains and part a lints | docs | `scripts/alternatives.py` with `R` as specified; the 20 part a lints, each with a failing and a passing fixture; LP `alt_loop`; opening stages; per-stage report with component counts and both breadth savings; E1 to E7 fixture; `make progression-alt-check` in `make check` | M | a2 |
-| a3b | Raw cost on the full pack | docs | The multiplier test catches ore-dust lines (iron ingot no longer 0.02 on the 16 Dec dump) and `R` takes only recipes active at the component's stage; E6 and E7 B re-checked on the pack, E7 B dropped if still below 1.10; the recipe dump exports fluid tags | S | a3 |
-| a4 | Recipe fields, machine behaviour, recipe mode | Mods | `drive`, `process`, `role`, `route` in `MachineRecipe` codecs (`role` needs a wrapper codec around `SizedIngredient.NESTED_CODEC`); Auto order, partial-input rule and boundary override; Auto, Base only, Pinned with a team-checked packet; `ALTERNATIVE` status; recent crafts; `KineticDrive.currentRpm()`; catalogue drives test; GameTests listed in Testing | M | none |
+| a3b | Raw cost on the full pack | docs | `R` is computed without cycle cuts, and an ingot never costs less than its raw ore (both causes in [Raw cost](#raw-cost); iron ingot no longer 0.02, constantan no longer 0.11 on the 16 Dec dump) and `R` takes only recipes active at the component's stage; E6 and E7 B re-checked on the pack, E7 B dropped if still below 1.10; the recipe dump exports fluid tags | S | a3 |
+| a4 | Recipe fields, machine behaviour, recipe mode | Mods | `drive`, `process`, `role`, `route` in `MachineRecipe` codecs (`role` needs a wrapper codec around `SizedIngredient.NESTED_CODEC` and one around `SizedFluidIngredient`); Auto order, partial-input rule and boundary override; Auto, Base only, Pinned with a team-checked packet; `ALTERNATIVE` status; recent crafts; `KineticDrive.currentRpm()`; catalogue drives test; GameTests listed in Testing | L | none |
 | a5 | Annotate and retune shipped combos; add E4, E5, E6 | Mods | E1 annotated and time retuned; E2 and E3 at the counts above; E4 to E6 behind conditions; route name lang keys FR and EN; one GameTest per recipe; `make progression-alt-check` clean on a new dump | M | a4, a3 |
 | a6 | JEI, tooltip, screen status, Ponder line | Mods | "Works for everyone" base first with "N alternatives →"; alternative pages with name, saving, power line, mod glyphs (from a hand-written stub until b1); greying with "Opens at stage N"; status tab mode and recent crafts; FR and EN; `mc-ui-check` at scales 2 to 4 | M | a4 |
 | a7 | Viewer: machine badges, alternatives badge, Routes panel; reader release | Website (website and launcher builds) | Schema with optional fields vendored; chamfered badges, no pill shapes; Routes panel as specified; Vitest; Playwright FR/EN, admin and non-admin; evaluator verdict on screenshots; launcher release bundles the package | M | a3 schema part |
@@ -652,15 +663,14 @@ D1 and "alternatives are visible to every player from the start" (X10) are logge
 | b2 | Category and coverage lints, skip-one-mod report | docs | `ingredient_role_mismatch`, `machine_single_category`, `category_no_component`, `alt_coverage`, `alt_native_magic_agri`, `alt_crowded`; `--skip-each-mod` report; rows added to design-rules.md as families X, M, K | M | a3, b1 |
 | b3 | Generator emission | docs | Optional `machines`, `components`, milestone `machines`, graph `categories` behind `--emit-029`, switched on after a7's reader release is deployed; schema tests; sample run recorded in generator.md | M | a7, b1 |
 | b4 | Viewer: category chips, card bar, stage header, Routes by category, Machines tab | Website | As in Display, part b; same evaluation as a7 | L | b3 |
-| b5 | Stage 2 basics as machine recipes (E7 first, then Energy Lattice, Machine Core Pack, Growth Matrix) | Mods, docs | Per the answer to D11; each has a machine base and its old recipe as an alternative; base-only pass green for the stage 2 module | M | a5, slice spec |
-| b6 | Source drive and E8; process diagram highlights and sound | Mods, Assets | Source drive block through the machine-model pipeline (mechanical, no glow); E8 with GameTest; diagram highlights the stations a recipe uses; distinct sound cue | M | a4 |
+| b5 | Stage 2 basics as machine recipes (E7 first, then Energy Lattice, Machine Core Pack, Growth Matrix) | Mods, docs | Per D11 (A); each has a machine base and its old recipe as an alternative; base-only pass green for the stage 2 module | M | a5, slice spec |
+| b6 | Source drive and E8; process diagram highlights and sound | Mods, Assets | Source drive block through the machine-model pipeline (mechanical, no glow); `source` added to the Smelter's structure and to its `drives` in `machines.json`; E8 with GameTest; diagram highlights the stations a recipe uses; distinct sound cue | M | a4 |
 
 Status 2026-12-17: a1, a2 and a3 are in [docs#187](https://github.com/Arffornia/docs/pull/187),
 with the full-pack proof in CI (`make progression-proof`). Its run on the 16 Dec dump also reports
 three base recipes that take a mod not open at stage 1 in the generated tree (`base_forces_mod`):
 `assembler/steel_gear` (`create:cogwheel`), `assembler/bushed_hub` (`create:shaft`) and
-`smelter/galena_crystal` (`#c:ingots/lead`). They are decided inputs to add (Create is a stage 1 mod
-of the playable slice) or recipes to change, under D11.
+`smelter/galena_crystal` (`#c:ingots/lead`). Under D11 (A) they stay: Create and Mekanism open in the stage 1 tour. They are to be added to `decided_inputs`.
 
 Order: a1, a4 start in parallel. Then a2, a3 in docs and a5, a6 in Mods; a7 when the schema part of
 a3 is ready. 029b starts after the slice playtest, with b1 first.
