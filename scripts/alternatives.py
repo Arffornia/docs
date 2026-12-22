@@ -175,7 +175,8 @@ class Costs:
         self.made_on_purpose = {book.main_of(r) for r in self.active}
         self.prices: dict[int, float] = {}
         self._asked: set[int] = set()
-        self._looped = False
+        self._met: dict[int, set[int]] = {}
+        self._meets: set[int] = set()
         self.memo: dict[int, float] = {}
         self._local: dict[int, float] = {}
         self._stack: set[int] = set()
@@ -184,21 +185,27 @@ class Costs:
         return x not in self.producers or x in self.book.world
 
     def value(self, x: int) -> float:
-        if x in self.prices:
-            return self.prices[x]
-        outer = self.memo, self._local, self._stack, self._looped
-        self.memo, self._local, self._stack, self._looped = {}, {}, set(), False
-        self._asked.add(x)
-        try:
-            price = self._r(x, 0)[0]
-        finally:
-            self._asked.discard(x)
-            looped = self._looped
-            self.memo, self._local, self._stack, self._looped = outer
-        if not looped or not self._asked:
-            self.prices[x] = price
-        self._looped |= looped
-        return price
+        return self._component(x)[0]
+
+    def _component(self, x: int) -> tuple[float, bool]:
+        """The price of `x` by its own walk, and whether that walk met an item already being priced. A price is kept
+        with the components its walk met, and is not reused while one of them is being priced."""
+        if x not in self.prices or self._met[x] & self._asked:
+            outer = self.memo, self._local, self._stack, self._meets
+            self.memo, self._local, self._stack, self._meets = {}, {}, set(), set()
+            self._asked.add(x)
+            try:
+                price = self._r(x, 0)[0]
+            finally:
+                self._asked.discard(x)
+                meets = self._meets
+                self.memo, self._local, self._stack, self._meets = outer
+            if meets & self._asked:
+                self._meets |= meets
+                return price, True
+            self.prices[x], self._met[x] = price, meets
+        self._meets |= self._met[x]
+        return self.prices[x], False
 
     def _r(self, x: int, depth: int) -> tuple[float, bool]:
         if x in self.book.free:
@@ -212,10 +219,10 @@ class Costs:
         if x in self._local:
             return self._local[x], True
         if depth and self.book.ids[x].startswith("arffornia:"):
+            self._meets.add(x)
             if x in self._asked:
-                self._looped = True
                 return self.book.unit(x), True
-            return self.value(x), x not in self.prices
+            return self._component(x)
         self._stack.add(x)
         best, cut = math.inf, False
         for r in self.producers[x]:
@@ -270,7 +277,7 @@ class Costs:
         try:
             return self._recipe(r, item, 0)[0]
         finally:
-            self._stack, self._asked, self._looped = set(), set(), False
+            self._stack, self._asked, self._meets = set(), set(), set()
 
     def of(self, id_: str) -> float:
         x = self.book.item(id_)
@@ -387,7 +394,7 @@ def opening_stages(graph: dict, model: dict, ids: list[str]) -> tuple[dict[str, 
 
 def first_milestones(graph: dict, model: dict, opens: dict[str, int], ids: list[str]) -> dict[str, str]:
     """The earliest milestone of its opening stage whose completion makes each alternative runnable; none when it runs
-    as soon as the stage opens."""
+    as soon as the stage opens, or when it needs two milestones together."""
     pack = rg.Pack(graph, model, mod_locks=True)
     where = {rid: i for i, rid in enumerate(pack.recipe_ids)}
     anc = pack.ancestors

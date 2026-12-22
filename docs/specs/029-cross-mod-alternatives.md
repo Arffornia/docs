@@ -461,7 +461,7 @@ generator emit them (`--emit-029`). Old snapshots stay valid under the new schem
 
 On a milestone: `"machines": ["arffornia:smelter", "arffornia:alloy_furnace", "arffornia:assembler"]`.
 On a graph: `"categories": ["energy", "tech"]`. `first_milestone` is the earliest milestone that makes
-the alternative's currency reachable (its setup cost). The milestone id above is illustrative.
+the alternative's currency reachable (its setup cost), empty when none does so alone. The milestone id above is illustrative.
 
 ### Display
 

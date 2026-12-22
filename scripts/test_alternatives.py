@@ -867,6 +867,23 @@ class DepthTest(unittest.TestCase):
         # Assert
         self.assertEqual(fresh.of("mod:s0"), warm.of("mod:s0"))
 
+    def test_two_components_that_need_each_other_cost_the_same_in_any_order(self):
+        # Arrange
+        g = recipe_graph_of([("test:x", ["arffornia:z", "mod:ore"], ["arffornia:x"], "x"), ("test:z", ["arffornia:x", "mod:gem"], ["arffornia:z"], "z")])
+        book = alt.Book(g)
+        x = book.item("arffornia:x")
+        expected = {"arffornia:x": alt.Costs(book).of("arffornia:x"), "arffornia:z": alt.Costs(book).of("arffornia:z")}
+
+        for order in (["arffornia:x", "arffornia:z"], ["arffornia:z", "arffornia:x"]):
+            with self.subTest(order):
+                # Act
+                costs = alt.Costs(book)
+                prices = {i: costs.of(i) for i in order}
+
+                # Assert
+                self.assertEqual(expected, prices)
+                self.assertEqual(alt.Costs(book).recipe("x", x), costs.recipe("x", x))
+
     def test_a_component_made_with_essence_is_priced_by_its_recipe(self):
         # Arrange
         g = recipe_graph_of([("arffornia:assembler", ["mysticalagriculture:inferium_essence", "mod:ore", "mod:ore"], ["arffornia:mob_matrix"], "matrix")])

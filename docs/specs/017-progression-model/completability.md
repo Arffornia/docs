@@ -66,7 +66,7 @@ converted tree, these changes give 0 backward links and `tier_4`, `again_and_aga
 | Recipe that never runs | A recipe with an ingredient nothing matches (an empty tag, an item not in the pack, in an assembly step too), or whose machine is not in the pack, is left out |
 | Lost route | The mod's codec does not write a recipe's `route` in the dump. [`recipe-routes.json`](recipe-routes.json) holds a copy, so a shipped alternative is not read as a base recipe. Copy it again when the mod adds one |
 | Hidden inputs | Read too: ritual pedestals and activation items, molds, soils, the steps and step machines of a Create sequenced assembly, the blaze cake of a superheated recipe, and an energizing rod for the Powah orb. A recipe type without a registered name is read by its serializer |
-| Fluids | Fluids and chemicals with the same id are one node. So a gas and its liquid are not told apart, and the Rotary Condensentrator is never asked for: a known gap. A fluid tag is any fluid of its name, otherwise nothing makes it (32 tags, listed in the JSON) |
+| Fluids | Fluids and chemicals with the same id are one node. So a gas and its liquid are not told apart, and the Rotary Condensentrator is never asked for: a known gap. A fluid tag is any fluid of its name, otherwise nothing makes it (33 tags, listed in the JSON) |
 | Milestone | Completable when every item to deliver is reachable before it is done. A milestone with nothing to deliver is never completed |
 | Unlock check | Separate from completability, as a warning: an unlock the player cannot make right after its milestone is a useless reward |
 | Strict check | Only the milestone's own prerequisites are done |

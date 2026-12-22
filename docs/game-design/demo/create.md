@@ -318,7 +318,7 @@ amounts before they are built, proposed in the demo journey. The full list, with
 |---|---|---|---|---|
 | C1 | `create:mixing/compat/ae2/fluix_crystal`, already in Create | 1 redstone, 1 `ae2:charged_certus_quartz_crystal`, 1 quartz, 250 mB water → 2 `ae2:fluix_crystal` | None, it saves clicks | A mixer on a water pipe that feeds the network |
 | C2 | `assembler/energy_lattice_cell`, **new**, shared with the AE2 page | 1 `ae2:energy_cell`, 4 `arffornia:osmium_lattice`, 1 copper → 2 `arffornia:energy_lattice`, 400 t, **rotation at 64 RPM** | 1.06 | A geared-up shaft from the steam hall into the Assembler |
-| C3 | `assembler/machine_core_pack_silicon`, **new** | 3 `arffornia:drive_core`, 2 `arffornia:steel_gear`, 6 `arffornia:waxed_wire`, 3 `ae2:silicon` → 2 `arffornia:machine_core_pack`, 400 t | 1.27 | A millstone grinds certus, a fan through lava smelts it to silicon, on the same belt |
+| C3 | `assembler/machine_core_pack_silicon`, **new** | 3 `arffornia:drive_core`, 2 `arffornia:steel_gear`, 6 `arffornia:waxed_wire`, 3 `ae2:silicon` → 2 `arffornia:machine_core_pack`, 400 t | 1.25 | A millstone grinds certus, a fan through lava smelts it to silicon, on the same belt |
 | C4 | `assembler/waxed_wire_magebloom`, 029 E4, stage 3, shared with the other two pages | 2 copper, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t | 1.20 | A magebloom field cut by a harvester arm |
 | C5 | `assembler/pressure_frame_gem`, **new** | 3 `arffornia:polymer_plate`, 4 `arffornia:crucible_steel_ingot`, 2 `arffornia:gunmetal_ingot`, 2 `ars_nouveau:source_gem` → 2 `arffornia:pressure_frame`, 400 t | 1.10 | Imbuement chambers fed by a Mechanical Arm |
 

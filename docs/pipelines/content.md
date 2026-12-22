@@ -31,7 +31,7 @@ flowchart LR
 | Top improvement | Alternative-recipe proofs in CI: never forced, no exploit loop, gain band ([plan](improvement-plan.md#alternative-recipe-proofs)) |
 
 **Verified 2026-12-22** with docs#216 (`nix develop -c make slice-proof`): full pack 376/376 milestones,
-slice 18/18, both with and without alternatives.
+with and without alternatives; slice 18/18, on a demo pack that ships no alternative yet.
 
 ## C2 Persona playthroughs
 

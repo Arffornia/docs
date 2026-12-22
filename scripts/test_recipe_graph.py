@@ -122,7 +122,9 @@ class ReachTest(unittest.TestCase):
             "stellaris:moon_desh_ore": rocket,
             "extendedae:entro_shard": ["extendedae:entro_seed", "ae2:fluix_block"],
             "ars_nouveau:magebloom": ["ars_nouveau:magebloom_crop"],
-            "ars_nouveau:magebloom_crop": ["farmingforblockheads:market"],
+            "ars_nouveau:magebloom_crop": ["farmingforblockheads:market", "minecraft:emerald"],
+            "ars_nouveau:wilden_tribute": ["ars_nouveau:ritual_brazier", "ars_nouveau:ritual_wilden_summon",
+                                           "ars_nouveau:wilden_horn", "ars_nouveau:wilden_wing", "ars_nouveau:wilden_spike"],
             "industrialforegoing:fertilizer": ["industrialforegoing:sewer", "industrialforegoing:sewage_composter"],
             "industrialforegoing:dryrubber": ["industrialforegoing:latex_processing_unit", "industrialforegoing:latex"],
             "immersiveengineering:creosote": ["immersiveengineering:coke_oven", "minecraft:coal"],
@@ -140,8 +142,6 @@ class ReachTest(unittest.TestCase):
                     if lost in everything:
                         everything.remove(lost)
                         g["entries"] = [[f"gone:{e[0]}" if e[0] == lost else e[0], e[1]] for e in g["entries"]]
-                    if product == "ars_nouveau:magebloom_crop":
-                        g["entries"].append(["minecraft:emerald", rg.ITEM])
 
                     # Act
                     report = rg.check({**g, "sources": everything}, model(milestone("mod/a", 1, deliver=["mod:product"])))

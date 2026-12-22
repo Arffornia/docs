@@ -95,7 +95,7 @@ flowchart LR
 | | |
 |---|---|
 | Maturity | Partly automated. Mods#243 (merged) moved seven stage 2-3 components to slice-only base routes; [docs#216](https://github.com/Arffornia/docs/pull/216) adds `make slice-proof` to `make check`; slice plan [docs#183](https://github.com/Arffornia/docs/pull/183) |
-| Verified | 2026-12-22, docs#216: full pack 376/376 milestones and slice 18/18, with and without alternatives |
+| Verified | 2026-12-22, docs#216: full pack 376/376 milestones, with and without alternatives; slice 18/18, the demo pack ships no alternative yet |
 | Gates | slice completable with slice mods only; every alternative optional; slice playthrough green (missing); server budget per machine (R9) |
 | Where it lives | docs `scripts/slice.py`, `make slice-proof` (docs#216); Mods `make playthrough` (slice scenario to add); a playtest slot (R4) |
 | Who decides | Slice mods: **Brian** (decided). Playtest verdict: **Brian** |
