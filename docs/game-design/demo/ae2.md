@@ -10,7 +10,7 @@ reviewed: 2026-12-22
 
 | | |
 |---|---|
-| **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, except Q1 of [Choices for the owner](#choices-for-the-owner), which waits for him |
+| **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, except two that wait for him: Q1 of [Choices for the owner](#choices-for-the-owner), and the lock on the controller, one of the [early endgame items](index.md#early-endgame-items) |
 | **Scope** | AE2 only. Create and Ars Nouveau have their own page; this one touches them only at the bridges |
 | **Versions** | AE2 19.2.10, AE2 JEI Integration 1.2.0. The demo pack installs **no AE2 addon** (`slice-2026-12.json`). The full pack also has ExtendedAE 2.2.12, AdvancedAE 1.2.5, MEGA Cells 4.8.5, AE2 Things 1.4.2, Applied Flux 2.1.2, Applied Mekanistics 1.6.2, ae2wtlib 19.2.3 and AE2 Network Analyzer 2.1.1. Nothing below needs them |
 | **Sources** | Recipe dump of the demo pack, 2026-12-22, for the checker and the gains; full pack dump of 2026-12-16 for the reading of recipes, Arffornia recipes of Mods `main`, the guide and class files inside the AE2 jar, the checker of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) |
@@ -31,11 +31,11 @@ the factory finds, makes, moves and loads the delivery.
 | 5 | The factory obeys | 3 | Processing patterns, fluids | The terminal runs the Arffornia Assembler |
 | 6 | The crystal heist | 4 | Spatial IO | A crystal nobody can pick up sits in your vault |
 | 7 | Scale | 4 | Big jobs, co-processors, P2P | A second hall on one thin cable |
-| 8 | The base that ships | 4 | Quantum bridge, self-requesting dock | You pick a goal from an outpost; the Elevator fills |
+| 8 | The base that ships | 4 | Quantum bridge, self-requesting dock (after the demo) | You pick a goal from an outpost; the Elevator fills |
 
 Ten milestones follow the tour: 8 reuse an existing key, 2 are new.
 
-The common order, the threshold, the chosen bridges and the one task list are in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md).
+The common order, the threshold, the chosen bridges and the one task list are in the [demo journey](index.md).
 Where this page and that one differ, that one is right.
 
 **Checker result, the three paths together: 43 of 43 milestones and 3 of 3 modules.** What that does not prove is in
@@ -153,7 +153,7 @@ say why.
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
-| Thirty-Two Lanes | `ae2/energy_acceptor`, moved from stage 4, **new unlock** | 8 `arffornia:pressure_frame`, 8 `arffornia:logic_module`, 8 `ae2:engineering_processor` | 4 min of Assembler, 5 of Smelter, 8 diamonds. Small on purpose: the build is the lesson | `ae2:controller` |
+| Thirty-Two Lanes | `ae2/energy_acceptor`, moved from stage 4, **new unlock** | 8 `arffornia:pressure_frame`, 8 `arffornia:logic_module`, 8 `ae2:engineering_processor` | 4 min of Assembler, 5 of Smelter, 8 diamonds. Small on purpose: the build is the lesson | `ae2:controller`. Pending the owner's answer, [demo journey](index.md#early-endgame-items) |
 
 **Mechanic.** A channel is a lane. A controller face gives 32, a dense cable carries 32, a normal cable 8.
 
@@ -359,7 +359,7 @@ Optional recipes under spec 029: in the Assembler, never faster, never needed. G
 `alternatives.py` with the five chosen bridges on the dump of the demo pack: **0 error**.
 B2 and B4 gain less than spec 029 wrote. One warning on B1: its certus comes from AE2, which is not open at stage 1. B1 is shipped as a
 base recipe, so its gain comes from an earlier run. B3 gains 1.06, too little for a setup: it needs new amounts before it is
-built, proposed in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md), which has the full list with Create and Ars Nouveau.
+built, proposed in the [demo journey](index.md), which has the full list with Create and Ars Nouveau.
 
 | # | Recipe | Inputs → output | Gain | What is seen in the world |
 |---|---|---|---|---|
@@ -403,7 +403,7 @@ one side and Source jars down the other, so that B2 and B3 are both on show.
 
 Sizes as in the other specs: S is under a day of agent work, M a few steps, L several PRs.
 
-The order to build them in, with the other two paths, is in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md).
+The order to build them in, with the other two paths, is in the [demo journey](index.md).
 
 | # | Task | Repo | Size | After | Need |
 |---|---|---|---|---|---|
@@ -411,13 +411,13 @@ The order to build them in, with the other two paths, is in the [demo journey](h
 | T1 | Give one `ae2:meteorite_compass` as the reward of `tutorial/first_automation`, with a line saying what it is for | Mods or Website | S | | **Must** |
 | T2 | Capsule port accepts only what the goal and the next build phase still miss: **done**, Mods#269. Left: a GameTest with a real export bus and crafting card | Mods | S | | **Must** |
 | T3 | Launch by redstone pulse, for the team's current goal, one launch per pulse | Mods | S | T2 | Should |
-| T4 | Manifest Dock: block, AE2 node, screen, guide page, GameTests. Loaded only with AE2 | Mods | L | T2 | Should |
-| T5 | Model and texture of the dock, by the concept round | Assets | M | Owner's pick | Should |
+| T4 | Manifest Dock: block, AE2 node, screen, guide page, GameTests. Loaded only with AE2 | Mods | L | T2 | After the demo |
+| T5 | Model and texture of the dock, by the concept round | Assets | M | Owner's pick | After the demo |
 | T6 | AE2 milestones of this page in the tree, see [Changes needed elsewhere](#changes-needed-elsewhere) | docs, Website | M | docs#205 | **Must** |
 | T7 | Eight guide pages FR and EN, one per chapter: one picture, one build to copy, one "if it does not work" box. GuideME is already used by the mod and can draw the build in 3D | Mods | M | T6, T14 | **Must**, chapters 1 to 5 first |
 | T8 | AE2 config: `condenser.singularity` from 256,000 to 64,000 | Provisioning | S | | Should |
 | T9 | Decide and test chunk loading: `ae2:spatial_anchor` against FTB Chunks claims and the server's performance budget | Provisioning, Playtest | S | | **Must** before chapter 8 |
-| T10 | Spatial IO safety: machine parts and claims. The Elevator is already protected by a tag; formed machines, block `arffornia:multiblock_part`, are not. Test a swap over another team's claim, and the entangling explosion inside a claim | Mods, Playtest | S | | **Must** before chapter 6 opens |
+| T10 | Spatial IO and explosions: test them against machines and claims before players get them. The cases are in the private notes | Mods, Playtest | S | | **Must** before chapter 6 opens |
 | T11 | Two demonstration rooms in the tutorial dimension: *Eight channels* and *First pattern*, each under 4 min, replayable | Mods | M | T7 | Should, best help for beginners |
 | T12 | Recipes B2 and B3; counts and `route` of B1 and B4 | Mods | S | 029 items a4 and a5 | Should |
 | T13 | Achievements: *The heist* and *Hands off*, FR and EN | Mods, Website | S | T3, T4 | Could |
@@ -463,7 +463,7 @@ the Assemblers by hand or by belt: everything in the demo can still be delivered
 
 ## Checker result
 
-Checked as part of the [common order](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md#checker-result), with the scripts of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) and the recipe dump of the real demo
+Checked as part of the [common order](index.md#checker-result), with the scripts of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) and the recipe dump of the real demo
 pack (2026-12-22, Provisioning#83). This page has no order of its own any more, so it has no run of its own.
 
 | Check | Result |
@@ -533,4 +533,4 @@ Not made here. This page edits no generator, checker or shared spec.
 |---|---|---|
 | Q1 | AE2 autocrafting makes locked items, by your decision G1 of 2026-12-08. You said you would think again. With chapter 4 at stage 3 it matters: one pattern opens any AE2 lock of stage 4 | **Keep G1 for machines, but refuse to *encode* a pattern whose milestone is not done.** A player is there at that moment, so the game knows the team. The Water Wheel case that led to G1 still works. This goes against your "pattern encoding stays free" of 2026-12-09, so nothing is built before your answer |
 | Q2 | Channels: AE2's normal rules, or doubled? | **Normal**, with the help above, then look at the first playtest. Taken by the agent, under the owner's delegation of 2026-12-21, reversible |
-| Q3 | The Manifest Dock: in the demo, or after? | **After the test of T2, if the nights allow.** The capsule port as it is should already give a network that ships by itself, with a filter set by hand. Taken by the agent, same delegation, reversible |
+| Q3 | The Manifest Dock: in the demo, or after? | **After.** The capsule port as it is should already give a network that ships by itself, with a filter set by hand. Taken by the agent, same delegation, reversible |

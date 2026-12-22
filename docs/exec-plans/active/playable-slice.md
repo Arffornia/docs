@@ -1,7 +1,8 @@
 # Brian plays a proven slice: Create, AE2, Ars Nouveau and Farmer's Delight from the tour to the Relay Core
 
-Status: active, revision 3. D1, D6 and the agriculture part of D2 are decided (owner, 2026-12-16); D2's
-tour-mod part and D3, D4, D5, D7, D8 wait for Brian (Decision log) · Owner: agents for Brian (owner) ·
+Status: active, revision 4. D1, D6 and the agriculture part of D2 are decided (owner, 2026-12-16); D2's
+tour-mod part and D3, D4, D5, D7, D8 are decided by an agent under the owner's delegation of 2026-12-21,
+all reversible (Decision log). The look of the two machines still waits for Brian's pick on images · Owner: agents for Brian (owner) ·
 Started: 2026-12-16 · Issue: none yet.
 Spec / ADR: [spec 017](../../specs/017-progression-model/spec.md) (model, generator, completability,
 personas), [spec 026](../../specs/026-noyau-stage-1.md) (Noyau modules and basics),
@@ -103,6 +104,9 @@ lands.
 
 ### Slice content (the proposal M1 turns into the spec)
 
+**Replaced on 2026-12-22.** The milestones, their order, counts, thresholds and modules are those of the [demo journey](../../game-design/demo/index.md).
+The chemistry vessel and the heavy press come after the demo. Where this plan differs, the demo journey wins. The table below is kept as history.
+
 Milestones are from the docs#168 proposal (`DUMP16`, 35,812 recipes), with the adjustments of
 `slice-candidates.md` section 4. Counts are proposals; M1b fixes them from the M1.5 pre-proof.
 
@@ -115,12 +119,12 @@ Milestones are from the docs#168 proposal (`DUMP16`, 35,812 recipes), with the a
 Carry-in locks. `slice.json` states, for each tour mod, what happens to its items locked by dropped
 milestones: `kept` (they stay locked, `slice-check` lists them as expected never-craftable and fails if a
 slice route needs one) or `removed` (free, and `slice-check` lists them as accepted leaks). Proposal:
-Mekanism `kept`, Mystical Agriculture follows its two stage 2 milestones and has no dropped locks below
+Mekanism `kept`, Mystical Agriculture follows its one stage 2 milestone and has no dropped locks below
 stage 3.
 
-**Stage threshold and graph share** (D8). With the full-graph threshold of 0.8, stage 2 has 10 milestones,
-so a team may skip only 2 and cannot skip Create (3). That breaks "never forced". The slice uses its own
-threshold, proposed 0.6: a team may skip 4, so any single graph. The real rule becomes the error
+**Stage threshold and graph share** (D8). With the full-graph threshold of 0.8 and the 12 milestones of stage 2,
+a team may skip only 2 and cannot skip Create. That breaks "never forced". The demo uses its own
+threshold, 0.4 at stages 2 and 3 and 0.8 at stage 1 ([demo journey](../../game-design/demo/index.md#why-04)): a team may skip any single graph. The real rule becomes the error
 `graph_unskippable`: no graph holds more milestones than `(1 - threshold) x stage count`. `graph_share` stays
 a warning in slice mode, with the expected value written in the spec.
 
@@ -207,7 +211,7 @@ and why".
 
 - [ ] Slice spec merged, with mods, milestones, machines with process sheets, storyboards, unlocks and
       costs, routes with counts and mod lists, the module size, persona targets and acceptance tests.
-      Owner decisions D1 to D8 are in the decisions log
+      Decisions D1 to D8 are in the decisions log, each with who took it
 - [ ] `make slice-check` on the slice dump reports 0 not completable, 0 leaks beyond the accepted list,
       0 unexpected never craftable, 0 `base_route_mod_scope`, 0 `alternative_only_route`,
       0 `alternative_bonus_cap` (net value, end to end), 0 `machine_unreachable` and 0 `graph_unskippable`.
@@ -229,7 +233,7 @@ and why".
         steps on industrial-only machines;
       - optimiser: no alternative chain above x2 net; no single alternative used by every persona;
       - per basic: chain depth and hand steps at or under the spec cap
-- [ ] Mods: both new machines form with each drive, run every base and alternative recipe, and stop without
+- [ ] Mods (the two new machines come after the demo, the rest does not wait for them): both new machines form with each drive, run every base and alternative recipe, and stop without
       power. A world without Create blocks runs every base route except the Relay Core's logged exception.
       `SliceLadderGameTest` delivers every slice milestone in order and checks that its unlocks become
       craftable. JEI shows the alternative category and each machine screen shows its hint line
@@ -249,8 +253,8 @@ targets named here (`slice-generate`, `slice-check`, `slice-sim`) are created by
 needs them. Every command that reads `DUMP16` first runs
 `(cd /home/brian/Documents/arffornia/ops/dumps/2026-12-16 && sha256sum -c SHA256SUMS)`.
 
-**M0. Owner decisions.** Brian answers D1 to D8 from one French "à décider" block on the status page, with
-the two process sheets as images for D7. Answers go to the decisions log the same day.
+**M0. Decisions.** Done: Brian decided D1, D6 and D2's mod on 2026-12-16. An agent decided the rest under his
+delegation of 2026-12-21, reversible. Brian still picks the look of the two machines of D7 on images.
 Verify: `test "$(grep -c '^| 2026-12-16 (open' docs/exec-plans/active/playable-slice.md)" -eq 0` (every row of the Decision log below names its decision date).
 
 **M1a. Slice spec draft** (PR open, not merged). Write `docs/specs/NNN-playable-slice.md`, using the next
@@ -286,7 +290,7 @@ Verify: `nix develop -c make check` → `mkdocs build --strict` passes;
 - module line time: from the throughput register (written by `make progression-generate DUMP=<16 Dec dump>
   RECIPES=…` as `/tmp/progression-throughput.json`, copied to `docs/exec-plans/active/playable-slice/throughput.json`
   so later milestones read a durable file), the minutes to make the proposed module, for a solo and
-  for a team of 4. The module size in `slice.json` (D8) is the largest that fits the slice length target.
+  for a team of 4. The module sizes are fixed by D8: 32, 41 and 32 cores. This step measures them.
   Spec 026's generator rule gives about 63 Relay Cores (126 laminates, 126 rings, 126 dynamos), far above
   a playtest; the slice deviates from N5 for the playtest only and says so;
 - first `slice-sim` dry run with the M6c simulator if it exists, otherwise a hand table marked estimate.
@@ -349,7 +353,8 @@ value. Two are errors in slice mode: `graph_unskippable` (stage threshold sectio
 Verify: `make test-scripts`; `make slice-check` → the lint table in `/tmp/arffornia-slice-checks.md` with 0
 errors.
 
-**M5. Mods: machines, routes, ladder test** (Mods, Assets; L). Write one issue per item:
+**M5. Mods: machines, routes, ladder test** (Mods, Assets; L). Write one issue per item.
+Items 1 and 2 come after the demo (2026-12-22): the demo route does not wait for them.
 
 1. chemistry vessel: multiblock, fluid outputs, recipes, GameTests per drive, JEI, Ponder, guide page en/fr
    with "Better with other mods";
@@ -495,7 +500,8 @@ run before the block is posted.
       proposal
 - [x] (2026-12-16 UTC) Revision 2 after two independent critiques (5.5 and 5/10). `DUMP16` copied to a
       durable workspace path with checksums
-- [ ] M0 owner decisions: D1, D6 and D2's mod done (2026-12-16); D2's tour part, D3, D4, D5, D7, D8 open
+- [x] M0 decisions: D1, D6 and D2's mod (owner, 2026-12-16); D2's tour part, D3, D4, D5, D7, D8 (agent,
+      delegation of 2026-12-21, reversible). Open for Brian: the look of the vessel and the press, on images
 - [ ] M1a slice spec draft · M1.5 pre-proof on overrides · M1b spec merged
 - [ ] M2a docs#155 · M2b slice mode · M2c machines and drives
 - [ ] M3 alternatives in data and proof
@@ -518,13 +524,13 @@ run before the block is posted.
 | 2026-12-16 | Base-route rule restated: tour-mod items allowed when the tour reached them; no Ars, Farmer's Delight or off-slice item; firebox only; Relay Core osmium is the logged exception | keep "forces no mod" / restate | Revision 1's rule was false for three of four basics (critique 2) | agent (reversible) |
 | 2026-12-16 | Growth Matrix base is bone meal; Farmer's Delight compost becomes alternative F | compost base by log 2026-12-08 / bone meal base | Log 2026-12-08 is about power, not items, and the Growth Matrix enters every Relay Core, so a compost base forces Farmer's Delight on every team (critique 2) | agent (reversible; Brian may ask for the exception) |
 | 2026-12-16 | **D1. Magic mod: (a) Ars Nouveau.** | (a) Ars Nouveau: deepest mechanics, own automation, ties to farming via sourcelinks and Ars Delight. (b) Theurgy: most realistic (real proto-chemistry, sal ammoniac fluid), but weak graph, less "magic" for a newcomer, transmutation leak risk | **(a)**, Theurgy as the second magic mod later | owner, [decision log](../../decisions/log.md) |
-| 2026-12-16 (open part) | **D2. Agriculture mod: Farmer's Delight, decided. The tour mods after the tour: open, for Brian.** | (a) Farmer's Delight; Mystical Agriculture keeps its two stage 2 milestones as a small fifth graph; Mekanism has no stage 2 milestone, its later locks are `kept`, and it appears as alternative M. (b) Mystical Agriculture as the agriculture pick. (c) (a) and drop Mekanism from the tour (rewrite of the tour) | **(a)**: real crops and fibres for real parts, Create already automates it, and the farming persona gets more milestones; (c) reopens two merged tours | owner for the mod (decision log); tour-mod part pending |
-| 2026-12-16 (open: for Brian) | **D3. New Arffornia machines in the slice.** | (a) Two: chemistry vessel and heavy press. (b) One: chemistry vessel only, with laminate and ring in the Assembler. (c) Three: (a) plus the Engraving Bench for an AE2-side etched plate. Ars Source as a fourth drive: yes / no | **(a)**, Source drive **no** in the slice (a fourth drive doubles GameTests and screens; add it later). Each new model costs art rounds, and (c) adds one for a stage 3 item | maintainer, pending |
-| 2026-12-16 (open: for Brian) | **D4. Stage 2 basics.** | (a) Slice-native routes in Arffornia machines become the base, and the Oritech and Industrial Foregoing recipes move into the Assembler as alternatives, in the **full** graph too. (b) Slice-only routes; the full graph keeps the current recipes | **(a)**: today's recipes force Oritech and IF, against log 2026-12-09 (2). Cost: spec 026 and the personas doc are amended (M1a), the full graph's stage 2 is regenerated and re-proven (M6b), which makes a full graph v7. v7 would replace the v6 Brian is to publish to production (G30); that publish stays his | maintainer, pending |
-| 2026-12-16 (open: for Brian) | **D5. How the slice reaches the slot.** | (a) A Provisioning branch with only the slice content mods. The slice snapshot is published on staging for the playtest window, then v6's content is restored. (b) Full pack plus the slice snapshot: off-slice mods are free, so Brian can bypass gates. (c) Website support for one snapshot per server profile (M work, Website and infra) | **(a)**: the slot reads staging's API (ADR 0016), and staging deploys are agents' (log 2026-12-15). Tradeoff: staging shows the slice graph for a few days, and test accounts are reset after | maintainer, pending |
+| 2026-12-16, 2026-12-21 | **D2. Agriculture mod: Farmer's Delight. Tour mods after the tour: (a), Mystical Agriculture keeps its two stage 2 milestones and Mekanism stays optional.** Amended 2026-12-22 by the [demo journey](../../game-design/demo/index.md): one Mystical Agriculture milestone, and *Ore, Tripled* of Mekanism at stage 3. | (a) Farmer's Delight; Mystical Agriculture keeps its two stage 2 milestones as a small fifth graph; Mekanism has no stage 2 milestone, its later locks are `kept`, and it appears as alternative M. (b) Mystical Agriculture as the agriculture pick. (c) (a) and drop Mekanism from the tour (rewrite of the tour) | **(a)**: real crops and fibres for real parts, Create already automates it, and the farming persona gets more milestones; (c) reopens two merged tours | owner for the mod (decision log, 2026-12-16); tour-mod part: agent, under the owner's delegation of 2026-12-21 (decide at about 80% confidence), reversible |
+| 2026-12-21 | **D3. New Arffornia machines in the slice: (a), chemistry vessel and heavy press, no Ars Source drive for now.** | (a) Two: chemistry vessel and heavy press. (b) One: chemistry vessel only, with laminate and ring in the Assembler. (c) Three: (a) plus the Engraving Bench for an AE2-side etched plate. Ars Source as a fourth drive: yes / no | **(a)**, Source drive **no** in the slice (a fourth drive doubles GameTests and screens; add it later). Amended 2026-12-22: both are built after the demo, whose base recipes run without them. Each new model costs art rounds, and (c) adds one for a stage 3 item | agent, under the owner's delegation of 2026-12-21 (decide at about 80% confidence), reversible |
+| 2026-12-21 | **D4. Stage 2 basics: (a), slice-native routes under the base-route rule, in the full graph too.** | (a) Slice-native routes in Arffornia machines become the base, and the Oritech and Industrial Foregoing recipes move into the Assembler as alternatives, in the **full** graph too. (b) Slice-only routes; the full graph keeps the current recipes | **(a)**: today's recipes force Oritech and IF, against log 2026-12-09 (2). Cost: spec 026 and the personas doc are amended (M1a), the full graph's stage 2 is regenerated and re-proven (M6b), which makes a full graph v7. v7 would replace the v6 Brian is to publish to production (G30); that publish stays his | agent, under the owner's delegation of 2026-12-21 (decide at about 80% confidence), reversible |
+| 2026-12-21 | **D5. How the slice reaches the slot: (a), reduced pack on a branch, slice graph published on staging, then v6 restored.** | (a) A Provisioning branch with only the slice content mods. The slice snapshot is published on staging for the playtest window, then v6's content is restored. (b) Full pack plus the slice snapshot: off-slice mods are free, so Brian can bypass gates. (c) Website support for one snapshot per server profile (M work, Website and infra) | **(a)**: the slot reads staging's API (ADR 0016), and staging deploys are agents' (log 2026-12-15). Tradeoff: staging shows the slice graph for a few days, and test accounts are reset after | agent, under the owner's delegation of 2026-12-21 (decide at about 80% confidence), reversible |
 | 2026-12-16 | **D6. Where a multi-mod requirement may sit: (a), only on alternative recipes.** | (a) Only on alternative recipes. Machines and base recipes run on the firebox under the base-route rule. (b) A machine may need two mods when it serves both | **(a)**: it is the only reading compatible with log 2026-12-09 (2) and (3). The cross-mod spec may settle it first; this row then points there | owner: "a machine never requires another mod's energy in its base recipe; it may in an alternative" (decision log, spec 029 D1) |
-| 2026-12-16 (open: for Brian) | **D7. Process sheets of the two machines** (shown as images). | Vessel: (a) closed steam digester with an open-pan mode, brick firebox, copper vessel; (b) open reaction vat. Press: (a) horizontal toggle press; (b) ram under a low crown with a side accumulator. Both at 3 blocks or less | Vessel **(a)**: glue and tannin are pressure-digestion processes. Press **(a)**, the horizontal toggle press: lower, so it keeps the low silhouette, and the toggle linkage reads as a press from outside. Precedent: the Assembler process sheet was an owner pick (log 2026-12-16) | maintainer, pending |
-| 2026-12-16 (open: for Brian) | **D8. Slice numbers.** | Stage threshold: 0.6 / 0.8. Module: the generator rule (about 63 Relay Cores) / sized by M1.5 to fit the slice length target (expected 4 to 8). Newcomer target: first delivery 20 min after the Elevator is built (G3) / 60 min after the tour (I12, docs#107) | **0.6**, sized module, **20 min after the Elevator**: 0.8 makes Create unskippable; 63 Relay Cores is days of play; the Elevator costs 1-2 h by owner decision and is never gifted, so a clock started at the tour end cannot be met | maintainer, pending |
+| 2026-12-21 | **D7. Process sheets of the two machines: vessel (a), steam digester; press (a), horizontal toggle press.** The process only: the look waits for Brian's pick on images | Vessel: (a) closed steam digester with an open-pan mode, brick firebox, copper vessel; (b) open reaction vat. Press: (a) horizontal toggle press; (b) ram under a low crown with a side accumulator. Both at 3 blocks or less | Vessel **(a)**: glue and tannin are pressure-digestion processes. Press **(a)**, the horizontal toggle press: lower, so it keeps the low silhouette, and the toggle linkage reads as a press from outside. Precedent: the Assembler process sheet was an owner pick (log 2026-12-16) | agent, under the owner's delegation of 2026-12-21 (decide at about 80% confidence), reversible |
+| 2026-12-22 | **D8. Slice numbers: threshold 0.4 at stages 2 and 3, 0.8 at stage 1. Modules: 32 Seed Cores, 41 Relay Cores, 32 Matrix Cores. First delivery 20 min after the Elevator.** | Threshold: 0.4 / 0.6 / 0.8. Newcomer target: first delivery 20 min after the Elevator is built (G3) / 60 min after the tour (I12, docs#107) | The [demo journey](../../game-design/demo/index.md) holds the threshold and the modules, with the reason for the threshold. At 0.6, a team that skips Ars Nouveau must do every other stage 3 milestone. The Elevator costs 1-2 h by owner decision and is never gifted, so a clock started at the tour end cannot be met | agent, under the owner's delegation of 2026-12-21 (decide at about 80% confidence), reversible |
 
 ## Review notes
 
@@ -570,8 +576,12 @@ a64100343de8d0d5d44e54344c13e5e586867c2b1288225689285422bd6b6cac  nopack/recipes
   `PersonaSimTest`, `SliceLadderGameTest`, the press, vessel and codec GameTests, and a Playwright
   `/progression` slice spec.
 - Manual / e2e evidence: none yet.
+- Static proof: the [demo journey](../../game-design/demo/index.md#checker-result), 43 of 43 milestones on the dump of the demo pack, 2026-12-22.
 
 ## Surprises and follow-ups
+
+- No shipped alternative runs in the slice yet (0 of 7: each needs a mod outside it), so the slice shows no mod
+  interaction before spec 029 item a5.
 
 - The two research reports disagree on the new machines: Steam Digester and Hydraulic Press, against
   Reaction Vat, Engraving Bench and Drop Forge. They describe the same two processes, chemistry and heavy
