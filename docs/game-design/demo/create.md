@@ -268,7 +268,7 @@ Each gauge is a workshop. Reading the wall is reading the factory.
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
-| The Great Regulator | `create/flywheel`, **new** | 48 `arffornia:pressure_frame`, 32 `arffornia:machine_core_pack`, 128 `create:precision_mechanism` | See the table below. Three products from three workshops | `create:flywheel` |
+| The Great Regulator | `create/flywheel`, **new** | 48 `arffornia:pressure_frame`, 32 `arffornia:machine_core_pack`, 128 `create:precision_mechanism` | See the table below. Three products from three workshops | `create:flywheel`. Pending the owner's answer, [demo journey](index.md#open-for-the-owner) |
 
 | Part | Work behind it | One line | Three lines |
 |---|---|---|---|

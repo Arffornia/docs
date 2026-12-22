@@ -213,7 +213,7 @@ Nothing here can be locked: the apparatus is not a crafting table. That is fine.
 | `ars_nouveau:starbuncle_charm` | the shards of chapter 0 and 4 gold ingots | Carries items between chests, no belt. `ars_nouveau:allow_scroll` filters it, once chapter 5 has given parchment | Slow: a belt beats it on volume |
 | Amethyst Golem, from `ars_nouveau:ritual_awakening` (chapter 7) | a budding amethyst | Turns one `minecraft:amethyst_block` into a budding block each 5 min, makes clusters grow, harvests and stores them | Needs a big open geode |
 | `ars_nouveau:drygmy_charm` | a wild drygmy's shard | Loot of nearby animals and monsters, none of them hurt | 1,000 Source per round |
-| `ars_nouveau:whirlisprig_charm` | a wild whirlisprig's shard | Plants from a garden, better if varied | 250 Source per round, a blocklist to fix |
+| `ars_nouveau:whirlisprig_charm` | a wild whirlisprig's shard | Plants from a garden, better if varied | 250 Source per round |
 | `ars_nouveau:wixie_charm` | shard, emerald, brewing stand | Crafts and brews alone | Ignores milestone locks, like every machine that crafts without a player |
 
 **Time.** One to three evenings, by taste.
@@ -273,7 +273,7 @@ milestone does not ask for it.
 | **Requires** | `ars_nouveau/archmage_spell_book` |
 | **Deliver** | 8 `arffornia:living_core`, 64 `ars_nouveau:source_gem_block`, 32 `ars_nouveau:magebloom`, 16 `ars_nouveau:manipulation_essence` |
 | **Why these counts** | One of each thing the path taught: gems, flowers, essences, parts. 168,000 Source, or 100 rolls. We first asked 256 gem blocks alone: the review called it a tax, and a pickaxe in a geode paid it |
-| **Unlocks** | `ars_nouveau:ritual_flight` |
+| **Unlocks** | `ars_nouveau:ritual_flight`. Pending the owner's answer, [demo journey](index.md#open-for-the-owner) |
 | **Time** | Solo 3 h, team 1 h 30 |
 
 | Part | One chamber | Where it comes from |

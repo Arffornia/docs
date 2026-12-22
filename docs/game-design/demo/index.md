@@ -49,7 +49,7 @@ Frontier player opens it.
 |---|---|---|---|---|
 | **1. Arrival** | The tour (4 min) and *First steps* (up to 50 min, shared). Each player picks a path, gets its kit and does two small quests: level 2 and a title the same evening. They build the Elevator foundation, deliver *First power* and start the tar line | The first launch from their own pad | Titles beside names. Another team's launch in the sky, if one opens a stage | The tar line is running and *Water power* is 16 planks away |
 | **2. The river works** | *Water power*, *First automation*. The reward is a meteorite compass. Then four jobs at once: Workshop makes plates and *First electricity*, Grower farms for *Green thumb*, Frontier leaves for the crater and a dozen Nether quartz, Arcane casts a first spell | A press that runs with nobody near it | The board at the Station: the weekly contract, and how many crates are in | The compass points somewhere, and the four presses are down there |
-| **3. One block for ten chests** | *Ore doubling*, *First storage network*. All four craft 32 Seed Cores and feed the Noyau port. **Stage 2 opens** | The chest wall fits in one block. Then their own launch | Everybody online sees that launch. "gg" in chat | Five new graphs light up, more than one for each of them |
+| **3. One block for ten chests** | *Ore doubling*, *First storage network*. All four craft 32 Seed Cores and feed the Noyau port. **Stage 2 opens** | The chest wall fits in one block. Then their own launch | Everybody online sees that launch. "gg" in chat | Five new graphs light up, so nobody waits for a turn |
 | **4. Four workshops** | In parallel: crushers, dry chamber, kitchen and jar, a terminal, the cutting board. Five milestones is the bar, and each player brings at least one. The Assembler starts the parts of the 41 Relay Cores | Osmium ore falls through the crushers by the stack: 41 lumps for the module in a minute. The gem that took 50 s takes 5 | One crate each for the contract, on the way to the Station. The evening capsule lifts it | The module says 14 of 41. A second Assembler on the river would halve the rest |
 | **5. Brass** | Fan, tubes, pipes, buses that press plates alone. The last Relay Cores go in. **Stage 3 opens.** The team lights the burner it was given and pours its first brass | The first brass ingot, from a fire that came as a gift | The contract is reached, a lamp lights on the plaza, everyone who brought a crate is paid | The burner also fits under a boiler. Next evening, every shaft in the base speeds up at once |
 
@@ -367,7 +367,7 @@ Done when a team opens stage 3 and a player who missed three days knows what to 
 |---|---|---|---|---|---|---|
 | 21 | Guide pages for stage 3, with the Assembler bay and the three turret spells (Ars T6) | Mods | M | 20 | As 13 | To do |
 | 22 | Chunk loading for stations, farms and bridges (Create T6, AE2 T9) | Provisioning, Playtest | S | 20 | A farm and a station run with nobody near | To do |
-| 23 | Spatial IO safety (AE2 T10) | Mods, Playtest | S | 20 | A swap over another claim is refused | To do |
+| 23 | Spatial IO safety (AE2 T10) | Mods, Playtest | S | 20 | The private test list passes | To do |
 | 24 | Performance: three trains, two halls, a gauge wall (Create T10) | Playtest | S | 22 | Spec 032 budget | To do |
 | 25 | Launch by redstone, achievements *Hands off* and *On time*, Create title (AE2 T3 and T13, Create T8), and the closing goal *Three mods, one launch* | Mods, Website | S | 18 | GameTest: one launch per pulse | To do |
 | 26 | Bridge 6 | Mods | S | 19 | As 19 | To do |
@@ -428,7 +428,7 @@ page was not scored again.
 
 | # | Question | Recommendation |
 |---|---|---|
-| 1 | Your rules say "lock only what builds machines" (2026-11-08) and "one item of its own mod per delivery" (2026-11-28). The end prizes bend them: the flywheel, the flight tablet, the jetpack and the archmage spell book would be locked, and the flight asks three Ars items. The AE2 controller and the steam engine would be locked at stage 3 too. Accept, for these items only? | **Yes.** A last milestone needs a prize, and one bulk item made it a tax. If no: these items are free, the last deliveries ask one item, and *Tribute*, *Thirty-Two Lanes* and *Full Steam Ahead* need another reward |
+| 1 | Your rules say "lock only what builds machines" (2026-11-08) and "one item of its own mod per delivery" (2026-11-28). The end prizes bend them: the flywheel, the flight tablet, the jetpack and the archmage spell book would be locked, and the flight asks three Ars items. The AE2 controller and the steam engine would be locked at stage 3 too. Accept, for these items only? | **Yes.** A last milestone needs a prize, and one bulk item made it a tax. If no: these items are free, the last deliveries ask one item, and *Tribute*, *Thirty-Two Lanes*, *Full Steam Ahead*, *The Great Regulator*, *The Works Take Off* and *Ready for Take-off* need another reward |
 | 2 | Pattern encoding stays free, your choice of 2026-12-09, under review since 2026-12-18. With autocrafting at stage 3, one pattern opens any lock of stage 4 | **Refuse to encode a locked item**, machines keep passing. Not built before your answer |
 
 One more thing to know: the pacing curve of 2026-11-28 gives 1.5 h to stage 1 for an experienced player. The estimate here is

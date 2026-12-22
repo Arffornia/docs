@@ -411,7 +411,7 @@ The order to build them in, with the other two paths, is in the [demo journey](i
 | T1 | Give one `ae2:meteorite_compass` as the reward of `tutorial/first_automation`, with a line saying what it is for | Mods or Website | S | | **Must** |
 | T2 | Capsule port accepts only what the goal and the next build phase still miss: **done**, Mods#269. Left: a GameTest with a real export bus and crafting card | Mods | S | | **Must** |
 | T3 | Launch by redstone pulse, for the team's current goal, one launch per pulse | Mods | S | T2 | Should |
-| T4 | Manifest Dock: block, AE2 node, screen, guide page, GameTests. Loaded only with AE2 | Mods | L | T2 | Should |
+| T4 | Manifest Dock: block, AE2 node, screen, guide page, GameTests. Loaded only with AE2 | Mods | L | T2 | After the demo |
 | T5 | Model and texture of the dock, by the concept round | Assets | M | Owner's pick | Should |
 | T6 | AE2 milestones of this page in the tree, see [Changes needed elsewhere](#changes-needed-elsewhere) | docs, Website | M | docs#205 | **Must** |
 | T7 | Eight guide pages FR and EN, one per chapter: one picture, one build to copy, one "if it does not work" box. GuideME is already used by the mod and can draw the build in 3D | Mods | M | T6, T14 | **Must**, chapters 1 to 5 first |
@@ -533,4 +533,4 @@ Not made here. This page edits no generator, checker or shared spec.
 |---|---|---|
 | Q1 | AE2 autocrafting makes locked items, by your decision G1 of 2026-12-08. You said you would think again. With chapter 4 at stage 3 it matters: one pattern opens any AE2 lock of stage 4 | **Keep G1 for machines, but refuse to *encode* a pattern whose milestone is not done.** A player is there at that moment, so the game knows the team. The Water Wheel case that led to G1 still works. This goes against your "pattern encoding stays free" of 2026-12-09, so nothing is built before your answer |
 | Q2 | Channels: AE2's normal rules, or doubled? | **Normal**, with the help above, then look at the first playtest. Taken by the agent, under the owner's delegation of 2026-12-21, reversible |
-| Q3 | The Manifest Dock: in the demo, or after? | **After the test of T2, if the nights allow.** The capsule port as it is should already give a network that ships by itself, with a filter set by hand. Taken by the agent, same delegation, reversible |
+| Q3 | The Manifest Dock: in the demo, or after? | **After.** The capsule port as it is should already give a network that ships by itself, with a filter set by hand. Taken by the agent, same delegation, reversible |

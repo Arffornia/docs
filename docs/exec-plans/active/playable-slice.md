@@ -233,7 +233,7 @@ and why".
         steps on industrial-only machines;
       - optimiser: no alternative chain above x2 net; no single alternative used by every persona;
       - per basic: chain depth and hand steps at or under the spec cap
-- [ ] Mods: both new machines form with each drive, run every base and alternative recipe, and stop without
+- [ ] Mods (after the demo): both new machines form with each drive, run every base and alternative recipe, and stop without
       power. A world without Create blocks runs every base route except the Relay Core's logged exception.
       `SliceLadderGameTest` delivers every slice milestone in order and checks that its unlocks become
       craftable. JEI shows the alternative category and each machine screen shows its hint line
@@ -353,7 +353,8 @@ value. Two are errors in slice mode: `graph_unskippable` (stage threshold sectio
 Verify: `make test-scripts`; `make slice-check` → the lint table in `/tmp/arffornia-slice-checks.md` with 0
 errors.
 
-**M5. Mods: machines, routes, ladder test** (Mods, Assets; L). Write one issue per item:
+**M5. Mods: machines, routes, ladder test** (Mods, Assets; L). Write one issue per item.
+Items 1 and 2 come after the demo (2026-12-22): the demo route does not wait for them.
 
 1. chemistry vessel: multiblock, fluid outputs, recipes, GameTests per drive, JEI, Ponder, guide page en/fr
    with "Better with other mods";

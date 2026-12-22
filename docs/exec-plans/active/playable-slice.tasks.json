@@ -9,7 +9,7 @@
       "verify": "test \"$(grep -c '^| 2026-12-16 (open' docs/exec-plans/active/playable-slice.md)\" -eq 0",
       "depends_on": [],
       "evidence": [
-        "docs/decisions/log.md rows of 2026-12-16 and 2026-12-21"
+        "docs/decisions/log.md rows of 2026-12-16, 2026-12-21 and 2026-12-22"
       ],
       "pr": null
     },
@@ -108,7 +108,7 @@
     },
     {
       "id": "M5a",
-      "title": "Mods: chemistry vessel machine (multiblock, recipes, GameTests per drive, JEI, Ponder, guide en/fr)",
+      "title": "After the demo. Mods: chemistry vessel machine (multiblock, recipes, GameTests per drive, JEI, Ponder, guide en/fr)",
       "status": "todo",
       "verify": "./gradlew runGameTestServer -> vesselRunsOnFirebox and drive tests green",
       "depends_on": [
@@ -119,7 +119,7 @@
     },
     {
       "id": "M5b",
-      "title": "Mods: heavy press machine (same scope)",
+      "title": "After the demo. Mods: heavy press machine (same scope)",
       "status": "todo",
       "verify": "./gradlew runGameTestServer -> pressRunsOnFirebox and drive tests green",
       "depends_on": [
