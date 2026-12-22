@@ -456,7 +456,7 @@
             },
             "item": {
               "$ref": "#/$defs/resourceId",
-              "description": "They hold what one of its crafting table recipes takes."
+              "description": "One member holds what its first crafting table recipe takes."
             }
           }
         },
@@ -473,7 +473,7 @@
             },
             "milestone": {
               "type": "string",
-              "description": "The party holds, or put in the Space Elevator, everything it takes."
+              "description": "A sandbox milestone key. The party holds, or put in the plot's Space Elevator, everything it takes."
             }
           }
         }
@@ -547,7 +547,7 @@
             },
             "pos": {
               "$ref": "#/$defs/position",
-              "description": "Only in an instanced tutorial, with block: the one place where it may be put. The block is an id, not a tag."
+              "description": "Only in an instanced tutorial, with block: where that block may be put, for the whole tutorial. The block is an id, not a tag."
             }
           }
         },
@@ -1051,7 +1051,7 @@
               "items": {
                 "$ref": "#/$defs/condition"
               },
-              "description": "For a block or area: the step shows the last of its highlights whose conditions hold for a member. The first has none."
+              "description": "For a block or area, in on_enter only: the step shows the last of its highlights whose conditions hold for a member. The first has none."
             },
             "text": {
               "$ref": "#/$defs/text",

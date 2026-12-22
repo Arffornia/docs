@@ -355,13 +355,17 @@ What is outlined is what the player can do now, on every step.
   hold for a member is shown; the first has no `when`. The server checks them several times a
   second. In "Craft your Space Elevator": the barrel, then the crafting table once the ingredients
   are in hand, then the pad once the Elevator is.
-- A stop's `text` replaces the step's hint while it shows.
+- A stop's `text` replaces the step's hint while it shows. Stops belong in `on_enter`: one in
+  `on_complete` is never shown.
+- `has_ingredients` looks at one member and at the first recipe found for the item. `has_delivery`
+  adds up the party, needs a sandbox milestone, and counts what is in the Space Elevator only in a
+  plot where a step's `pos` places it.
 - A screen widget is outlined only while it answers a click. Before that the Space Elevator screen
-  outlines what is missing: the tab to open, the player's own stacks to put in, or the lines still
+  outlines what is missing (`launch` and `build` are the two ids it knows): the tab to open, the player's own stacks to put in, or the lines still
   short. The hint says the same thing. A widget highlight can name the `milestone` it is for: on
   another goal the screen says so and outlines nothing.
 - A recipe step keeps its recipe beside the open crafting table.
-- When the pointed block is out of view, an arrow on the edge shows the way. When a wall hides the
+- When the pointed block is out of view and more than 3 blocks away, an arrow on the edge shows the way. When a wall hides the
   block, the arrow follows the trail round it. It never sits under the tracker. A toast that would
   cover the tracker moves beside it or waits, and the game's recipe and advancement toasts stay
   hidden while a step shows.
@@ -411,8 +415,8 @@ memory and cleanup (research lesson 14), so they are small, capped and loaded on
 | Isolation | A player outside their plot's bounds is moved back. The dimension accepts only session members. Teleport commands (FTB Essentials `home`, `tpa`, `back`) are refused inside it |
 | Items | On entry the inventory, armour, XP and position are saved in the attachment, then replaced by the tour kit. On leave, disconnect or crash they are restored. Nothing leaves the plot. Ender chest and drops are disabled |
 | Progression | A **sandbox progression**: a private copy of the tutorial milestones, never sent to the website and never merged into the real one |
-| Blocks | Only blocks tagged `arffornia:tutorial_editable` can be placed. A `place_block` step with a `pos` refuses the block anywhere else ("Place it where it glows."). A block can be broken only in a tutorial that has a `break_block` step |
-| Goals | Once one of the tutorial's goals is targeted, it cannot be cleared or swapped for another |
+| Blocks | Only blocks tagged `arffornia:tutorial_editable` can be placed. A `place_block` step with a `pos` refuses the block anywhere else ("Place it where it glows."). One can be broken only in a tutorial that has a `break_block` step |
+| Goals | Only a goal a step's `complete_when` names can be targeted, and it cannot be cleared |
 
 ### Concurrency: many players at once
 
