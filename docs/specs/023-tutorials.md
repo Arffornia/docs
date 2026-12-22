@@ -373,7 +373,8 @@ What is outlined is what the player can do now, on every step.
 - **Pick your next goal** leaves the HUD during a step that waits for something else.
 - A recipe step keeps its recipe beside the open crafting table.
 - When the pointed block is out of view, however close, an arrow on the edge shows the way. When a wall hides the
-  block, the arrow follows the trail round it. The arrow and the trail never show together. It never sits under the tracker. One of the mod's own toasts
+  block, the arrow follows the trail round it, then gives way to the trail once the player faces that way. The arrow
+  and the trail never show together. The arrow never sits under the tracker. One of the mod's own toasts
   that would cover the tracker moves beside it or waits, and the game's recipe and advancement toasts stay
   hidden while a step shows.
 - A plot tutorial that ends on a `wait` step plays its ending in the world: the Space Elevator
