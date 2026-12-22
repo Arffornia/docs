@@ -1044,18 +1044,18 @@
             },
             "target": {
               "type": "object",
-              "description": "One of block, area, slot, widget (a screen widget id, with an optional milestone it is for) or viewer_card (a milestone key)."
+              "description": "One of block, area, team_block (arffornia:space_elevator, the team's own in the real world), slot, widget (a screen widget id, with an optional milestone it is for) or viewer_card (a milestone key)."
             },
             "when": {
               "type": "array",
               "items": {
                 "$ref": "#/$defs/condition"
               },
-              "description": "For a block or area, in on_enter only: the step shows the last of its highlights whose conditions hold for a member. The first has none."
+              "description": "For a block, area or team_block, in on_enter only: the step shows the last of its highlights whose conditions hold for a member. The first has none."
             },
             "text": {
               "$ref": "#/$defs/text",
-              "description": "For a block or area: replaces the step's hint while this highlight shows."
+              "description": "For a block, area or team_block: replaces the step's hint while this highlight shows."
             }
           }
         },

@@ -107,7 +107,7 @@ hotbar gets a 2 px outline.*
 | Zone | Spec |
 |---|---|
 | Left panel, 140 x 232 | Title "Stock de l'ascenseur" / "Elevator stock" with the etched rule; the 70 stock slots (7 x 10); `n cases sur 70` / `n of 70 slots`; "Dépose les objets ici" / "Drop items here". The only place items count |
-| Right panel, 274 x 232, title row (y 6) | Left: **"Objectif N sur M"** / "Goal N of M". Right: the stage, "Palier 2" / "Stage 2". Etched rule under it (y 15-16) |
+| Right panel, 274 x 232, title row (y 6) | Left: **"Objectif N sur M"** / "Goal N of M". Right: the stage, "Étape 2" / "Stage 2". Etched rule under it (y 15-16) |
 | Row under the title (y 20) | The milestone name, e.g. "Fonte de base" / "Basic smelting". Never in the title row |
 | Requirements (y 32, 21 px apart, max 3) | Item sprite without a slot frame (not a drop target), name, `have / need` green when done or red, a check when done, a 136 x 4 bar |
 | Unlocks (y 97) | `Débloque :` / `Unlocks:` with the first two items and `+N autres` / `+N more`; tooltips name them |
@@ -145,7 +145,7 @@ FR is the source; EN must fit the same width (`arffornia:mc-ui-check`).
 | Gauge tooltip, line 3 | Sort par le port de fluide | Leaves through the fluid port |
 | Gauge tooltip, empty | Vide | Empty |
 | Elevator title | Objectif 4 sur 6 | Goal 4 of 6 |
-| Elevator stage | Palier 2 | Stage 2 |
+| Elevator stage | Étape 2 | Stage 2 |
 | Elevator stock title | Stock de l'ascenseur | Elevator stock |
 | Stock count | 5 cases sur 70 | 5 of 70 slots |
 | Stock hint | Dépose les objets ici | Drop items here |
