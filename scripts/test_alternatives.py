@@ -7,6 +7,7 @@ import unittest
 import alternatives as alt
 import progression_check as pc
 import recipe_graph as rg
+from test_recipe_graph import graph as recipe_graph_of
 
 try:
     import scipy  # noqa: F401
@@ -805,6 +806,22 @@ class EmissionTest(unittest.TestCase):
 
         # Assert
         self.assertEqual({"ae2": ["storage"], "create": ["tech"]}, categories)
+
+
+class DepthTest(unittest.TestCase):
+    def test_a_component_costs_the_same_inside_another_component_as_on_its_own(self):
+        # Arrange: the plate takes `mod:s0`, seven doubling steps above the ore.
+        steps = [("minecraft:crafting", [f"mod:s{n + 1}", f"mod:s{n + 1}"], [f"mod:s{n}"], f"mod:s{n}") for n in range(6)]
+        g = recipe_graph_of([("minecraft:crafting", ["mod:ore", "mod:ore"], ["mod:s6"], "mod:s6"), *steps,
+                             ("minecraft:crafting", ["mod:s0"], ["arffornia:plate"], "arffornia:plate"),
+                             ("minecraft:crafting", ["arffornia:plate"], ["mod:frame"], "mod:frame"),
+                             ("minecraft:crafting", ["mod:frame"], ["arffornia:core"], "arffornia:core")])
+
+        # Act: a new walk each time, so no price is remembered.
+        alone, inside = (alt.Costs(alt.Book(g)).of(x) for x in ("arffornia:plate", "arffornia:core"))
+
+        # Assert
+        self.assertEqual((128.0, 128.0), (alone, inside))
 
 
 if __name__ == "__main__":

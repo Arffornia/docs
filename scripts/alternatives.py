@@ -159,7 +159,9 @@ class Costs:
     """Raw cost `R` of spec 029 over the recipes of `book` not in `exclude`. A raw item (no recipe, or a world
     resource: ores, raw drops, logs, crops) costs 1 (1 per 1,000 mB); water, lava and drives cost 0; a made item the
     cheapest of its recipes' inputs less the credit of their other outputs, per item made, floored at 0. The walk
-    stops at depth 8 or on a cycle, where the item counts as raw. Multiplier recipes count only with `multipliers`.
+    stops at depth 8 or on a cycle, where the item counts as raw. The depth starts again at an Arffornia component:
+    counted from the item asked, it cut a component's dear inputs to 1 inside another component, not on its own.
+    Multiplier recipes count only with `multipliers`.
     A recipe with more than `MAX_OUTPUTS` outputs is a lossy read of a multi-step recipe (sequenced assembly, loot)
     and prices nothing."""
 
@@ -194,6 +196,8 @@ class Costs:
             return self.book.unit(x), True
         if x in self._local:
             return self._local[x], True
+        if self.book.ids[x].startswith("arffornia:"):
+            depth = 0
         self._stack.add(x)
         best, cut = math.inf, False
         for r in self.producers[x]:
