@@ -59,7 +59,9 @@ MACHINES: dict[str, str | tuple[str, ...] | None] = {
     "create:compacting": "create:mechanical_press", "create:deploying": "create:deployer", "create:filling": "create:spout",
     "create:emptying": "create:item_drain", "create:sandpaper_polishing": "create:sand_paper",
     "create:splashing": "create:encased_fan", "create:haunting": "create:encased_fan",
-    "create:mechanical_crafting": "create:mechanical_crafter", "create:sequenced_assembly": "create:deployer",
+    "create:mechanical_crafting": "create:mechanical_crafter",
+    # `compact` adds the machine of each step.
+    "create:sequenced_assembly": None,
     "create:item_application": None,
     "ae2:inscriber": "ae2:inscriber", "ae2:charger": "ae2:charger", "ae2:transform": None,
     "ae2:entropy": "ae2:entropy_manipulator", "ae2:matter_cannon": "ae2:matter_cannon",
@@ -73,7 +75,7 @@ MACHINES: dict[str, str | tuple[str, ...] | None] = {
     "industrialforegoing:fluid_extractor": "industrialforegoing:fluid_extractor",
     "industrialforegoing:laser_drill_ore": "industrialforegoing:ore_laser_base",
     "industrialforegoing:laser_drill_fluid": "industrialforegoing:fluid_laser_base",
-    "industrialforegoing:crusher": None,
+    "industrialforegoing:crusher": "industrialforegoing:material_stonework_factory",
     "mysticalagriculture:infusion": "mysticalagriculture:infusion_altar",
     "mysticalagriculture:awakening": "mysticalagriculture:awakening_altar",
     "pneumaticcraft:pressure_chamber": "pneumaticcraft:pressure_chamber_valve",
@@ -84,16 +86,27 @@ MACHINES: dict[str, str | tuple[str, ...] | None] = {
     "immersiveengineering:blast_furnace": "immersiveengineering:blast_furnace",
     "evilcraft:blood_infuser": "evilcraft:blood_infuser",
     "apothic_enchanting:infusion": "minecraft:enchanting_table",
-    "ars_nouveau:crush": None, "ars_nouveau:glyph": "ars_nouveau:scribes_table",
+    "ars_nouveau:crush": "ars_nouveau:glyph_crush", "ars_nouveau:glyph": "ars_nouveau:scribes_table",
     "ars_nouveau:enchanting_apparatus": "ars_nouveau:enchanting_apparatus",
     "framedblocks:frame": "framedblocks:framing_saw",
-    "occultism:crushing": None, "occultism:miner": "occultism:dimensional_mineshaft",
+    "occultism:crushing": "occultism:golden_sacrificial_bowl", "occultism:miner": "occultism:dimensional_mineshaft",
     "occultism:ritual": "occultism:golden_sacrificial_bowl",
     "railcraft:crushing": "railcraft:crusher",
     "mob_grinding_utils:solidify": "mob_grinding_utils:xpsolidifier",
-    "occultism:spirit_fire": None, "occultism:spirit_trade": None, "stellaris:rocket_station": None,
+    "occultism:spirit_fire": None, "occultism:spirit_trade": "occultism:golden_sacrificial_bowl",
+    "stellaris:rocket_station": "stellaris:rocket_station",
     "cataclysm:weapon_fusion": "cataclysm:mechanical_fusion_anvil",
-    "statues:loot_recipe": None, "null": None,
+    "statues:loot_recipe": None,
+    # Types whose machine has another name than the type. Evidence: the class of each mod's jar that reads the type.
+    "advanced_ae:reaction": "advanced_ae:reaction_chamber", "oritech:grinder": "oritech:fragment_forge_block",
+    "oritech:particle_collision": "oritech:accelerator_controller", "railcraft:coking": "railcraft:coke_oven_bricks",
+    "createaddition:charging": "createaddition:tesla_coil", "ars_elemental:armor_upgrade": "ars_nouveau:enchanting_apparatus",
+    "create_dragons_plus:freezing": "create:encased_fan", "create_dragons_plus:ending": "create:encased_fan",
+    "bigreactors:fluidizer": "bigreactors:fluidizercontroller", "extendedae:crystal_fixer": "extendedae:crystal_fixer",
+    "stellaris:water_seperator": "stellaris:water_separator",
+    # The xycraft multiblocks have no item of their own: each is built from machine bases.
+    **{f"xycraft_machines:{t}": "xycraft_machines:machine_base" for t in (
+        "refinery", "crusher", "blender", "cry_chamber", "ark_melter", "centrifuge", "squasher")},
 }
 
 # Spec 029: the machine catalogue maps an `arffornia:machine` recipe to its controller (docs#155).
@@ -144,8 +157,10 @@ WORLD_ITEMS = (
     "ae2:sky_stone_block", "ae2:silicon_press", "ae2:logic_processor_press", "ae2:calculation_processor_press",
     "ae2:engineering_processor_press", "mysticalagriculture:prosperity_shard", "mysticalagriculture:inferium_essence",
     "enderio:grains_of_infinity",
+    # ars_nouveau 5.8.3: worldgen patch_berry.json, and the shards Starbuncle.class gives when a wild one is tamed.
+    "ars_nouveau:sourceberry_bush", "ars_nouveau:starbuncle_shards",
 )
-# Sources that are not recipes: a block mined for its drop, a machine fed with anything.
+# Sources that are not recipes: a block mined for its drop, a machine fed with anything (`#` names a tag).
 EXTRA_SOURCES = (
     (("justdirethings:raw_celestigem_ore",), "justdirethings:celestigem"),
     (("justdirethings:raw_blazegold_ore",), "justdirethings:raw_blazegold"),
@@ -157,10 +172,40 @@ EXTRA_SOURCES = (
     (("justdirethings:raw_coal_t4_ore",), "justdirethings:coal_t4"),
     (("justdirethings:time_crystal_budding_block",), "justdirethings:time_crystal"),
     (("ae2:condenser",), "ae2:matter_ball"),
+    # ae2 19.2.10 CondenserBlockEntity.getStorage: 8 per byte, and a singularity costs 256,000, so the 64k component.
+    (("ae2:condenser", "ae2:cell_component_64k"), "ae2:singularity"),
+    # ae2 19.2.10: MeteoritePlacer puts budding quartz in meteorites; loot_table/blocks/quartz_cluster.json drops it.
+    (("ae2:quartz_cluster",), "ae2:certus_quartz_crystal"),
+    # ExtremeReactors2 2.4.22, erguide reactor/reactants: a running reactor ejects its waste as cyanite ingots.
+    # ReactorGameData takes c:ingots/uranium as fuel; Almost Unified leaves no yellorium ingot in the pack.
+    (("bigreactors:basic_reactorcasing", "bigreactors:basic_reactorcontroller", "bigreactors:basic_reactorfuelrod",
+      "bigreactors:basic_reactorcontrolrod", "bigreactors:basic_reactorsolidaccessport",
+      "bigreactors:basic_reactorpowertapfe_passive", "#c:ingots/uranium"), "bigreactors:cyanite_ingot"),
     (("integrateddynamics:menril_leaves",), "integrateddynamics:menril_berries"),
     (("pneumaticcraft:empty_pcb", "pneumaticcraft:uv_light_box", "pneumaticcraft:etching_acid_bucket"),
      "pneumaticcraft:unassembled_pcb"),
 )
+# Recipes a slice has and the full-pack dump lost: Almost Unified keeps one of several equal recipes, here another mod's.
+# Mekanism 10.7.14 data/mekanism/recipe/processing/steel/ingot/from_dust_smelting.json (Oritech's copy was kept).
+SLICE_SOURCES = ((("mekanism:dust_steel", "minecraft:furnace"), "mekanism:ingot_steel"),)
+# Immersive Engineering 12.4.2 multiblocks: the item has no recipe, a player builds the blocks of
+# data/immersiveengineering/structure/multiblocks/*.nbt and hits them with the hammer.
+_ENGINEERING = ("rs_engineering", "steel_scaffolding_standard")
+IE_MULTIBLOCKS = {
+    "alloy_smelter": ("alloybrick",), "blast_furnace": ("blastbrick",), "coke_oven": ("cokebrick",),
+    "arc_furnace": (*_ENGINEERING, "blastbrick_reinforced", "heavy_engineering", "light_engineering", "sheetmetal_steel",
+                    "slab_sheetmetal_steel", "storage_steel"),
+    "bottling_machine": (*_ENGINEERING, "conveyor_basic", "fluid_pump", "light_engineering", "sheetmetal_iron"),
+    "crusher": (*_ENGINEERING, "light_engineering", "steel_fence"),
+    "fermenter": (*_ENGINEERING, "fluid_pipe", "light_engineering", "sheetmetal_iron"),
+    "metal_press": (*_ENGINEERING, "conveyor_basic", "heavy_engineering"),
+    "mixer": (*_ENGINEERING, "fluid_pipe", "light_engineering", "sheetmetal_iron", "steel_fence"),
+    "refinery": (*_ENGINEERING, "fluid_pipe", "heavy_engineering", "light_engineering", "sheetmetal_iron"),
+    "sawmill": (*_ENGINEERING, "conveyor_basic", "heavy_engineering", "light_engineering", "sheetmetal_iron"),
+    "squeezer": (*_ENGINEERING, "fluid_pipe", "light_engineering", "steel_fence", "wooden_barrel"),
+}
+EXTRA_SOURCES += tuple((tuple(f"immersiveengineering:{x}" for x in ("hammer", *blocks)), f"immersiveengineering:{machine}")
+                       for machine, blocks in IE_MULTIBLOCKS.items())
 # Recipe JSON keys that hold a processing time in ticks, by mod: Create, vanilla, Oritech, IE, ID, XyCraft...
 DURATION_KEYS = ("processing_time", "processingTime", "cookingtime", "cooking_time", "time", "duration", "ticks")
 # Almost Unified keeps one item per `c:<form>/<material>` tag and hides the others, so a full-pack dump lists only the
@@ -171,8 +216,16 @@ UNIFIED_FORMS = {"ingots": ("ingot",), "plates": ("plate", "sheet"), "dusts": ("
 MATERIAL_ADJECTIVES = {"gold": ("gold", "golden"), "wood": ("wood", "wooden")}
 # Namespaces a slice always has (`check --mods`): vanilla, Arffornia, common tags and the drive pseudo-items.
 SLICE_BASE = frozenset({"minecraft", "arffornia", "c", "neoforge", "drive"})
+# Forms no one finds in the world: an item of these that nothing makes any more, while a twin of its tag is made, was
+# replaced by Almost Unified (config/almostunified/unification). Gems stay out: each mod's ores drop its own.
+CRAFTED_FORMS = frozenset(UNIFIED_FORMS) - {"raw_materials"}
+WORLD_FLUIDS = ("minecraft:water", "minecraft:lava")
+# Items the pack retired (kubejs/startup_scripts/01_globals.js): stripped of their tags, their recipes give a twin.
+HIDDEN_TAG = "c:hidden_from_recipe_viewers"
+# What a Create recipe burns, by `heat_requirement`.
+BLAZE_FUEL = {"superheated": "create:blaze_cake"}
 NEVER_WORLD = re.compile(r"creative|spawn_egg|command_block|barrier|structure_block|structure_void|jigsaw"
-                         r"|debug_stick|knowledge_book|^minecraft:light$|^drive:")
+                         r"|debug_stick|knowledge_book|^minecraft:light$|^drive:|^enderio:vat$")
 
 
 def read_overrides(path: pathlib.Path | None) -> dict[str, dict]:
@@ -230,6 +283,9 @@ def read_recipes(dump: pathlib.Path, overrides: dict[str, dict], replaced: list[
     that is the body the generator wraps again with the milestone's gate, and a lock inside a lock does not load."""
     extra = dict(overrides)
     for r in mod_recipes(dump, pack if pack is not None else {"written": [], "banned": []}):
+        # A mod that registers its recipe type without a name (Advanced AE) dumps as "null".
+        if r["type"] == "null":
+            r = {**r, "type": r["serializer"]}
         inner = (r.get("json") or {}).get("recipe")
         if r["serializer"] == "arffornia:staged" and isinstance(inner, dict):
             r = {**r, "serializer": inner.get("type", r["serializer"]), "json": inner, "staged_gate": r["json"].get("gate")}
@@ -275,6 +331,15 @@ def load_catalogue(path: pathlib.Path | None = CATALOGUE) -> dict:
     if raw.get("format") != CATALOGUE_FORMAT:
         raise ValueError(f"{path}: format must be {CATALOGUE_FORMAT}")
     return raw
+
+
+def assembly_steps(j: dict) -> list[dict]:
+    """The steps of a Create sequenced assembly, [] for any other recipe."""
+    return j.get("sequence") or [] if j.get("type") == "create:sequenced_assembly" else []
+
+
+def step_machines(j: dict) -> list[str]:
+    return sorted({MACHINES[s["type"]] for s in assembly_steps(j)})
 
 
 def drive_id(drive: dict | None) -> str | None:
@@ -399,8 +464,8 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
             return [add(d["item"], ITEM)] if d["item"] in item_ids else []
         if isinstance(d.get("id"), str) and d["id"] in item_ids:
             return [add(d["id"], ITEM)]
-        if isinstance(d.get("items"), list):
-            return known(d["items"])
+        if isinstance(d.get("items"), (list, str)):
+            return known(d["items"] if isinstance(d["items"], list) else [d["items"]])
         if isinstance(d.get("Name"), str) and d["Name"] in item_ids:
             return [add(d["Name"], ITEM)]
         return []
@@ -435,7 +500,7 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
             if isinstance(d.get("id"), str):
                 return (FLUID, [add(d["id"], FLUID)], d.get("amount", 1000), chance)
         ids = itemset(d)
-        if ids or "tag" in d or "item" in d or "id" in d:
+        if ids or "tag" in d or "item" in d or "id" in d or "items" in d:
             count = d.get("count", d.get("amount", 1))
             return (ITEM, ids, count if isinstance(count, int) else 1, chance)
         return None
@@ -449,7 +514,8 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
         return None
 
     out_key = re.compile(r"result|output|secondar|product|byproduct", re.I)
-    in_key = re.compile(r"input|ingredient|source|additive|catalyst|reagent|base|addition|template|key|fuel|tool", re.I)
+    in_key = re.compile(r"input|ingredient|source|additive|catalyst|reagent|base|addition|template|key|fuel|tool"
+                        r"|pedestal|activation_item|item_to_use|mold|soil", re.I)
     skip_key = re.compile(r"^(type|sequence|ritual_dummy|target|category|conditions|neoforge:conditions|components|entity.*|pattern"
                           r"|route|drive|subtracted)$")
 
@@ -458,8 +524,8 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
             return
         if isinstance(node, dict):
             if (role and any(k in node for k in ("item", "tag", "fluid", "chemical", "gas", "children", "ingredient",
-                                                 "infuse_type", "pigment", "slurry", "Name"))) or (role == "out" and "id" in node) \
-                    or (role == "in" and isinstance(node.get("id"), str) and "amount" in node):
+                                                 "infuse_type", "pigment", "slurry", "Name", "items"))) or (role == "out" and "id" in node) \
+                    or (role == "in" and isinstance(node.get("id"), str) and ("amount" in node or node["id"] in item_ids)):
                 s = stack(node)
                 if s and (s[1] or role == "in"):
                     out[role].append(s)
@@ -467,8 +533,9 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
             for k, v in node.items():
                 if skip_key.match(k):
                     continue
-                if k == "catalyst" and isinstance(v, str) and v in item_ids:
-                    out["in"].append((ITEM, [add(v, ITEM)], 1, None))
+                if k in ("catalyst", "mold") and isinstance(v, str) and v in item_ids:
+                    # A mold stays in the press: needed, never used up.
+                    out["in"].append((ITEM, [add(v, ITEM)], 0 if k == "mold" else 1, None))
                     continue
                 walk(v, "out" if out_key.search(k) else ("in" if in_key.search(k) else role), out, depth + 1)
         elif isinstance(node, list) and role:
@@ -519,6 +586,13 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
         goo_tier = j.get("tierRequirement")
         if r["type"].startswith("justdirethings:goospread") and f"justdirethings:gooblock_tier{goo_tier}" in item_ids:
             ins.append((ITEM, [add(f"justdirethings:gooblock_tier{goo_tier}", ITEM)], 1, None))
+        ins += [(ITEM, [add(x, ITEM)], 1, None) for x in step_machines(j) if x in item_ids]
+        half_made = (j.get("transitional_item") or {}).get("id")
+        steps = [slot(i) for step in assembly_steps(j) for i in step.get("ingredients") or []]
+        ins += [s for s in steps if s and half_made not in {entries[x][0] for x in s[1]}]
+        fuel = BLAZE_FUEL.get(j.get("heat_requirement"))
+        if fuel in item_ids:
+            ins += [(ITEM, [add(fuel, ITEM)], 1, None)]
         machine_recipe = r["serializer"] == ARFFORNIA_MACHINE and isinstance(j.get("machine"), str)
         drive = drive_id(j.get("drive")) if machine_recipe else None
         if drive:
@@ -773,9 +847,9 @@ class Pack:
             if id_.startswith("mysticalagriculture:") and id_.endswith("_seeds") and essence in self.index:
                 self._add_recipe([(i,)], [self.index[essence]], f"grow:{id_}", None)
                 produced.add(self.index[essence])
-        for sources, product in EXTRA_SOURCES:
-            if all((ITEM, x) in self.index for x in (*sources, product)):
-                self._add_recipe([(self.index[(ITEM, x)],) for x in sources], [self.index[(ITEM, product)]],
+        for sources, product in EXTRA_SOURCES + (SLICE_SOURCES if mods is not None else ()):
+            if (ITEM, product) in self.index and all(x[1:] in tags if x[0] == "#" else (ITEM, x) in self.index for x in sources):
+                self._add_recipe([self._ingredient(x, tags) for x in sources], [self.index[(ITEM, product)]],
                                  f"source:{sources[0]}", None)
                 produced.add(self.index[(ITEM, product)])
 
@@ -812,7 +886,12 @@ class Pack:
         # calling it a world item would grow any resource from nothing.
         infused = {i for i in produced if self.ids[i].startswith("mysticalagriculture:") and self.ids[i].endswith("_seeds")}
         world |= {self.index[(ITEM, x)] for t in WORLD_TAGS for x in tags.get(t, []) if (ITEM, x) in self.index} - infused
+        world -= {self.index[(ITEM, x)] for t, members in tags.items() if t.startswith("c:") and t[2:].split("/")[0] in CRAFTED_FORMS
+                  and "/" in t and any(self.index.get((ITEM, x)) in produced for x in members)
+                  for x in members if (ITEM, x) in self.index and self.index[(ITEM, x)] not in produced}
+        world -= {self.index[(ITEM, x)] for x in tags.get(HIDDEN_TAG, []) if (ITEM, x) in self.index}
         world |= {self.index[(ITEM, x)] for x in WORLD_ITEMS if (ITEM, x) in self.index}
+        world |= {canon[self.index[(FLUID, x)]] for x in WORLD_FLUIDS if (FLUID, x) in self.index}
         self.world = sorted(i for i in world if i not in self.gated and not NEVER_WORLD.search(self.ids[i])
                             and self.ids[i] not in self.unknown_items and self.in_slice(self.ids[i]))
 

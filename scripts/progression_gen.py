@@ -252,15 +252,16 @@ def ladders(items: dict[str, tuple[int, str]]) -> dict[tuple[str, str], dict[str
             if len(set(steps.values())) >= 2 and max(steps.values()) >= 1}
 
 
-def routes(pack: rg.Pack) -> tuple[list[int], list[frozenset[int]]]:
+def routes(pack: rg.Pack, open_first: frozenset[int] = frozenset()) -> tuple[list[int], list[frozenset[int]]]:
     """With every recipe enabled: the depth of each item (recipe steps on its shallowest route, -1 when out of
-    reach) and the gated items that route goes through, the item itself included."""
+    reach) and the gated items that route goes through, the item itself included. The items of `open_first` (the
+    tutorial's unlocks) count as raw resources, so a route through them comes before one through another machine."""
     n, empty = len(pack.ids), frozenset()
     depth, keys = [-1] * n, [empty] * n
     missing = [len(s) for s in pack.slots]
     satisfied = bytearray(pack.n_slots)
     recipe_depth, recipe_keys = [0] * len(pack.slots), [empty] * len(pack.slots)
-    heap = [(0, x, -1) for x in pack.world]
+    heap = [(0, x, -1) for x in {*pack.world, *open_first}]
     heapq.heapify(heap)
     while heap:
         d, x, via = heapq.heappop(heap)
@@ -546,7 +547,8 @@ class Generator:
     def score(self, keystones: dict[str, Keystone]) -> rg.Pack:
         """Drops keystones that gating makes unreachable, then fills depth, needs, reach, tier and score."""
         for _ in range(4):
-            pack = rg.Pack(self.graph, self.gated_model(keystones))
+            # Spec 029: an alternative is never mandatory, so what an item needs is read on base routes.
+            pack = rg.Pack(self.graph, self.gated_model(keystones), base_only=True)
             depth, keys = routes(pack)
             lost = [x for x in keystones if depth[pack.index[(rg.ITEM, x)]] < 0]
             if not lost:
@@ -564,11 +566,59 @@ class Generator:
             k.needs = frozenset(pack.ids[j] for j in keys[i] if j != i)
             k.tier, k.family = tier_and_family(x)
             k.score = k.depth + self.params.weight_tier * k.tier + self.params.weight_reach * math.log2(1 + k.reach)
-        for k in sorted(keystones.values(), key=lambda k: (k.depth, k.item)):
+        keys = self._tutorial_routes(keystones, pack, keys)
+        for k in sorted(keystones.values(), key=lambda k: (len(k.needs), k.depth, k.item)):
             k.direct = k.needs - {n for j in k.needs for n in keystones[j].needs}
             k.layer = 1 + max((keystones[j].layer for j in k.direct), default=-1)
         self.pack, self.depth, self.keys = pack, depth, keys
         return pack
+
+    def _tutorial_routes(self, keystones: dict[str, Keystone], pack: rg.Pack,
+                         keys: list[frozenset[int]]) -> list[frozenset[int]]:
+        """Stage 1 opens the tutorial's picks and only the machines they cannot do without: of those on their
+        shallowest routes, another mod's crusher is dropped when the pick's own mod has a machine for the job. Every
+        later route then goes through what the tutorial opened. Sets `needs`, returns the gated items per item."""
+        if not self.params.tutorial:
+            return keys
+        single = rg.Pack(self.graph, {"milestones": [
+            {"key": x, "graph": "all", "stage": 1, "requires": [], "validation": None,
+             "unlocks": [unlock(k, x, self.crafting_json)]} for x, k in sorted(keystones.items())]}, base_only=True)
+
+        def smallest(wanted: list[str], opened: list[str], have: list[str]) -> list[str]:
+            """`opened` without what `wanted` can be made without, other mods' machines dropped first."""
+            mods = {mod_of(x) for x in wanted}
+            for j in sorted(opened, key=lambda j: (mod_of(j) in mods, -keystones[j].depth, j)):
+                rest = [i for i in opened if i != j]
+                avail = single.reach(frozenset([*have, *rest, *wanted]))
+                if all(avail[single.index[(rg.ITEM, x)]] for x in [*wanted, *rest]):
+                    opened = rest
+            return opened
+
+        opened: list[str] = []
+        for m in self.params.tutorial:
+            picks = [x for x in m["unlocks"] if x in keystones]
+            later = {x for t in self.params.tutorial for x in t["unlocks"]} - set(opened) - set(picks)
+            on_route = sorted({j for x in picks for j in keystones[x].needs} - set(opened) - set(picks))
+            if not picks or later & set(on_route):
+                # An ordering error, or a dropped pick: `_pull_tutorial_needs` reports it.
+                return keys
+            todo = [*smallest(picks, on_route, opened), *picks]
+            while todo:
+                x = next(x for x in sorted(todo, key=lambda x: (keystones[x].depth, x))
+                         if single.reach(frozenset([*opened, x]))[single.index[(rg.ITEM, x)]])
+                needs = smallest([x], opened, [])
+                keystones[x].needs = frozenset(needs).union(*(keystones[j].needs for j in needs))
+                opened.append(x)
+                todo.remove(x)
+        first = frozenset(pack.index[(rg.ITEM, x)] for x in opened)
+        _, found = routes(pack, first)
+        closed = {pack.index[(rg.ITEM, x)]: frozenset(pack.index[(rg.ITEM, j)] for j in keystones[x].needs) for x in opened}
+        keys = [k.union(*(closed[j] for j in k if j in closed)) for k in found]
+        for x, k in keystones.items():
+            i = pack.index[(rg.ITEM, x)]
+            if i not in first:
+                k.needs = frozenset(pack.ids[j] for j in keys[i] if j != i)
+        return keys
 
     def place(self, keystones: dict[str, Keystone]) -> None:
         """Stage by power, cut along the stage weights; then never before what it needs, never before a lower
@@ -590,6 +640,13 @@ class Generator:
             if k.mod in self.magic and k.stage < min(self.params.magic_from, self.params.stages):
                 k.stage = min(self.params.magic_from, self.params.stages)
                 k.why_stage.append(f"tag magic: stage {k.stage} at the earliest")
+        for stage, flagship in sorted(self.params.flagships.items(), reverse=True):
+            x = self.pack.index.get((rg.ITEM, flagship))
+            for j in self.keys[x] if x is not None else ():
+                k = keystones[self.pack.ids[j]]
+                if k.stage > max(stage, first):
+                    k.stage = max(stage, first)
+                    k.why_stage.append(f"the stage {stage} module needs it: stage {k.stage}")
         for k in keystones.values():
             if k.tutorial:
                 k.stage, k.why_stage = 1, [f"stage 1 tutorial, milestone {k.tutorial}"]
@@ -825,29 +882,27 @@ class Generator:
             ancestors[key] = set().union(*({p} | ancestors[p] for p in requires[key]))
             requires[key] = {p for p in requires[key] if not any(p in ancestors[q] for q in requires[key] if q != p)}
 
+        basics_of = self._link_basics(rows, picked_by, owner, requires, ancestors)
         chunk_of = {key: chunk for key, _, chunk in rows}
         self.by_mod: dict[str, list[int]] = collections.defaultdict(list)
         for i, x in enumerate(self.pack.ids):
             self.by_mod[mod_of(x)].append(i)
-        seen_in_stage: collections.Counter = collections.Counter()
         out, graphs, fixed = [], {}, set()
         for key, graph, chunk in rows:
             pick = picked_by.get(key)
             lead = keystones[pick["unlocks"][0]] if pick else chunk[0]
             stage = chunk[0].stage
             graphs.setdefault(graph, (None if graph == TUTORIAL else lead.mod, lead.item))
-            basics = self.params.basics.get(stage, [])
-            picked = [basics[(seen_in_stage[stage] + i) % len(basics)]
-                      for i in range(min(self.params.basics_per_milestone, len(basics)))]
-            if pick and "parts" in pick:
-                picked = list(pick["parts"])
-            seen_in_stage[stage] += 1
+            picked = list(pick["parts"]) if pick and "parts" in pick else basics_of[key]
             allowed = {self.pack.index[(rg.ITEM, k.item)] for a in ancestors[key] for k in chunk_of[a]}
             if pick and ("counts" in pick or pick.get("deliver")):
                 deliver = list(dict.fromkeys(picked + pick.get("deliver", [])))
             else:
                 intermediate = self._intermediate(chunk, allowed, lead.mod)
                 deliver = list(dict.fromkeys(picked + ([intermediate] if intermediate else [])))
+                if not deliver:
+                    # Nothing ungated fits: the player shows an item the milestones just before unlocked.
+                    deliver = [k.item for p in sorted(requires[key]) for k in chunk_of[p]][:1]
             out.append({
                 "key": key,
                 "graph": graph,
@@ -878,6 +933,41 @@ class Generator:
                                "icon_item": icon})
             self.graph_names[graph] = name
         return out, graph_rows
+
+    def _link_basics(self, rows: list[tuple], picked_by: dict[str, dict], owner: dict[str, str],
+                     requires: dict[str, set[str]], ancestors: dict[str, set[str]]) -> dict[str, list[str]]:
+        """The stage's basics each milestone asks, in turn. A basic may need keystones of another graph: the milestone
+        then requires the milestones that unlock them, or no list of prerequisites tells the player where the part
+        comes from. A basic behind the milestone's own unlocks, or behind a milestone that waits for it, is passed
+        over for the next one. Updates `requires` and `ancestors`."""
+        stage_of = {key: chunk[0].stage for key, _, chunk in rows}
+        seen_in_stage: collections.Counter = collections.Counter()
+        chosen = {}
+        for key, _, _ in rows:
+            stage = stage_of[key]
+            basics = self.params.basics.get(stage, [])
+            turn = seen_in_stage[stage]
+            seen_in_stage[stage] += 1
+            fixed = (picked_by.get(key) or {}).get("parts")
+            chosen[key] = []
+            for i in range(len(basics) if fixed is None else 0):
+                if len(chosen[key]) == self.params.basics_per_milestone:
+                    break
+                basic = basics[(turn + i) % len(basics)]
+                x = self.pack.index.get((rg.ITEM, basic))
+                needs = {owner[self.pack.ids[j]] for j in (self.keys[x] if x is not None else ())} - ancestors[key]
+                if any(k == key or key in ancestors[k] or stage_of[k] > stage for k in needs):
+                    continue
+                chosen[key].append(basic)
+                if needs:
+                    requires[key] |= needs
+                    gained = needs.union(*(ancestors[k] for k in needs))
+                    for k in ancestors:
+                        if k == key or key in ancestors[k]:
+                            ancestors[k] = ancestors[k] | gained
+        for key in requires:
+            requires[key] = {p for p in requires[key] if not any(p in ancestors[q] for q in requires[key] if q != p)}
+        return chosen
 
     def _intermediate(self, chunk: list[Keystone], allowed: set[int], mod: str) -> str:
         """An ungated item of the milestone's own mod that its prerequisites let the player make: an ingredient
