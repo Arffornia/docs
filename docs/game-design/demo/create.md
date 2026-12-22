@@ -13,7 +13,7 @@ reviewed: 2026-12-22
 | **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, except the lock on the flywheel, Q2 of [Choices for the owner](#choices-for-the-owner), which waits for him |
 | **Scope** | Create only. AE2 and Ars Nouveau have their own page; this one touches them only at the bridges |
 | **Versions** | Create 6.0.6. The demo pack installs **no Create addon**. The full pack also has Crafts & Additions, Encased, Bells & Whistles, Railways Navigator, Central Kitchen, Integrated Farming and Dragons Plus. Nothing below needs them |
-| **Sources** | Recipe dump of the demo pack, 2026-12-22, for the checker and the gains; full pack dump of 2026-12-16 for the reading of recipes, Arffornia recipes of Mods `main`, class files of the Create jar, the checker of [docs#205](https://github.com/Arffornia/docs/pull/205) |
+| **Sources** | Recipe dump of the demo pack, 2026-12-22, for the checker and the gains; full pack dump of 2026-12-16 for the reading of recipes, Arffornia recipes of Mods `main`, class files of the Create jar, the checker of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) |
 | **Related** | [017](../../specs/017-progression-model/spec.md), [025](../../specs/025-space-elevator-and-builder.md), [026](../../specs/026-noyau-stage-1.md), [028](../../specs/028-first-arffornia-materials.md), [029](../../specs/029-cross-mod-alternatives.md), spec 033 server life ([docs#204](https://github.com/Arffornia/docs/pull/204)) |
 
 ## Summary
@@ -43,13 +43,13 @@ Where this page and that one differ, that one is right.
 See [Checker result](#checker-result).
 
 **That needs the demo pack of Provisioning#83.** With the recipe scripts of the full pack, plates and brass come out as items
-of mods that are not installed: Create's scripts alone leave 30 of the 42 milestones of the three paths, and stage 3 cannot be passed.
+of mods that are not installed: Create's scripts alone leave 30 of the 43 milestones, and stage 3 cannot be passed.
 
 ## What is wrong with the Create path today
 
 | # | Problem | Proof | Fix here |
 |---|---|---|---|
-| P1 | **No brass in the demo.** Pack scripts rewrite Create outputs to items of mods the demo does not install | `create:mixing/brass_ingot` gives `railcraft:brass_ingot`. Brass pressing gives `railcraft:brass_plate`; iron, copper and gold give `immersiveengineering:plate_*`. Zinc washing and wheat milling are hit too. With those recipes removed, 12 of 42 milestones fall | T1, **done** (Provisioning#82, #83) |
+| P1 | **No brass in the demo.** Pack scripts rewrite Create outputs to items of mods the demo does not install | `create:mixing/brass_ingot` gives `railcraft:brass_ingot`. Brass pressing gives `railcraft:brass_plate`; iron, copper and gold give `immersiveengineering:plate_*`. Zinc washing and wheat milling are hit too. With those recipes removed, 13 of 43 milestones fall | T1, **done** (Provisioning#82, #83) |
 | P2 | The Spout needs AE2, which needs Occultism | `create/spout` requires `ae2/energy_cell` | Requires `create/fluid_pipe` |
 | P3 | The Spout asks for 18 Copper Backtanks, 216 copper ingots for armour nobody wears | generator output | Asks for Pressure Frames and blaze cake bases |
 | P4 | Crushing is at stage 2 and washing at stage 3. The loop every Create player builds is cut in half | `create/encased_fan` at stage 3 | Moved to stage 2 |
@@ -303,15 +303,15 @@ the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/
 | `arffornia:drive_core` | The mixer makes it cheaper than hands do | Works |
 | `arffornia:steel_gear` | Needs a `create:cogwheel`. Every Machine Core Pack holds one | Works |
 | Forge Press and Reaction Vat of spec 031 | A natural customer for steam hall rotation | Planned, not used by any milestone here |
-| Capsule port of the Space Elevator | Accepts from belts, funnels and packagers what the goal still needs (Mods#269). A gauge can read what is inside | Works from a hopper. Belt, packager and gauge not tested |
-| Same port, when the goal is full | Refuses the surplus, so the belt stops | Works (Mods#269) |
+| Capsule port of the Space Elevator | Accepts from belts, funnels and packagers what the goal and the next build phase still need (Mods#269). A gauge can read what is inside | Limit tested on the item handler. Hopper, belt, packager and gauge not tested |
+| Same port, when the goal is full | Refuses the surplus, so a belt should stop | Refusal tested (Mods#269), belt not |
 | Launch by redstone | Closes the hands-off loop | **Missing**, T3 of the AE2 page |
 | Noyau port | Takes the module by hand, hopper or pipe, and opens the stage | Works (Mods#269) |
 
 ## Bridges to AE2 and Ars Nouveau
 
 Optional recipes under spec 029: never faster, never needed. Gains computed by `alternatives.py` with the five chosen
-bridges on the dump of the demo pack: **0 error, 4 gains to correct**. C2 and C5 are below 1.1, "not worth a setup": they need new
+bridges, C2 to C5 and the Ars power pack, on the dump of the demo pack: **0 error**. C2 and C5 are below 1.1, "not worth a setup": they need new
 amounts before they are built, proposed in the demo journey. The full list, with AE2 and Ars Nouveau, is in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md).
 
 | # | Recipe | Inputs → output | Gain | What is seen in the world |
@@ -353,9 +353,9 @@ page and are not repeated. The order to build them in is in the [demo journey](h
 | T2 | Elevator: Noyau port and refusal of surplus, **done** (Mods#269). Redstone launch | Mods | | AE2 T3 | Should |
 | T3 | The 12 milestones of this page in the tree, FR and EN | docs, Website | M | docs#205 | **Must** |
 | T4 | Eight guide pages FR and EN: one picture, one build to copy, one "if it does not turn" box. Chapters 1 to 5 first. They must cover: the wheel recipe, glue and slime, gear doublings, catching a blaze, the train's driver, box addresses. Chapters 1 to 5 ship their build as a schematic | Mods | M | T3 | **Must** |
-| T5 | GameTest: belt, funnel, packager and gauge against the capsule port | Mods | S | AE2 T2 | **Must** before chapter 8 |
+| T5 | GameTest: hopper, belt, funnel, packager and gauge against the capsule port | Mods | S | AE2 T2 | **Must** before chapter 8 |
 | T6 | Chunk loading for mines, farms and stations. Trains themselves run in unloaded land, their cargo stops do not. FTB Chunks is set to 25 force-loaded chunks, and loading while offline needs a permission | Provisioning, Playtest | S | | **Must** before chapter 6 |
-| T7 | Recipes C2 to C5 | Mods | S | 029 items a4 and a5 | Should |
+| T7 | Recipes C2 to C5, C2 and C5 with the new amounts of the demo journey | Mods | S | 029 items a4 and a5 | Should |
 | T8 | Achievements *On time* and *Hands off*, and a Create title at the Station, FR and EN | Mods, Website | S | T5 | Should |
 | T9 | Checker: count heat, and drop a recipe whose output is from a mod that is not installed | docs | M | docs#205 | Should |
 | T10 | Performance: 3 trains, 2 crusher halls and a gauge wall on the test server, against spec 032 | Playtest | S | T1 | **Must** before chapter 7 |
@@ -393,7 +393,7 @@ steam factory, and nothing later is needed to enjoy it.
 
 ## Checker result
 
-Checked as part of the [common order](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md#checker-result), with the scripts of docs#205 and the recipe dump of the real demo
+Checked as part of the [common order](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md#checker-result), with the scripts of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) and the recipe dump of the real demo
 pack (2026-12-22, Provisioning#83). This page has no order of its own any more, so it has no run of its own.
 
 | Check | Result |
@@ -404,7 +404,7 @@ pack (2026-12-22, Provisioning#83). This page has no order of its own any more, 
 | `progression_check.py` | 0 error, 0 warning |
 | Leaks, items never craftable, missing links | 0, 0, 0 |
 | Ordered walk, each stage opened only by its module | Reaches the last milestone |
-| Full pack scripts kept, simulated on the 16 Dec dump: `create:` recipes with an absent result removed | 30 of 42, 2 of 3 without *Ready for Take-off*. Falls: 5 of Create, 5 of AE2, 2 of Ars, and the stage 3 module |
+| Full pack scripts kept, simulated on the 16 Dec dump: `create:` recipes with an absent result removed | 30 of 43, 2 of 3. Falls: 5 of Create, 5 of AE2, 2 of Ars, 1 of Mekanism, and the stage 3 module |
 
 Two things to know about the green lines:
 
