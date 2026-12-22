@@ -28,11 +28,11 @@ prize at the end is one the whole factory uses: everybody flies over it.
 | 1 | The dry chamber | 2 | Imbuement | A shard becomes a gem while you watch, slowly |
 | 2 | The kitchen that makes power | 2 | Source, jars, sourcelinks | The same gem takes 5 seconds instead of 50 |
 | 3 | Point and cast | 2 | Spell turrets | A machine casts your spell while you are away |
-| 4 | Set in stone | 3 | Pedestals, the apparatus, essences | Eight pedestals light up around your first ritual craft |
-| 5 | Flower power | 3 | Magebloom, second book | A purple field, and spells you combined yourself |
+| 4 | Set in stone | 3 | Pedestals, the apparatus, essences | Pedestals light up around an object no crafting table can make |
+| 5 | Flower power | 3 | Magebloom, second book, writing spells | A turret casts a spell that you wrote |
 | 6 | The staff | 3 | Starbuncles, golems, drygmies | You name your first employee |
 | 7 | Light the brazier | 3 | Rituals, familiars | The field harvests itself |
-| 8 | Tribute | 4 | The Chimera, third book | The team beats a boss it chose to summon |
+| 8 | Tribute | 4 | Combat magic, the Chimera | The team beats a boss it chose to summon |
 | 9 | The works take off | 4 | Flight ritual | The whole team lifts off above its own base |
 
 Nine milestones follow the tour. Four reuse an existing key, five are new, one existing key goes away. Chapters 0 and 6
@@ -75,7 +75,8 @@ Rates used below, read in the pinned jar unless marked:
 | One Amethyst Golem on four such blocks | about 2.3 shards/min more (computed) |
 
 **Source is cheap, amethyst is not.** One roll pays for three gems. The line is limited first by chamber time, then by
-shards. `minecraft:lapis_lazuli` also makes a gem, so a mine covers what the geode cannot.
+shards. `minecraft:lapis_lazuli` also makes a gem. The plain blocks of a geode's shell count too: one block in, one gem
+block out. A geode has a few hundred of them (rough simulation), so the first weeks can be mined, not farmed.
 
 ### Chapter 0 · First spell (stage 1, no milestone)
 
@@ -117,14 +118,14 @@ shards. `minecraft:lapis_lazuli` also makes a gem, so a mine covers what the geo
 | **Requires** | `ars_nouveau/imbuement_chamber` |
 | **Deliver** | 1 `arffornia:machine_core_pack`, 2 `arffornia:growth_matrix`, 8 `ars_nouveau:source_gem` |
 | **Why these counts** | 8 gems in a dry chamber are 6 min 40 s. Long enough to feel the problem, short enough to do something else meanwhile. Two dry chambers halve it |
-| **Unlocks** | `ars_nouveau:source_jar`, `ars_nouveau:relay` |
+| **Unlocks** | `ars_nouveau:source_jar`. Keep it within 2 blocks of the chamber: the relay comes in chapter 4 |
 | **Time** | Solo 1 h 15, team 40 min |
 
 **Build.** The first real line:
 
 1. Wheat and sourceberry field, harvested by a Create harvester.
 2. A crafter turns 3 wheat and 1 berry into a roll.
-3. Rolls drop on an arcane pedestal later, on the ground for now, beside `ars_nouveau:mycelial_sourcelink`.
+3. Rolls drop on the ground beside `ars_nouveau:mycelial_sourcelink`, which eats them.
 4. Three jars in a column. A comparator stops the kitchen when they are full.
 5. Shards in the top of the chamber, gems out of the bottom **through a filtered `create:brass_funnel`**. An unfiltered
    hopper takes the shard back out before it is done.
@@ -150,11 +151,12 @@ beetroots that the wheat line does not use, and it feeds the builders. Rich soil
 | **Time** | Solo 1 h, team 35 min |
 
 **Build. The stone eater.** A cobblestone generator, a turret with Touch and Break facing it, a redstone clock, a chute
-into the crushing wheels. Each cast costs 15 Source: one roll is 112 blocks. No drill, no shaft, no power line.
+into a chest or the crushing wheels. Each cast costs 15 Source: one roll is 112 blocks. The turret needs no shaft, so it
+fits where Create does not. If a shaft is already there, a drill does the job too.
 
 ### Chapter 4 · Set in stone (stage 3)
 
-**The moment.** Eight pedestals, a circle of light, and an object that no crafting table can make.
+**The moment.** Pedestals, a circle of light, and an object that no crafting table can make.
 
 | | First half | Second half |
 |---|---|---|
@@ -162,31 +164,41 @@ into the crushing wheels. Each cast costs 15 Source: one roll is 112 blocks. No 
 | **Requires** | `ars_nouveau/basic_spell_turret`, `tutorial/first_farm` | `ars_nouveau/sourcestone` |
 | **Deliver** | 2 `arffornia:power_pack`, 9 `arffornia:mob_matrix`, 70 `ars_nouveau:source_gem` | 6 `arffornia:pressure_frame`, 3 `arffornia:logic_module`, 8 `ars_nouveau:earth_essence` |
 | **Why these counts** | 35,000 Source, so 21 rolls. 7 min on one fed chamber, 58 min dry | One essence, as today, teaches nothing. Eight are 80 s in a fed chamber, with iron, seeds and dirt on three pedestals |
-| **Unlocks** | `ars_nouveau:sourcestone`, and through it the pedestals and the core | `ars_nouveau:enchanting_apparatus` |
+| **Unlocks** | `ars_nouveau:sourcestone`, and through it the pedestals and the core | `ars_nouveau:enchanting_apparatus`, `ars_nouveau:relay` |
 | **Time** | Solo 2 h, team 1 h | Solo 1 h 30, team 45 min |
 
-**Build.** The first room that is only magic: `ars_nouveau:arcane_core`, the apparatus on top, eight
-`ars_nouveau:arcane_pedestal`, a relay bringing Source from the kitchen.
+**Build.** The first room that is only magic: `ars_nouveau:arcane_core`, the apparatus on top, up to eight
+`ars_nouveau:arcane_pedestal`.
+
+**First craft: `ars_nouveau:dominion_wand`**, a stick, two gems and a gold ingot. It links things. Without it a relay does
+nothing, and starbuncles and golems have no home to work for. With it, link a relay from the kitchen to this room.
 
 ### Chapter 5 · Flower power (stage 3)
 
-**The moment.** The field turns purple. That evening you write a spell with Amplify, AoE and Extract in it.
+**The moment.** You write a spell of your own, put it in a turret, and it does exactly what you meant.
 
 | | |
 |---|---|
 | **Milestone** | `ars_nouveau/magebloom_block`, *Flower Power*. Key kept, **moved from stage 2 to 3** |
 | **Requires** | `ars_nouveau/enchanting_apparatus` |
 | **Deliver** | 2 `arffornia:power_pack`, 9 `arffornia:mob_matrix`, 32 `ars_nouveau:magebloom` |
-| **Why these counts** | The apparatus makes the first seed from any seed and 4 gems. A ripe plant returns its flower and up to a few seeds, so 32 flowers is a field of 32 that you grew yourself |
-| **Unlocks** | `ars_nouveau:magebloom_fiber` (parchment, cloth armour), `ars_nouveau:apprentice_spell_book` |
+| **Why these counts** | Each seed costs 4 gems in the apparatus. **A ripe plant gives one flower and one seed back, no more**, unless the tool has Fortune. So 32 flowers are 8 seeds, 32 gems, over 4 harvests, or 128 gems at once |
+| **Unlocks** | `ars_nouveau:magebloom_fiber` (parchment, mage armour), `ars_nouveau:apprentice_spell_book` |
 | **Time** | Solo 2 h, team 1 h, most of it growing |
 
-**Build.** Terraces of magebloom around the apparatus, with an `ars_nouveau:agronomic_sourcelink` in the middle. Magic
-crops pay it more than twice what wheat does: 45 against 20 for each step.
+**Build.**
+
+1. A flat field of magebloom with an `ars_nouveau:agronomic_sourcelink` in the middle. Magic crops pay it more than twice
+   what wheat does: 45 against 20 for each step.
+2. **The written spell.** At the scribe's table learn AoE and Extract, tier 2 with the new book. Write Touch, Break, AoE,
+   Extract. Put it in a turret of chapter 3: it now eats a face of blocks instead of one, and keeps them as they were.
+3. **The fighting spell.** Projectile, Harm, Amplify, and a set of mage armour for mana. Chapter 8 will ask for both.
 
 ### Chapter 6 · The staff (stage 3, no milestone)
 
 **The moment.** A small fox-like creature carries gems from the chamber to the chest. You stop to watch.
+
+The wand of chapter 4 gives each helper its orders.
 
 Nothing here can be locked: the apparatus is not a crafting table. That is fine. It is the chapter to **play**.
 
@@ -209,13 +221,14 @@ Nothing here can be locked: the apparatus is not a crafting table. That is fine.
 | **Milestone** | `ars_nouveau/ritual_brazier`, *Light the Brazier*. **New key** |
 | **Requires** | `ars_nouveau/magebloom_block` |
 | **Deliver** | 2 `arffornia:power_pack`, 9 `arffornia:mob_matrix`, 2 `ars_nouveau:starbuncle_charm` |
-| **Why these counts** | Two charms are two tamed starbuncles, kept since chapter 0, 8 gold and 21 s of apparatus. You hire two for the tower before you hire the rest for yourself |
+| **Why these counts** | Two charms are one or two tamed starbuncles, 8 gold and 21 s of apparatus. You hire two for the tower before you hire the rest for yourself |
 | **Unlocks** | `ars_nouveau:ritual_brazier` |
 | **Time** | Solo 1 h 30, team 45 min |
 
 **Build.** Three braziers, in the order a factory wants them:
 
-1. `ars_nouveau:ritual_harvest` in the magebloom terraces, with a chest against the brazier.
+1. `ars_nouveau:ritual_harvest` in the magebloom, with a chest against the brazier. It covers **9 by 9 blocks**, one level
+   up and down, for 100 Source a pass. One brazier per field. It gives no spare seed.
 2. `ars_nouveau:ritual_awakening` in a geode, for the golems.
 3. `ars_nouveau:ritual_binding` beside a helper: it becomes a **familiar** that follows you. The bookwyrm picks up items
    around you, the starbuncle gives speed. This is the personal reward of the chapter.
@@ -233,7 +246,8 @@ Nothing here can be locked: the apparatus is not a crafting table. That is fine.
 | **Unlocks** | `ars_nouveau:archmage_spell_book`: third-tier glyphs, such as Blink |
 | **Time** | Solo 3 h, team 1 h 30 |
 
-**Build. An arena, away from the base.** The arrival of the boss breaks blocks around it.
+**Build. An arena, away from the base.** The Chimera has **1,000 health** and 6 armour. It breaks blocks when it arrives and
+during the whole fight. Come as a team, with the fighting spell of chapter 5 or with ordinary good weapons.
 
 1. `ars_nouveau:ritual_wilden_summon` needs no exploration: its second recipe takes purple archwood, an emerald block, a
    lapis block, a sword and a bow. Plain, it calls about five Wilden, each one of three kinds at random.
@@ -244,30 +258,32 @@ milestone does not ask for it.
 
 ### Chapter 9 · The works take off (stage 4, the endgame)
 
-**The moment.** You jump, and you do not come down. Below you: belts, jars, the tower. All of it yours.
+**The moment.** You jump, and you stay up. Below you: belts, jars, the tower. All of it yours.
 
 | | |
 |---|---|
 | **Milestone** | `ars_nouveau/ritual_flight`, *The Works Take Off*. **New key** |
 | **Requires** | `ars_nouveau/archmage_spell_book` |
-| **Deliver** | 8 `arffornia:living_core`, 256 `ars_nouveau:source_gem_block` |
-| **Why these counts** | 512,000 Source, or 304 rolls, and 1,024 shards or lapis. This is the exam of the whole line |
+| **Deliver** | 8 `arffornia:living_core`, 64 `ars_nouveau:source_gem_block`, 32 `ars_nouveau:magebloom`, 16 `ars_nouveau:manipulation_essence` |
+| **Why these counts** | One of each thing the path taught: gems, flowers, essences, parts. 168,000 Source, or 100 rolls. We first asked 256 gem blocks alone: the review called it a tax, and a pickaxe in a geode paid it |
 | **Unlocks** | `ars_nouveau:ritual_flight` |
-| **Time** | Solo 6 h, team 3 h, mostly the line running |
+| **Time** | Solo 3 h, team 1 h 30 |
 
-| Line | Chamber time | Shards |
+| Part | One chamber | Where it comes from |
 |---|---|---|
-| One chamber fed shards | 1 h 42 | |
-| One chamber fed blocks | 43 min | |
-| Four chambers fed blocks | 11 min | |
-| A wild geode, about 75 open faces (estimate) | | 2.2/min, so 7 h 45 |
-| 50 budding blocks spread out by golems, 3 golems | | about 16/min, so 65 min |
+| 64 gem blocks | 11 min | Geode shell, 256 shards, or 256 lapis |
+| 16 essences | 4 min, their gems included | A clock, a button and redstone on three pedestals |
+| 32 magebloom | | The field of chapter 5, now cut by the brazier |
 
-So the answer is not to wait. It is to build the golem geode, or to bring lapis from the mine.
+A golem geode is not needed for this. It is for who wants gems for years: 50 budding blocks and 3 golems give about 16
+shards/min, after some 83 minutes of golems converting the blocks.
 
 **Build.** The tablet takes 3 `ars_nouveau:wilden_wing`, so about two more summons. The brazier then covers
 **60 blocks** around it. It costs 200 Source when it lifts a player and again about every 30 s: 400 Source/min each. Four
 players in the air burn one roll a minute. The kitchen of chapter 2 is still what holds them up.
+
+**It has an edge.** Past 60 blocks, height included, or with empty jars, flight stops within a minute, in mid-air. We found
+no protection from the fall in the code. Put a jar gauge by the brazier, mark the edge, keep a `minecraft:elytra` or water.
 
 **After the end.** Flight is a running cost, not a trophy. The weekly contract of spec 033 can ask for source gem blocks,
 and the line already makes them.
@@ -275,12 +291,12 @@ and the line already makes them.
 ## Where Arffornia enters
 
 - **Parts.** Every milestone asks one or two Arffornia parts and one thing made by Ars, as spec 017 wants.
-- **Space Elevator.** All nine are delivered there. The last one is four stacks: bring a belt.
+- **Space Elevator.** All nine are delivered there.
 - **No Source drive.** The decided rule stands: no Arffornia machine takes Ars Source as energy for now. Source reaches the
   Arffornia machines only as gems, essences and fiber.
-- **Nothing is forced.** Ars holds 3 milestones at stage 2 and 4 at stage 3. At the 0.6 threshold proposed for the demo,
-  stage 3 needs **at least 10 milestones in all** for a team to skip Ars. The Create and AE2 pages must bring the others.
-  Stage 4 is the last stage and opens nothing.
+- **Nothing is forced, but the margin is thin.** Counting the three pages, stage 3 has 12 milestones: 4 Create, 3 AE2, 4
+  Ars, 1 Mekanism. At a threshold of 0.6 a team needs 8. Skipping Ars leaves exactly 8, so it means doing **everything
+  else**. At the 0.4 the Create page asks for, it needs 5 and is really free. See Q4. Stage 4 opens nothing.
 
 ## Bridges to Create and AE2
 
@@ -290,12 +306,16 @@ Optional recipes under spec 029: in the Arffornia Assembler, never faster, never
 | # | Recipe | Inputs → output | Gain | What is seen in the world |
 |---|---|---|---|---|
 | A1, **new** | `assembler/energy_lattice_source`, stage 2 | 5 `arffornia:osmium_lattice`, 8 copper and 4 zinc ingots, 3 `ars_nouveau:source_gem` → 3 `arffornia:energy_lattice`, 600 t. Base: 2, 4, 2 and 2 paper → 1 | 1.38 | A chamber on the Create line that washes the zinc, gems falling on the same belt |
-| A2, **new** | `assembler/growth_matrix_earth`, stage 2 | 8 bone meal, 4 crops, 2 `arffornia:charged_lens`, 1 `ars_nouveau:earth_essence`, 2 `farmersdelight:rich_soil` → 4 `arffornia:growth_matrix`, 800 t. Base: 6, 2, 1 → 1 | 1.50 | Compost rows by a pond, and a chamber with its three pedestals |
+| A2, **new** | `assembler/growth_matrix_earth`, stage 3 (the essence needs pedestals) | 8 bone meal, 4 crops, 2 `arffornia:charged_lens`, 1 `ars_nouveau:earth_essence`, 2 `farmersdelight:rich_soil` → 4 `arffornia:growth_matrix`, 800 t. Base: 6, 2, 1 → 1 | 1.50 | Compost rows by a pond, and a chamber with its three pedestals |
 | A3 | `assembler/waxed_wire_magebloom`, 029 E4, **stage 3, not 2** | 2 copper ingots, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t | 1.33 | The purple terraces, a harvest brazier, a Create belt to the Assembler |
 | A4 | `assembler/power_pack_source`, proposed as B2 on the AE2 page | 4 `arffornia:energy_lattice`, 1 `ae2:energy_cell`, 4 `ars_nouveau:source_gem`, 3 `arffornia:crucible_steel_ingot` → 2 `arffornia:power_pack`, 400 t | 1.40 | Jars and chambers inside the AE2 hall, fed by an export bus |
 
-With only these four, the material saving on parts is 13 % at stage 2, 28 % at stage 3 and 36 % at stage 4, inside the 10 to 40 % spec 029 wants.
-Together with the alternatives of the other pages it must be measured again.
+The Create page adds C5, `assembler/pressure_frame_gem`, 2 `ars_nouveau:source_gem` for 2 `arffornia:pressure_frame`. A4 and
+C5 come first: they only need the gems of chapter 2. A3 needs a flower field.
+
+With only A1 to A4, the material saving on parts is 8 % at stage 2, 28 % at stage 3 and 36 % at stage 4. Spec 029 wants
+10 to 40 %. The AE2 page already measures 41 and 50 % with its own set, so **all pages must be measured together before A1
+and A2 are built**.
 
 A2 is the weakest number: 1.50 is the floor for two extra currencies. If playtests find it not worth the pond, raise the
 output, not the speed.
@@ -331,9 +351,9 @@ Sizes: S is one agent run, M is one night, L is several nights.
 | T1 | Fix the magebloom hole in the checker, with a test | Docs scripts | S | docs#205 |
 | T2 | Pin the nine milestones: stage, delivery, unlocks | Generator, slice file | M | T1 |
 | T3 | Names and one-line texts, EN and FR | `milestone-names.json` | S | T2 |
-| T4 | Alternatives A1 and A2 as recipes, A3 at stage 3 | Mod | S | T2 |
+| T4 | Alternatives A3 and A4 as recipes; A1 and A2 once all pages are measured together | Mod | S | T2 |
 | T5 | Guide page "Source in five minutes": sourcelink, jar, chamber, the filtered output | Mod guide, EN and FR | M | T7 |
-| T6 | Guide pages for the apparatus, the staff, rituals and the arena | Mod guide, EN and FR | M | T7 |
+| T6 | Guide pages for the apparatus, the wand, writing a spell, the staff, rituals and the arena | Mod guide, EN and FR | M | T7 |
 | T7 | Play chapters 1 to 4 for real, note times and rates | Playtest | M | T2 |
 | T8 | Play chapters 5 to 9 | Playtest | L | T7, T9 |
 | T9 | Server settings for spells and helpers, see below | Provisioning | S | |
@@ -349,17 +369,18 @@ If nights run short, T1, T2, T7 and T9 are the ones that matter.
 |---|---|---|
 | G1 | **A dry chamber is a waiting room.** Players without a jar wait 50 s per gem and decide that magic is slow | Only 8 gems are asked before the jar opens. The milestone text says "it will be ten times faster" |
 | G2 | **The unfiltered hopper.** The chamber seems broken: the shard comes back out | First picture of guide page T5. Not checked in game yet |
-| G3 | **Shards run out**, not Source. The last milestone is a wall for who only built the kitchen | Text of chapter 9 names golems and lapis. If playtests pass 3 h of pure waiting, go down to 128 blocks |
-| G4 | Growing 32 magebloom is waiting too | Bone meal works on the field; `ars_nouveau:ritual_overgrowth` comes one chapter later, so do not raise the 32 |
+| G3 | Gems are asked four times, in chapters 2, 3, 4 and 9 | Each time with another use, and the last one is a mix. If players still sigh, drop the gems of chapter 9 first |
+| G4 | Growing 32 magebloom is waiting too, and the field does not multiply by itself | The text says so. Bone meal works on the field; `ars_nouveau:ritual_overgrowth` comes one chapter later, so do not raise the 32 |
 | G5 | Wilden parts are random: a third of the monsters drop wings | The tablet is craftable at will. About three summons cover chapters 8 and 9 |
 | G6 | A nether star and a totem for each archmage book hurt a team of four | No milestone asks for the book. One is enough |
 | G7 | 18 Mob Matrix over two milestones are the same chore twice | An Assembler line does it: 3 min. If the Create page opens another stage 3 part, swap one |
-| G8 | **The player who dislikes magic** | They can skip all of it, given 10 milestones at stage 3. If they do one thing, it is chapters 1 to 3: one evening, a line with belts and no spell to cast |
+| G8 | **The player who dislikes magic** | They can skip all of it, if the threshold leaves room (Q4). If they do one thing, it is chapters 1 to 3: one evening, a line with belts and no spell to cast. Our reviewer in that role would stop there |
 
 **Spells and helpers that would skip the factory:**
 
 | # | What | How bad | Fix |
 |---|---|---|---|
+| S0 | **The Ars villager sells ritual tablets, flight included, for a few emeralds.** Its work block opens in chapter 4. Dungeon chests may hold one too | **It skips chapters 8 and 9** | Put `ars_nouveau:ritual_flight` in the two item tags the mod has for this, trades and loot. Must be in T9 |
 | S1 | Break mines like a diamond pickaxe from the first book | Mild. It is one block at a time, on mana | Keep. It is the hook |
 | S2 | Drygmies and whirlisprigs give monster loot and plants for Source only | **Real.** A garden of resource crops may be copied | Block Mystical Agriculture crops and essences for the whirlisprig, by tag. Test drygmies against the Mob Matrix chain |
 | S3 | A wixie crafts items whose milestone is not done | Same as AE2 autocrafting and Create crafters | One rule for all three, already with the owner |
@@ -369,7 +390,7 @@ If nights run short, T1, T2, T7 and T9 are the ones that matter.
 
 **Harm to other players.** Some spells move, hurt or displace players and creatures, and a claim protects blocks better
 than people. The boss breaks blocks where it arrives. Before the demo: no fighting inside claims, no block damage from
-the boss, and a test of each spell form against a claim that is not yours. What fails the test is switched off in the
+the boss in each of its four attacks, and a test of each spell form against a claim that is not yours. What fails the test is switched off in the
 Ars settings. The details go to the owner, not to a public page.
 
 ## Checker result
@@ -390,7 +411,9 @@ Chimera, with its three offerings, gives a tribute.
 | Same, A1 to A4 added | not run | 26 of 26, 3 of 3. 4 of 4 alternatives run |
 | `progression_check.py` on this page's path | not run | 0 error, 0 warning |
 
-**What a green result does not say.** The checker reads recipes. It knows nothing of time, of Source running out, of a
+**What a green result does not say.** The checker reads recipes. It does not know that an essence needs pedestals: it says A2
+opens at stage 2, and it is wrong. It does not know that a relay needs a wand, or that a villager sells a tablet. It knows
+nothing of time, of Source running out, of a
 hopper stealing a shard, or of a boss. It did not run with the Create and AE2 orders merged in. Nothing on this page was
 played in game: T7 and T8 are that proof.
 
@@ -402,6 +425,8 @@ Not made here. This page edits no generator, checker or shared spec.
 |---|---|
 | Checker | `ars_nouveau:magebloom` and `ars_nouveau:magebloom_crop` are not world items, although tagged `c:crops` and `c:seeds`. Better: a tagged crop counts only if something places it in the world |
 | Checker | A hand-kept list for boss drops, starting with `ars_nouveau:wilden_tribute` |
+| Checker | An imbuement recipe with pedestal items needs `ars_nouveau:arcane_pedestal` |
+| Checker | Villager trades and chest loot, or at least a warning on locked items they can give |
 | Generator | A way to pin a graph by hand, as the AE2 page also asks |
 | Generator | Drop `ars_nouveau/sourceberry_sack`. Never lock `ars_nouveau:scribes_table` |
 | `slice-2026-12.json` | The nine milestones, in stages 2 to 4 |
@@ -425,3 +450,4 @@ Not made here. This page edits no generator, checker or shared spec.
 | Q1 | Is flight over the base the right last prize for magic? | **Yes.** It is the one thing a player who dislikes magic will also want |
 | Q2 | Then the Mekanism jetpack: wait for stage 4, or leave it free? | **Wait for stage 4** |
 | Q3 | Fighting between players inside claimed land? | **Never**, at least for the demo |
+| Q4 | How much of a stage must a team finish? Shared with the Create page | **0.4 for the demo**, as Create asks. At 0.6 nobody can skip a mod at stage 3 |
