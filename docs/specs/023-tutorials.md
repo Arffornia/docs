@@ -302,6 +302,9 @@ with a test.
 | `stage_at_least` | n | `hologram` | ghost blocks from a multiblock definition |
 | `in_team` | | `scene` | open a Ponder scene or a GuideME page |
 | `team_has` | milestone or block | `give`, `clear` | items, only inside a plot |
+| `has_target` | milestone | | |
+| `has_ingredients` | item: they hold what its recipe takes | | |
+| `has_delivery` | milestone: they hold, or put in the Space Elevator, what it takes | | |
 | `permission` | node | `set_block`, `power_on` | change the plot, light a group of machines |
 | | | `camera_path` | client camera along points, skipped with `Space` |
 | | | `camera_tour` | captioned preview: 1-8 shots of 1-12 s, 40 s in all, replayed by the Preview button |
@@ -339,9 +342,22 @@ stateDiagram-v2
 - **Leave** is `/tutorial leave`, a disconnect or a server stop. **Skip all** is the menu button.
 - Closing the welcome card leaves `new_player` at `not_started`: skipping is never assumed.
 - **Replay** starts at step 1 in a fresh plot. The reward is not granted again.
-- **Resume** pastes the plot from the template and replays the `on_complete` actions of the steps
-  already done, so the factory is in the right state.
+- **Resume** pastes the plot from the template and replays the steps already done, as **Previous
+  step** does, so the factory is in the right state: the Space Elevator stands and the goal is set.
 - **A new version** of a tutorial resets nobody. The menu marks it "new".
+
+### What the game points at
+
+What is outlined is what the player can do now, on every step.
+
+- The block highlights of a step are **stops**, in order. Only the last one whose `when` conditions
+  hold for a member is shown; the first has no `when`. The server checks them several times a
+  second. In "Craft your Space Elevator": the barrel, then the crafting table once the ingredients
+  are in hand, then the pad once the Elevator is.
+- A stop's `text` replaces the step's hint while it shows.
+- A screen widget is outlined only while it answers a click. Before that the Space Elevator screen
+  outlines what is missing: the tab to open, the player's own stacks to put in, or the lines still
+  short. The hint says the same thing.
 
 ### Commands and permissions
 
@@ -386,7 +402,8 @@ memory and cleanup (research lesson 14), so they are small, capped and loaded on
 | Isolation | A player outside their plot's bounds is moved back. The dimension accepts only session members. Teleport commands (FTB Essentials `home`, `tpa`, `back`) are refused inside it |
 | Items | On entry the inventory, armour, XP and position are saved in the attachment, then replaced by the tour kit. On leave, disconnect or crash they are restored. Nothing leaves the plot. Ender chest and drops are disabled |
 | Progression | A **sandbox progression**: a private copy of the tutorial milestones, never sent to the website and never merged into the real one |
-| Blocks | Only blocks tagged `arffornia:tutorial_editable` can be placed or broken |
+| Blocks | Only blocks tagged `arffornia:tutorial_editable` can be placed. A `place_block` step with a `pos` refuses the block anywhere else ("Place it where it glows."). A block can be broken only in a tutorial that has a `break_block` step |
+| Goals | Once one of the tutorial's goals is targeted, it cannot be cleared or swapped for another |
 
 ### Concurrency: many players at once
 
@@ -451,6 +468,7 @@ readable in 30 seconds, pausable by nature. The same page is in the tutorial men
 |---|---|
 | GuideME (021) | A **Tutorials** page lists every tutorial with its command; a **Building** page for builders; the rules page. A tutorial's steps are generated into a page per tutorial, EN and FR. A `<TutorialLink id>` tag joins the subset only with a web renderer (021 rule) |
 | Viewer (018, web embed) | `highlight` with `viewer_card` sends the milestone key in the embed session; the web viewer pulses that card and dims the others. A Website change, with a Playwright test |
+| Viewer in a plot | The page asks the game `{"type": "tour"}` on every refresh and shows the plot's own progression: its target, what it delivered, its quantities and unlocks. What the team has done in its world never blocks a step |
 | HUD tracker | Native panel next to the target line (`HudRenderHandler`, same corner setting): title, `step / total`, objective with an item icon, hint, the keys. Hidden while a screen is open, except screens a step names |
 | HUD chip | The **Tutorial** chip of the first 30 minutes |
 | Screens | Space Elevator, Crafter and Smelter screens outline a widget id a step names (`launch`, `recipe_list`) |
