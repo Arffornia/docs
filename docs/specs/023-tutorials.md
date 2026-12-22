@@ -366,9 +366,13 @@ What is outlined is what the player can do now, on every step.
   outlines what is missing (`launch` and `build` are the two ids it knows): the tab to open, the player's own stacks to put in, or the lines still
   short. The hint says the same thing. A widget highlight can name the `milestone` it is for: on
   another goal, the Goal tab says so and outlines nothing.
+- In the real world the target `team_block` is the Space Elevator of the player's team, followed when it
+  is placed elsewhere. It is a landmark: an outline and a beam, but no trail, no arrow and no turn of the
+  view, since the step may send the player away for materials.
+- **Pick your next goal** leaves the HUD during a step that waits for something else.
 - A recipe step keeps its recipe beside the open crafting table.
 - When the pointed block is out of view and more than 3 blocks away, an arrow on the edge shows the way. When a wall hides the
-  block, the arrow follows the trail round it. It never sits under the tracker. One of the mod's own toasts
+  block, the arrow follows the trail round it. The arrow and the trail never show together. It never sits under the tracker. One of the mod's own toasts
   that would cover the tracker moves beside it or waits, and the game's recipe and advancement toasts stay
   hidden while a step shows.
 - A plot tutorial that ends on a `wait` step plays its ending in the world: the Space Elevator
@@ -487,7 +491,7 @@ readable in 30 seconds, pausable by nature. The same page is in the tutorial men
 | HUD tracker | Native panel next to the target line (`HudRenderHandler`, same corner setting): title, `step / total`, objective with an item icon, hint, the keys. Hidden while a screen is open, except screens a step names |
 | HUD chip | The **Tutorial** chip of the first 30 minutes |
 | Screens | The Space Elevator screen outlines what a step's widget id (`launch`, `build`) needs now |
-| World | Highlighted blocks get an outline and a light beam, inside the plot only |
+| World | Highlighted blocks get an outline and a light beam, inside the plot, and on the team's Space Elevator in the real world |
 
 ### Making it impressive
 
@@ -519,8 +523,8 @@ Fixed terms, used the same everywhere (screens, tips, guide, website):
 |---|---|---|
 | Space Elevator | Ascenseur spatial | always with its icon |
 | milestone, shown as "goal" in the tutorials | jalon, shown as "objectif" in the tutorials | the viewer keeps "milestone" / "jalon" in its title; the tour says it once: "a goal (milestone)" |
-| stage | palier | |
-| stage band | barre de palier | |
+| stage | étape | |
+| stage band | barre d'étape | |
 | Noyau module | module Noyau | a name, not translated |
 | target, deliver, launch | cibler, livrer, lancer | the Space Elevator buttons |
 | unlock | débloquer | |

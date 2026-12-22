@@ -1044,7 +1044,7 @@
             },
             "target": {
               "type": "object",
-              "description": "One of block, area, slot, widget (a screen widget id, with an optional milestone it is for) or viewer_card (a milestone key)."
+              "description": "One of block, area, team_block (arffornia:space_elevator, the team's own in the real world), slot, widget (a screen widget id, with an optional milestone it is for) or viewer_card (a milestone key)."
             },
             "when": {
               "type": "array",
