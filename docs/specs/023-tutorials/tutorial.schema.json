@@ -473,7 +473,7 @@
             },
             "milestone": {
               "type": "string",
-              "description": "They hold, or put in the Space Elevator, everything it takes."
+              "description": "The party holds, or put in the Space Elevator, everything it takes."
             }
           }
         }
@@ -547,7 +547,7 @@
             },
             "pos": {
               "$ref": "#/$defs/position",
-              "description": "Only in an instanced tutorial, with block: the one place where it may be put."
+              "description": "Only in an instanced tutorial, with block: the one place where it may be put. The block is an id, not a tag."
             }
           }
         },
@@ -1044,7 +1044,7 @@
             },
             "target": {
               "type": "object",
-              "description": "One of block, area, slot, widget (a screen widget id) or viewer_card (a milestone key)."
+              "description": "One of block, area, slot, widget (a screen widget id, with an optional milestone it is for) or viewer_card (a milestone key)."
             },
             "when": {
               "type": "array",

@@ -304,7 +304,7 @@ with a test.
 | `team_has` | milestone or block | `give`, `clear` | items, only inside a plot |
 | `has_target` | milestone | | |
 | `has_ingredients` | item: they hold what its recipe takes | | |
-| `has_delivery` | milestone: they hold, or put in the Space Elevator, what it takes | | |
+| `has_delivery` | milestone: the party holds, or put in the Space Elevator, what it takes | | |
 | `permission` | node | `set_block`, `power_on` | change the plot, light a group of machines |
 | | | `camera_path` | client camera along points, skipped with `Space` |
 | | | `camera_tour` | captioned preview: 1-8 shots of 1-12 s, 40 s in all, replayed by the Preview button |
@@ -344,6 +344,7 @@ stateDiagram-v2
 - **Replay** starts at step 1 in a fresh plot. The reward is not granted again.
 - **Resume** pastes the plot from the template and replays the steps already done, as **Previous
   step** does, so the factory is in the right state: the Space Elevator stands and the goal is set.
+  A plot kept for its player is pasted again too, so its barrels are full.
 - **A new version** of a tutorial resets nobody. The menu marks it "new".
 
 ### What the game points at
@@ -357,7 +358,13 @@ What is outlined is what the player can do now, on every step.
 - A stop's `text` replaces the step's hint while it shows.
 - A screen widget is outlined only while it answers a click. Before that the Space Elevator screen
   outlines what is missing: the tab to open, the player's own stacks to put in, or the lines still
-  short. The hint says the same thing.
+  short. The hint says the same thing. A widget highlight can name the `milestone` it is for: on
+  another goal the screen says so and outlines nothing.
+- A recipe step keeps its recipe beside the open crafting table.
+- When the pointed block is out of view, an arrow on the edge shows the way. It never sits under
+  the tracker. While a step shows, our toasts wait for the tracker's place and the game's recipe
+  and advancement toasts stay hidden.
+- The last step of a tour opens no Space Elevator screen: the click plays the ending.
 
 ### Commands and permissions
 
