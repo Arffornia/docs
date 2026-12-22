@@ -19,8 +19,8 @@ reviewed: 2026-12-22
 ## Summary
 
 Create players do not want items. They want a reason to build the next machine. Here the Space Elevator is that
-reason. **Each delivery is the product of the machine the last milestone opened**, so nobody can hand it in without
-having built something that moves.
+reason. **From chapter 4 on, each delivery is the product of a line the player has just built.** Before that a patient
+player can still make most of it by hand, and the page says where.
 
 | Ch. | Name | Stage | New mechanic | Proud moment |
 |---|---|---|---|---|
@@ -35,15 +35,18 @@ having built something that moves.
 
 **Total, estimate:** about 40 h solo, 17 h for a team of four. At 8 to 10 h a week that is four to five weeks solo.
 
-**Checker result: 28 of 28 milestones and 3 of 3 modules**, and 37 of 37 together with the AE2 path. The limits of
-that result are in [Checker result](#checker-result). The main one: **today's demo pack breaks brass, and the checker
-does not see it.** That is task T1.
+**Checker result: 28 of 28 milestones and 3 of 3 modules**, and 42 of 42 with the AE2 and Ars Nouveau paths added.
+
+**That result assumes task T1.** If the demo pack keeps today's recipe scripts, plates and brass come out as items of
+mods that are not installed, and only **27 of the 42** can be done. Stage 3 cannot be passed, on any of the three
+paths. The checker hides this unless the broken recipes are taken out by hand; see
+[Checker result](#checker-result).
 
 ## What is wrong with the Create path today
 
 | # | Problem | Proof | Fix here |
 |---|---|---|---|
-| P1 | **No brass in the demo.** Pack scripts rewrite Create outputs to items of mods the demo does not install | `create:mixing/brass_ingot` gives `railcraft:brass_ingot`. Iron, copper, gold and brass pressing give `railcraft:*_plate`. Zinc washing and wheat milling are hit too | T1, blocker |
+| P1 | **No brass in the demo.** Pack scripts rewrite Create outputs to items of mods the demo does not install | `create:mixing/brass_ingot` gives `railcraft:brass_ingot`. Iron, copper, gold and brass pressing give `railcraft:*_plate`. Zinc washing and wheat milling are hit too. With those recipes removed, 15 of 42 milestones fall | T1, blocker |
 | P2 | The Spout needs AE2, which needs Occultism | `create/spout` requires `ae2/energy_cell` | Requires `create/fluid_pipe` |
 | P3 | The Spout asks for 18 Copper Backtanks, 216 copper ingots for armour nobody wears | generator output | Asks for boiler and blaze cake parts |
 | P4 | Crushing is at stage 2 and washing at stage 3. The loop every Create player builds is cut in half | `create/encased_fan` at stage 3 | Moved to stage 2 |
@@ -62,7 +65,7 @@ Rates used below, read in the class files at the speed given:
 | Mechanical Press | 40 per min at 64 RPM, 75 at 128 | 8 SU per RPM |
 | Mechanical Mixer | 14 mixes per min at 64 RPM, 17 at 128 | 4 SU per RPM |
 | Deployer | About 25 ticks a use at 64 RPM, estimate | 4 SU per RPM |
-| Crushing Wheels, the pair | A whole stack at once, so the belt is the limit | 16 SU per RPM: 1,024 SU at 64 RPM |
+| Crushing Wheels, the pair | About 170 raw iron a minute at 64 RPM, dropped as full stacks. Single items are far slower | 16 SU per RPM: 1,024 SU at 64 RPM |
 | Water Wheel, Large Water Wheel | 8 and 4 RPM | Give 256 and 512 SU |
 | Steam Engine | Up to 18 on one boiler | Gives 16,384 SU each |
 | Arffornia Assembler, Smelter | One craft each 10 s | A Kinetic Input Port takes 128 SU at 32 RPM |
@@ -95,22 +98,29 @@ plate for one. The first machine is already worth its place.
 
 ### Chapter 2 · The crusher hall (stage 2)
 
-**The moment.** You drop a stack of raw iron on a belt, climb the stairs, and watch it fall as nuggets.
+**The moment.** You drop a stack of ore on a belt, climb the stairs, and watch it fall as nuggets, redstone and quartz.
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
 | Crush It, Polish It | `create/crushing_wheel` | 1 `arffornia:energy_lattice`, 1 `arffornia:machine_core_pack`, 128 `create:andesite_alloy` | 128 mixes: 11 min of one mixer at 32 RPM. By hand it is 256 andesite and 256 nuggets | `create:crushing_wheel`, `create:millstone`, `create:sand_paper`, `create:item_drain` |
-| Big Fan of This | `create/encased_fan`, moved from stage 3 | 1 `arffornia:machine_core_pack`, 64 `create:crushed_raw_iron`, 4 `create:propeller` | One stack through the crushers just built. The propellers become the player's next four fans | `create:encased_fan` |
+| Big Fan of This | `create/encased_fan`, moved from stage 3 | 1 `arffornia:machine_core_pack`, 64 `create:crushed_raw_iron`, 4 `create:propeller` | One stack through the crushers just built. The propellers are the heart of a fan: the player learns the part before the machine | `create:encased_fan` |
 
 **Mechanic.** Things fall. Crushers work on whole stacks, so a hopper drop beats a neat belt of single items. A fan
 through water washes, through fire smokes, through lava smelts, through soul fire haunts.
 
-**Build: the hall.** Four levels, top to bottom: ore chest, crushers, washing curtain, sorting belt with
-`create:andesite_funnel`. It needs 1,024 SU for the crushers and 128 for a fan at 64 RPM: three large water wheels,
-or a windmill with its `create:windmill_bearing`.
+**The recipe.** Create's own Crushing Wheel needs Mechanical Crafters, which open in chapter 5. Here it is a
+crafting table recipe: 6 andesite alloy, 2 planks, 1 stone for one wheel. The guide must say so, because every wiki
+says otherwise.
 
-**Why it is fun.** Washing gives side products. Crushed iron gives redstone three times in four, crushed gold gives
-quartz one time in two. The hall makes things the player did not ask for, and those are the inputs of chapter 3.
+**Build: the hall.** Four levels, top to bottom: ore chest, crushers, washing curtain, one mixed chest. Sorting waits
+for the Brass Funnel of chapter 4: an andesite funnel cannot filter. Crushers and one fan take 1,152 SU at 64 RPM:
+three large water wheels. They turn at 4 RPM, so 64 needs four doublings of large cogwheel to small. A
+`create:elevator_pulley` between the levels is free and makes it a place to visit.
+
+**Why it is worth it.** Not for raw iron: crushed and washed it gives one ingot, like a furnace. **Ore blocks** give
+1.75, so Silk Touch pays. The rest is what no furnace gives: redstone three times in four from iron, quartz one time
+in two from gold. And the stage 2 module needs 41 `create:crushed_raw_osmium`, which only this kind of machine makes
+in bulk.
 
 | Time | Solo | Team of 4 |
 |---|---|---|
@@ -123,14 +133,15 @@ quartz one time in two. The hall makes things the player did not ask for, and th
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
-| Tube Amp | `create/electron_tube` | 4 `arffornia:polymer_plate`, 1 `arffornia:energy_lattice`, 12 `create:polished_rose_quartz` | 12 quartz and 96 redstone. Polishing is by hand, so 12 and no more | `create:electron_tube`, `create:mechanical_saw`, `create:transmitter`, `create:chute` |
+| Tube Amp | `create/electron_tube` | 4 `arffornia:polymer_plate`, 1 `arffornia:energy_lattice`, 12 `create:polished_rose_quartz` | 12 quartz and 96 redstone, side products of the hall. Polishing is by hand, so 12 and no more | `create:electron_tube`, `create:mechanical_saw`, `create:transmitter`, `create:chute` |
 | Copper Veins, today *Fluid Pipe* | `create/fluid_pipe` | 4 `arffornia:polymer_plate`, 1 `arffornia:energy_lattice`, 16 `create:copper_casing` | Copper clicked onto stripped logs, the way every casing is made | `create:fluid_pipe` |
 
 **No Nether needed yet.** Crushed diorite gives quartz one time in four, so 12 quartz is about 48 diorite. Washing
 gold gives more.
 
 **Build: the forester.** A `create:mechanical_bearing` turns an arm with two `create:mechanical_saw` and a chest. A
-`create:portable_storage_interface` takes the logs off. The player replants by hand until the Deployer of chapter 5
+`create:portable_storage_interface` takes the logs off. `create:super_glue` holds the arm together and needs a slime
+ball. Create has its own: `create:dough` and lime dye. The player replants by hand until the Deployer of chapter 5
 rides on the arm. The same arm with `create:mechanical_harvester` cuts sugar cane, which chapter 7 eats by the stack.
 
 | Time | Solo | Team of 4 |
@@ -154,6 +165,9 @@ Bring three.
 | Full Steam Ahead | `create/steam_engine`, **new** | 6 `arffornia:pressure_frame`, 16 `create:fluid_tank`, 4 `create:mechanical_pump` | 3 min of Assembler, 3 of Smelter. The same 16 tanks are the size of a level 4 boiler, so the player learns to make them in bulk | `create:steam_engine` |
 | Spout | `create/spout` | 2 `arffornia:pressure_frame`, 32 `create:blaze_cake_base`, 8 `create:fluid_tank` | Netherrack through the crushers, then egg, sugar and flour under the press: 1 min of press at 64 RPM | `create:spout` |
 
+**Lava without buckets.** A `create:hose_pulley` over a Nether lava lake fills tanks for as long as the lake is large.
+Chapters 6 and 8 need 4 and 32 buckets.
+
 **Mechanic.** A boiler has three limits and shows the lowest: size, water and heat. One level needs 4 tanks, 10 mB of
 water a tick and one burner. Blaze cakes count double, and only the Spout makes them.
 
@@ -175,7 +189,7 @@ wants it.
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
-| Give Me a Hand | `create/deployer` | 2 `arffornia:machine_core_pack`, 32 `create:brass_casing`, 4 `create:brass_hand` | 36 ingots: 18 heated mixes. The last 32 casings the player clicks by hand, since the Deployer then does it | `create:deployer`, `create:mechanical_crafter` |
+| Give Me a Hand | `create/deployer` | 2 `arffornia:machine_core_pack`, 32 `create:brass_casing`, 4 `create:brass_hand` | 48 brass, a hand being 4 sheets: 24 heated mixes, 2 min of mixer. The last 32 casings the player clicks by hand, since the Deployer then does it | `create:deployer`, `create:mechanical_crafter` |
 | Clockwork Arms | `create/mechanical_arm`, **new** | 4 `arffornia:machine_core_pack`, 4 `arffornia:pressure_frame`, 16 `create:precision_mechanism` | About 20 tries at 80 % success. One line of three deployers makes 4 a minute, estimate | `create:mechanical_arm`, `create:rotation_speed_controller` |
 
 **Mechanic.** Assembly in sequence. A mechanism is a gold sheet plus five rounds of cogwheel, large cogwheel and iron
@@ -201,10 +215,16 @@ largest place where the Create path is not pure**; see [Never forced](#never-for
 |---|---|---|---|---|
 | All Aboard | `create/track_station`, **new** | 12 `arffornia:pressure_frame`, 256 `create:track`, 8 `create:railway_casing` | Two deployers and a press make about 40 tracks a minute: 7 min, 57 iron. The casings need 8 `create:sturdy_sheet`, 4 buckets of lava | `create:track_station`, `create:track_signal` |
 
-**Mechanic.** Stations, `create:schedule`, and signals that cut the line into blocks so two trains never meet.
+**What a train needs, and nothing tells you:** bogeys placed at the station on a track, the wagons held by
+`create:super_glue`, one `create:controls`, a seat in front of it, and a **driver**: any mob on the seat, or a Blaze
+Burner. The player hands the driver a `create:schedule`. The controls cost one mechanism and one railway casing. This
+is the page of the guide that decides who goes on.
+
+**Mechanic.** Stations and schedules, then signals that cut the line into blocks so two trains never meet.
 
 **Build: the ore line.** A mine too far for a belt, 200 blocks or more, and a train that waits until it is full. The
-track line stays on: the player lays more than the milestone asked.
+track line stays on: the player lays more than the milestone asked. Where a hill is in the way, a bore: a row of
+`create:mechanical_drill` on a moving arm.
 
 **Why it is fun.** It is the first build other teams see. A line can pass by a neighbour, and spec 033's team dock
 gives it a place to go.
@@ -219,13 +239,14 @@ gives it a place to go.
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
-| Return to Sender | `create/display_board`, moved from stage 2 | 24 `arffornia:polymer_plate`, 128 `create:cardboard`, 8 `create:transmitter` | 512 bamboo or sugar cane: the forester's second job. 128 pulp mixes are 9 min of one mixer | `create:stock_link`, `create:display_board` |
+| Return to Sender | `create/display_board`, moved from stage 2 | 24 `arffornia:polymer_plate`, 128 `create:cardboard`, 8 `create:transmitter` | 512 bamboo or sugar cane: the forester's second job. 128 pulp mixes with piped water are 9 min of one mixer | `create:stock_link`, `create:display_board` |
 | The Factory Orders for Itself | `create/factory_gauge`, **new** | 12 `arffornia:machine_core_pack`, 12 `arffornia:energy_lattice`, 32 `create:precision_mechanism` | 40 tries: 10 min of the chapter 5 line. 8 min of Assembler | `create:factory_gauge` |
 
 `create:packager`, `create:package_frogport`, `create:chain_conveyor` and `create:stock_ticker` have no lock of
-their own. Without a Stock Link they only move boxes.
+their own. Without a Stock Link they only move boxes. A frogport needs a slime ball too. Boxes that travel by train go
+through a postbox at the station, for example `create:white_postbox`.
 
-**Mechanic.** Two ideas. A Stock Link makes a chest visible to the whole network. A gauge says *keep this many* and
+**Mechanic.** Three ideas. A box has an **address**, and only the frogport with that name takes it. A Stock Link makes a chest visible to the whole network. A gauge says *keep this many* and
 sends the order when there are fewer.
 
 **Build: the gauge wall.** One board of gauges beside a `create:display_board`: brass, tubes, casings, mechanisms.
@@ -242,7 +263,7 @@ Each gauge is a workshop. Reading the wall is reading the factory.
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
-| The Great Regulator | `create/flywheel`, **new** | 48 `arffornia:pressure_frame`, 32 `arffornia:machine_core_pack`, 128 `create:precision_mechanism`, 64 `create:sturdy_sheet` | See the table below. Four products from four workshops: the delivery is a test of the network, not of patience | `create:flywheel` |
+| The Great Regulator | `create/flywheel`, **new** | 48 `arffornia:pressure_frame`, 32 `arffornia:machine_core_pack`, 128 `create:precision_mechanism`, 64 `create:sturdy_sheet` | See the table below. Four products from four workshops | `create:flywheel` |
 
 | Part | Work behind it | One line | Three lines |
 |---|---|---|---|
@@ -250,6 +271,9 @@ Each gauge is a workshop. Reading the wall is reading the factory.
 | Sturdy sheets | About 16 obsidian and 32 buckets of lava | 4 min | |
 | Frames and packs, Assembler | 240 crafts | 40 min | 14 min |
 | Frames and packs, Smelter | 192 crafts | 32 min | 11 min |
+
+**It can be cheated, and that is fine.** The delivery is 272 items: five stacks. One player can carry them from the
+workshops to the capsule. The milestone rewards the workshops. The network is rewarded by *Hands off*, task T8.
 
 The flywheel does nothing but turn. It is a trophy: large, brass, and seen from far away. The real rewards are the
 Create title and the achievement of task T8.
@@ -300,7 +324,8 @@ not install, so measure again on the demo pack before tuning.
 
 **1. The Elevator terminal.** A freight station at the foot of the Space Elevator. The train brings boxes,
 `create:package_frogport` lifts them onto a chain, a packager opens them against the capsule port, and a
-`create:display_board` shows what is left. The screenshot has the rails, the smoke and the Elevator in one frame. No
+`create:display_board` shows the counts, read from a gauge by a `create:display_link`. The station hall is planned with
+a `create:schematicannon`, which has no lock, so a team can share the plan. The screenshot has the rails, the smoke and the Elevator in one frame. No
 other server has the Elevator.
 
 **2. The machine row on one shaft.** A steam hall, and one long brass shaft along a wall with six Arffornia machines
@@ -320,12 +345,12 @@ page and are not repeated.
 | T1 | **Remove the recipe overrides that name absent mods in the demo pack**: brass, plates, nuggets, wheat flour, mechanism leftovers, `#chipped:andesite`. Test: no Create recipe in the demo gives an item that is not installed | Provisioning | M | | **Must**, blocks chapter 1 plates and all brass |
 | T2 | Elevator: Noyau port, port refuses surplus, redstone launch | Mods | | AE2 T0, T2, T3 | **Must**, then Should |
 | T3 | The 12 milestones of this page in the tree, FR and EN | docs, Website | M | docs#205 | **Must** |
-| T4 | Eight guide pages FR and EN: one picture, one build to copy, one "if it does not turn" box. Chapters 1 to 5 first. Chapter 4 says how to catch a blaze | Mods | M | T3 | **Must** |
+| T4 | Eight guide pages FR and EN: one picture, one build to copy, one "if it does not turn" box. Chapters 1 to 5 first. They must cover: the wheel recipe, glue and slime, gear doublings, catching a blaze, the train's driver, box addresses | Mods | M | T3 | **Must** |
 | T5 | GameTest: belt, funnel, packager and gauge against the capsule port | Mods | S | AE2 T2 | **Must** before chapter 8 |
-| T6 | Chunk loading for trains and farms: a train stops where nothing is loaded. FTB Chunks is set to 25 force-loaded chunks, and loading while offline needs a permission | Provisioning, Playtest | S | | **Must** before chapter 6 |
+| T6 | Chunk loading for mines, farms and stations. Trains themselves run in unloaded land, their cargo stops do not. FTB Chunks is set to 25 force-loaded chunks, and loading while offline needs a permission | Provisioning, Playtest | S | | **Must** before chapter 6 |
 | T7 | Recipes C2 to C5 | Mods | S | 029 items a4 and a5 | Should |
 | T8 | Achievements *On time* and *Hands off*, and a Create title at the Station, FR and EN | Mods, Website | S | T5 | Should |
-| T9 | Checker: count heat, and fail on an output from a mod that is not installed | docs | M | docs#205 | Should |
+| T9 | Checker: count heat, and drop a recipe whose output is from a mod that is not installed | docs | M | docs#205 | Should |
 | T10 | Performance: 3 trains, 2 crusher halls and a gauge wall on the test server, against spec 032 | Playtest | S | T1 | **Must** before chapter 7 |
 | T11 | Playtest in game: every rate marked estimate, one full delivery by train | Playtest | M | T1, T3 | **Must** |
 
@@ -340,7 +365,8 @@ page and are not repeated.
 | 128 mechanisms in chapter 8 | 800 cogwheels of each size: about 600 logs and 400 alloy | The forester and a cogwheel deployer line. By hand it is awful, on purpose, and the page says so |
 | Cardboard | 512 bamboo | The harvester arm of chapter 3 |
 | Boiler water | A boiler that dies for lack of water looks broken | Guide box: three limits, read the lowest with goggles |
-| Trains | The hardest thing in Create to learn alone | First line has one train and no signal. Signals come with the second train |
+| Trains | The hardest thing in Create to learn alone: glue, seat, driver, schedule | A guide page with one build to copy. First line has one train and no signal |
+| Slime | Glue and frogports need it and nobody says where it comes from | Dough and lime dye, on the guide page |
 | 41 Relay Cores | 75 min of one Assembler | A second Assembler on the shaft. If the playtest finds it long, lower the module before anything else |
 | Lost iron | 64 crushed iron go up in the capsule | 64, not more |
 
@@ -359,14 +385,17 @@ steam factory, and nothing later is needed to enjoy it.
 
 ## Checker result
 
-Checked with the scripts of docs#205 at `12edea2`, on the pack dump with the C2 to C5 recipes added.
+Checked with the scripts of docs#205 at `12edea2`, on the pack dump with the C2 to C5 recipes added. The AE2 and Ars
+Nouveau paths are their drafts of 2026-12-22.
 
 | Check | Result |
 |---|---|
 | This page in the demo tree, all recipes | **28 of 28 milestones, 3 of 3 modules** |
 | Same, base recipes only | 28 of 28, 3 of 3 |
 | This page and the AE2 path together, both ways | 37 of 37, 3 of 3 |
-| `progression_check.py` on the joint tree, lint only | 0 error, 0 warning |
+| **All three paths together**, both ways | **42 of 42, 3 of 3** |
+| **All three, after removing every `create:` recipe whose result is from an absent mod** | **27 of 42, 2 of 3.** Falls: every Create milestone of stages 3 and 4, 5 of AE2, 2 of Ars, and the stage 3 module |
+| `progression_check.py` on this page with AE2, lint only | 0 error, 0 warning |
 | Leaks, items never craftable, missing links | 0, 0, 0 |
 | **Full pack, 402 milestones** | **399 of 402.** Three milestones of other mods need a new link: `forbidden_arcanus/deorum_nugget` to `ae2/energy_cell`, `fargostalismans/talisman_base_advanced` and `talisman_base_ultimate` to `create/spout` |
 
@@ -374,11 +403,9 @@ Three things to know about the green lines:
 
 1. `mekanism/purification_chamber` at stage 3 and a module of 32 Matrix Cores were added, as on the AE2 page. Without
    the chamber the module can be made too early, and the checker refuses it.
-2. **It hides P1.** The checker accepts one metal plate for another, so `railcraft` brass passes for Create brass. We
-   saw the limit once: a delivery of 64 `create:copper_sheet` came out unreachable in the full pack.
+2. **It hides P1.** The checker keeps a Create recipe even when its result is an item of an absent mod, and `railcraft`
+   brass passes for any brass. The 27 of 42 line is our own stricter run. T1 is done when that run gives 42.
 3. It does not know heat, blazes, the Nether, stress, water or time. Those were ordered by hand.
-
-The Ars Nouveau page was not ready, so the three paths were never checked together.
 
 ??? note "The twelve milestones, to replay the check"
 
@@ -393,7 +420,7 @@ The Ars Nouveau page was not ready, so the three paths were never checked togeth
     | `create/deployer` | 3 | `create/electron_tube` |
     | `create/mechanical_arm` | 3 | `create/deployer` |
     | `create/track_station` | 4 | `create/mechanical_arm`, `create/spout` |
-    | `create/display_board` | 4 | `create/deployer` |
+    | `create/display_board` | 4 | `create/deployer`, `create/fluid_pipe` |
     | `create/factory_gauge` | 4 | `create/display_board`, `create/mechanical_arm` |
     | `create/flywheel` | 4 | `create/factory_gauge`, `create/track_station`, `create/steam_engine` |
 
@@ -405,7 +432,7 @@ One line per milestone on the graph. Existing titles stay unless marked.
 
 | Key | EN | FR |
 |---|---|---|
-| `create/crushing_wheel` | **Crush It, Polish It.** Two big wheels, and ore goes further | **Broyer et faire briller.** Deux grandes roues, et le minerai rend plus |
+| `create/crushing_wheel` | **Crush It, Polish It.** Two big wheels that find in ore what a furnace burns | **Broyer et faire briller.** Deux grandes roues qui trouvent dans le minerai ce qu'un four brûle |
 | `create/encased_fan` | **Big Fan of This.** Blow through water to wash, through fire to cook | **Fan de la première heure.** Souffler à travers l'eau pour laver, à travers le feu pour cuire |
 | `create/electron_tube` | **Tube Amp.** Machines that can choose | **Lampe électronique.** Des machines qui savent choisir |
 | `create/fluid_pipe` | **Copper Veins**, new. Water where you want it | **Veines de cuivre**, nouveau. L'eau là où tu la veux |
@@ -425,6 +452,7 @@ Not made here. This page edits no generator, checker or shared spec.
 | Where | Change |
 |---|---|
 | Generator | A way to pin a graph by hand, as the AE2 page asks. Without it the next run overwrites this page |
+| Pack scripts of the demo | T1. Not a Create matter: it stops all three paths |
 | Generator | `create/spout` never behind `ae2/energy_cell` |
 | `slice-2026-12.json` | Stages 3 and 4 kept for Create, `mekanism/purification_chamber` and the module of 32 Matrix Cores, same as the AE2 page |
 | Checker | T9 |
