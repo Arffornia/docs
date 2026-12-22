@@ -553,6 +553,27 @@ class RulesOf28NovTest(unittest.TestCase):
         # Assert
         self.assertEqual([[], ["beta/mixer"]], sorted([rows["alpha:press"]["requires"], rows["beta:mixer"]["requires"]]))
 
+    def test_a_part_link_never_closes_a_loop_through_a_third_milestone(self):
+        # Arrange: the press asks beta's part, the mill waits for the press, and the mixer could ask the mill's part.
+        g = graph([(HAND, ["mod:iron"], ["alpha:press"], "alpha:press"), ("alpha:pressing", ["mod:iron"], ["alpha:plate"], "plate"),
+                   (HAND, ["mod:iron"], ["beta:mixer"], "beta:mixer"), ("beta:mixing", ["mod:iron"], ["arffornia:alloy_pack"], "alloy"),
+                   (HAND, ["mod:iron"], ["gamma:gate"], "gamma:gate"), ("gamma:gating", ["mod:iron"], ["gamma:cog"], "cog"),
+                   (HAND, ["gamma:cog"], ["alpha:mill"], "alpha:mill"), ("alpha:milling", ["mod:iron"], ["arffornia:flour_pack"], "flour")],
+                  machines={"alpha:pressing": "alpha:press", "beta:mixing": "beta:mixer", "gamma:gating": "gamma:gate",
+                            "alpha:milling": "alpha:mill"},
+                  blocks={"alpha:press", "beta:mixer", "gamma:gate", "alpha:mill"})
+        for basics in (["arffornia:alloy_pack", "arffornia:flour_pack"], ["arffornia:flour_pack", "arffornia:alloy_pack"]):
+            with self.subTest(basics=basics):
+                # Act
+                model, _, _ = pg.generate(g, pg.Params(stage_weights=(1,), basics={1: basics}, basics_per_milestone=1))
+
+                # Assert
+                left, done = {m["key"]: set(m["requires"]) for m in model["milestones"]}, set()
+                while ready := {key for key, needs in left.items() if needs <= done}:
+                    done |= ready
+                    left = {key: needs for key, needs in left.items() if key not in ready}
+                self.assertEqual({}, left)
+
     def test_a_milestone_never_asks_a_part_a_later_stage_opens(self):
         # Arrange: the part comes from the deep press, on stage 2.
         g = graph([(HAND, ["mod:gold"], ["beta:mixer"], "beta:mixer"), ("beta:mixing", ["mod:gold"], ["beta:alloy"], "beta:alloy"),

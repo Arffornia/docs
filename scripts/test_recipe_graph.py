@@ -109,24 +109,25 @@ class ReachTest(unittest.TestCase):
         # Assert
         self.assertEqual({"mod/a": "unreachable"}, statuses(report))
 
-    def test_cyanite_needs_every_block_of_a_running_reactor(self):
+    def test_cyanite_needs_every_block_of_a_running_reactor_and_its_fuel(self):
         # Arrange: cyanite is the waste a reactor ejects; its only recipe unpacks its own block.
         parts = [f"bigreactors:basic_reactor{x}" for x in ("casing", "controller", "fuelrod", "controlrod",
                                                           "solidaccessport", "powertapfe_passive")]
         recipes = [("minecraft:crafting", ["bigreactors:cyanite_block"], ["bigreactors:cyanite_ingot"], "unpack"),
                    ("minecraft:crafting", ["bigreactors:cyanite_ingot"], ["bigreactors:cyanite_block"], "pack"),
                    ("minecraft:crafting", ["mod:uranium"], ["mod:lamp"], "lamp")]
-        recipes += [("minecraft:crafting", ["mod:iron"], [part], part) for part in parts]
+        needed = [*parts, "mod:uranium"]
+        recipes += [("minecraft:crafting", ["mod:iron"], [part], part) for part in needed]
         fuel = {"c:ingots/uranium": ["mod:uranium"]}
         asks = milestone("mod/a", 1, deliver=["bigreactors:cyanite_ingot"])
 
         # Act
         built = statuses(rg.check(graph(recipes, tags=fuel), model(asks)))["mod/a"]
         locked = {part: statuses(rg.check(graph(recipes, tags=fuel), model(asks, staged("mod/b", 2, part, [part], ["mod:iron"]))))["mod/a"]
-                  for part in parts}
+                  for part in needed}
 
         # Assert
-        self.assertEqual(("ok", dict.fromkeys(parts, "unreachable")), (built, locked))
+        self.assertEqual(("ok", dict.fromkeys(needed, "unreachable")), (built, locked))
 
     def test_an_item_almost_unified_replaced_is_not_found_in_the_world(self):
         # Arrange: every plate recipe was rewritten to give create's sheet, so nothing makes the railcraft plate any more.
@@ -153,20 +154,46 @@ class ReachTest(unittest.TestCase):
         # Assert
         self.assertEqual({"mod/a": "unreachable"}, statuses(report))
 
-    def test_an_immersive_multiblock_needs_the_hammer_and_its_blocks(self):
-        # Arrange
-        blocks = ["immersiveengineering:cokebrick", "immersiveengineering:hammer"]
-        g = graph([("minecraft:crafting", ["mod:ore"], [x], x) for x in blocks]
-                  + [("immersiveengineering:coke_oven", ["mod:ore"], ["mod:gem"], "coke")],
-                  machines={"immersiveengineering:coke_oven": "immersiveengineering:coke_oven"})
-        asks = milestone("mod/a", 1, deliver=["mod:gem"])
+    def test_each_immersive_multiblock_needs_the_hammer_and_each_of_its_blocks(self):
+        # Arrange: the blocks of data/immersiveengineering/structure/multiblocks/*.nbt, vanilla ones left out.
+        frame = "rs_engineering steel_scaffolding_standard"
+        multiblocks = {
+            "alloy_smelter": "alloybrick", "blast_furnace": "blastbrick", "coke_oven": "cokebrick",
+            "arc_furnace": f"{frame} blastbrick_reinforced heavy_engineering light_engineering sheetmetal_steel "
+                           "slab_sheetmetal_steel storage_steel",
+            "bottling_machine": f"{frame} conveyor_basic fluid_pump light_engineering sheetmetal_iron",
+            "crusher": f"{frame} light_engineering steel_fence",
+            "fermenter": f"{frame} fluid_pipe light_engineering sheetmetal_iron",
+            "metal_press": f"{frame} conveyor_basic heavy_engineering",
+            "mixer": f"{frame} fluid_pipe light_engineering sheetmetal_iron steel_fence",
+            "refinery": f"{frame} fluid_pipe heavy_engineering light_engineering sheetmetal_iron",
+            "sawmill": f"{frame} conveyor_basic heavy_engineering light_engineering sheetmetal_iron",
+            "squeezer": f"{frame} fluid_pipe light_engineering steel_fence wooden_barrel"}
+        for name, listed in multiblocks.items():
+            machine = f"immersiveengineering:{name}"
+            blocks = [f"immersiveengineering:{x}" for x in ("hammer", *listed.split())]
+            g = graph([("minecraft:crafting", ["mod:ore"], [x], x) for x in blocks] + [(machine, ["mod:ore"], ["mod:gem"], "gem")],
+                      machines={machine: machine})
+            asks = milestone("mod/a", 1, deliver=["mod:gem"])
+            with self.subTest(machine=machine):
+                # Act
+                built = statuses(rg.check(g, model(asks)))["mod/a"]
+                locked = {x: statuses(rg.check(g, model(asks, staged("mod/b", 2, x, [x], deliver=["mod:ore"]))))["mod/a"]
+                          for x in blocks}
 
-        # Act
-        built = statuses(rg.check(g, model(asks)))["mod/a"]
-        locked = {x: statuses(rg.check(g, model(asks, staged("mod/b", 2, x, [x], deliver=["mod:ore"]))))["mod/a"] for x in blocks}
+                # Assert
+                self.assertEqual(("ok", dict.fromkeys(blocks, "unreachable")), (built, locked))
 
-        # Assert
-        self.assertEqual(("ok", dict.fromkeys(blocks, "unreachable")), (built, locked))
+    def test_wild_ars_nouveau_finds_are_world_items_even_with_a_recipe(self):
+        # Arrange: a recipe loop is the only way to craft each of them.
+        for item in ("ars_nouveau:sourceberry_bush", "ars_nouveau:starbuncle_shards"):
+            g = graph([("minecraft:crafting", ["mod:block"], [item], "unpack"), ("minecraft:crafting", [item], ["mod:block"], "pack")])
+            with self.subTest(item=item):
+                # Act
+                report = rg.check(g, model(milestone("mod/a", 1, deliver=["mod:block"])))
+
+                # Assert
+                self.assertEqual({"mod/a": "ok"}, statuses(report))
 
     def test_a_condenser_with_a_64k_component_makes_a_singularity(self):
         # Arrange
