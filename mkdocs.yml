@@ -58,8 +58,11 @@ nav:
       - learn/index.md
   - Game design:
       - game-design/index.md
+      - "Private demo: the journey": game-design/demo/index.md
+      - "Private demo: Create": game-design/demo/create.md
+      - "Private demo: AE2": game-design/demo/ae2.md
+      - "Private demo: Ars Nouveau": game-design/demo/ars-nouveau.md
       - Game screens art direction: design/game-screens.md
-      - Demo, Create path: game-design/demo/create.md
   - Game reference:
       - game/index.md
   - Architecture:

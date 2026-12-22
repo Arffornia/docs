@@ -35,7 +35,7 @@ the factory finds, makes, moves and loads the delivery.
 
 Ten milestones follow the tour: 8 reuse an existing key, 2 are new.
 
-The common order, the threshold, the chosen bridges and the one task list are in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md).
+The common order, the threshold, the chosen bridges and the one task list are in the [demo journey](index.md).
 Where this page and that one differ, that one is right.
 
 **Checker result, the three paths together: 43 of 43 milestones and 3 of 3 modules.** What that does not prove is in
@@ -359,7 +359,7 @@ Optional recipes under spec 029: in the Assembler, never faster, never needed. G
 `alternatives.py` with the five chosen bridges on the dump of the demo pack: **0 error**.
 B2 and B4 gain less than spec 029 wrote. One warning on B1: its certus comes from AE2, which is not open at stage 1. B1 is shipped as a
 base recipe, so its gain comes from an earlier run. B3 gains 1.06, too little for a setup: it needs new amounts before it is
-built, proposed in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md), which has the full list with Create and Ars Nouveau.
+built, proposed in the [demo journey](index.md), which has the full list with Create and Ars Nouveau.
 
 | # | Recipe | Inputs → output | Gain | What is seen in the world |
 |---|---|---|---|---|
@@ -403,7 +403,7 @@ one side and Source jars down the other, so that B2 and B3 are both on show.
 
 Sizes as in the other specs: S is under a day of agent work, M a few steps, L several PRs.
 
-The order to build them in, with the other two paths, is in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md).
+The order to build them in, with the other two paths, is in the [demo journey](index.md).
 
 | # | Task | Repo | Size | After | Need |
 |---|---|---|---|---|---|
@@ -463,7 +463,7 @@ the Assemblers by hand or by belt: everything in the demo can still be delivered
 
 ## Checker result
 
-Checked as part of the [common order](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md#checker-result), with the scripts of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) and the recipe dump of the real demo
+Checked as part of the [common order](index.md#checker-result), with the scripts of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) and the recipe dump of the real demo
 pack (2026-12-22, Provisioning#83). This page has no order of its own any more, so it has no run of its own.
 
 | Check | Result |

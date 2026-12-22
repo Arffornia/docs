@@ -334,14 +334,14 @@ command. The sky launch and the contract come in cut 2: until then the others se
 | 1 | Demo pack without the full pack's recipe scripts, for **Create and Mekanism** (Create T1) | Provisioning | M | | No recipe gives an item of an absent mod. The run below gives 43 of 43 on a fresh dump | **Done**, Provisioning#82, #83 |
 | 2 | Noyau port takes the module and opens the stage (AE2 T0) | Mods | M | | GameTest: 32 Seed Cores by hopper, stage 2 opens once | **Done**, Mods#269 |
 | 3 | Corrected checker on main, on a fresh dump | docs | S | 1 | `make check` green on main | In progress. Works at [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130), not on main yet |
-| 4 | Pin this order: stage, delivery, requirements, unlocks, thresholds, modules (Create T3, AE2 T6, Ars T1 and T2) | docs | M | 3 | The generator run twice gives the same 43 milestones | To do |
-| 5 | Names and one-line texts, EN and FR, and publish the graph on staging (Ars T3 and T11) | docs, Website | S | 4 | Screenshots of the four stages, both languages | To do |
-| 6 | Milestone gifts: compass after *First automation*, lit burner after *Copper Veins* (AE2 T1) | Mods, Website | S | | GameTest: given once per team | To do |
-| 7 | First production line taught: Smelter with its fluid port, then Assembler | Mods | M | | Robot playthrough, then an independent UX verdict | Planned |
+| 4 | Pin this order: stage, delivery, requirements, unlocks, thresholds, modules (Create T3, AE2 T6, Ars T1 and T2) | docs | M | 3 | The generator run twice gives the same 43 milestones | To do, [docs#212](https://github.com/Arffornia/docs/issues/212) |
+| 5 | Names and one-line texts, EN and FR, and publish the graph on staging (Ars T3 and T11) | docs, Website | S | 4 | Screenshots of the four stages, both languages | To do, [docs#213](https://github.com/Arffornia/docs/issues/213) |
+| 6 | Milestone gifts: compass after *First automation*, lit burner after *Copper Veins* (AE2 T1) | Mods, Website | S | | GameTest: given once per team | To do, [Mods#272](https://github.com/Arffornia/Arffornia_Mods/issues/272) |
+| 7 | First production line taught: Smelter with its fluid port, then Assembler | Mods | M | | Robot playthrough, then an independent UX verdict | To do, [Mods#273](https://github.com/Arffornia/Arffornia_Mods/issues/273) |
 | 8 | Path choice, kit, four early quests, title | Mods | L | Website#279 | [Mods#268](https://github.com/Arffornia/Arffornia_Mods/issues/268) acceptance | To do, content in review |
-| 9 | Kit and quest corrections: jar quest to the middle band, no magebloom seeds (Ars T10) | Website | S | | `content:check` green | To do |
-| 10 | Test server open to more than one account | infra, owner | S | | Two accounts online | To do |
-| 11 | **Playtest 1**: evenings 1 to 3, a team and a solo | Playtest | M | 1, 2, 4 to 7, 10 | Times against this page, screenshots, bug list | To do |
+| 9 | Kit and quest corrections: jar quest to the middle band, no magebloom seeds (Ars T10) | Website | S | | `content:check` green | To do, [Website#309](https://github.com/Arffornia/Arffornia_Website/issues/309) |
+| 10 | Test server open to more than one account | infra, owner | S | | Two accounts online | To do, ops#25 |
+| 11 | **Playtest 1**: evenings 1 to 3, a team and a solo | Playtest | M | 1, 2, 4 to 7, 10 | Times against this page, screenshots, bug list | To do, [docs#214](https://github.com/Arffornia/docs/issues/214) |
 
 If nights run short, 8 and 9 can follow the first playtest. Nothing else can.
 

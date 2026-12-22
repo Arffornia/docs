@@ -36,7 +36,7 @@ player can still make most of it by hand, and the page says where.
 **Total, estimate:** about 40 h 30 solo, 17 h for a team of four. Stage 4 alone is 22 h solo, far above the pacing curve of
 2026-11-28: it holds the end of the demo, and its first chapter alone is 6 h. At 8 to 10 h a week that is four to five weeks solo.
 
-The common order, the threshold, the chosen bridges and the one task list are in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md).
+The common order, the threshold, the chosen bridges and the one task list are in the [demo journey](index.md).
 Where this page and that one differ, that one is right.
 
 **Checker result: 43 of 43 milestones and 3 of 3 modules** for the three paths together, on the recipes of the real demo pack.
@@ -281,7 +281,7 @@ workshops to the capsule. The milestone rewards the workshops. The network is re
 
 The flywheel does nothing but turn. It is a trophy: large, brass, and seen from far away. The real rewards are the
 Create title and the achievement of task T8. Locking a trophy departs from a rule of 2026-11-08; see the open question of
-the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md#open-for-the-owner).
+the [demo journey](index.md#open-for-the-owner).
 
 **Three finals, in order.**
 
@@ -312,7 +312,7 @@ the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/
 
 Optional recipes under spec 029: never faster, never needed. Gains computed by `alternatives.py` with the five chosen
 bridges, C2 to C5 and the Ars power pack, on the dump of the demo pack: **0 error**. C2 and C5 are below 1.1, "not worth a setup": they need new
-amounts before they are built, proposed in the demo journey. The full list, with AE2 and Ars Nouveau, is in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md).
+amounts before they are built, proposed in the demo journey. The full list, with AE2 and Ars Nouveau, is in the [demo journey](index.md).
 
 | # | Recipe | Inputs → output | Gain | What is seen in the world |
 |---|---|---|---|---|
@@ -344,7 +344,7 @@ a stop in each workshop, a Display Board per stop and a whistle at the gate. The
 ## Tasks
 
 Sizes as in the plans: S under one agent night, M one night, L two or three. Tasks named "AE2 T2" live on the AE2
-page and are not repeated. The order to build them in is in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md).
+page and are not repeated. The order to build them in is in the [demo journey](index.md).
 
 | # | Task | Repo | Size | After | Priority |
 |---|---|---|---|---|---|
@@ -393,7 +393,7 @@ steam factory, and nothing later is needed to enjoy it.
 
 ## Checker result
 
-Checked as part of the [common order](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md#checker-result), with the scripts of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) and the recipe dump of the real demo
+Checked as part of the [common order](index.md#checker-result), with the scripts of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) and the recipe dump of the real demo
 pack (2026-12-22, Provisioning#83). This page has no order of its own any more, so it has no run of its own.
 
 | Check | Result |
@@ -472,4 +472,4 @@ Not made here. This page edits no generator, checker or shared spec.
 | # | Question | Recommendation |
 |---|---|---|
 | Q1 | How much of a stage must a team finish? Stages 2 and 3 have 12 milestones each, so 0.6 asks for 8. Create has 4 in each | **0.4 for the demo, at stages 2 and 3**: 5 of 12. A Create fan does their whole path and one more; at stage 3 that one is *Ore, Tripled*, which the module needs anyway. At 0.6 they need four milestones of other mods in each. Taken by the agent, under the owner's delegation of 2026-12-21, reversible |
-| Q2 | The last reward: a flywheel, or something only this server has? | **Flywheel now, and the Create title of T8.** A unique trophy block is a good later asset, once players reach it. Whether an end prize may be locked at all is **open**: it waits for the owner, in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md#open-for-the-owner) |
+| Q2 | The last reward: a flywheel, or something only this server has? | **Flywheel now, and the Create title of T8.** A unique trophy block is a good later asset, once players reach it. Whether an end prize may be locked at all is **open**: it waits for the owner, in the [demo journey](index.md#open-for-the-owner) |
