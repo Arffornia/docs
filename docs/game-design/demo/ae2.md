@@ -13,7 +13,7 @@ reviewed: 2026-12-22
 | **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, except Q1 of [Choices for the owner](#choices-for-the-owner), which waits for him |
 | **Scope** | AE2 only. Create and Ars Nouveau have their own page; this one touches them only at the bridges |
 | **Versions** | AE2 19.2.10, AE2 JEI Integration 1.2.0. The demo pack installs **no AE2 addon** (`slice-2026-12.json`). The full pack also has ExtendedAE 2.2.12, AdvancedAE 1.2.5, MEGA Cells 4.8.5, AE2 Things 1.4.2, Applied Flux 2.1.2, Applied Mekanistics 1.6.2, ae2wtlib 19.2.3 and AE2 Network Analyzer 2.1.1. Nothing below needs them |
-| **Sources** | Recipe dump of the demo pack, 2026-12-22, for the checker and the gains; full pack dump of 2026-12-16 for the reading of recipes, Arffornia recipes of Mods `main`, the guide and class files inside the AE2 jar, the checker of [docs#205](https://github.com/Arffornia/docs/pull/205) |
+| **Sources** | Recipe dump of the demo pack, 2026-12-22, for the checker and the gains; full pack dump of 2026-12-16 for the reading of recipes, Arffornia recipes of Mods `main`, the guide and class files inside the AE2 jar, the checker of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) |
 | **Related** | [017](../../specs/017-progression-model/spec.md), [025](../../specs/025-space-elevator-and-builder.md), [026](../../specs/026-noyau-stage-1.md), [028](../../specs/028-first-arffornia-materials.md), [029](../../specs/029-cross-mod-alternatives.md), spec 033 server life ([docs#204](https://github.com/Arffornia/docs/pull/204)) |
 
 ## Summary
@@ -327,12 +327,12 @@ What the network can do with the Space Elevator, read in Mods `main`:
 | Step | Today | Needed |
 |---|---|---|
 | Load the capsule | **Works.** The capsule port accepts items from any side | |
-| Stop when full | **Works** since Mods#269: the port accepts only what the goal still needs. Not tried with an export bus and a crafting card | T2: the GameTest |
+| Stop when full | **Works** since Mods#269: the port accepts only what the goal and the next build phase of the Elevator still need. Not tried with an export bus and a crafting card | T2: the GameTest |
 | Ask for what is missing | By hand: a filter per goal | T4: the Manifest Dock |
 | Launch | A player's button only | T3: redstone launch, as spec 025 says |
 | Feed the Noyau module | **Works** since Mods#269: the Noyau port takes what the module lacks, from a hand, a hopper, a pipe or a bus, and the stage opens | |
 
-**The network can already ship by itself.** An export bus with an `ae2:crafting_card` on the capsule port asks
+**With what exists, the network should ship by itself.** Not tried yet: T2 is that test. An export bus with an `ae2:crafting_card` on the capsule port asks
 for the goal's items, and the port refuses the first one too many. The player only sets the filter. It is slow
 without speed cards: one item per job, one job at a time per filter. Four cards and several CPUs are part of the build.
 
@@ -356,7 +356,8 @@ An export bus on it is the everyday use of this network between milestones. Noth
 ## Bridges to Create and Ars Nouveau
 
 Optional recipes under spec 029: in the Assembler, never faster, never needed. Gains computed by
-`alternatives.py` with the five chosen bridges on the dump of the demo pack: **0 error, 4 gains to correct**. B1 is shipped as a
+`alternatives.py` with the five chosen bridges on the dump of the demo pack: **0 error**.
+B2 and B4 gain less than spec 029 wrote. One warning on B1: its certus comes from AE2, which is not open at stage 1. B1 is shipped as a
 base recipe, so its gain comes from an earlier run. B3 gains 1.06, too little for a setup: it needs new amounts before it is
 built, proposed in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md), which has the full list with Create and Ars Nouveau.
 
@@ -368,7 +369,7 @@ built, proposed in the [demo journey](https://github.com/Arffornia/docs/blob/mai
 | B4 | `assembler/waxed_wire_magebloom`, 029 E4 | 2 copper ingots, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t. Opens at stage 3 | 1.20 | A magebloom field that ends in an import bus |
 
 **Measured on the dump of the real demo pack, the material saving on parts is 3 % at stage 2, 17 % at stage 3 and 18 % at
-stage 4.** Spec 029 wants 10 to 40 %.
+stage 4.** Spec 029 wants 10 to 40 %, so stage 2 misses it.
 
 In all four the network does the same thing: it holds the other mod's product and serves it. Create owns moving parts
 in bulk, Ars owns growing and imbuing, AE2 owns knowing what is missing.
@@ -408,7 +409,7 @@ The order to build them in, with the other two paths, is in the [demo journey](h
 |---|---|---|---|---|---|
 | T0 | Noyau port accepts the module, spec 025 | Mods | M | | **Done**, Mods#269 |
 | T1 | Give one `ae2:meteorite_compass` as the reward of `tutorial/first_automation`, with a line saying what it is for | Mods or Website | S | | **Must** |
-| T2 | Capsule port accepts only what the goal still misses: **done**, Mods#269. Left: a GameTest with a real export bus and crafting card | Mods | S | | **Must** |
+| T2 | Capsule port accepts only what the goal and the next build phase still miss: **done**, Mods#269. Left: a GameTest with a real export bus and crafting card | Mods | S | | **Must** |
 | T3 | Launch by redstone pulse, for the team's current goal, one launch per pulse | Mods | S | T2 | Should |
 | T4 | Manifest Dock: block, AE2 node, screen, guide page, GameTests. Loaded only with AE2 | Mods | L | T2 | Should |
 | T5 | Model and texture of the dock, by the concept round | Assets | M | Owner's pick | Should |
@@ -462,7 +463,7 @@ the Assemblers by hand or by belt: everything in the demo can still be delivered
 
 ## Checker result
 
-Checked as part of the [common order](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md#checker-result), with the scripts of docs#205 and the recipe dump of the real demo
+Checked as part of the [common order](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md#checker-result), with the scripts of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) and the recipe dump of the real demo
 pack (2026-12-22, Provisioning#83). This page has no order of its own any more, so it has no run of its own.
 
 | Check | Result |
@@ -482,7 +483,7 @@ Two things had to be added to get there:
 
 **What a green result does not say.** The checker reads recipes. It does not know that a network needs power, that
 channels exist, that a port can jam, how long anything takes, or that autocrafting ignores locks.
-Nothing on this page was played in game. T14 is that proof.
+Apart from the Noyau port, nothing on this page was played in game. T14 is that proof.
 
 ??? note "The ten milestones, to replay the check"
 
@@ -532,4 +533,4 @@ Not made here. This page edits no generator, checker or shared spec.
 |---|---|---|
 | Q1 | AE2 autocrafting makes locked items, by your decision G1 of 2026-12-08. You said you would think again. With chapter 4 at stage 3 it matters: one pattern opens any AE2 lock of stage 4 | **Keep G1 for machines, but refuse to *encode* a pattern whose milestone is not done.** A player is there at that moment, so the game knows the team. The Water Wheel case that led to G1 still works. This goes against your "pattern encoding stays free" of 2026-12-09, so nothing is built before your answer |
 | Q2 | Channels: AE2's normal rules, or doubled? | **Normal**, with the help above, then look at the first playtest. Taken by the agent, under the owner's delegation of 2026-12-21, reversible |
-| Q3 | The Manifest Dock: in the demo, or after? | **After T2, if the nights allow.** T2 alone already gives the network that ships by itself, with a filter set by hand. Taken by the agent, same delegation, reversible |
+| Q3 | The Manifest Dock: in the demo, or after? | **After the test of T2, if the nights allow.** The capsule port as it is should already give a network that ships by itself, with a filter set by hand. Taken by the agent, same delegation, reversible |
