@@ -27,9 +27,9 @@ A team builds one factory with one customer, the Space Elevator. The three mods 
 | **Ars Nouveau** | Grows and imbues | Wheat from a harvester, a belt out of the chamber | Gems, magebloom fiber, a harvest without a shaft, flight for all |
 | **Arffornia** | Turns the three into parts, and parts into launches | All of them | The reason to build any of it |
 
-**Checker, on the merged order: 43 of 43 milestones and 3 of 3 modules**, magebloom corrected, with and without
-bridges. **That holds only if the demo pack drops the recipe scripts of the full pack.** With them, 29 of 43 pass and
-the tour itself stops at *First storage network*. See [Checker result](#checker-result).
+**Checker, on the recipes of the real demo pack: 43 of 43 milestones and 3 of 3 modules**, with and without bridges,
+magebloom corrected. With the recipe scripts of the full pack only 29 of 43 passed; the demo pack of Provisioning#83 does not
+have them. See [Checker result](#checker-result).
 
 ## The first five evenings
 
@@ -178,6 +178,21 @@ no module.
 A delivery is one or two Arffornia parts and one thing of its own mod, the owner's rule of 2026-11-28. The one exception is in
 [Open for the owner](#open-for-the-owner).
 
+### Early endgame items
+
+**Pending the owner's answer. Nothing here is decided.** In the tree the generator gives today, no milestone locks these three items, so
+a player can make them at stage 1. This order proposes a place for each:
+
+| Item | Proposed milestone | Opens at | Why there |
+|---|---|---|---|
+| `ae2:controller` | *Thirty-Two Lanes*, `ae2/energy_acceptor` | Stage 3 | The first network lives on 8 channels. The controller comes when the workshops need more |
+| `create:steam_engine` | *Full Steam Ahead*, `create/steam_engine` | Stage 3 | It takes the place of the water wheels, after the pipes that feed a boiler |
+| `ars_nouveau:archmage_spell_book` | *Tribute*, `ars_nouveau/archmage_spell_book` | Stage 4 | It is the last spell book, and it asks for the Chimera |
+
+Two questions of [Open for the owner](#open-for-the-owner) bear on them: whether end prizes may be locked, and whether AE2 may refuse to
+encode a pattern for a locked item. If the answer to the first is no, the book becomes free and *Tribute* needs another
+reward. If the answer to the second is no, one pattern can still make a locked item once autocrafting is open.
+
 ### Conflicts between the pages, settled
 
 | Conflict | Settled |
@@ -189,7 +204,7 @@ A delivery is one or two Arffornia parts and one thing of its own mod, the owner
 | *Green thumb* waited behind the first network, so stage 1 was a corridor | It follows *First automation*: the Grower works in parallel |
 | Three Ars milestones in a row asked 9 Mob Matrices | Only the first does |
 | The harvest brazier waited behind spell writing | It follows the apparatus. Only the Chimera asks for both branches |
-| One wire recipe had gains of 1.41 and 1.33, one lattice recipe 1.54 | Measured together: 1.33 and 1.48 |
+| One wire recipe had gains of 1.41 and 1.33, one lattice recipe 1.54 | Measured together on the demo pack: 1.20 and 1.06 |
 | Create said "no Nether before stage 3", AE2 used Nether quartz at stage 1 | A short trip near the portal in evening 2. The fortress is never required |
 | The jetpack must wait for stage 4 but no milestone held it | New `mekanism/jetpack`, small and optional |
 | Arcane has a first-evening quest to place a source jar, locked until stage 2 | The quest moves to the middle band |
@@ -218,20 +233,31 @@ Read in the merged order, all requirements respected:
 
 ## Bridges
 
-Six, all optional, all from spec 029: a base recipe exists, nothing is faster, the gain is under 2. Each is a build a
+Six, all optional, all from spec 029: a base recipe exists, nothing is faster, the gain is under 2.
+Two of them, 2 and 4, need new amounts before they are built. Each is a build a
 visitor can see.
 
 | # | Bridge | From → to | Opens | Material saved | What is seen | Who it tempts |
 |---|---|---|---|---|---|---|
 | 1 | **Fluix from a mixer**, shipped by Create | 1 redstone, 1 `ae2:charged_certus_quartz_crystal`, 1 quartz, 250 mB water → 2 `ae2:fluix_crystal` | Stage 1 | None, it saves clicks | A mixer on a water pipe that feeds the network | The AE2 player, towards Create |
-| 2 | **Geared lattice**, `assembler/energy_lattice_cell` | 1 `ae2:energy_cell`, 4 `osmium_lattice`, 1 copper → 2 `energy_lattice`, at 64 RPM | Stage 1 parts, asked from stage 2 | 33 % | A geared-up shaft into the Assembler, a stack of cells beside it | The Create player, towards AE2 |
-| 3 | **Silicon cores**, `assembler/machine_core_pack_silicon` | 3 `drive_core`, 2 `steel_gear`, 6 `waxed_wire`, 3 `ae2:silicon` → 2 `machine_core_pack` | Same | 20 % | A millstone grinds certus, a fan through lava smelts it, on one belt | Both. The fan is stage 2 |
-| 4 | **Gem frames**, `assembler/pressure_frame_gem` | 3 `polymer_plate`, 4 `crucible_steel_ingot`, 2 `gunmetal_ingot`, 2 `ars_nouveau:source_gem` → 2 `pressure_frame` | Gems at stage 2, frames asked from stage 3 | 19 % | Chambers at the end of the Create line, gems falling on the belt | The factory player who stops at Ars chapter 3 |
-| 5 | **Source battery**, `assembler/power_pack_source` | 4 `energy_lattice`, 1 `ae2:energy_cell`, 4 `ars_nouveau:source_gem`, 3 `crucible_steel_ingot` → 2 `power_pack` | Same | 30 % | Jars and chambers inside the AE2 hall, fed by an export bus | The Ars player, towards AE2 |
-| 6 | **Flower wire**, `assembler/waxed_wire_magebloom` | 2 copper, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `waxed_wire` | Stage 3 | 25 % | A purple field cut by a brazier or a harvester arm | Everyone: wire is in every core |
+| 2 | **Geared lattice**, `assembler/energy_lattice_cell` | 1 `ae2:energy_cell`, 4 `osmium_lattice`, 1 copper → 2 `energy_lattice`, at 64 RPM | Stage 1 parts, asked from stage 2 | 6 % | A geared-up shaft into the Assembler, a stack of cells beside it | The Create player, towards AE2 |
+| 3 | **Silicon cores**, `assembler/machine_core_pack_silicon` | 3 `drive_core`, 2 `steel_gear`, 6 `waxed_wire`, 3 `ae2:silicon` → 2 `machine_core_pack` | Same | 21 % | A millstone grinds certus, a fan through lava smelts it, on one belt | Both. The fan is stage 2 |
+| 4 | **Gem frames**, `assembler/pressure_frame_gem` | 3 `polymer_plate`, 4 `crucible_steel_ingot`, 2 `gunmetal_ingot`, 2 `ars_nouveau:source_gem` → 2 `pressure_frame` | Gems at stage 2, frames asked from stage 3 | 7 % | Chambers at the end of the Create line, gems falling on the belt | The factory player who stops at Ars chapter 3 |
+| 5 | **Source battery**, `assembler/power_pack_source` | 4 `energy_lattice`, 1 `ae2:energy_cell`, 4 `ars_nouveau:source_gem`, 3 `crucible_steel_ingot` → 2 `power_pack` | Same | 22 % | Jars and chambers inside the AE2 hall, fed by an export bus | The Ars player, towards AE2 |
+| 6 | **Flower wire**, `assembler/waxed_wire_magebloom` | 2 copper, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `waxed_wire` | Stage 3 | 17 % | A purple field cut by a brazier or a harvester arm | Everyone: wire is in every core |
 
-Measured together on the demo mods, the saving on parts is **16 % at stage 2, 31 % at stage 3 and 30 % at stage 4**. Spec 029
-wants 10 to 40 %. One warning stays: bridge 2 gains 1.48, and two extra currencies should start at 1.5.
+Measured together on the dump of the real demo pack, the saving on parts is **3 % at stage 2, 17 % at stage 3 and 18 % at stage 4**.
+Spec 029 wants 10 to 40 %. The earlier figures, 16, 31 and 30 %, were measured on the full pack, where recipes of mods the demo does
+not install made AE2 and Ars parts cheaper.
+
+**Bridges 2 and 4 gain 1.06 and 1.08, under the 1.1 floor.** Proposed amounts, measured the same way, for task 19:
+
+| Bridge | Change | Gain | Still to settle |
+|---|---|---|---|
+| 2 | 3 `energy_lattice` instead of 2, in 600 t and 6,000 FE so that it is not faster | 1.59 | 2.14 with the cheapest fillers, above the cap of 2: one warning |
+| 4 | 1 `ars_nouveau:source_gem` instead of 2 | 1.19 | Nothing |
+
+With both changes the saving is 13 %, 27 % and 28 %.
 
 Left out: `energy_lattice_source` makes the same part as bridge 2, and `growth_matrix_earth` opens when the stage that
 eats that part is over. The certus crystal detector is shipped and stays, but a team makes a handful of them.
@@ -240,7 +266,7 @@ eats that part is over. The certus crystal detector is shipped and stays, but a 
 
 **The factory player who dislikes magic** stopped after Ars chapter 3. Now chapter 3 pays:
 
-1. Bridge 4 turns their gem line into cheaper frames, for every frame of stages 3 and 4: 46 asked in milestones at stage
+1. Bridge 4, once its amounts are changed, turns their gem line into cheaper frames, for every frame of stages 3 and 4: 46 asked in milestones at stage
    3, 60 at stage 4.
 2. From chapter 4 there are two branches. The factory branch is *Set in Sourcestone*, the apparatus, the brazier: a
    harvester of 9 by 9 blocks with no shaft. No spell is written, no flower is grown.
@@ -276,10 +302,10 @@ Without its machines the three mods would only share a chest.
 | Evening 1 | **Smelter** | Logs become tar and charcoal: the first process the player has not seen elsewhere | Works |
 | Evening 1 or 2 | **Assembler** | Makes every part of stages 2 and 3. Fire at first, then a shaft, then electricity, then AE2 orders | Works |
 | Evening 3 | **Alloy Furnace** | Gunmetal, for frames and detectors | Works |
-| Evening 3 | **Noyau port** | Takes the module and opens the stage | **In progress**. Without it nobody leaves stage 1 |
+| Evening 3 | **Noyau port** | Takes the module and opens the stage | Works (Mods#269) |
 | Evening 4 | A second Assembler on the river | The first time a team scales on purpose: 75 min become 38 | Works |
 | Stage 3 | Four Assemblers, one bay each | AE2 commands them, Create turns them, Ars feeds them. **The room where the three mods meet** | Works, bay not played |
-| Stage 4 | Capsule port that refuses surplus, launch by redstone | Closes the hands-off loop | To do |
+| Stage 4 | Capsule port that refuses surplus, launch by redstone | Closes the hands-off loop | The port works (Mods#269). Redstone launch to do |
 | Every week | **Station**: contract dock, sky launch, titles | Others exist | Website half built, game half to do |
 | After the demo | Forge Press, Reaction Vat, Manifest Dock | New rooms, once these ones are proven | Concepts |
 
@@ -295,7 +321,8 @@ agent work, M one night, L two or three. **State** was read on 2026-12-22.
 
 The tour and *First steps*, the graph, milestone deliveries, Smelter, Alloy Furnace, Assembler with fire, FE and rotation, base
 recipes of all parts (Mods#243), kit delivery (Mods#262), rewards that survive a crash (Mods#263), the next goal shown after
-a delivery (Mods#264), stage crate keys, achievements.
+a delivery (Mods#264), stage crate keys, achievements, the demo pack (Provisioning#82, #83), the Noyau port and a capsule port that refuses
+surplus (Mods#269). All of it needs a new release of the mod before it runs on a public server.
 
 ### Cut 1: the first playable evening
 
@@ -304,9 +331,9 @@ command. The sky launch and the contract come in cut 2: until then the others se
 
 | # | Task | Repo | Size | After | Proof expected | State |
 |---|---|---|---|---|---|---|
-| 1 | Demo pack without the full pack's recipe scripts, for **Create and Mekanism** (Create T1) | Provisioning | M | | No recipe gives an item of an absent mod. The strict run below gives 43 of 43 on a fresh dump | In progress |
-| 2 | Noyau port takes the module and opens the stage (AE2 T0) | Mods | M | | GameTest: 32 Seed Cores by hopper, stage 2 opens once | In progress |
-| 3 | Corrected checker merged, on a fresh dump | docs | S | 1 | docs#205 green | In progress |
+| 1 | Demo pack without the full pack's recipe scripts, for **Create and Mekanism** (Create T1) | Provisioning | M | | No recipe gives an item of an absent mod. The run below gives 43 of 43 on a fresh dump | **Done**, Provisioning#82, #83 |
+| 2 | Noyau port takes the module and opens the stage (AE2 T0) | Mods | M | | GameTest: 32 Seed Cores by hopper, stage 2 opens once | **Done**, Mods#269 |
+| 3 | Corrected checker on main, on a fresh dump | docs | S | 1 | `make check` green on main | In progress. Works at [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130), not on main yet |
 | 4 | Pin this order: stage, delivery, requirements, unlocks, thresholds, modules (Create T3, AE2 T6, Ars T1 and T2) | docs | M | 3 | The generator run twice gives the same 43 milestones | To do |
 | 5 | Names and one-line texts, EN and FR, and publish the graph on staging (Ars T3 and T11) | docs, Website | S | 4 | Screenshots of the four stages, both languages | To do |
 | 6 | Milestone gifts: compass after *First automation*, lit burner after *Copper Veins* (AE2 T1) | Mods, Website | S | | GameTest: given once per team | To do |
@@ -330,8 +357,8 @@ Done when a team opens stage 3 and a player who missed three days knows what to 
 | 15 | Spell, helper and claim settings, ritual tablets only from their milestone (Ars T9) | Provisioning | S | 1 | Each case tried on a claim that is not yours | To do |
 | 16 | Recap after an absence, with a next step on the player's path | Website, Mods | M | 12 | GameTests of spec 033 | Website in review |
 | 17 | Weekly contract, game half: dock, board, outbox | Mods | L | 16 | One short week on the test server | Website in review |
-| 18 | Capsule port accepts only what the goal needs (AE2 T2) | Mods | S | 2 | GameTest with an export bus, a belt, a packager (Create T5) | To do |
-| 19 | Bridges 2 to 5 as recipes (Create T7, AE2 T12, Ars T4) | Mods | S | spec 029 fields | `alternatives.py` with 0 error, one GameTest each | To do |
+| 18 | Capsule port accepts only what the goal needs (AE2 T2) | Mods | S | 2 | GameTest with an export bus, a belt, a packager (Create T5) | Port done, Mods#269. The three tests to do |
+| 19 | Bridges 2 to 5 as recipes, 2 and 4 with new amounts (Create T7, AE2 T12, Ars T4) | Mods | S | spec 029 fields | `alternatives.py` with 0 error, one GameTest each | To do |
 | 20 | **Playtest 2**: stage 2, both modules, first brass, one player away for three days | Playtest | M | 12 to 19 | Rates marked estimate are replaced by measures; the door test passes | To do |
 
 ### Cut 3: stages 3 and 4
@@ -366,26 +393,24 @@ Not made here.
 
 ## Checker result
 
-Scripts of [docs#205](https://github.com/Arffornia/docs/pull/205) at `12edea2`, unchanged, demo mods only. The input was the pack dump of
-2026-12-16 with the recipes of the slice fixture. **Magebloom corrected** means it was taken out of the crop and seed tags in a
-scratch copy, as on the Ars page.
+Scripts of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130), demo mods only. The input is the recipe dump of a server started with the
+demo pack of Provisioning#83 on 2026-12-22. **Magebloom corrected** means it was taken out of the crop and seed tags in a scratch copy,
+as on the Ars page.
 
 | Run | Milestones | Modules |
 |---|---|---|
-| The three pages merged as they were, magebloom corrected | 42 of 42 | 3 of 3 |
-| **This order, magebloom corrected**, with and without alternatives | **43 of 43** | **3 of 3** |
+| **This order**, with and without alternatives | **43 of 43** | **3 of 3** |
+| **Same, magebloom corrected** | **43 of 43** | **3 of 3** |
 | Same, five new bridges added | 43 of 43, 5 of 5 bridges run | 3 of 3 |
-| Same, pack scripts undone: 56 Create and Mekanism recipes give their own mod's item again | 43 of 43 | 3 of 3 |
-| **Same, pack scripts kept as they are** | **29 of 43** | **2 of 3** |
 | `progression_check.py` | 0 error, 0 warning | |
 | Ordered walk, each stage opened only by its module | Reaches the last milestone | |
 
-**The break starts earlier than the Create page says.** That page only removed broken Create recipes. Mekanism is hit too: its steel
-dust comes out as an Immersive Engineering item, so there is no steel casing, no enrichment chamber, and *First storage
-network* cannot be delivered. That is stage 1.
+**Before the demo pack.** On the full pack dump of 2026-12-16, with the recipes that give an item of an absent mod taken out, 29 of 43
+passed, and 30 of 43 when only Create's were. Mekanism's steel dust came out as an Immersive Engineering item, so *First storage network*
+could not be delivered. In the demo pack no recipe of a demo mod does this.
 
 **What green does not say.** The checker reads recipes. It does not know power, channels, heat, pedestals, bosses, time, or
-fun. Undoing the scripts was simulated: the real proof is a fresh dump of the real demo pack, task 1.
+fun. Nothing was played: playtest 1 is that proof.
 
 ## Challenge
 
