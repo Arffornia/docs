@@ -10,10 +10,10 @@ reviewed: 2026-12-22
 
 | | |
 |---|---|
-| **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, unless it is in [Choices for the owner](#choices-for-the-owner) |
+| **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, except the lock on the flywheel, Q2 of [Choices for the owner](#choices-for-the-owner), which waits for him |
 | **Scope** | Create only. AE2 and Ars Nouveau have their own page; this one touches them only at the bridges |
 | **Versions** | Create 6.0.6. The demo pack installs **no Create addon**. The full pack also has Crafts & Additions, Encased, Bells & Whistles, Railways Navigator, Central Kitchen, Integrated Farming and Dragons Plus. Nothing below needs them |
-| **Sources** | Recipe dump of 2026-12-16 with its SHA256SUMS verified, Arffornia recipes of Mods `main`, class files of the Create jar, the corrected checker of [docs#205](https://github.com/Arffornia/docs/pull/205) at `12edea2` |
+| **Sources** | Recipe dump of the demo pack, 2026-12-22, for the checker and the gains; full pack dump of 2026-12-16 for the reading of recipes, Arffornia recipes of Mods `main`, class files of the Create jar, the checker of [docs#205](https://github.com/Arffornia/docs/pull/205) |
 | **Related** | [017](../../specs/017-progression-model/spec.md), [025](../../specs/025-space-elevator-and-builder.md), [026](../../specs/026-noyau-stage-1.md), [028](../../specs/028-first-arffornia-materials.md), [029](../../specs/029-cross-mod-alternatives.md), spec 033 server life ([docs#204](https://github.com/Arffornia/docs/pull/204)) |
 
 ## Summary
@@ -33,27 +33,25 @@ player can still make most of it by hand, and the page says where.
 | 7 | The sorting office | 4 | Packages, stock links, gauges | A gauge drops, and a workshop across the base starts |
 | 8 | The great regulator | 4 | Everything at once | The Elevator fills and nobody touched an item |
 
-**Total, estimate:** about 39 h solo, 17 h for a team of four. Stage 4 alone is 22 h solo, far above the pacing curve of
-2026-11-28: it holds the end of the demo, and only its first half is short. At 8 to 10 h a week that is four to five weeks solo.
+**Total, estimate:** about 40 h 30 solo, 17 h for a team of four. Stage 4 alone is 22 h solo, far above the pacing curve of
+2026-11-28: it holds the end of the demo, and its first chapter alone is 6 h. At 8 to 10 h a week that is four to five weeks solo.
 
 The common order, the threshold, the chosen bridges and the one task list are in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md).
 Where this page and that one differ, that one is right.
 
-**Checker result: 28 of 28 milestones and 3 of 3 modules**, and 42 of 42 with the AE2 and Ars Nouveau paths added.
+**Checker result: 43 of 43 milestones and 3 of 3 modules** for the three paths together, on the recipes of the real demo pack.
+See [Checker result](#checker-result).
 
-**That result assumes task T1.** If the demo pack keeps today's recipe scripts, plates and brass come out as items of
-mods that are not installed, and only **27 of the 42** can be done. Stage 3 cannot be passed, on any of the three
-paths. The checker hides this unless the broken recipes are taken out by hand; see
-[Checker result](#checker-result). Mekanism has the same problem: its steel dust comes out as an Immersive Engineering
-item, so the tour itself stops at *First storage network*.
+**That needs the demo pack of Provisioning#83.** With the recipe scripts of the full pack, plates and brass come out as items
+of mods that are not installed: Create's scripts alone leave 30 of the 42 milestones of the three paths, and stage 3 cannot be passed.
 
 ## What is wrong with the Create path today
 
 | # | Problem | Proof | Fix here |
 |---|---|---|---|
-| P1 | **No brass in the demo.** Pack scripts rewrite Create outputs to items of mods the demo does not install | `create:mixing/brass_ingot` gives `railcraft:brass_ingot`. Brass pressing gives `railcraft:brass_plate`; iron, copper and gold give `immersiveengineering:plate_*`. Zinc washing and wheat milling are hit too. With those recipes removed, 15 of 42 milestones fall | T1, blocker |
+| P1 | **No brass in the demo.** Pack scripts rewrite Create outputs to items of mods the demo does not install | `create:mixing/brass_ingot` gives `railcraft:brass_ingot`. Brass pressing gives `railcraft:brass_plate`; iron, copper and gold give `immersiveengineering:plate_*`. Zinc washing and wheat milling are hit too. With those recipes removed, 12 of 42 milestones fall | T1, **done** (Provisioning#82, #83) |
 | P2 | The Spout needs AE2, which needs Occultism | `create/spout` requires `ae2/energy_cell` | Requires `create/fluid_pipe` |
-| P3 | The Spout asks for 18 Copper Backtanks, 216 copper ingots for armour nobody wears | generator output | Asks for boiler and blaze cake parts |
+| P3 | The Spout asks for 18 Copper Backtanks, 216 copper ingots for armour nobody wears | generator output | Asks for Pressure Frames and blaze cake bases |
 | P4 | Crushing is at stage 2 and washing at stage 3. The loop every Create player builds is cut in half | `create/encased_fan` at stage 3 | Moved to stage 2 |
 | P5 | Nothing after stage 3. Steam, arms, trains and gauges are in no milestone, so they are free or ignored | tree, stages 4 and 5 | Five new milestones |
 | P6 | Four Create milestones out of 12, at stage 2 and at stage 3, cannot pass a threshold of 0.8 or 0.6 | rule 6 of spec 017 | Threshold 0.4, see [Choices](#choices-for-the-owner) |
@@ -305,27 +303,28 @@ the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/
 | `arffornia:drive_core` | The mixer makes it cheaper than hands do | Works |
 | `arffornia:steel_gear` | Needs a `create:cogwheel`. Every Machine Core Pack holds one | Works |
 | Forge Press and Reaction Vat of spec 031 | A natural customer for steam hall rotation | Planned, not used by any milestone here |
-| Capsule port of the Space Elevator | Accepts items from belts, funnels and packagers. A gauge can read what is inside | Read in the code, not tested |
-| Same port, when the goal is full | Keeps accepting until its slots are full, so a belt never stops | **Missing**, T2 of the AE2 page |
+| Capsule port of the Space Elevator | Accepts from belts, funnels and packagers what the goal still needs (Mods#269). A gauge can read what is inside | Works from a hopper. Belt, packager and gauge not tested |
+| Same port, when the goal is full | Refuses the surplus, so the belt stops | Works (Mods#269) |
 | Launch by redstone | Closes the hands-off loop | **Missing**, T3 of the AE2 page |
-| Noyau port | Accepts nothing yet, so no team can open stage 2 in game | **Missing**, T0 of the AE2 page. Blocks the whole demo |
+| Noyau port | Takes the module by hand, hopper or pipe, and opens the stage | Works (Mods#269) |
 
 ## Bridges to AE2 and Ars Nouveau
 
 Optional recipes under spec 029: never faster, never needed. Gains computed by `alternatives.py` with the five chosen
-bridges and only the demo mods: **0 error**. C2 is just under the 1.5 floor of spec 029
-for two extra currencies: a warning, kept until the playtest. The full list, with AE2 and Ars Nouveau, is in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md).
+bridges on the dump of the demo pack: **0 error, 4 gains to correct**. C2 and C5 are below 1.1, "not worth a setup": they need new
+amounts before they are built, proposed in the demo journey. The full list, with AE2 and Ars Nouveau, is in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md).
 
 | # | Recipe | Inputs → output | Gain | What is seen in the world |
 |---|---|---|---|---|
 | C1 | `create:mixing/compat/ae2/fluix_crystal`, already in Create | 1 redstone, 1 `ae2:charged_certus_quartz_crystal`, 1 quartz, 250 mB water → 2 `ae2:fluix_crystal` | None, it saves clicks | A mixer on a water pipe that feeds the network |
-| C2 | `assembler/energy_lattice_cell`, **new**, shared with the AE2 page | 1 `ae2:energy_cell`, 4 `arffornia:osmium_lattice`, 1 copper → 2 `arffornia:energy_lattice`, 400 t, **rotation at 64 RPM** | 1.48 | A geared-up shaft from the steam hall into the Assembler |
-| C3 | `assembler/machine_core_pack_silicon`, **new** | 3 `arffornia:drive_core`, 2 `arffornia:steel_gear`, 6 `arffornia:waxed_wire`, 3 `ae2:silicon` → 2 `arffornia:machine_core_pack`, 400 t | 1.26 | A millstone grinds certus, a fan through lava smelts it to silicon, on the same belt |
-| C4 | `assembler/waxed_wire_magebloom`, 029 E4, stage 3, shared with the other two pages | 2 copper, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t | 1.33 | A magebloom field cut by a harvester arm |
-| C5 | `assembler/pressure_frame_gem`, **new** | 3 `arffornia:polymer_plate`, 4 `arffornia:crucible_steel_ingot`, 2 `arffornia:gunmetal_ingot`, 2 `ars_nouveau:source_gem` → 2 `arffornia:pressure_frame`, 400 t | 1.24 | Imbuement chambers fed by a Mechanical Arm |
+| C2 | `assembler/energy_lattice_cell`, **new**, shared with the AE2 page | 1 `ae2:energy_cell`, 4 `arffornia:osmium_lattice`, 1 copper → 2 `arffornia:energy_lattice`, 400 t, **rotation at 64 RPM** | 1.06 | A geared-up shaft from the steam hall into the Assembler |
+| C3 | `assembler/machine_core_pack_silicon`, **new** | 3 `arffornia:drive_core`, 2 `arffornia:steel_gear`, 6 `arffornia:waxed_wire`, 3 `ae2:silicon` → 2 `arffornia:machine_core_pack`, 400 t | 1.27 | A millstone grinds certus, a fan through lava smelts it to silicon, on the same belt |
+| C4 | `assembler/waxed_wire_magebloom`, 029 E4, stage 3, shared with the other two pages | 2 copper, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t | 1.20 | A magebloom field cut by a harvester arm |
+| C5 | `assembler/pressure_frame_gem`, **new** | 3 `arffornia:polymer_plate`, 4 `arffornia:crucible_steel_ingot`, 2 `arffornia:gunmetal_ingot`, 2 `ars_nouveau:source_gem` → 2 `arffornia:pressure_frame`, 400 t | 1.08 | Imbuement chambers fed by a Mechanical Arm |
 
-C5 pays most: the Great Regulator alone asks for 48 frames. With only the chosen bridges and the demo
-mods, the material saving on parts is 16 % at stage 2, 31 % at stage 3 and 30 % at stage 4. Spec 029 wants 10 to 40 %.
+C5 has the most to give, once its amounts are right: the Great Regulator alone asks for 48 frames.
+**Measured on the dump of the real demo pack, the material saving on parts is 3 % at stage 2, 17 % at stage 3 and 18 % at
+stage 4.** Spec 029 wants 10 to 40 %.
 
 ## Signature builds
 
@@ -349,9 +348,9 @@ page and are not repeated. The order to build them in is in the [demo journey](h
 
 | # | Task | Repo | Size | After | Priority |
 |---|---|---|---|---|---|
-| T1 | **Remove the recipe overrides that name absent mods in the demo pack**: brass, plates, nuggets, wheat flour, mechanism leftovers, `#chipped:andesite`, and Mekanism dusts and ingots. Test: no recipe in the demo gives an item that is not installed | Provisioning | M | | **Must**, blocks chapter 1 plates and all brass |
+| T1 | **Remove the recipe overrides that name absent mods in the demo pack**: brass, plates, nuggets, wheat flour, mechanism leftovers, `#chipped:andesite`, and Mekanism dusts and ingots. Test: no recipe in the demo gives an item that is not installed | Provisioning | M | | **Done**, Provisioning#82 and #83 |
 | T1b | Give one lit `create:blaze_burner` to the team when *Copper Veins* is done, once | Mods, Website | S | | **Must** before chapter 4 |
-| T2 | Elevator: Noyau port, port refuses surplus, redstone launch | Mods | | AE2 T0, T2, T3 | **Must**, then Should |
+| T2 | Elevator: Noyau port and refusal of surplus, **done** (Mods#269). Redstone launch | Mods | | AE2 T3 | Should |
 | T3 | The 12 milestones of this page in the tree, FR and EN | docs, Website | M | docs#205 | **Must** |
 | T4 | Eight guide pages FR and EN: one picture, one build to copy, one "if it does not turn" box. Chapters 1 to 5 first. They must cover: the wheel recipe, glue and slime, gear doublings, catching a blaze, the train's driver, box addresses. Chapters 1 to 5 ship their build as a schematic | Mods | M | T3 | **Must** |
 | T5 | GameTest: belt, funnel, packager and gauge against the capsule port | Mods | S | AE2 T2 | **Must** before chapter 8 |
@@ -394,27 +393,28 @@ steam factory, and nothing later is needed to enjoy it.
 
 ## Checker result
 
-Checked with the scripts of docs#205 at `12edea2`, on the pack dump with the C2 to C5 recipes added. The AE2 and Ars
-Nouveau paths are their drafts of 2026-12-22.
+Checked as part of the [common order](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md#checker-result), with the scripts of docs#205 and the recipe dump of the real demo
+pack (2026-12-22, Provisioning#83). This page has no order of its own any more, so it has no run of its own.
 
 | Check | Result |
 |---|---|
-| This page in the demo tree, all recipes | **28 of 28 milestones, 3 of 3 modules** |
-| Same, base recipes only | 28 of 28, 3 of 3 |
-| This page and the AE2 path together, both ways | 37 of 37, 3 of 3 |
-| **All three paths together**, both ways | **42 of 42, 3 of 3** |
-| **All three, after removing every `create:` recipe whose result is from an absent mod** | **27 of 42, 2 of 3.** Falls: every Create milestone of stages 3 and 4, 5 of AE2, 2 of Ars, and the stage 3 module |
-| `progression_check.py` on this page with AE2, lint only | 0 error, 0 warning |
+| **The three paths together**, all recipes and base recipes only | **43 of 43 milestones, 3 of 3 modules** |
+| Same, magebloom not counted as found in the world | 43 of 43, 3 of 3 |
+| Same, with the five bridges added | 43 of 43, 3 of 3. 5 of 5 bridges run |
+| `progression_check.py` | 0 error, 0 warning |
 | Leaks, items never craftable, missing links | 0, 0, 0 |
-| **Full pack, 402 milestones** | **399 of 402.** Three milestones of other mods need a new link: `forbidden_arcanus/deorum_nugget` to `ae2/energy_cell`, `fargostalismans/talisman_base_advanced` and `talisman_base_ultimate` to `create/spout` |
+| Ordered walk, each stage opened only by its module | Reaches the last milestone |
+| Full pack scripts kept, simulated on the 16 Dec dump: `create:` recipes with an absent result removed | 30 of 42, 2 of 3 without *Ready for Take-off*. Falls: 5 of Create, 5 of AE2, 2 of Ars, and the stage 3 module |
 
-Three things to know about the green lines:
+Two things to know about the green lines:
 
-1. `mekanism/purification_chamber` at stage 3 and a module of 32 Matrix Cores were added, as on the AE2 page. Without
-   the chamber the module can be made too early, and the checker refuses it.
-2. **It hides P1.** The checker keeps a Create recipe even when its result is an item of an absent mod, and `railcraft`
-   brass passes for any brass. The 27 of 42 line is our own stricter run. T1 is done when that run gives 42.
-3. It does not know heat, blazes, the Nether, stress, water or time. Those were ordered by hand.
+1. `mekanism/purification_chamber` at stage 3 and a module of 32 Matrix Cores are part of the common order. Without the
+   chamber the module can be made too early, and the checker refuses it.
+2. The checker does not know heat, blazes, the Nether, stress, water or time. Those were ordered by hand.
+
+**In the full pack**, an earlier version of this path passed 399 of 402 on the 16 Dec dump. Three milestones of other mods
+need a new link there: `forbidden_arcanus/deorum_nugget` to `ae2/energy_cell`, `fargostalismans/talisman_base_advanced` and
+`talisman_base_ultimate` to `create/spout`. Not run again: the demo comes first.
 
 ??? note "The twelve milestones, to replay the check"
 
@@ -461,16 +461,15 @@ Not made here. This page edits no generator, checker or shared spec.
 | Where | Change |
 |---|---|
 | Generator | A way to pin a graph by hand, as the AE2 page asks. Without it the next run overwrites this page |
-| Pack scripts of the demo | T1. Not a Create matter: it stops all three paths |
 | Generator | `create/spout` never behind `ae2/energy_cell` |
 | `slice-2026-12.json` | Stages 3 and 4 kept for Create, `mekanism/purification_chamber` and the module of 32 Matrix Cores, same as the AE2 page |
 | Checker | T9 |
 | Spec 029 | C3 and C5 |
-| Full tree | The three links of the checker table |
+| Full tree | The three links of [Checker result](#checker-result) |
 
 ## Choices for the owner
 
 | # | Question | Recommendation |
 |---|---|---|
 | Q1 | How much of a stage must a team finish? Stages 2 and 3 have 12 milestones each, so 0.6 asks for 8. Create has 4 in each | **0.4 for the demo, at stages 2 and 3**: 5 of 12. A Create fan does their whole path and one more; at stage 3 that one is *Ore, Tripled*, which the module needs anyway. At 0.6 they need four milestones of other mods in each. Taken by the agent, under the owner's delegation of 2026-12-21, reversible |
-| Q2 | The last reward: a flywheel, or something only this server has? | **Flywheel now, and the Create title of T8.** A unique trophy block is a good later asset, once players reach it. Taken by the agent, same delegation, reversible |
+| Q2 | The last reward: a flywheel, or something only this server has? | **Flywheel now, and the Create title of T8.** A unique trophy block is a good later asset, once players reach it. Whether an end prize may be locked at all is **open**: it waits for the owner, in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md#open-for-the-owner) |
