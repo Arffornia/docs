@@ -225,6 +225,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-22 | Hand-placed machine blocks (casings, ports, controllers): direction A, the metal frame, is the base, rated 5 to 6 out of 10, not to be merged as is. Corrections asked: no big arrows; what a block does and which way must be easy to read, for example blue for an input and orange for an output; structure blocks more metallic; less uniform, richer and prettier textures and models. | owner, voice message (via orchestrator) |
 | 2026-12-19 | Smelter GUI arrival, after the owner's in-game test: shorten to about 0.6 s, draw the GUI frame earlier during the dive, and the machine in the world must never disappear during the animation. Amends the 0.85 s arrival ([Mods#250](https://github.com/Arffornia/Arffornia_Mods/issues/250)). | owner, in-game test 2026-12-19 |
 | 2026-12-19 | Smelter GUI arrival animation (dive from the player's view, then ignition, 0.85 s) is accepted as is ([Mods#250](https://github.com/Arffornia/Arffornia_Mods/issues/250)). | owner, review page 2026-12-19 round 3 |
 | 2026-12-19 | Smelter screen card layout (mockup A) is a good base. The owner will test it in game before final sign-off ([Mods#250](https://github.com/Arffornia/Arffornia_Mods/issues/250)). | owner, review page 2026-12-19 round 3 |
