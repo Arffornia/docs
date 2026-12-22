@@ -425,6 +425,57 @@
               "type": "boolean"
             }
           }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "milestone"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "has_target"
+            },
+            "milestone": {
+              "type": "string",
+              "description": "Is what they target, in the plot or in the world."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "item"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "has_ingredients"
+            },
+            "item": {
+              "$ref": "#/$defs/resourceId",
+              "description": "One member holds what its first crafting table recipe takes."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "milestone"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "has_delivery"
+            },
+            "milestone": {
+              "type": "string",
+              "description": "A sandbox milestone key. The party holds, or put in the plot's Space Elevator, everything it takes."
+            }
+          }
         }
       ]
     },
@@ -493,6 +544,10 @@
               "items": {
                 "$ref": "#/$defs/condition"
               }
+            },
+            "pos": {
+              "$ref": "#/$defs/position",
+              "description": "Only in an instanced tutorial, with block: where that block may be put, for the whole tutorial. The block is an id, not a tag."
             }
           }
         },
@@ -989,7 +1044,18 @@
             },
             "target": {
               "type": "object",
-              "description": "One of block, area, slot, widget (a screen widget id) or viewer_card (a milestone key)."
+              "description": "One of block, area, slot, widget (a screen widget id, with an optional milestone it is for) or viewer_card (a milestone key)."
+            },
+            "when": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              },
+              "description": "For a block or area, in on_enter only: the step shows the last of its highlights whose conditions hold for a member. The first has none."
+            },
+            "text": {
+              "$ref": "#/$defs/text",
+              "description": "For a block or area: replaces the step's hint while this highlight shows."
             }
           }
         },
