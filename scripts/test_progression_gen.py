@@ -1,4 +1,5 @@
 import collections
+import itertools
 import json
 import pathlib
 import tempfile
@@ -311,6 +312,28 @@ MAGIC = graph(
     machines={"mage:ritual": "mage:altar"}, blocks={"mage:altar"})
 
 
+PART_OF = {"beta:mixer": ["alloy"], "alpha:mill": ["flour"], "alpha:a": ["a"], "beta:b": ["b"], "beta:c": ["c"], "gamma:d": ["d"]}
+
+
+def parts_asked_before_their_maker(model):
+    """Milestones that wait for themselves, or ask an Arffornia part none of their prerequisites opens, with what is wrong."""
+    rows = {m["key"]: m for m in model["milestones"]}
+    maker = {f"arffornia:{name}_pack": key for key, m in rows.items() for u in m["unlocks"]
+             for name in PART_OF.get(u["item"], ())}
+    wrong = {}
+    for key, m in rows.items():
+        before, todo = set(), list(m["requires"])
+        while todo:
+            k = todo.pop()
+            if k not in before:
+                before.add(k)
+                todo += rows[k]["requires"]
+        asked = {maker[i["item"]] for i in m["validation"]["items"] if i["item"] in maker}
+        if key in before or asked - before:
+            wrong[key] = sorted(asked - before) or ["itself"]
+    return wrong
+
+
 class RulesOf28NovTest(unittest.TestCase):
     def test_stage_one_holds_only_the_tutorial_picks_and_what_they_need(self):
         # Arrange
@@ -568,11 +591,21 @@ class RulesOf28NovTest(unittest.TestCase):
                 model, _, _ = pg.generate(g, pg.Params(stage_weights=(1,), basics={1: basics}, basics_per_milestone=1))
 
                 # Assert
-                left, done = {m["key"]: set(m["requires"]) for m in model["milestones"]}, set()
-                while ready := {key for key, needs in left.items() if needs <= done}:
-                    done |= ready
-                    left = {key: needs for key, needs in left.items() if key not in ready}
-                self.assertEqual({}, left)
+                self.assertEqual({}, parts_asked_before_their_maker(model))
+
+    def test_a_part_link_never_closes_a_loop_through_a_chain_of_milestones(self):
+        # Arrange: four independent machines, each making one part, asked in an order that could tie them in a ring.
+        makers = {"alpha:a": "arffornia:a_pack", "beta:b": "arffornia:b_pack", "beta:c": "arffornia:c_pack", "gamma:d": "arffornia:d_pack"}
+        g = graph([(HAND, ["mod:iron"], [block], block) for block in makers]
+                  + [(f"{block}_work", ["mod:iron"], [part], part) for block, part in makers.items()],
+                  machines={f"{block}_work": block for block in makers}, blocks=set(makers))
+        for order in itertools.permutations(makers.values()):
+            with self.subTest(order=order):
+                # Act
+                model, _, _ = pg.generate(g, pg.Params(stage_weights=(1,), basics={1: list(order)}, basics_per_milestone=1, max_unlocks=1))
+
+                # Assert
+                self.assertEqual({}, parts_asked_before_their_maker(model))
 
     def test_a_milestone_never_asks_a_part_a_later_stage_opens(self):
         # Arrange: the part comes from the deep press, on stage 2.

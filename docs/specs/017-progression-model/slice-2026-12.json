@@ -1,7 +1,7 @@
 {
  "format": "arffornia.slice/1",
  "name": "slice-2026-12",
- "about": "The first playable slice (decision log 2026-12-16, plan docs#183): the tour, all of stage 2 of the slice graphs up to the Relay Core module, and a stage 3 preview. mods: what the slice pack installs besides vanilla and Arffornia (Mekanism and Mystical Agriculture come with the tour). graphs: kept up to full_stages. preview: later milestones kept, with no Noyau module. links: requirements the slice adds, where a mod outside it made an input earlier in the full pack, or where the cut drops the milestones between a preview and the tutorial step that opens its machines (charger, inscriber, infusion altar).",
+ "about": "The first playable slice (decision log 2026-12-16, plan docs#183): the tour, all of stage 2 of the slice graphs up to the Relay Core module, and a stage 3 preview. mods: what the slice pack installs besides vanilla and Arffornia (Mekanism and Mystical Agriculture come with the tour). graphs: kept up to full_stages. preview: later milestones kept, with no Noyau module. links: requirements the slice adds, where a mod outside it made an input earlier in the full pack (infusion altar), or where the cut drops the milestones between a preview and the tutorial step that opens its machines (charger, inscriber).",
  "mods": [
   "create",
   "ae2",
