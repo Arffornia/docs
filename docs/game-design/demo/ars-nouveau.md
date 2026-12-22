@@ -13,7 +13,7 @@ reviewed: 2026-12-22
 | **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, except the locks on the end prizes, Q1 and Q2 of [Choices for the owner](#choices-for-the-owner), which wait for him |
 | **Scope** | Ars Nouveau and the farming that feeds it (Farmer's Delight). Create and AE2 have their own pages; this one touches them only at the bridges |
 | **Versions** | Ars Nouveau 5.8.3, Farmer's Delight 1.2.7. The demo pack installs **no Ars addon**. The full pack adds Ars Elemental, Ars Nouveau's Flavors & Delight, Not Enough Glyphs and Alshanex's Familiars. Nothing below needs them |
-| **Sources** | Recipe dump of the demo pack, 2026-12-22, for the checker and the gains; full pack dump of 2026-12-16 for the reading of recipes, Arffornia recipes of the slice fixture, the class and data files of the pinned Ars jar, the checker of [docs#205](https://github.com/Arffornia/docs/pull/205) |
+| **Sources** | Recipe dump of the demo pack, 2026-12-22, for the checker and the gains; full pack dump of 2026-12-16 for the reading of recipes, Arffornia recipes of the slice fixture, the class and data files of the pinned Ars jar, the checker of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) |
 | **Related** | [017](../../specs/017-progression-model/spec.md), [025](../../specs/025-space-elevator-and-builder.md), [028](../../specs/028-first-arffornia-materials.md), [029](../../specs/029-cross-mod-alternatives.md), spec 033 server life ([docs#204](https://github.com/Arffornia/docs/pull/204)) |
 
 ## Summary
@@ -384,18 +384,18 @@ If nights run short, T1, T2, T7 and T9 are the ones that matter.
 | G5 | Wilden parts are random: a third of the monsters drop wings | The tablet is craftable at will. About three summons cover chapters 8 and 9 |
 | G6 | A nether star and a totem for each archmage book hurt a team of four | No milestone asks for the book. One is enough |
 | G7 | 27 Mob Matrix over three milestones were the same chore three times | Only *Set in Sourcestone* still asks 9. The other two ask Growth Matrices and Machine Core Packs |
-| G8 | **The player who dislikes magic** | They can skip all of it. If they do one thing, it is chapters 1 to 3: one evening, a line with belts and one spell to copy. Our reviewer in that role stopped there. Two changes since: C5 turns the gems into cheaper frames, and the brazier, a harvester with no shaft, comes without chapter 5 |
+| G8 | **The player who dislikes magic** | They can skip all of it. If they do one thing, it is chapters 1 to 3: one evening, a line with belts and one spell to copy. Our reviewer in that role stopped there. Two changes since: C5 is meant to turn the gems into cheaper frames, once its amounts are changed, and the brazier, a harvester with no shaft, comes without chapter 5 |
 
 **Spells and helpers that would skip the factory:**
 
 | # | What | How bad | Fix |
 |---|---|---|---|
-| S0 | The flight tablet must come from its milestone only | **Must be right before the demo** | Part of T9 |
+| S0 | If the owner accepts locked end prizes (Q1), each one must come from its milestone only | To settle before the demo, after his answer | Part of T9 |
 | S1 | Break mines like a diamond pickaxe from the first book | Mild. It is one block at a time, on mana | Keep. It is the hook |
 | S2 | Drygmies and whirlisprigs give monster loot and plants for Source only | **Real.** A garden of resource crops may be copied | Block Mystical Agriculture crops and essences for the whirlisprig, by tag. Test drygmies against the Mob Matrix chain |
 | S3 | A wixie crafts items whose milestone is not done | Same as AE2 autocrafting and Create crafters | One rule for all three, already with the owner |
 | S4 | Warp portals replace roads, and may replace belts | Real for people, unknown for items | Keep for players, test items. If they pass, turn that off |
-| S5 | `mekanism:jetpack` flies earlier than chapter 9 | **It can spoil the prize** | Locked until stage 4 by a small Mekanism milestone, `mekanism/jetpack`, in the common order |
+| S5 | `mekanism:jetpack` flies earlier than chapter 9 | **It can spoil the prize** | Proposed, waits for Q2: locked until stage 4 by a small Mekanism milestone, `mekanism/jetpack` |
 | S6 | The digging ritual opens shafts to bedrock | Mild | Keep. Claims stop it |
 
 **Harm to other players.** Before the demo: no fighting inside claims, no block damage from the boss, and a test of each
@@ -404,7 +404,7 @@ the owner, not to a public page.
 
 ## Checker result
 
-Checked as part of the [common order](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md#checker-result), with the scripts of docs#205 and the recipe dump of the real demo
+Checked as part of the [common order](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md#checker-result), with the scripts of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) and the recipe dump of the real demo
 pack (2026-12-22, Provisioning#83). This page has no order of its own any more, so it has no run of its own.
 
 | Check | Result |
@@ -422,8 +422,8 @@ out of the two tags in a scratch copy of the dump. That copy also says that a pl
 Chimera, with its three offerings, gives a tribute. The demo tree the generator gives today fails the second run, on the 16 Dec dump:
 `ars_nouveau/imbuement_chamber` cannot be reached.
 
-**What a green result does not say.** The checker reads recipes. It does not know that an essence needs pedestals: it says A2
-opens at stage 2, and it is wrong. It does not know that a relay needs a wand. It knows
+**What a green result does not say.** The checker reads recipes. It does not know that an essence needs pedestals: on the 16 Dec
+dump it said A2 opens at stage 2, and it was wrong. It does not know that a relay needs a wand. It knows
 nothing of time, of Source running out, of a
 hopper stealing a shard, or of a boss. Nothing on this page was
 played in game: T7 and T8 are that proof.
