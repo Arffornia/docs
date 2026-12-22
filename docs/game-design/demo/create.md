@@ -10,7 +10,7 @@ reviewed: 2026-12-22
 
 | | |
 |---|---|
-| **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, except the lock on the flywheel, Q2 of [Choices for the owner](#choices-for-the-owner), which waits for him |
+| **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, except the locks on the flywheel and on the steam engine, which wait for him: Q2 of [Choices for the owner](#choices-for-the-owner) and the [early endgame items](index.md#early-endgame-items) |
 | **Scope** | Create only. AE2 and Ars Nouveau have their own page; this one touches them only at the bridges |
 | **Versions** | Create 6.0.6. The demo pack installs **no Create addon**. The full pack also has Crafts & Additions, Encased, Bells & Whistles, Railways Navigator, Central Kitchen, Integrated Farming and Dragons Plus. Nothing below needs them |
 | **Sources** | Recipe dump of the demo pack, 2026-12-22, for the checker and the gains; full pack dump of 2026-12-16 for the reading of recipes, Arffornia recipes of Mods `main`, class files of the Create jar, the checker of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) |
@@ -54,7 +54,7 @@ of mods that are not installed: Create's scripts alone leave 30 of the 43 milest
 | P3 | The Spout asks for 18 Copper Backtanks, 216 copper ingots for armour nobody wears | generator output | Asks for Pressure Frames and blaze cake bases |
 | P4 | Crushing is at stage 2 and washing at stage 3. The loop every Create player builds is cut in half | `create/encased_fan` at stage 3 | Moved to stage 2 |
 | P5 | Nothing after stage 3. Steam, arms, trains and gauges are in no milestone, so they are free or ignored | tree, stages 4 and 5 | Five new milestones |
-| P6 | Four Create milestones out of 12, at stage 2 and at stage 3, cannot pass a threshold of 0.8 or 0.6 | rule 6 of spec 017 | Threshold 0.4, see [Choices](#choices-for-the-owner) |
+| P6 | Four Create milestones out of 12, at stage 2 and at stage 3, cannot be skipped at a threshold of 0.8, and at 0.6 a team that skips them must do every other milestone | the skip rule of the [design rules](../../specs/017-progression-model/design-rules.md) | Threshold 0.4, see [Choices](#choices-for-the-owner) |
 
 ## The arc
 
@@ -166,7 +166,7 @@ first brass and a level 1 boiler. **Nobody has to enter a fortress to finish the
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
-| Full Steam Ahead | `create/steam_engine`, **new** | 6 `arffornia:pressure_frame`, 16 `create:fluid_tank` | 3 min of Assembler, 3 of Smelter. The same 16 tanks are the size of a level 4 boiler, so the player learns to make them in bulk | `create:steam_engine` |
+| Full Steam Ahead | `create/steam_engine`, **new** | 6 `arffornia:pressure_frame`, 16 `create:fluid_tank` | 3 min of Assembler, 3 of Smelter. The same 16 tanks are the size of a level 4 boiler, so the player learns to make them in bulk | `create:steam_engine`. Pending the owner's answer, [demo journey](index.md#early-endgame-items) |
 | Spout | `create/spout` | 2 `arffornia:pressure_frame`, 32 `create:blaze_cake_base` | Netherrack through the crushers, then egg, sugar and flour under the press: 1 min of press at 64 RPM | `create:spout` |
 
 **Lava without buckets.** A `create:hose_pulley` over a Nether lava lake fills tanks for as long as the lake is large.

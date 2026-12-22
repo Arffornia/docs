@@ -49,8 +49,8 @@ Frontier player opens it.
 |---|---|---|---|---|
 | **1. Arrival** | The tour (4 min) and *First steps* (up to 50 min, shared). Each player picks a path, gets its kit and does two small quests: level 2 and a title the same evening. They build the Elevator foundation, deliver *First power* and start the tar line | The first launch from their own pad | Titles beside names. Another team's launch in the sky, if one opens a stage | The tar line is running and *Water power* is 16 planks away |
 | **2. The river works** | *Water power*, *First automation*. The reward is a meteorite compass. Then four jobs at once: Workshop makes plates and *First electricity*, Grower farms for *Green thumb*, Frontier leaves for the crater and a dozen Nether quartz, Arcane casts a first spell | A press that runs with nobody near it | The board at the Station: the weekly contract, and how many crates are in | The compass points somewhere, and the four presses are down there |
-| **3. One block for ten chests** | *Ore doubling*, *First storage network*. All four craft 32 Seed Cores and feed the Noyau port. **Stage 2 opens** | The chest wall fits in one block. Then their own launch | Everybody online sees that launch. "gg" in chat | Three new graphs light up, one for each of them |
-| **4. Four workshops** | In parallel: crushers, dry chamber, kitchen and jar, a terminal, the cutting board. Five milestones is the bar, and each player brings at least one. The Assembler starts the 41 Relay Cores | Osmium ore falls through the crushers by the stack: 41 lumps for the module in a minute. The gem that took 50 s takes 5 | One crate each for the contract, on the way to the Station. The evening capsule lifts it | The module says 14 of 41. A second Assembler on the river would halve the rest |
+| **3. One block for ten chests** | *Ore doubling*, *First storage network*. All four craft 32 Seed Cores and feed the Noyau port. **Stage 2 opens** | The chest wall fits in one block. Then their own launch | Everybody online sees that launch. "gg" in chat | Five new graphs light up, more than one for each of them |
+| **4. Four workshops** | In parallel: crushers, dry chamber, kitchen and jar, a terminal, the cutting board. Five milestones is the bar, and each player brings at least one. The Assembler starts the parts of the 41 Relay Cores | Osmium ore falls through the crushers by the stack: 41 lumps for the module in a minute. The gem that took 50 s takes 5 | One crate each for the contract, on the way to the Station. The evening capsule lifts it | The module says 14 of 41. A second Assembler on the river would halve the rest |
 | **5. Brass** | Fan, tubes, pipes, buses that press plates alone. The last Relay Cores go in. **Stage 3 opens.** The team lights the burner it was given and pours its first brass | The first brass ingot, from a fire that came as a gift | The contract is reached, a lamp lights on the plaza, everyone who brought a crate is paid | The burner also fits under a boiler. Next evening, every shaft in the base speeds up at once |
 
 **One rule for the team, written in the guide:** the last core of a module goes in on an evening everybody agreed on. A fast
@@ -190,7 +190,7 @@ a player can make them at stage 1. This order proposes a place for each:
 | `ars_nouveau:archmage_spell_book` | *Tribute*, `ars_nouveau/archmage_spell_book` | Stage 4 | It is the last spell book, and it asks for the Chimera |
 
 Two questions of [Open for the owner](#open-for-the-owner) bear on them: whether end prizes may be locked, and whether AE2 may refuse to
-encode a pattern for a locked item. If the answer to the first is no, the book becomes free and *Tribute* needs another
+encode a pattern for a locked item. If the answer to the first is no, the three items become free and their milestones need another
 reward. If the answer to the second is no, one pattern can still make a locked item once autocrafting is open.
 
 ### Conflicts between the pages, settled
@@ -206,7 +206,7 @@ reward. If the answer to the second is no, one pattern can still make a locked i
 | The harvest brazier waited behind spell writing | It follows the apparatus. Only the Chimera asks for both branches |
 | One wire recipe had gains of 1.41 and 1.33, one lattice recipe 1.54 | Measured together on the demo pack: 1.20 and 1.06 |
 | Create said "no Nether before stage 3", AE2 used Nether quartz at stage 1 | A short trip near the portal in evening 2. The fortress is never required |
-| The jetpack must wait for stage 4 but no milestone held it | New `mekanism/jetpack`, small and optional |
+| The jetpack is planned for stage 4 but no milestone held it | New `mekanism/jetpack`, small and optional. Its lock is proposed, [pending the owner's answer](#open-for-the-owner) |
 | Arcane has a first-evening quest to place a source jar, locked until stage 2 | The quest moves to the middle band |
 | Arcane kit 2 gives magebloom seeds, which need a stage 3 machine | Sourceberry bushes instead |
 
@@ -233,7 +233,7 @@ Read in the merged order, all requirements respected:
 
 ## Bridges
 
-Six, all optional, all from spec 029: a base recipe exists, nothing is faster, the gain is under 2.
+Six, all optional, all under the rules of spec 029: a base recipe exists, nothing is faster, the gain is under 2.
 Two of them, 2 and 4, need new amounts before they are built. Each is a build a
 visitor can see.
 
@@ -300,17 +300,17 @@ Without its machines the three mods would only share a chest.
 |---|---|---|---|
 | Evening 1 | **Space Elevator**, capsule port | The one customer. Every milestone leaves from it, in public | Works |
 | Evening 1 | **Smelter** | Logs become tar and charcoal: the first process the player has not seen elsewhere | Works |
-| Evening 1 or 2 | **Assembler** | Makes every part of stages 2 and 3. Fire at first, then a shaft, then electricity, then AE2 orders | Works |
+| Evening 1 or 2 | **Assembler** | Makes the machine-made parts of stages 2 and 3. The cores and the control parts are joined by hand. Fire at first, then a shaft, then electricity, then AE2 orders | Works |
 | Evening 3 | **Alloy Furnace** | Gunmetal, for frames and detectors | Works |
 | Evening 3 | **Noyau port** | Takes the module and opens the stage | Works (Mods#269) |
 | Evening 4 | A second Assembler on the river | The first time a team scales on purpose: 75 min become 38 | Works |
 | Stage 3 | Four Assemblers, one bay each | AE2 commands them, Create turns them, Ars feeds them. **The room where the three mods meet** | Works, bay not played |
 | Stage 4 | Capsule port that refuses surplus, launch by redstone | Closes the hands-off loop | The port works (Mods#269). Redstone launch to do |
 | Every week | **Station**: contract dock, sky launch, titles | Others exist | Website half built, game half to do |
-| After the demo | Forge Press, Reaction Vat, Manifest Dock | New rooms, once these ones are proven | Concepts |
+| After the demo | Heavy press and chemistry vessel (D3 and D7 of the [slice plan](../../exec-plans/active/playable-slice.md)), Manifest Dock | New rooms, once these ones are proven. The base recipes of this order do not need them | Concepts |
 
 **The test of the backbone:** no graph is needed whole. Skip all of Ars, or all of AE2's
-graph, and the team still launches. Without the Assembler, nothing launches.
+graph, and the team still launches. Without the Assembler, nothing launches after *First power*.
 
 ## Tasks
 
@@ -334,11 +334,11 @@ command. The sky launch and the contract come in cut 2: until then the others se
 | 1 | Demo pack without the full pack's recipe scripts, for **Create and Mekanism** (Create T1) | Provisioning | M | | No recipe gives an item of an absent mod. The run below gives 43 of 43 on a fresh dump | **Done**, Provisioning#82, #83 |
 | 2 | Noyau port takes the module and opens the stage (AE2 T0) | Mods | M | | GameTest: 32 Seed Cores by hopper, stage 2 opens once | **Done**, Mods#269 |
 | 3 | Corrected checker on main, on a fresh dump | docs | S | 1 | `make check` green on main | In progress. Works at [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130), not on main yet |
-| 4 | Pin this order: stage, delivery, requirements, unlocks, thresholds, modules (Create T3, AE2 T6, Ars T1 and T2) | docs | M | 3 | The generator run twice gives the same 43 milestones | To do, [docs#212](https://github.com/Arffornia/docs/issues/212) |
+| 4 | Pin this order: stage, delivery, requirements, unlocks, thresholds, modules (Create T3, AE2 T6, Ars T1 and T2) | docs | M | 3, and the owner's answer 1 for the end prize locks and the early endgame items | The generator run twice gives the same 43 milestones | To do, [docs#212](https://github.com/Arffornia/docs/issues/212) |
 | 5 | Names and one-line texts, EN and FR, and publish the graph on staging (Ars T3 and T11) | docs, Website | S | 4 | Screenshots of the four stages, both languages | To do, [docs#213](https://github.com/Arffornia/docs/issues/213) |
 | 6 | Milestone gifts: compass after *First automation*, lit burner after *Copper Veins* (AE2 T1) | Mods, Website | S | | GameTest: given once per team | To do, [Mods#272](https://github.com/Arffornia/Arffornia_Mods/issues/272) |
 | 7 | First production line taught: Smelter with its fluid port, then Assembler | Mods | M | | Robot playthrough, then an independent UX verdict | To do, [Mods#273](https://github.com/Arffornia/Arffornia_Mods/issues/273) |
-| 8 | Path choice, kit, four early quests, title | Mods | L | Website#279 | [Mods#268](https://github.com/Arffornia/Arffornia_Mods/issues/268) acceptance | To do, content in review |
+| 8 | Path choice, kit, four early quests, title | Mods | L | Website#279 | [Mods#268](https://github.com/Arffornia/Arffornia_Mods/issues/268) acceptance | To do in the mod. The content is merged |
 | 9 | Kit and quest corrections: jar quest to the middle band, no magebloom seeds (Ars T10) | Website | S | | `content:check` green | To do, [Website#309](https://github.com/Arffornia/Arffornia_Website/issues/309) |
 | 10 | Test server open to more than one account | infra, owner | S | | Two accounts online | To do, ops#25 |
 | 11 | **Playtest 1**: evenings 1 to 3, a team and a solo | Playtest | M | 1, 2, 4 to 7, 10 | Times against this page, screenshots, bug list | To do, [docs#214](https://github.com/Arffornia/docs/issues/214) |
@@ -428,7 +428,7 @@ page was not scored again.
 
 | # | Question | Recommendation |
 |---|---|---|
-| 1 | Your rules say "lock only what builds machines" (2026-11-08) and "one item of its own mod per delivery" (2026-11-28). The end prizes bend them: the flywheel, the flight tablet and the jetpack are locked, and the flight asks three Ars items. Accept, for the end prizes only? | **Yes.** A last milestone needs a prize, and one bulk item made it a tax. If no: the prizes are free and the last deliveries ask one item |
+| 1 | Your rules say "lock only what builds machines" (2026-11-08) and "one item of its own mod per delivery" (2026-11-28). The end prizes bend them: the flywheel, the flight tablet, the jetpack and the archmage spell book would be locked, and the flight asks three Ars items. The AE2 controller and the steam engine would be locked at stage 3 too. Accept, for these items only? | **Yes.** A last milestone needs a prize, and one bulk item made it a tax. If no: these items are free, the last deliveries ask one item, and *Tribute*, *Thirty-Two Lanes* and *Full Steam Ahead* need another reward |
 | 2 | Pattern encoding stays free, your choice of 2026-12-09, under review since 2026-12-18. With autocrafting at stage 3, one pattern opens any lock of stage 4 | **Refuse to encode a locked item**, machines keep passing. Not built before your answer |
 
 One more thing to know: the pacing curve of 2026-11-28 gives 1.5 h to stage 1 for an experienced player. The estimate here is

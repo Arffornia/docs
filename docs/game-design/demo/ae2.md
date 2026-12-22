@@ -10,7 +10,7 @@ reviewed: 2026-12-22
 
 | | |
 |---|---|
-| **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, except Q1 of [Choices for the owner](#choices-for-the-owner), which waits for him |
+| **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, except two that wait for him: Q1 of [Choices for the owner](#choices-for-the-owner), and the lock on the controller, one of the [early endgame items](index.md#early-endgame-items) |
 | **Scope** | AE2 only. Create and Ars Nouveau have their own page; this one touches them only at the bridges |
 | **Versions** | AE2 19.2.10, AE2 JEI Integration 1.2.0. The demo pack installs **no AE2 addon** (`slice-2026-12.json`). The full pack also has ExtendedAE 2.2.12, AdvancedAE 1.2.5, MEGA Cells 4.8.5, AE2 Things 1.4.2, Applied Flux 2.1.2, Applied Mekanistics 1.6.2, ae2wtlib 19.2.3 and AE2 Network Analyzer 2.1.1. Nothing below needs them |
 | **Sources** | Recipe dump of the demo pack, 2026-12-22, for the checker and the gains; full pack dump of 2026-12-16 for the reading of recipes, Arffornia recipes of Mods `main`, the guide and class files inside the AE2 jar, the checker of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) |
@@ -153,7 +153,7 @@ say why.
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
-| Thirty-Two Lanes | `ae2/energy_acceptor`, moved from stage 4, **new unlock** | 8 `arffornia:pressure_frame`, 8 `arffornia:logic_module`, 8 `ae2:engineering_processor` | 4 min of Assembler, 5 of Smelter, 8 diamonds. Small on purpose: the build is the lesson | `ae2:controller` |
+| Thirty-Two Lanes | `ae2/energy_acceptor`, moved from stage 4, **new unlock** | 8 `arffornia:pressure_frame`, 8 `arffornia:logic_module`, 8 `ae2:engineering_processor` | 4 min of Assembler, 5 of Smelter, 8 diamonds. Small on purpose: the build is the lesson | `ae2:controller`. Pending the owner's answer, [demo journey](index.md#early-endgame-items) |
 
 **Mechanic.** A channel is a lane. A controller face gives 32, a dense cable carries 32, a normal cable 8.
 
@@ -417,7 +417,7 @@ The order to build them in, with the other two paths, is in the [demo journey](i
 | T7 | Eight guide pages FR and EN, one per chapter: one picture, one build to copy, one "if it does not work" box. GuideME is already used by the mod and can draw the build in 3D | Mods | M | T6, T14 | **Must**, chapters 1 to 5 first |
 | T8 | AE2 config: `condenser.singularity` from 256,000 to 64,000 | Provisioning | S | | Should |
 | T9 | Decide and test chunk loading: `ae2:spatial_anchor` against FTB Chunks claims and the server's performance budget | Provisioning, Playtest | S | | **Must** before chapter 8 |
-| T10 | Spatial IO safety: machine parts and claims. The Elevator is already protected by a tag; formed machines, block `arffornia:multiblock_part`, are not. Test a swap over another team's claim, and the entangling explosion inside a claim | Mods, Playtest | S | | **Must** before chapter 6 opens |
+| T10 | Spatial IO and explosions: test them against machines and claims before players get them. The cases are in the private notes | Mods, Playtest | S | | **Must** before chapter 6 opens |
 | T11 | Two demonstration rooms in the tutorial dimension: *Eight channels* and *First pattern*, each under 4 min, replayable | Mods | M | T7 | Should, best help for beginners |
 | T12 | Recipes B2 and B3; counts and `route` of B1 and B4 | Mods | S | 029 items a4 and a5 | Should |
 | T13 | Achievements: *The heist* and *Hands off*, FR and EN | Mods, Website | S | T3, T4 | Could |

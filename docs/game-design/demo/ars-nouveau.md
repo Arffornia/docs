@@ -10,7 +10,7 @@ reviewed: 2026-12-22
 
 | | |
 |---|---|
-| **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, except the locks on the end prizes, Q1 and Q2 of [Choices for the owner](#choices-for-the-owner), which wait for him |
+| **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, except the locks on the end prizes, which wait for him: Q1 and Q2 of [Choices for the owner](#choices-for-the-owner), and the archmage book, one of the [early endgame items](index.md#early-endgame-items) |
 | **Scope** | Ars Nouveau and the farming that feeds it (Farmer's Delight). Create and AE2 have their own pages; this one touches them only at the bridges |
 | **Versions** | Ars Nouveau 5.8.3, Farmer's Delight 1.2.7. The demo pack installs **no Ars addon**. The full pack adds Ars Elemental, Ars Nouveau's Flavors & Delight, Not Enough Glyphs and Alshanex's Familiars. Nothing below needs them |
 | **Sources** | Recipe dump of the demo pack, 2026-12-22, for the checker and the gains; full pack dump of 2026-12-16 for the reading of recipes, Arffornia recipes of the slice fixture, the class and data files of the pinned Ars jar, the checker of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) |
@@ -250,7 +250,7 @@ Nothing here can be locked: the apparatus is not a crafting table. That is fine.
 | **Requires** | `ars_nouveau/ritual_brazier`, `ars_nouveau/magebloom_block` |
 | **Deliver** | 4 `arffornia:control_frame`, 4 `arffornia:living_core`, 1 `ars_nouveau:wilden_tribute` |
 | **Why these counts** | One boss, once per team. The parts are the stage 3 parts joined, because stage 4 has none of its own |
-| **Unlocks** | `ars_nouveau:archmage_spell_book`: third-tier glyphs, such as Blink |
+| **Unlocks** | `ars_nouveau:archmage_spell_book`: third-tier glyphs, such as Blink. Pending the owner's answer, [demo journey](index.md#early-endgame-items) |
 | **Time** | Solo 3 h, team 1 h 30 |
 
 **Build. An arena, away from the base.** The Chimera has **1,000 health** and 6 armour. It breaks blocks when it arrives and
@@ -392,7 +392,7 @@ If nights run short, T1, T2, T7 and T9 are the ones that matter.
 |---|---|---|---|
 | S0 | If the owner accepts locked end prizes (Q1), each one must come from its milestone only | To settle before the demo, after his answer | Part of T9 |
 | S1 | Break mines like a diamond pickaxe from the first book | Mild. It is one block at a time, on mana | Keep. It is the hook |
-| S2 | Drygmies and whirlisprigs give monster loot and plants for Source only | **Real.** A garden of resource crops may be copied | Block Mystical Agriculture crops and essences for the whirlisprig, by tag. Test drygmies against the Mob Matrix chain |
+| S2 | Helpers give loot and plants for Source only | To test before the demo | Limit by tag what they may produce. The cases are in the private notes |
 | S3 | A wixie crafts items whose milestone is not done | Same as AE2 autocrafting and Create crafters | One rule for all three, already with the owner |
 | S4 | Warp portals replace roads, and may replace belts | Real for people, unknown for items | Keep for players, test items. If they pass, turn that off |
 | S5 | `mekanism:jetpack` flies earlier than chapter 9 | **It can spoil the prize** | Proposed, waits for Q2: locked until stage 4 by a small Mekanism milestone, `mekanism/jetpack` |
