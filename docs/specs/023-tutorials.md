@@ -361,10 +361,12 @@ What is outlined is what the player can do now, on every step.
   short. The hint says the same thing. A widget highlight can name the `milestone` it is for: on
   another goal the screen says so and outlines nothing.
 - A recipe step keeps its recipe beside the open crafting table.
-- When the pointed block is out of view, an arrow on the edge shows the way. It never sits under
-  the tracker. While a step shows, our toasts wait for the tracker's place and the game's recipe
-  and advancement toasts stay hidden.
-- The last step of a tour opens no Space Elevator screen: the click plays the ending.
+- When the pointed block is out of view, an arrow on the edge shows the way. When a wall hides the
+  block, the arrow follows the trail round it. It never sits under the tracker. A toast that would
+  cover the tracker moves beside it or waits, and the game's recipe and advancement toasts stay
+  hidden while a step shows.
+- A plot tutorial that ends on a `wait` step plays its ending in the world: the Space Elevator
+  opens no screen during that step.
 
 ### Commands and permissions
 
