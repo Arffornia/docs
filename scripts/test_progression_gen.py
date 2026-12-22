@@ -1168,6 +1168,24 @@ class FlagshipModuleTest(unittest.TestCase):
         # Assert
         self.assertEqual(1, unlocked(model)["alpha:crusher"]["stage"])
 
+    def test_a_milestone_requires_the_base_route_of_a_part_not_its_alternative(self):
+        # Arrange: the base route of the part goes through alpha's press, the shorter alternative needs no machine.
+        g = graph([(HAND, ["mod:iron"], ["alpha:press"], "alpha:press"),
+                   ("alpha:pressing", ["mod:iron"], ["arffornia:plate_pack"], "base"),
+                   (HAND, ["mod:gold"], ["arffornia:plate_pack"], "shortcut"),
+                   (HAND, ["mod:gold"], ["beta:mixer"], "beta:mixer"), ("beta:mixing", ["mod:gold"], ["beta:alloy"], "beta:alloy")],
+                  machines={"alpha:pressing": "alpha:press", "beta:mixing": "beta:mixer"}, blocks={"alpha:press", "beta:mixer"})
+        g["routes"] = {"shortcut": {"kind": "alternative"}}
+        gen = pg.Generator(g, pg.Params(stage_weights=(1,), basics={1: ["arffornia:plate_pack"]}, spine=False))
+
+        # Act
+        keystones = gen.candidates()
+        pack = gen.score(keystones)
+
+        # Assert
+        x = pack.index[(rg.ITEM, "arffornia:plate_pack")]
+        self.assertEqual(["alpha:press"], [pack.ids[j] for j in gen.keys[x]])
+
     def test_the_module_divides_its_share_of_the_load_by_the_flagship_pack_items(self):
         # Arrange: stage 2 load 6,900 and stage 3 15,870; Relay Core 54 and Matrix Core 44 pack items (spec 026 sketch).
         params = pg.Params(stage_weights=(1, 1, 1), basics={2: PARTS, 3: PARTS},

@@ -547,7 +547,8 @@ class Generator:
     def score(self, keystones: dict[str, Keystone]) -> rg.Pack:
         """Drops keystones that gating makes unreachable, then fills depth, needs, reach, tier and score."""
         for _ in range(4):
-            pack = rg.Pack(self.graph, self.gated_model(keystones))
+            # Spec 029: an alternative is never mandatory, so what an item needs is read on base routes.
+            pack = rg.Pack(self.graph, self.gated_model(keystones), base_only=True)
             depth, keys = routes(pack)
             lost = [x for x in keystones if depth[pack.index[(rg.ITEM, x)]] < 0]
             if not lost:
@@ -581,7 +582,7 @@ class Generator:
             return keys
         single = rg.Pack(self.graph, {"milestones": [
             {"key": x, "graph": "all", "stage": 1, "requires": [], "validation": None,
-             "unlocks": [unlock(k, x, self.crafting_json)]} for x, k in sorted(keystones.items())]})
+             "unlocks": [unlock(k, x, self.crafting_json)]} for x, k in sorted(keystones.items())]}, base_only=True)
 
         def smallest(wanted: list[str], opened: list[str], have: list[str]) -> list[str]:
             """`opened` without what `wanted` can be made without, other mods' machines dropped first."""

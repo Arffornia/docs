@@ -27,6 +27,9 @@
   "farmersdelight/canvas"
  ],
  "links": {
+  "ars_nouveau/sourcestone": [
+   "tutorial/first_farm"
+  ],
   "ae2/vibration_chamber": [
    "tutorial/first_storage"
   ],
