@@ -59,6 +59,7 @@ nav:
   - Game design:
       - game-design/index.md
       - Game screens art direction: design/game-screens.md
+      - Demo, Create path: game-design/demo/create.md
   - Game reference:
       - game/index.md
   - Architecture:

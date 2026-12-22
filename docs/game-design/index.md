@@ -20,3 +20,4 @@ page here and the spec will say "Replaced by".
 | Alternative recipes: rewarded, never forced | [Decision log](../decisions/log.md) | planned |
 | Mod categories | Spec 017 `mod-tags.json` | planned |
 | Play styles and personas | [Personas and playthroughs](../specs/017-progression-model/personas-and-playthroughs.md) | planned |
+| Private demo, Create path | [Create in the private demo](demo/create.md) | proposed |
