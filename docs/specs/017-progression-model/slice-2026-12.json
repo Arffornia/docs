@@ -1,0 +1,37 @@
+{
+ "format": "arffornia.slice/1",
+ "name": "slice-2026-12",
+ "about": "The first playable slice (decision log 2026-12-16, plan docs#183): the tour, all of stage 2 of the slice graphs up to the Relay Core module, and a stage 3 preview. mods: what the slice pack installs besides vanilla and Arffornia (Mekanism and Mystical Agriculture come with the tour). graphs: kept up to full_stages. preview: later milestones kept, with no Noyau module. links: requirements the slice adds, where a mod outside it made an input earlier in the full pack.",
+ "mods": [
+  "create",
+  "ae2",
+  "ars_nouveau",
+  "farmersdelight",
+  "mekanism",
+  "mekanismgenerators",
+  "mysticalagriculture"
+ ],
+ "graphs": [
+  "tutorial",
+  "create",
+  "ae2",
+  "ars_nouveau",
+  "farmersdelight",
+  "mysticalagriculture"
+ ],
+ "full_stages": 2,
+ "preview": [
+  "create/encased_fan",
+  "ae2/vibration_chamber",
+  "ars_nouveau/sourcestone",
+  "farmersdelight/canvas"
+ ],
+ "links": {
+  "ae2/charger": [
+   "create/millstone"
+  ],
+  "farmersdelight/canvas": [
+   "tutorial/first_automation"
+  ]
+ }
+}
