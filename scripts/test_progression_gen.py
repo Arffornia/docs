@@ -320,7 +320,8 @@ def parts_asked_before_their_maker(model):
     rows = {m["key"]: m for m in model["milestones"]}
     maker = {f"arffornia:{name}_pack": key for key, m in rows.items() for u in m["unlocks"]
              for name in PART_OF.get(u["item"], ())}
-    wrong = {}
+    assert maker, "no milestone of this model opens a part of PART_OF"
+    wrong, linked = {}, 0
     for key, m in rows.items():
         before, todo = set(), list(m["requires"])
         while todo:
@@ -328,9 +329,11 @@ def parts_asked_before_their_maker(model):
             if k not in before:
                 before.add(k)
                 todo += rows[k]["requires"]
-        asked = {maker[i["item"]] for i in m["validation"]["items"] if i["item"] in maker}
+        asked = {maker[i["item"]] for i in m["validation"]["items"] if i["item"].endswith("_pack")}
+        linked += len(asked)
         if key in before or asked - before:
             wrong[key] = sorted(asked - before) or ["itself"]
+    assert linked, "no milestone asks a part, so the guard was never tried"
     return wrong
 
 
