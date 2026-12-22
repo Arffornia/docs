@@ -25,6 +25,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 
+import alternatives
 import progression
 import progression_check
 import recipe_graph as rg
@@ -101,6 +102,10 @@ class Params:
     exclude: frozenset[str] = frozenset()
     tags: dict[str, tuple[str, ...]] = field(default_factory=dict)
     names: dict[str, dict] = field(default_factory=dict)
+    # Spec 029: display categories and machine catalogue, written only with `emit_029` (readers first, step b3).
+    categories: dict = field(default_factory=dict)
+    catalogue: dict = field(default_factory=dict)
+    emit_029: bool = False
 
     @property
     def stages(self) -> int:
@@ -306,6 +311,7 @@ class Generator:
         self.tags.update((mod, ("magic",)) for mod in self.untagged)
         self.magic = {mod for mod, tags in self.tags.items() if "magic" in tags}
         self._pack_items: dict[str, float] = {}
+        self.alternatives = {rid for rid, r in graph.get("routes", {}).items() if r.get("kind") == "alternative"}
         self.producers: dict[str, list[list]] = collections.defaultdict(list)
         for row in graph["recipes"]:
             for out in row[2]:
@@ -323,7 +329,8 @@ class Generator:
             return 1
         if not visiting and item in self._pack_items:
             return self._pack_items[item]
-        rows = self.producers.get(item, [])
+        # Spec 029 X12: counts are priced on base routes; an alternative never makes a stage cheaper on paper.
+        rows = [r for r in self.producers.get(item, []) if r[3] not in self.alternatives]
         if not rows:
             return 1
         inside = visiting | {item}
@@ -1112,8 +1119,165 @@ def generate(graph: dict, params: Params, source: str = "") -> tuple[dict, dict,
         "equivalents": [{"recipe": w["id"], "item": u["item"], "milestone": m["key"]} for m in milestones
                         for u in m["unlocks"] for w in u.get("recipes") or [] if w["id"] in graph.get("equivalents", [])],
     }
+    if params.emit_029:
+        stats["cross_mod"] = cross_mod_fields(model, graph, params)
+    elif any(r.get("kind") == "alternative" for r in graph.get("routes", {}).values()):
+        stats["cross_mod"] = alternatives.analyse(graph, model, params.categories or None, params.catalogue)
     gen.keystones = keystones
     return model, stats, gen
+
+
+def route_name_key(recipe_id: str) -> str:
+    namespace, _, path = recipe_id.partition(":")
+    return f"arffornia.route.{namespace}.{path.replace('/', '.')}"
+
+
+def graph_categories(mod: str | None, tags: list[str], mod_tags: dict) -> list[str]:
+    """Display categories of a graph (spec 029): every category whose tags meet the graph's, in priority order, the
+    mod's `primary` first."""
+    found = [name for name, c in mod_tags.get("categories", {}).items() if set(c["tags"]) & set(tags)]
+    primary = mod_tags.get("primary", {}).get(mod or "")
+    if primary:
+        found = [primary] + [c for c in found if c != primary]
+    return found
+
+
+def _canonical(entry: dict) -> dict:
+    """An input in the snapshot form of spec 029: `{"item", "count"}` (a tag as `#ns:path`) or `{"fluid", "amount"}`."""
+    out = {"fluid": entry["fluid"], "amount": entry["amount"]} if entry.get("fluid") else {"item": entry["item"],
+                                                                                         "count": entry["count"]}
+    if entry.get("role"):
+        out["role"] = entry["role"]
+    return out
+
+
+def _drive_field(drive: str | None) -> dict | None:
+    if not drive:
+        return None
+    kind = rg.drive_type(drive)
+    return {"type": kind, "min_rpm": int(drive.split("@")[1])} if "@" in drive else {"type": kind}
+
+
+def cross_mod_fields(model: dict, graph: dict, params: Params) -> dict:
+    """Spec 029 snapshot fields: `machines` and `components` at the top, `machines` per milestone, `categories` per
+    graph. Returns the alternatives report the routes were priced from."""
+    routes = graph.get("routes", {})
+    machines = params.catalogue.get("machines", {})
+    mod_tags = params.categories
+    primary = {mod: cats[0] for mod, cats in alternatives.categories_of_mods(mod_tags).items() if cats} if mod_tags else {}
+    for g in model["graphs"]:
+        if g["key"] == TUTORIAL:
+            g.pop("mod_id", None)
+        elif mod_tags:
+            g["categories"] = graph_categories(g.get("mod_id"), g.get("tags", []), mod_tags)
+    report = alternatives.analyse(graph, model, mod_tags or None, params.catalogue)
+    priced = {a["recipe"]: a for a in report["alternatives"]}
+    opens = report["opening_stages"]
+    book = alternatives.Book(graph)
+    base_costs = alternatives.Costs(book, exclude=frozenset(r for r, v in routes.items() if v.get("kind") == "alternative"))
+    first = alternatives.first_milestones(graph, model, opens, sorted(priced))
+    by_item: dict[str, list[str]] = collections.defaultdict(list)
+    for rid, route in routes.items():
+        item = alternatives.main_result(route)
+        if item and route.get("machine"):
+            by_item[item].append(rid)
+
+    ids = [e[0] for e in graph["entries"]]
+    alts = [[ids[i] for i in a] for a in graph["alts"]]
+    consumers: dict[str, set[str]] = collections.defaultdict(set)
+    inputs_of: dict[str, list[str]] = {}
+    for _, ins, outs, rid in graph["recipes"]:
+        made = [alts[o[0]][0] for o in outs if alts[o[0]]]
+        used = [x for s_ in ins for x in alts[s_[0]]]
+        inputs_of[rid] = used
+        for x in used:
+            consumers[x].update(made)
+
+    def serves(item: str) -> list[str]:
+        """The display categories of the mods whose recipes consume `item`, through Arffornia intermediates."""
+        seen, queue, mods = {item}, [item], set()
+        while queue:
+            x = queue.pop()
+            for y in consumers.get(x, ()):
+                ns = y.split(":")[0]
+                if ns == "arffornia" and y not in seen:
+                    seen.add(y)
+                    queue.append(y)
+                elif ns not in rg.NEUTRAL_NAMESPACES:
+                    mods.add(ns)
+        return sorted({primary[m] for m in mods if m in primary})
+
+    reached: set[str] = set()
+
+    def base_machines(item: str, seen: set[str]) -> set[str]:
+        if not item.startswith("arffornia:") or item in seen:
+            return set()
+        seen.add(item)
+        reached.add(item)
+        out = set()
+        for rid in by_item.get(item, []):
+            route = routes[rid]
+            if route.get("kind") == "alternative":
+                continue
+            out.add(route["machine"])
+            for entry in route["inputs"]:
+                key = entry.get("item") or entry.get("fluid") or ""
+                out |= base_machines(key, seen)
+        return out
+
+    def stage_order(m: str) -> tuple:
+        stage = (machines.get(m) or {}).get("stage")
+        return (stage is None, stage or 0, m)
+
+    for m in model["milestones"]:
+        needed: set[str] = set()
+        validation = m.get("validation") or {}
+        for i in validation.get("items", []) if validation.get("type") == "deliver" else []:
+            needed |= base_machines(i["item"], set())
+        for unlock in m["unlocks"]:
+            keys = [i["item"] for i in (unlock.get("recipe") or {}).get("ingredients") or [] if i]
+            keys += [x for w in unlock.get("recipes") or [] for x in inputs_of.get(w["id"], [])]
+            for key in keys:
+                needed |= base_machines(key, set())
+        if needed:
+            m["machines"] = sorted(needed, key=stage_order)
+
+    # Delivered by a milestone or module, or behind an unlock's recipe: the cards of both show the alternatives.
+    asked = {i for counter in alternatives.asked_per_stage(model).values() for i in counter} | reached
+    components = {}
+    for item in sorted(asked & set(by_item)):
+        rows = []
+        for rid in sorted(by_item[item], key=lambda r: (routes[r].get("kind") == "alternative",
+                                                       -(priced.get(r, {}).get("gain") or 0), r)):
+            route = routes[rid]
+            x = book.item(item)
+            row = {"recipe": rid, "kind": route.get("kind", "base"), "machine": route["machine"],
+                   "inputs": [_canonical(e) for e in route["inputs"]],
+                   "output": alternatives.output_count(route, item), "stage": opens.get(rid),
+                   "drive": _drive_field(route.get("drive")), "mods": route.get("mods", [])}
+            cost = base_costs.recipe(rid, x) if x is not None else math.inf
+            row["raw_cost"] = None if math.isinf(cost) else round(cost, 4)
+            if row["kind"] == "alternative":
+                a = priced.get(rid, {})
+                base = routes.get(route.get("base") or "", {})
+                extra = set(route.get("mods", [])) - set(base.get("mods", []))
+                row.update({"name_key": route_name_key(rid),
+                            "categories": sorted({primary[m] for m in extra if m in primary}),
+                            "first_milestone": first.get(rid), "gain": a.get("gain"), "why": route.get("why")})
+            rows.append({k: v for k, v in row.items() if v is not None or k in ("stage", "drive")})
+        components[item] = {"serves": serves(item), "routes": rows}
+    model["components"] = components
+
+    makes: dict[str, set[str]] = collections.defaultdict(set)
+    for item, rids in by_item.items():
+        for rid in rids:
+            makes[routes[rid]["machine"]].add(item)
+    model["machines"] = {
+        mid: {"name": spec["name"], "icon_item": spec["controller"], "processes": spec["processes"],
+              "stage": spec["stage"], "drives": spec["drives"], "makes": sorted(makes.get(mid, ())),
+              "serves": sorted({c for item in makes.get(mid, ()) for c in serves(item)})}
+        for mid, spec in sorted(machines.items())}
+    return report
 
 
 POWER_WORDS = re.compile(r"generator|reactor|turbine|solar|panel|dynamo|furnator|alternator|energizing_orb|battery")
@@ -1505,6 +1669,16 @@ def report(stats: dict, checks: dict, problems: list[str], design: list[dict], c
     if comparison:
         lines += ["", f"Hand tree comparison: {comparison['also_gated']} of {comparison['hand_unlocks']} hand-made "
                       f"unlocks of the same mods are keystones here (recall {comparison['recall']})."]
+    if stats.get("cross_mod"):
+        lines += ["", "Cross-mod alternatives (spec 029), priced on base routes (L_base) and with every alternative "
+                      "open by the stage (L_best):", ""]
+        lines += ["| Stage | Components asked | L_base | L_best | Component saving | Stage saving |", "|---|---|---|---|---|---|"]
+        for st in stats["cross_mod"]["stages"]:
+            pct = (lambda v: f"{v:.0%}" if v is not None else "")
+            lines.append(f"| {st['stage']} | {', '.join(f'{k} x{v}' for k, v in st['components'].items())} | {st['l_base']} | "
+                         f"{st['l_best']} | {pct(st['component_saving'])} | {pct(st['stage_saving'])} |")
+        lines += ["", "| Alternative | Gain | Opens at stage |", "|---|---|---|"]
+        lines += [f"| `{a['recipe']}` | {a.get('gain')} | {a.get('opens') or 'never'} |" for a in stats["cross_mod"]["alternatives"]]
     lines += ["", "Verdict: " + ("clean" if not problems else "; ".join(problems))]
     return "\n".join(lines)
 
@@ -1540,9 +1714,14 @@ def main(argv: list[str]) -> int:
     for name in ("weight_tier", "weight_reach", "load_base", "load_growth", "module_share"):
         parser.add_argument("--" + name.replace("_", "-"), type=float, default=getattr(defaults, name))
     parser.add_argument("--exclude", default="", help="comma-separated namespaces that get no graph")
+    parser.add_argument("--emit-029", action="store_true",
+                        help="write the spec 029 fields (machines, components, milestone machines, graph categories); "
+                             "only once the website and launcher readers accept them")
+    parser.add_argument("--catalogue", type=pathlib.Path, default=rg.CATALOGUE, help="machine catalogue (spec 029)")
     args = parser.parse_args(argv)
 
-    tags = json.loads(args.tags.read_text(encoding="utf-8"))["mods"] if args.tags else {}
+    mod_tags = json.loads(args.tags.read_text(encoding="utf-8")) if args.tags else {}
+    tags = mod_tags.get("mods", {})
     try:
         basics, flagships = load_basics(json.loads(args.basics.read_text(encoding="utf-8"))) if args.basics else ({}, {})
         tutorial, tutorial_module = (load_tutorial(json.loads(args.tutorial.read_text(encoding="utf-8")))
@@ -1558,7 +1737,8 @@ def main(argv: list[str]) -> int:
                     weight_reach=args.weight_reach, load_base=args.load_base, load_growth=args.load_growth,
                     module_share=args.module_share, basics_per_milestone=args.basics_per_milestone,
                     basics=basics, flagships=flagships, tutorial_module=tuple(tutorial_module), names=names,
-                    exclude=frozenset(x for x in args.exclude.split(",") if x))
+                    exclude=frozenset(x for x in args.exclude.split(",") if x),
+                    categories=mod_tags, catalogue=rg.load_catalogue(args.catalogue), emit_029=args.emit_029)
     graph = json.loads(args.graph.read_text(encoding="utf-8"))
     try:
         model, stats, gen = generate(graph, params, source=f"progression_gen.py {args.graph.name}")

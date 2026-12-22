@@ -49,6 +49,10 @@
           };
 
           javaHook = ''export JAVA_HOME=${pkgs.jdk21.home}'';
+          # pip wheels of numpy and scipy need libstdc++, which NixOS does not put on the default library path.
+          scipyHook = pkgs.lib.optionalString pkgs.stdenv.isLinux ''
+            export LD_LIBRARY_PATH="${pkgs.stdenv.cc.cc.lib}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          '';
           goHook = ''
             export GOPATH="''${GOPATH:-$HOME/go}"
             export PATH="$GOPATH/bin:$PATH"
@@ -58,9 +62,9 @@
           node = mkShell "node" (common ++ node) "";
           java = mkShell "java" (common ++ java) javaHook;
           php = mkShell "php" (common ++ website) "";
-          docs = mkShell "docs" (common ++ docs) goHook;
+          docs = mkShell "docs" (common ++ docs) (goHook + scipyHook);
           infra = mkShell "infra" (common ++ infra) "";
-          default = mkShell "default" (common ++ node ++ java ++ website ++ docs ++ infra) (javaHook + goHook);
+          default = mkShell "default" (common ++ node ++ java ++ website ++ docs ++ infra) (javaHook + goHook + scipyHook);
         });
     };
 }

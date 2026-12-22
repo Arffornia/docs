@@ -1,0 +1,28 @@
+{
+ "format": "arffornia.machine-catalogue/1",
+ "about": "Every Arffornia machine type (spec 029, MachineTypes on Arffornia_Mods main). recipe_graph.py maps an arffornia:machine recipe to its controller here; the generator copies it into the snapshot. processes: the stations of its process sheet. drives: the drive blocks its structure accepts. stage: the stage its base recipes open, null when not set.",
+ "machines": {
+  "arffornia:smelter": {"name": {"en": "Smelter", "fr": "Fonderie"}, "controller": "arffornia:smelter_controller",
+   "processes": ["heat_treatment", "distillation"], "stage": 1, "drives": ["firebox", "rotation"], "status": "shipped"},
+  "arffornia:alloy_furnace": {"name": {"en": "Alloy Furnace", "fr": "Four à alliages"}, "controller": "arffornia:alloy_crucible",
+   "processes": ["alloying"], "stage": 1, "drives": ["firebox", "fe", "rotation"], "status": "shipped"},
+  "arffornia:assembler": {"name": {"en": "Assembler", "fr": "Assembleur"}, "controller": "arffornia:assembler_controller",
+   "processes": ["joining", "forming", "coating"], "stage": 1, "drives": ["firebox", "fe", "rotation"], "status": "shipped"},
+  "arffornia:settling_tank": {"name": {"en": "Settling Tank", "fr": "Bassin de décantation"}, "controller": "arffornia:settling_tank_controller",
+   "processes": ["separation"], "stage": null, "drives": [], "status": "shipped"},
+  "arffornia:tunnel_kiln": {"name": {"en": "Tunnel Kiln", "fr": "Four tunnel"}, "controller": "arffornia:tunnel_kiln_entry",
+   "processes": ["firing"], "stage": 5, "drives": ["fe"], "status": "shipped"},
+  "arffornia:particle_accelerator": {"name": {"en": "Particle Injector", "fr": "Injecteur de particules"}, "controller": "arffornia:injector_controller",
+   "processes": ["exotic"], "stage": null, "drives": ["fe"], "status": "shipped"},
+  "arffornia:accelerator_detector": {"name": {"en": "Accelerator Detector", "fr": "Détecteur d'accélérateur"}, "controller": "arffornia:spectrometer_core",
+   "processes": ["exotic"], "stage": null, "drives": [], "status": "shipped"}
+ },
+ "decided_inputs": [
+  {"item": "arffornia:gunmetal_ingot", "inputs": ["#c:ingots/tin", "#c:ingots/zinc", "create:zinc_ingot"], "decision": "2026-12-15 spec 028 A1"},
+  {"item": "arffornia:steel_gear", "inputs": ["create:cogwheel"], "decision": "2026-12-21 spec 029 D11"},
+  {"item": "arffornia:bushed_hub", "inputs": ["create:shaft"], "decision": "2026-12-21 spec 029 D11"},
+  {"item": "arffornia:galena_crystal", "inputs": ["#c:ingots/lead"], "decision": "2026-12-21 spec 029 D11"},
+  {"item": "arffornia:relay_core", "inputs": ["create:crushed_raw_osmium"], "decision": "2026-12-09 N2/N7"},
+  {"item": "arffornia:matrix_core", "inputs": ["mekanism:clump_osmium"], "decision": "2026-12-09 N2/N7"}
+ ]
+}

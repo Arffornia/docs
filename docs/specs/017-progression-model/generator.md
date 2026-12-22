@@ -270,6 +270,43 @@ the unlocked items: the viewer shows them with their display names.
 | `--checklist` | none | With `--compare`: JSON of each hand graph against the proposal (status, stage, reason of every hand unlock; added keystones; free machines), Markdown next to it |
 | `--design`, `--throughput` | none | Sidecar files for the design rules (below) |
 | `--names` | none | Curated names file (`arffornia.progression-names/1`); `make progression-generate` passes [milestone-names.json](milestone-names.json) |
+| `--emit-029` | off | Writes the spec 029 fields: top-level `machines` and `components` (asked by a milestone or module, or consumed behind an unlock), `machines` per milestone, `categories` per graph (the tutorial graph loses its `mod_id`). Off until the website and launcher readers accept them |
+| `--catalogue` | [machines.json](machines.json) | Machine catalogue (`arffornia.machine-catalogue/1`) |
+
+## Cross-mod alternatives (spec 029)
+
+`scripts/alternatives.py` reads the `routes` that `recipe_graph.py compact` keeps for every
+`arffornia:machine` recipe (route, drive, process, roles) and prices them with the raw cost `R`.
+`progression_check.py` and the generator call it whenever the graph has an alternative.
+
+| Topic | Rule in the code |
+|---|---|
+| Pricing of counts | Pack items of a component skip its alternatives (X12): the base route sets the counts |
+| Raw cost | Raw item or world resource 1 (1 per 1,000 mB), water, lava and drives 0, a made item its cheapest recipe less byproduct credits, per item, floored at 0. An item only ever made as a byproduct costs the floor (0.25). Cut at depth 8 or on a cycle (counts as raw). Multiplier recipes (more of a resource family out than in, Mystical Agriculture essence) only in the cheap-filler price |
+| Guards | A byproduct pays for at most half a craft (`CREDIT_CAP`), and a recipe with more than 4 outputs (a lossy read of sequenced assembly or loot) prices nothing. Without them, recycling and ore lines of the full pack credit each other around cycles until every price is 0 |
+| Gain | `R_base / R_alt` of the component, inputs priced without alternatives. Extra currencies: mod items, mod-only tags, fluid tags no fluid of the pack matches, and a drive other than the firebox |
+| Opening stage | First stage where the recipe, its drive and its controller are reachable with every milestone of that stage and earlier done; `first_milestone` is the milestone of that stage that opens it |
+| Breadth | Per stage, `L_base` and `L_best` over the counts its milestones and module ask, components only and whole stage |
+| `alt_loop` | Linear program (scipy) per strongly connected component holding an alternative. Only a loop the alternatives add is reported: the full pack already has loops of its own (AE2 sky stone and quartz blocks). On the safe side: an honest alternative that feeds on a loop the pack already has can be reported too; none is on the 16 Dec dump |
+| CI | `make progression-alt-check`, part of `make check`: the 028 recipes and the E1 to E7 examples of spec 029 in [scripts/fixtures/029-alternatives](https://github.com/Arffornia/docs/tree/main/scripts/fixtures/029-alternatives) |
+| Full-pack proof | `make progression-proof`, part of `make check`: compacts the 16 Dec 2026 dump (35,812 recipes dumped, 33,412 kept by `compact`; `nopack`, 1.6 MB as [nopack.tar.xz](https://github.com/Arffornia/docs/tree/main/scripts/fixtures/pack-2026-12-16)), generates the tree and fails on any error of `recipe_graph.py check`, `progression_check.py` or `alternatives.py --model`. It then adds the spec 029 alternatives E1 to E7, and the Polymer Plate base the dump lacks (`scripts/fixtures/029-alternatives/pack-overlay.jsonl`), over the same pack; every other recipe stays the pack's own. It generates a second tree from that graph and checks it, so the base-only pass (`alt_only_route`) runs on a tree the generator built with alternatives present. The dump is checked against `SHA256SUMS` first. On that dump: 370 milestones, 370 ok, 15 machine routes, 0 error; with the examples 8 alternatives, 0 error. That result relies on craftable Mystical Agriculture seeds counting as found in the world ([known optimism](completability.md)); without it the tree is not clean, so this is a regression gate, not yet a proof that the real pack can be completed. About 4 minutes. A failing step prints its report. To move it to a newer dump, replace the archive and its `SHA256SUMS` in the same PR as the code that needs it |
+
+How the owner rules are held on the shipped pack:
+
+| Rule | Held by |
+|---|---|
+| Machines are the real ones | Every catalogue controller must be in the full-pack dump (`machine_unmapped`, error), and a machine recipe whose machine is not in the catalogue fails the same lint. A controller must be makeable without alternatives by its catalogue stage (`machine_forces_mod`); the other mandatory blocks of a structure are not checked, since the dump does not list them. Every id in `decided_inputs` must be in the dump (`decided_input_unknown`, error). The committed dump is a snapshot: a machine renamed in the mod fails here only once the dump is refreshed. The list of machine types and their `drives` are copied by hand from Mods `MachineTypes` and the multiblock files (checked 2026-12-17); a Mods-side test (029 a4) or a machine export in the dump will replace the hand copy |
+| No other mod's energy in a base recipe | Until the mod ships the `drive` recipe field (029 a4), a machine recipe runs on any drive its structure accepts, so the rule is held per machine: `machine_forces_mod` fails a machine that accepts neither the firebox nor FE, or that needs FE before FE is neutral. A machine's stage is the earliest stage its recipes open, else its catalogue stage; a machine with neither (today the Particle Injector) is reported as `machine_stage_unset` (info). A machine with no drive (Settling Tank, Accelerator Detector) is passive and needs no energy. FE is neutral at a stage only when generators of two mods run with every earlier stage done (the 16 Dec dump: from stage 2). Once recipes carry `drive`, `base_needs_drive` fails a base recipe that asks for one |
+| No mandatory alternative | `progression_check.py` runs the completability pass a second time without alternatives; a milestone, an unlock or a module that passes only with them, or a milestone that then needs a link it does not have, is `alt_only_route` (error). The shipped pack has no alternative yet, so the proof runs this pass with the E1 to E7 examples added |
+| Proof on the real pack | `make progression-proof` above, in CI, with the free-seeds limit stated there. The dump has item tags only: a fluid tag such as `#c:plantoil` (defined by IE and Create Crafts & Additions) looks empty to the checker and counts as a mod-only currency until the dump exports fluid tags. Not gated: `base_forces_mod` stays a warning. Spec 029 D11 (2026-12-21) made the Create shaft, the Create cogwheel and lead decided inputs of the stage 1 bases; 3 warnings remain on the 16 Dec dump, the spec 028 combos (`thermopile_constantan`, `crystal_detector_certus`, `crucible_steel_coke`) that ship without a `route` and so read as base recipes |
+
+Lints in code: `alt_only_route`, `base_needs_drive`, `base_forces_mod`, `alt_handcraft`,
+`alt_same_currency`, `alt_gain_band`, `alt_gain_tier`, `alt_gain_mismatch`, `alt_cheap_filler`,
+`alt_speed`, `alt_random_output`, `alt_loop`, `alt_why_missing`, `alt_earlier_than_base`,
+`alt_chain_gain`, `breadth_reward_band`, `breadth_stage_share`, `machine_unmapped`,
+`machine_forces_mod`, `machine_process_mismatch`, `decided_input_unknown`, and from part b `ingredient_role_mismatch` and
+`alt_crowded`. Not yet: `machine_single_category`, `category_no_component`, `alt_coverage`,
+`alt_native_magic_agri` and the skip-one-mod report.
 
 ## Sample run (16 Dec 2026, fresh dump after the spec 028 stage 1 keystones)
 
