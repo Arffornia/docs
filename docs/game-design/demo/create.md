@@ -320,10 +320,10 @@ amounts before they are built, proposed in the demo journey. The full list, with
 | C2 | `assembler/energy_lattice_cell`, **new**, shared with the AE2 page | 1 `ae2:energy_cell`, 4 `arffornia:osmium_lattice`, 1 copper → 2 `arffornia:energy_lattice`, 400 t, **rotation at 64 RPM** | 1.06 | A geared-up shaft from the steam hall into the Assembler |
 | C3 | `assembler/machine_core_pack_silicon`, **new** | 3 `arffornia:drive_core`, 2 `arffornia:steel_gear`, 6 `arffornia:waxed_wire`, 3 `ae2:silicon` → 2 `arffornia:machine_core_pack`, 400 t | 1.27 | A millstone grinds certus, a fan through lava smelts it to silicon, on the same belt |
 | C4 | `assembler/waxed_wire_magebloom`, 029 E4, stage 3, shared with the other two pages | 2 copper, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t | 1.20 | A magebloom field cut by a harvester arm |
-| C5 | `assembler/pressure_frame_gem`, **new** | 3 `arffornia:polymer_plate`, 4 `arffornia:crucible_steel_ingot`, 2 `arffornia:gunmetal_ingot`, 2 `ars_nouveau:source_gem` → 2 `arffornia:pressure_frame`, 400 t | 1.08 | Imbuement chambers fed by a Mechanical Arm |
+| C5 | `assembler/pressure_frame_gem`, **new** | 3 `arffornia:polymer_plate`, 4 `arffornia:crucible_steel_ingot`, 2 `arffornia:gunmetal_ingot`, 2 `ars_nouveau:source_gem` → 2 `arffornia:pressure_frame`, 400 t | 1.10 | Imbuement chambers fed by a Mechanical Arm |
 
 C5 has the most to give, once its amounts are right: the Great Regulator alone asks for 48 frames.
-**Measured on the dump of the real demo pack, the material saving on parts is 3 % at stage 2, 17 % at stage 3 and 18 % at
+**Measured on the dump of the real demo pack, the material saving on parts is 11 % at stage 2, 14 % at stage 3 and 16 % at
 stage 4.** Spec 029 wants 10 to 40 %.
 
 ## Signature builds
@@ -393,13 +393,12 @@ steam factory, and nothing later is needed to enjoy it.
 
 ## Checker result
 
-Checked as part of the [common order](index.md#checker-result), with the scripts of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) and the recipe dump of the real demo
+Checked as part of the [common order](index.md#checker-result), with the corrected checker of [docs#216](https://github.com/Arffornia/docs/pull/216) and the recipe dump of the real demo
 pack (2026-12-22, Provisioning#83). This page has no order of its own any more, so it has no run of its own.
 
 | Check | Result |
 |---|---|
 | **The three paths together**, all recipes and base recipes only | **43 of 43 milestones, 3 of 3 modules** |
-| Same, magebloom not counted as found in the world | 43 of 43, 3 of 3 |
 | Same, with the five bridges added | 43 of 43, 3 of 3. 5 of 5 bridges run |
 | `progression_check.py` | 0 error, 0 warning |
 | Leaks, items never craftable, missing links | 0, 0, 0 |

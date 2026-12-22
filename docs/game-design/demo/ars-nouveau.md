@@ -322,9 +322,9 @@ The Create page adds C5, `assembler/pressure_frame_gem`, 2 `ars_nouveau:source_g
 C5 come first: they only need the gems of chapter 2. A3 needs a flower field.
 
 **C5 is meant as the reward for who stops at chapter 3.** The gem line would feed every Pressure Frame of the team, 48 of them
-in Create's last milestone. Today it gains 1.08, too little: the demo journey proposes one gem instead of two.
+in Create's last milestone. Today it gains 1.10, just at the floor: the demo journey proposes one gem instead of two.
 
-**Measured on the dump of the real demo pack, the material saving on parts is 3 % at stage 2, 17 % at stage 3 and 18 % at
+**Measured on the dump of the real demo pack, the material saving on parts is 11 % at stage 2, 14 % at stage 3 and 16 % at
 stage 4.** Spec 029 wants 10 to 40 %. That is with the
 five chosen bridges, A3, A4 and C5 among them.
 
@@ -356,7 +356,7 @@ Sizes: S is one agent run, M is one night, L is several nights.
 
 | # | Task | Where | Size | After |
 |---|---|---|---|---|
-| T1 | Fix the magebloom hole in the checker, with a test | Docs scripts | S | docs#205 |
+| T1 | Fix the magebloom hole in the checker, with a test. Done in docs#216 | Docs scripts | S | |
 | T2 | Pin the nine milestones: stage, delivery, unlocks | Generator, slice file | M | T1 |
 | T3 | Names and one-line texts, EN and FR | `milestone-names.json` | S | T2 |
 | T4 | Alternatives A3 and A4 as recipes | Mod | S | T2 |
@@ -404,23 +404,20 @@ the owner, not to a public page.
 
 ## Checker result
 
-Checked as part of the [common order](index.md#checker-result), with the scripts of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) and the recipe dump of the real demo
+Checked as part of the [common order](index.md#checker-result), with the corrected checker of [docs#216](https://github.com/Arffornia/docs/pull/216) and the recipe dump of the real demo
 pack (2026-12-22, Provisioning#83). This page has no order of its own any more, so it has no run of its own.
 
 | Check | Result |
 |---|---|
 | **The three paths together**, all recipes and base recipes only | **43 of 43 milestones, 3 of 3 modules** |
-| Same, magebloom not counted as found in the world | 43 of 43, 3 of 3 |
 | Same, with the five bridges added | 43 of 43, 3 of 3. 5 of 5 bridges run |
 | `progression_check.py` | 0 error, 0 warning |
 | Leaks, items never craftable, missing links | 0, 0, 0 |
 | Ordered walk, each stage opened only by its module | Reaches the last milestone |
 
-**The hole.** The checker counts every item tagged as a crop or a seed as found in the world. The magebloom has both tags,
-but only the enchanting apparatus makes it. So the order was run twice: as the checker is, and with the magebloom taken
-out of the two tags in a scratch copy of the dump. That copy also says that a planted seed gives a flower, and that the
-Chimera, with its three offerings, gives a tribute. The demo tree the generator gives today fails the second run, on the 16 Dec dump:
-`ars_nouveau/imbuement_chamber` cannot be reached.
+**The hole, closed.** The checker used to count every item tagged as a crop or a seed as found in the world, the magebloom
+included. Now an ore, a crop or a seed of a mod counts only with a proof that something places it. In this pack the
+magebloom comes only from the enchanting apparatus, and the tribute only from the Chimera and its three offerings.
 
 **What a green result does not say.** The checker reads recipes. It does not know that an essence needs pedestals: on the 16 Dec
 dump it said A2 opens at stage 2, and it was wrong. It does not know that a relay needs a wand. It knows
@@ -434,8 +431,6 @@ Not made here. This page edits no generator, checker or shared spec.
 
 | Where | Change |
 |---|---|
-| Checker | `ars_nouveau:magebloom` and `ars_nouveau:magebloom_crop` are not world items, although tagged `c:crops` and `c:seeds`. Better: a tagged crop counts only if something places it in the world |
-| Checker | A hand-kept list for boss drops, starting with `ars_nouveau:wilden_tribute` |
 | Checker | An imbuement recipe with pedestal items needs `ars_nouveau:arcane_pedestal` |
 | Checker | A warning on a locked item that the game can also give without a recipe |
 | Generator | A way to pin a graph by hand, as the AE2 page also asks |
