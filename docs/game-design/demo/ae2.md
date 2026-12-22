@@ -13,7 +13,7 @@ reviewed: 2026-12-22
 | **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, except Q1 of [Choices for the owner](#choices-for-the-owner), which waits for him |
 | **Scope** | AE2 only. Create and Ars Nouveau have their own page; this one touches them only at the bridges |
 | **Versions** | AE2 19.2.10, AE2 JEI Integration 1.2.0. The demo pack installs **no AE2 addon** (`slice-2026-12.json`). The full pack also has ExtendedAE 2.2.12, AdvancedAE 1.2.5, MEGA Cells 4.8.5, AE2 Things 1.4.2, Applied Flux 2.1.2, Applied Mekanistics 1.6.2, ae2wtlib 19.2.3 and AE2 Network Analyzer 2.1.1. Nothing below needs them |
-| **Sources** | Recipe dump of 2026-12-16 with its SHA256SUMS verified, Arffornia recipes of Mods `main`, the guide and class files inside the AE2 jar, the corrected checker of [docs#205](https://github.com/Arffornia/docs/pull/205) at `12edea2` |
+| **Sources** | Recipe dump of the demo pack, 2026-12-22, for the checker and the gains; full pack dump of 2026-12-16 for the reading of recipes, Arffornia recipes of Mods `main`, the guide and class files inside the AE2 jar, the checker of [docs#205](https://github.com/Arffornia/docs/pull/205) |
 | **Related** | [017](../../specs/017-progression-model/spec.md), [025](../../specs/025-space-elevator-and-builder.md), [026](../../specs/026-noyau-stage-1.md), [028](../../specs/028-first-arffornia-materials.md), [029](../../specs/029-cross-mod-alternatives.md), spec 033 server life ([docs#204](https://github.com/Arffornia/docs/pull/204)) |
 
 ## Summary
@@ -38,7 +38,7 @@ Ten milestones follow the tour: 8 reuse an existing key, 2 are new.
 The common order, the threshold, the chosen bridges and the one task list are in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md).
 Where this page and that one differ, that one is right.
 
-**Checker result: 30 of 30 milestones and 3 of 3 modules, base recipes only.** What that does not prove is in
+**Checker result, the three paths together: 43 of 43 milestones and 3 of 3 modules.** What that does not prove is in
 [Checker result](#checker-result).
 
 ## What is wrong with the AE2 path today
@@ -315,7 +315,7 @@ moves up to 32 items/s.
 | Delivery, bridge, Mission Control | 3 h | 1 h 15 |
 | Singularity, in the background, at the setting of T8 | 2 h at 9 items/s | same |
 
-**Total, estimate.** About 16 h 30 solo and 7 h 30 for a team of four. The ten AE2 deliveries hold about 870 certus, and
+**Total, estimate.** About 16 h 30 solo and 7 h 30 for a team of four. The ten AE2 deliveries hold about 890 certus, and
 the vault makes that in 25 min.
 
 ## Where Arffornia enters
@@ -327,12 +327,12 @@ What the network can do with the Space Elevator, read in Mods `main`:
 | Step | Today | Needed |
 |---|---|---|
 | Load the capsule | **Works.** The capsule port accepts items from any side | |
-| Stop when full | **Missing.** The port accepts any item until its 70 slots are full, and nothing can be pulled back out by automation. An export bus with a crafting card would never stop | T2: accept only what the goal still needs, as spec 025 says |
+| Stop when full | **Works** since Mods#269: the port accepts only what the goal still needs. Not tried with an export bus and a crafting card | T2: the GameTest |
 | Ask for what is missing | By hand: a filter per goal | T4: the Manifest Dock |
 | Launch | A player's button only | T3: redstone launch, as spec 025 says |
-| Feed the Noyau module | **Missing.** The Noyau port exists as a shape and accepts nothing. **No team can open stage 2 in game without it** | Task T0. It blocks the whole demo, not only this page |
+| Feed the Noyau module | **Works** since Mods#269: the Noyau port takes what the module lacks, from a hand, a hopper, a pipe or a bus, and the stage opens | |
 
-**After T2 the network already ships by itself.** An export bus with an `ae2:crafting_card` on the capsule port asks
+**The network can already ship by itself.** An export bus with an `ae2:crafting_card` on the capsule port asks
 for the goal's items, and the port refuses the first one too many. The player only sets the filter. It is slow
 without speed cards: one item per job, one job at a time per filter. Four cards and several CPUs are part of the build.
 
@@ -356,20 +356,19 @@ An export bus on it is the everyday use of this network between milestones. Noth
 ## Bridges to Create and Ars Nouveau
 
 Optional recipes under spec 029: in the Assembler, never faster, never needed. Gains computed by
-`alternatives.py` with the five chosen bridges and only the demo mods: **0 error**. B1 is shipped as a
-base recipe, so its gain comes from an earlier run. B3 is just under the 1.5 floor for two extra currencies: a warning,
-kept until the playtest. The full list, with Create and Ars
-Nouveau, is in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md).
+`alternatives.py` with the five chosen bridges on the dump of the demo pack: **0 error, 4 gains to correct**. B1 is shipped as a
+base recipe, so its gain comes from an earlier run. B3 gains 1.06, too little for a setup: it needs new amounts before it is
+built, proposed in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md), which has the full list with Create and Ars Nouveau.
 
 | # | Recipe | Inputs → output | Gain | What is seen in the world |
 |---|---|---|---|---|
 | B1 | `assembler/crystal_detector_certus`, shipped, with the count of 029 E3 | 1 `ae2:charged_certus_quartz_crystal`, 1 `arffornia:waxed_wire`, 1 `arffornia:gunmetal_ingot` → 1 `arffornia:crystal_detector`, 200 t | 1.44 | A row of chargers beside the Assembler instead of a galena Smelter |
-| B2, **new** | `assembler/power_pack_source` | 4 `arffornia:energy_lattice`, 1 `ae2:energy_cell`, 4 `ars_nouveau:source_gem`, 3 `arffornia:crucible_steel_ingot` → 2 `arffornia:power_pack`, 400 t. Base: 2, 1, 2 steel and 4 waxed wire → 1 | 1.42 | An imbuement chamber and its Source jars inside the factory, fed with amethyst by an export bus |
-| B3, **new** | `assembler/energy_lattice_cell`, needs **Create rotation at 64 RPM** | 1 `ae2:energy_cell`, 4 `arffornia:osmium_lattice`, 1 copper ingot → 2 `arffornia:energy_lattice`, 400 t. Base: 2 lattices, 4 copper, 2 zinc, 2 paper → 1 | 1.48 | A shaft from the water wheels into the Assembler's Kinetic Input Port |
-| B4 | `assembler/waxed_wire_magebloom`, 029 E4 | 2 copper ingots, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t. Opens at stage 3 | 1.33 | A magebloom field that ends in an import bus |
+| B2, **new** | `assembler/power_pack_source` | 4 `arffornia:energy_lattice`, 1 `ae2:energy_cell`, 4 `ars_nouveau:source_gem`, 3 `arffornia:crucible_steel_ingot` → 2 `arffornia:power_pack`, 400 t. Base: 2, 1, 2 steel and 4 waxed wire → 1 | 1.28 | An imbuement chamber and its Source jars inside the factory, fed with amethyst by an export bus |
+| B3, **new** | `assembler/energy_lattice_cell`, needs **Create rotation at 64 RPM** | 1 `ae2:energy_cell`, 4 `arffornia:osmium_lattice`, 1 copper ingot → 2 `arffornia:energy_lattice`, 400 t. Base: 2 lattices, 4 copper, 2 zinc, 2 paper → 1 | 1.06 | A shaft from the water wheels into the Assembler's Kinetic Input Port |
+| B4 | `assembler/waxed_wire_magebloom`, 029 E4 | 2 copper ingots, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t. Opens at stage 3 | 1.20 | A magebloom field that ends in an import bus |
 
-With only the chosen bridges and the demo mods, the material saving on parts is 16 % at stage 2, 31 % at stage 3 and
-30 % at stage 4. Spec 029 wants 10 to 40 %.
+**Measured on the dump of the real demo pack, the material saving on parts is 3 % at stage 2, 17 % at stage 3 and 18 % at
+stage 4.** Spec 029 wants 10 to 40 %.
 
 In all four the network does the same thing: it holds the other mod's product and serves it. Create owns moving parts
 in bulk, Ars owns growing and imbuing, AE2 owns knowing what is missing.
@@ -407,9 +406,9 @@ The order to build them in, with the other two paths, is in the [demo journey](h
 
 | # | Task | Repo | Size | After | Need |
 |---|---|---|---|---|---|
-| T0 | Noyau port accepts the module, spec 025 | Mods | M | | **Must**, for the whole demo |
+| T0 | Noyau port accepts the module, spec 025 | Mods | M | | **Done**, Mods#269 |
 | T1 | Give one `ae2:meteorite_compass` as the reward of `tutorial/first_automation`, with a line saying what it is for | Mods or Website | S | | **Must** |
-| T2 | Capsule port accepts only what the goal still misses. GameTest with a real export bus and crafting card | Mods | S | | **Must** |
+| T2 | Capsule port accepts only what the goal still misses: **done**, Mods#269. Left: a GameTest with a real export bus and crafting card | Mods | S | | **Must** |
 | T3 | Launch by redstone pulse, for the team's current goal, one launch per pulse | Mods | S | T2 | Should |
 | T4 | Manifest Dock: block, AE2 node, screen, guide page, GameTests. Loaded only with AE2 | Mods | L | T2 | Should |
 | T5 | Model and texture of the dock, by the concept round | Assets | M | Owner's pick | Should |
@@ -423,7 +422,7 @@ The order to build them in, with the other two paths, is in the [demo journey](h
 | T13 | Achievements: *The heist* and *Hands off*, FR and EN | Mods, Website | S | T3, T4 | Could |
 | T14 | Playtest in game, **before the guide pages are final**: the plate line of chapter 2, the bay and processor line of chapter 5, both swaps with their energy cost, the annex, a full delivery | Playtest | M | T6; T2 for the delivery | **Must** |
 
-If time runs out, T0, T1, T2, T6, T7, T10 and T14 give a complete path to chapter 7, with filters set by hand.
+If time runs out, T1, T2, T6, T7, T10 and T14 give a complete path to chapter 7, with filters set by hand.
 
 ## Boring, confusing or grindy, and the fix
 
@@ -463,27 +462,26 @@ the Assemblers by hand or by belt: everything in the demo can still be delivered
 
 ## Checker result
 
-The order above was checked with the scripts of docs#205 at `12edea2`: demo mods only, full rebuild from the dump.
-The other mods' milestones are those the generator gives today.
+Checked as part of the [common order](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md#checker-result), with the scripts of docs#205 and the recipe dump of the real demo
+pack (2026-12-22, Provisioning#83). This page has no order of its own any more, so it has no run of its own.
 
 | Check | Result |
 |---|---|
-| Baseline, the generated demo tree unchanged | 20 of 20 milestones, 2 of 2 modules |
-| **This page's path**, base recipes only | **30 of 30, 3 of 3 modules** |
-| Same with B1 to B4 added | 30 of 30, 3 of 3. 4 of the 11 alternatives run in the demo pack |
+| **The three paths together**, all recipes and base recipes only | **43 of 43 milestones, 3 of 3 modules** |
+| Same, magebloom not counted as found in the world | 43 of 43, 3 of 3 |
+| Same, with the five bridges added | 43 of 43, 3 of 3. 5 of 5 bridges run |
 | `progression_check.py` | 0 error, 0 warning |
 | Leaks, items never craftable, missing links | 0, 0, 0 |
-| Ordered walk, opening each stage only after its module | Reaches the last milestone |
-| Every item of every build list, with only that chapter's milestones done | All craftable |
+| Ordered walk, each stage opened only by its module | Reaches the last milestone |
 
 Two things had to be added to get there:
 
 1. `mekanism/purification_chamber` at stage 3, after `tutorial/ore_doubling`. Without it the stage 3 module is craftable
    before stage 3 and the checker refuses it.
-2. A module of 32 Matrix Cores at stage 3. The demo tree has none.
+2. A module of 32 Matrix Cores at stage 3. The generated demo tree has none.
 
 **What a green result does not say.** The checker reads recipes. It does not know that a network needs power, that
-channels exist, that a port can jam, how long anything takes, that the Noyau port accepts nothing, or that autocrafting ignores locks.
+channels exist, that a port can jam, how long anything takes, or that autocrafting ignores locks.
 Nothing on this page was played in game. T14 is that proof.
 
 ??? note "The ten milestones, to replay the check"
@@ -515,7 +513,7 @@ Not made here. This page edits no generator, checker or shared spec.
 | Checker | "Works only when powered": a drive or terminal needs a reachable AE source, so that P1 becomes an error |
 | `slice-2026-12.json` | Stages 3 and 4 kept for AE2, `mekanism/purification_chamber` added, module of 32 Matrix Cores at stage 3, to agree with the Create and Ars pages |
 | `basics.json` | A note that Control Frame and Living Core may be delivered at stage 4, which has no part of its own |
-| Spec 025 | T2 and T3 are written there but not built; add the Manifest Dock |
+| Spec 025 | T3 is written there but not built; add the Manifest Dock |
 | Spec 029 | B2 and B3; E3 and E4 as counted here |
 | Milestone names | Below. `ae2/energy_acceptor` keeps its key and changes its meaning, so its text must change too |
 
