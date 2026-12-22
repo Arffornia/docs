@@ -35,12 +35,16 @@ player can still make most of it by hand, and the page says where.
 
 **Total, estimate:** about 40 h solo, 17 h for a team of four. At 8 to 10 h a week that is four to five weeks solo.
 
+The common order, the threshold, the chosen bridges and the one task list are in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md).
+Where this page and that one differ, that one is right.
+
 **Checker result: 28 of 28 milestones and 3 of 3 modules**, and 42 of 42 with the AE2 and Ars Nouveau paths added.
 
 **That result assumes task T1.** If the demo pack keeps today's recipe scripts, plates and brass come out as items of
 mods that are not installed, and only **27 of the 42** can be done. Stage 3 cannot be passed, on any of the three
 paths. The checker hides this unless the broken recipes are taken out by hand; see
-[Checker result](#checker-result).
+[Checker result](#checker-result). Mekanism has the same problem: its steel dust comes out as an Immersive Engineering
+item, so the tour itself stops at *First storage network*.
 
 ## What is wrong with the Create path today
 
@@ -51,7 +55,7 @@ paths. The checker hides this unless the broken recipes are taken out by hand; s
 | P3 | The Spout asks for 18 Copper Backtanks, 216 copper ingots for armour nobody wears | generator output | Asks for boiler and blaze cake parts |
 | P4 | Crushing is at stage 2 and washing at stage 3. The loop every Create player builds is cut in half | `create/encased_fan` at stage 3 | Moved to stage 2 |
 | P5 | Nothing after stage 3. Steam, arms, trains and gauges are in no milestone, so they are free or ignored | tree, stages 4 and 5 | Five new milestones |
-| P6 | Four Create milestones out of the 12 of stage 2 cannot pass a threshold of 0.8 or 0.6 | rule 6 of spec 017 | Owner choice Q1 |
+| P6 | Four Create milestones out of 12, at stage 2 and at stage 3, cannot pass a threshold of 0.8 or 0.6 | rule 6 of spec 017 | Threshold 0.4, see [Choices](#choices-for-the-owner) |
 
 ## The arc
 
@@ -85,7 +89,8 @@ The three milestones are the tutorial's and do not change.
 **Mechanic.** Speed and stress are two different things. A water wheel turns at 8 RPM and a mixer wants 30. Two
 steps from `create:large_cogwheel` to `create:cogwheel` make 32.
 
-**Build: the river works.** Two water wheels, one shaft, one press, one mixer. At 32 RPM the press takes 256 SU and
+**Build: the river works.** It comes as a schematic in the pack, as do the main builds of chapters 2 to 5: put it on the
+ground as a ghost with a `create:schematic_table`, then fill it in by hand. Two water wheels, one shaft, one press, one mixer. At 32 RPM the press takes 256 SU and
 the mixer 128. The wheels give 512. The player sees the numbers through `create:goggles`, which spec 033 puts in the
 Workshop kit.
 
@@ -156,9 +161,9 @@ on the water wheels, through an `arffornia:kinetic_input_port`, halves it for 12
 
 **The moment.** The gauge on the boiler climbs, the first piston moves, and the whistle goes off.
 
-**First, the trip.** Brass needs heat. An `create:empty_blaze_burner` is 4 plates and netherrack; a blaze is caught
-by using it on one in a Nether fortress. **No milestone asks for the trip and the page of the graph must say so.**
-Bring three.
+**The first fire is a gift.** Brass needs heat. *Copper Veins* gives the team one lit `create:blaze_burner`: enough for the
+first brass and a level 1 boiler. **Nobody has to enter a fortress to finish the Create path.** More fire is a choice: an
+`create:empty_blaze_burner` is 4 plates and netherrack, and catches the blaze it is used on. Bring three.
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
@@ -179,7 +184,7 @@ wants it.
 
 | Time | Solo | Team of 4 |
 |---|---|---|
-| The trip and the first brass | 2 h | 45 min |
+| The first brass. The trip, if wanted, comes on top | 1 h | 30 min |
 | Full Steam Ahead | 2 h | 1 h |
 | Spout | 2 h | 45 min |
 
@@ -218,7 +223,8 @@ largest place where the Create path is not pure**; see [Never forced](#never-for
 **What a train needs, and nothing tells you:** bogeys placed at the station on a track, the wagons held by
 `create:super_glue`, one `create:controls`, a seat in front of it, and a **driver**: any mob on the seat, or a Blaze
 Burner. The player hands the driver a `create:schedule`. The controls cost one mechanism and one railway casing. This
-is the page of the guide that decides who goes on.
+is the page of the guide that decides who goes on. **The railway is a side branch**: chapter 7 does not need it, only
+the Great Regulator does. A player who hates trains can still build the sorting office.
 
 **Mechanic.** Stations and schedules, then signals that cut the line into blocks so two trains never meet.
 
@@ -305,20 +311,19 @@ Create title and the achievement of task T8.
 
 ## Bridges to AE2 and Ars Nouveau
 
-Optional recipes under spec 029: never faster, never needed. Gains computed by `alternatives.py` on the pack dump:
-**0 error**.
+Optional recipes under spec 029: never faster, never needed. Gains computed by `alternatives.py` with the five chosen
+bridges and only the demo mods: **0 error**. The full list, with AE2 and Ars Nouveau, is in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md).
 
 | # | Recipe | Inputs → output | Gain | What is seen in the world |
 |---|---|---|---|---|
 | C1 | `create:mixing/compat/ae2/fluix_crystal`, already in Create | 1 redstone, 1 `ae2:charged_certus_quartz_crystal`, 1 quartz, 250 mB water → 2 `ae2:fluix_crystal` | None, it saves clicks | A mixer on a water pipe that feeds the network |
-| C2 | `assembler/energy_lattice_cell`, **new**, shared with the AE2 page | 1 `ae2:energy_cell`, 4 `arffornia:osmium_lattice`, 1 copper → 2 `arffornia:energy_lattice`, 400 t, **rotation at 64 RPM** | 1.54 | A geared-up shaft from the steam hall into the Assembler |
-| C3 | `assembler/machine_core_pack_silicon`, **new** | 3 `arffornia:drive_core`, 2 `arffornia:steel_gear`, 6 `arffornia:waxed_wire`, 3 `ae2:silicon` → 2 `arffornia:machine_core_pack`, 400 t | 1.25 | A millstone grinds certus, a fan through lava smelts it to silicon, on the same belt |
-| C4 | `assembler/waxed_wire_magebloom`, 029 E4, shared with the AE2 page | 2 copper, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t | 1.41 | A magebloom field cut by a harvester arm |
-| C5 | `assembler/pressure_frame_gem`, **new** | 3 `arffornia:polymer_plate`, 4 `arffornia:crucible_steel_ingot`, 2 `arffornia:gunmetal_ingot`, 2 `ars_nouveau:source_gem` → 2 `arffornia:pressure_frame`, 400 t | 1.25 | Imbuement chambers fed by a Mechanical Arm |
+| C2 | `assembler/energy_lattice_cell`, **new**, shared with the AE2 page | 1 `ae2:energy_cell`, 4 `arffornia:osmium_lattice`, 1 copper → 2 `arffornia:energy_lattice`, 400 t, **rotation at 64 RPM** | 1.48 | A geared-up shaft from the steam hall into the Assembler |
+| C3 | `assembler/machine_core_pack_silicon`, **new** | 3 `arffornia:drive_core`, 2 `arffornia:steel_gear`, 6 `arffornia:waxed_wire`, 3 `ae2:silicon` → 2 `arffornia:machine_core_pack`, 400 t | 1.26 | A millstone grinds certus, a fan through lava smelts it to silicon, on the same belt |
+| C4 | `assembler/waxed_wire_magebloom`, 029 E4, stage 3, shared with the other two pages | 2 copper, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t | 1.33 | A magebloom field cut by a harvester arm |
+| C5 | `assembler/pressure_frame_gem`, **new** | 3 `arffornia:polymer_plate`, 4 `arffornia:crucible_steel_ingot`, 2 `arffornia:gunmetal_ingot`, 2 `ars_nouveau:source_gem` → 2 `arffornia:pressure_frame`, 400 t | 1.24 | Imbuement chambers fed by a Mechanical Arm |
 
-C5 pays most: the Great Regulator alone asks for 48 frames. With all alternatives counted the material saving is 41 %
-at stage 3 and 47 % at stage 4, and spec 029 warns above 40 %. That figure includes recipes from mods the demo does
-not install, so measure again on the demo pack before tuning.
+C5 pays most: the Great Regulator alone asks for 48 frames. With only the chosen bridges and the demo
+mods, the material saving on parts is 16 % at stage 2, 31 % at stage 3 and 30 % at stage 4. Spec 029 wants 10 to 40 %.
 
 ## Signature builds
 
@@ -338,14 +343,14 @@ a stop in each workshop, a Display Board per stop and a whistle at the gate. The
 ## Tasks
 
 Sizes as in the plans: S under one agent night, M one night, L two or three. Tasks named "AE2 T2" live on the AE2
-page and are not repeated.
+page and are not repeated. The order to build them in is in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md).
 
 | # | Task | Repo | Size | After | Priority |
 |---|---|---|---|---|---|
-| T1 | **Remove the recipe overrides that name absent mods in the demo pack**: brass, plates, nuggets, wheat flour, mechanism leftovers, `#chipped:andesite`. Test: no Create recipe in the demo gives an item that is not installed | Provisioning | M | | **Must**, blocks chapter 1 plates and all brass |
+| T1 | **Remove the recipe overrides that name absent mods in the demo pack**: brass, plates, nuggets, wheat flour, mechanism leftovers, `#chipped:andesite`, and Mekanism dusts and ingots. Test: no recipe in the demo gives an item that is not installed | Provisioning | M | | **Must**, blocks chapter 1 plates and all brass |
 | T2 | Elevator: Noyau port, port refuses surplus, redstone launch | Mods | | AE2 T0, T2, T3 | **Must**, then Should |
 | T3 | The 12 milestones of this page in the tree, FR and EN | docs, Website | M | docs#205 | **Must** |
-| T4 | Eight guide pages FR and EN: one picture, one build to copy, one "if it does not turn" box. Chapters 1 to 5 first. They must cover: the wheel recipe, glue and slime, gear doublings, catching a blaze, the train's driver, box addresses | Mods | M | T3 | **Must** |
+| T4 | Eight guide pages FR and EN: one picture, one build to copy, one "if it does not turn" box. Chapters 1 to 5 first. They must cover: the wheel recipe, glue and slime, gear doublings, catching a blaze, the train's driver, box addresses. Chapters 1 to 5 ship their build as a schematic | Mods | M | T3 | **Must** |
 | T5 | GameTest: belt, funnel, packager and gauge against the capsule port | Mods | S | AE2 T2 | **Must** before chapter 8 |
 | T6 | Chunk loading for mines, farms and stations. Trains themselves run in unloaded land, their cargo stops do not. FTB Chunks is set to 25 force-loaded chunks, and loading while offline needs a permission | Provisioning, Playtest | S | | **Must** before chapter 6 |
 | T7 | Recipes C2 to C5 | Mods | S | 029 items a4 and a5 | Should |
@@ -360,7 +365,7 @@ page and are not repeated.
 |---|---|---|
 | Polishing rose quartz | Hold the button, 12 times | 12 and never more by hand. A Deployer with sand paper does it from chapter 5 |
 | 32 brass casings by hand | 32 clicks | One time only, and the milestone opens the machine that ends it |
-| The blaze trip | A beginner with a wooden sword dies in a fortress | The guide says when, with what and how many. In a team, one player goes |
+| The blaze trip | A beginner with a wooden sword dies in a fortress | *Copper Veins* gives the first lit burner, so the trip is a choice. The guide says when, with what and how many |
 | Precision Mechanisms | 1 in 5 fails and jams the belt | The guide shows the filter first. Salvage is normal, not a mistake |
 | 128 mechanisms in chapter 8 | 800 cogwheels of each size: about 600 logs and 400 alloy | The forester and a cogwheel deployer line. By hand it is awful, on purpose, and the page says so |
 | Cardboard | 512 bamboo | The harvester arm of chapter 3 |
@@ -370,14 +375,15 @@ page and are not repeated.
 | 41 Relay Cores | 75 min of one Assembler | A second Assembler on the shaft. If the playtest finds it long, lower the module before anything else |
 | Lost iron | 64 crushed iron go up in the capsule | 64, not more |
 
-**What stays hard.** Chapter 5 to 6 is a wall for a beginner. A solo player who stops at chapter 5 has still built a
+**What stays hard.** Chapter 6 is a wall for a beginner, and it can be skipped. A solo player who stops at chapter 5 has still built a
 steam factory, and nothing later is needed to enjoy it.
 
 ## Never forced
 
 - Every bridge has a base recipe with fire, and no Create milestone asks for an AE2 or Ars item.
 - The **modules** do cross mods. The stage 3 module needs AE2, Mystical Agriculture and Mekanism parts. In a team
-  that is what teammates are for. A solo Create player must touch them. We keep it: it is one meeting, not a path.
+  that is what teammates are for. A solo Create player must touch them: *Ore, Tripled*, a Mekanism milestone of
+  stage 3, is needed by every team. We keep it: it is one meeting, not a path.
 - Others need Create too: Drive Cores need andesite alloy and Machine Core Packs need a cogwheel. A water wheel and a
   mixer are enough.
 - Create mechanical crafters ignore milestone locks, decision G1 of the owner. From chapter 5 one crafter can make a
@@ -463,5 +469,5 @@ Not made here. This page edits no generator, checker or shared spec.
 
 | # | Question | Recommendation |
 |---|---|---|
-| Q1 | How much of a stage must a team finish? With 12 milestones at stage 2 and 9 at stage 3, 0.6 asks for 8 and 6. Create has 4 in each | **0.4 for the demo**: 5 and 4. A Create fan does their whole path and at stage 2 one more. At 0.6 they need four milestones of other mods at stage 2 and two at stage 3 |
-| Q2 | The last reward: a flywheel, or something only this server has? | **Flywheel now, and the Create title of T8.** A unique trophy block is a good later asset, once players reach it |
+| Q1 | How much of a stage must a team finish? Stages 2 and 3 have 12 milestones each, so 0.6 asks for 8. Create has 4 in each | **0.4 for the demo, at stages 2 and 3**: 5 of 12. A Create fan does their whole path and one more; at stage 3 that one is *Ore, Tripled*, which the module needs anyway. At 0.6 they need four milestones of other mods in each. Taken by the agent, under the owner's delegation of 2026-12-21, reversible |
+| Q2 | The last reward: a flywheel, or something only this server has? | **Flywheel now, and the Create title of T8.** A unique trophy block is a good later asset, once players reach it. Taken by the agent, same delegation, reversible |
