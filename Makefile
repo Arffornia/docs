@@ -68,7 +68,7 @@ progression-alt-check: ## spec 029 gains and lints on the 028 recipes and the 02
 	python3 -B scripts/recipe_graph.py compact scripts/fixtures/029-alternatives -o /tmp/arffornia-alt-graph.json
 	python3 -B scripts/alternatives.py /tmp/arffornia-alt-graph.json --tags $(PROGRESSION)/mod-tags.json -o /tmp/arffornia-alternatives.json --markdown /tmp/arffornia-alternatives.md
 
-PROOF_DUMP ?= scripts/fixtures/pack-2026-12-16/nopack.tar.xz
+PROOF_DUMP ?= scripts/fixtures/pack-2026-12-22/nopack.tar.xz
 PROOF_ALTS ?= scripts/fixtures/029-alternatives/pack-overlay.jsonl
 # One directory per run, so two worktrees running make check at once do not share files. A failing step prints its
 # own report.
