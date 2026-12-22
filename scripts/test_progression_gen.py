@@ -320,6 +320,8 @@ def parts_asked_before_their_maker(model):
     rows = {m["key"]: m for m in model["milestones"]}
     maker = {f"arffornia:{name}_pack": key for key, m in rows.items() for u in m["unlocks"]
              for name in PART_OF.get(u["item"], ())}
+    if not any(i["item"] in maker for m in rows.values() for i in m["validation"]["items"]):
+        return {"no milestone": ["asks a part"]}
     wrong = {}
     for key, m in rows.items():
         before, todo = set(), list(m["requires"])

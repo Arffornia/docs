@@ -7,7 +7,7 @@ INFRA   ?= ../infra
 DRAWIO  ?= $(shell command -v drawio 2>/dev/null || echo /Applications/draw.io.app/Contents/MacOS/draw.io)
 ICONS   := -icons .noodle/icons
 
-.PHONY: check build serve lint-diagrams diagrams discover test-scripts stack clean progression-lint progression-check progression-generate progression-alt-check progression-proof slice-proof slice-recipes
+.PHONY: check build serve lint-diagrams diagrams discover test-scripts stack clean progression-lint progression-check progression-generate progression-alt-check progression-proof slice-proof
 
 check: test-scripts progression-alt-check progression-proof slice-proof lint-diagrams build
 
@@ -89,30 +89,18 @@ progression-proof: ## generate the tree from the committed full-pack dump and fa
 	python3 -c "import json,sys; L=lambda p: json.load(open(p))['summary']; c,a,b=L(sys.argv[1]),L(sys.argv[2]),L(sys.argv[3]); print(f\"proof: {c['milestones']} milestones, {c['ok']} ok, {c['error']} error; machine routes {a['routes']}, {a['error']} error, {a['warning']} warning; with the 029 examples {b['alternatives']} alternatives, {b['error']} error\"); sys.exit('progression-proof: no alternative reached the base-only pass' if not b['alternatives'] else 0)" "$$D/checks.json" "$$D/alternatives.json" "$$D/alternatives-alts.json"
 
 SLICE         ?= $(PROGRESSION)/slice-2026-12.json
-SLICE_RECIPES ?= scripts/fixtures/slice-2026-12/arffornia-recipes.jsonl
-slice-proof: ## playable slice (docs#183): with the Arffornia recipes of SLICE_RECIPES, the full tree and the slice cut pass with and without alternatives, the slice with only its mods installed (CI)
+SLICE_DUMP    ?= scripts/fixtures/demo-2026-12-22/demo.tar.xz
+slice-proof: ## playable slice (docs#183): the tree of the full pack passes with and without alternatives, and so does its slice cut on a dump of the demo pack (CI)
 	@set -e; D=$$(mktemp -d "$${TMPDIR:-/tmp}/arffornia-slice.XXXXXX"); trap 'rm -rf "$$D"' EXIT; \
 	run() { log="$$D/step.log"; "$$@" > "$$log" 2>&1 || { cat "$$log"; echo "slice-proof failed: $$*"; exit 1; }; }; \
-	mkdir "$$D/pack"; tar -xJf $(PROOF_DUMP) -C "$$D/pack"; \
-	(cd "$$D/pack" && shasum -a 256 -c "$(CURDIR)/$(dir $(PROOF_DUMP))SHA256SUMS" > /dev/null) || { echo "slice-proof: dump checksum mismatch"; exit 1; }; \
-	mods=$$(python3 -B scripts/slice.py mods --slice $(SLICE)); \
-	run python3 -B scripts/slice.py dump "$$D/pack" --arffornia $(SLICE_RECIPES) -o "$$D/dump"; \
-	run python3 -B scripts/recipe_graph.py compact "$$D/dump" -o "$$D/graph.json" --equivalents $(PROGRESSION)/staged-equivalents.json; \
+	unpack() { mkdir "$$2"; tar -xJf "$$1" -C "$$2"; (cd "$$2" && shasum -a 256 -c "$(CURDIR)/$$(dirname "$$1")/SHA256SUMS" > /dev/null) || { echo "slice-proof: checksum mismatch in $$1"; exit 1; }; }; \
+	report() { python3 -B scripts/recipe_graph.py check $$1 "$$2" "$$3" --json "$$4.json" --markdown "$$4.md" > /dev/null || test -s "$$4.json"; }; \
+	unpack $(PROOF_DUMP) "$$D/pack"; unpack $(SLICE_DUMP) "$$D/demo"; \
+	run python3 -B scripts/recipe_graph.py compact "$$D/pack" -o "$$D/graph.json" --equivalents $(PROGRESSION)/staged-equivalents.json; \
+	run python3 -B scripts/recipe_graph.py compact "$$D/demo" -o "$$D/demo.json" --equivalents $(PROGRESSION)/staged-equivalents.json; \
 	run python3 -B scripts/progression_gen.py "$$D/graph.json" -o "$$D/proposal.json" --report "$$D/proposal.md" --tags $(PROGRESSION)/mod-tags.json --tutorial $(PROGRESSION)/stage1-tutorial.json --names $(PROGRESSION)/milestone-names.json --basics $(PROGRESSION)/basics.json; \
-	python3 -B scripts/recipe_graph.py check "$$D/graph.json" "$$D/proposal.json" --json "$$D/full.json" > /dev/null || test -s "$$D/full.json"; \
-	python3 -B scripts/recipe_graph.py check --base-only "$$D/graph.json" "$$D/proposal.json" --json "$$D/full-base.json" > /dev/null || test -s "$$D/full-base.json"; \
-	echo "full pack:"; full=0; python3 -B scripts/slice.py verdict "$$D/full.json" "$$D/full-base.json" || full=1; \
 	run python3 -B scripts/slice.py cut "$$D/proposal.json" --slice $(SLICE) -o "$$D/slice-model.json"; \
-	python3 -B scripts/recipe_graph.py check --mods "$$mods" "$$D/graph.json" "$$D/slice-model.json" --json "$$D/slice.json" --markdown "$$D/slice.md" > /dev/null || test -s "$$D/slice.json"; \
-	python3 -B scripts/recipe_graph.py check --base-only --mods "$$mods" "$$D/graph.json" "$$D/slice-model.json" --json "$$D/slice-base.json" --markdown "$$D/slice-base.md" > /dev/null || test -s "$$D/slice-base.json"; \
-	echo "slice $(notdir $(SLICE)):"; python3 -B scripts/slice.py verdict "$$D/slice.json" "$$D/slice-base.json" || { cat "$$D/slice.md" "$$D/slice-base.md"; exit 1; }; \
-	test $$full = 0
-
-slice-recipes: ## refresh SLICE_RECIPES from an Arffornia_Mods checkout (MODS=../Arffornia_Mods, after its `make data`); records the Mods commit next to it
-	@test -n "$(MODS)" || { echo "usage: make slice-recipes MODS=<Arffornia_Mods checkout>"; exit 2; }
-	@set -e; D=$$(mktemp -d "$${TMPDIR:-/tmp}/arffornia-slice.XXXXXX"); trap 'rm -rf "$$D"' EXIT; \
-	tar -xJf $(PROOF_DUMP) -C "$$D"; mkdir -p $(dir $(SLICE_RECIPES)); \
-	python3 -B scripts/slice.py overlay $(MODS)/src/generated/resources/data/arffornia/recipe $(MODS)/src/main/resources/data/arffornia/recipe --data $(MODS)/src/generated/resources/data $(MODS)/src/main/resources/data --dump "$$D" -o $(SLICE_RECIPES); \
-	git -C $(MODS) rev-parse --is-inside-work-tree >/dev/null; \
-	{ echo "Arffornia_Mods $$(git -C $(MODS) rev-parse HEAD)$$(test -z "$$(git -C $(MODS) status --porcelain -- src)" || echo ' with uncommitted changes')"; } > $(dir $(SLICE_RECIPES))SOURCE; \
-	cat $(dir $(SLICE_RECIPES))SOURCE
+	report "" "$$D/graph.json" "$$D/proposal.json" "$$D/full"; report --base-only "$$D/graph.json" "$$D/proposal.json" "$$D/full-base"; \
+	report "" "$$D/demo.json" "$$D/slice-model.json" "$$D/slice"; report --base-only "$$D/demo.json" "$$D/slice-model.json" "$$D/slice-base"; \
+	failed=0; for t in full slice; do echo "$$t:"; python3 -B scripts/slice.py verdict "$$D/$$t.json" "$$D/$$t-base.json" || { cat "$$D/$$t.md" "$$D/$$t-base.md"; failed=1; }; done; \
+	test $$failed = 0

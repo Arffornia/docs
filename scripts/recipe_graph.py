@@ -113,6 +113,10 @@ MACHINES: dict[str, str | tuple[str, ...] | None] = {
 CATALOGUE = pathlib.Path(__file__).resolve().parent.parent / "docs/specs/017-progression-model/machines.json"
 CATALOGUE_FORMAT = "arffornia.machine-catalogue/1"
 ARFFORNIA_MACHINE = "arffornia:machine"
+SOURCES = CATALOGUE.with_name("world-sources.json")
+ROUTES = CATALOGUE.with_name("recipe-routes.json")
+ROUTES_FORMAT = "arffornia.recipe-routes/1"
+SOURCES_FORMAT = "arffornia.world-sources/1"
 NEUTRAL_NAMESPACES = frozenset({"minecraft", "arffornia", "c", "neoforge"})
 DRIVE_PREFIX = "drive:"
 DEFAULT_RPM = 32
@@ -154,7 +158,8 @@ WORLD_ITEMS = (
     "minecraft:spider_eye", "minecraft:magma_cream", "minecraft:shulker_shell", "minecraft:nether_star",
     "minecraft:dragon_breath", "minecraft:echo_shard", "minecraft:water_bucket", "minecraft:lava_bucket",
     "minecraft:milk_bucket", "minecraft:powder_snow_bucket",
-    "ae2:sky_stone_block", "ae2:silicon_press", "ae2:logic_processor_press", "ae2:calculation_processor_press",
+    # ae2 19.2.10: MeteoritePlacer puts budding quartz in meteorites, which grows the clusters.
+    "ae2:quartz_cluster", "ae2:sky_stone_block", "ae2:silicon_press", "ae2:logic_processor_press", "ae2:calculation_processor_press",
     "ae2:engineering_processor_press", "mysticalagriculture:prosperity_shard", "mysticalagriculture:inferium_essence",
     "enderio:grains_of_infinity",
     # ars_nouveau 5.8.3: worldgen patch_berry.json, and the shards Starbuncle.class gives when a wild one is tamed.
@@ -174,20 +179,32 @@ EXTRA_SOURCES = (
     (("ae2:condenser",), "ae2:matter_ball"),
     # ae2 19.2.10 CondenserBlockEntity.getStorage: 8 per byte, and a singularity costs 256,000, so the 64k component.
     (("ae2:condenser", "ae2:cell_component_64k"), "ae2:singularity"),
-    # ae2 19.2.10: MeteoritePlacer puts budding quartz in meteorites; loot_table/blocks/quartz_cluster.json drops it.
+    # ae2 19.2.10 loot_table/blocks/quartz_cluster.json.
     (("ae2:quartz_cluster",), "ae2:certus_quartz_crystal"),
     # ExtremeReactors2 2.4.22, erguide reactor/reactants: a running reactor ejects its waste as cyanite ingots.
     # ReactorGameData takes c:ingots/uranium as fuel; Almost Unified leaves no yellorium ingot in the pack.
     (("bigreactors:basic_reactorcasing", "bigreactors:basic_reactorcontroller", "bigreactors:basic_reactorfuelrod",
       "bigreactors:basic_reactorcontrolrod", "bigreactors:basic_reactorsolidaccessport",
       "bigreactors:basic_reactorpowertapfe_passive", "#c:ingots/uranium"), "bigreactors:cyanite_ingot"),
+    # Recipes the dump holds without their inputs or output, and conversions no recipe type covers.
+    (("advanced_ae:reaction_chamber", "advanced_ae:quantum_infused_dust"), "advanced_ae:quantum_infusion_source"),
+    (("occultism:book_of_binding_afrit", "occultism:dictionary_of_spirits"), "occultism:book_of_binding_bound_afrit"),
+    (("cb_microblock:stone_saw", "minecraft:stone"), "cb_microblock:microblock"),
+    (("powah:aerial_pearl",), "powah:player_aerial_pearl"),
+    (("industrialforegoing:latex_processing_unit", "industrialforegoing:latex"), "industrialforegoing:dryrubber"),
+    (("industrialforegoing:mob_slaughter_factory",), "industrialforegoing:pink_slime"),
+    (("mekanismgenerators:fission_reactor_casing", "mekanismgenerators:fission_reactor_port",
+      "mekanismgenerators:fission_fuel_assembly", "mekanismgenerators:control_rod_assembly", "mekanism:fissile_fuel"),
+     "mekanism:nuclear_waste"),
+    (("industrialforegoing:mob_slaughter_factory",), "industrialforegoing:meat"),
+    (("pneumaticcraft:amadron_tablet", "minecraft:emerald"), "pneumaticcraft:pcb_blueprint"),
+    (("mob_grinding_utils:absorption_hopper", "mob_grinding_utils:tank", "minecraft:bucket"), "mob_grinding_utils:fluid_xp_bucket"),
+    (("immersiveengineering:coke_oven", "minecraft:coal"), "immersiveengineering:creosote"),
+    (("railcraft:coke_oven_bricks", "minecraft:coal", "minecraft:bucket"), "railcraft:creosote_bucket"),
     (("integrateddynamics:menril_leaves",), "integrateddynamics:menril_berries"),
     (("pneumaticcraft:empty_pcb", "pneumaticcraft:uv_light_box", "pneumaticcraft:etching_acid_bucket"),
      "pneumaticcraft:unassembled_pcb"),
 )
-# Recipes a slice has and the full-pack dump lost: Almost Unified keeps one of several equal recipes, here another mod's.
-# Mekanism 10.7.14 data/mekanism/recipe/processing/steel/ingot/from_dust_smelting.json (Oritech's copy was kept).
-SLICE_SOURCES = ((("mekanism:dust_steel", "minecraft:furnace"), "mekanism:ingot_steel"),)
 # Immersive Engineering 12.4.2 multiblocks: the item has no recipe, a player builds the blocks of
 # data/immersiveengineering/structure/multiblocks/*.nbt and hits them with the hammer.
 _ENGINEERING = ("rs_engineering", "steel_scaffolding_standard")
@@ -208,17 +225,6 @@ EXTRA_SOURCES += tuple((tuple(f"immersiveengineering:{x}" for x in ("hammer", *b
                        for machine, blocks in IE_MULTIBLOCKS.items())
 # Recipe JSON keys that hold a processing time in ticks, by mod: Create, vanilla, Oritech, IE, ID, XyCraft...
 DURATION_KEYS = ("processing_time", "processingTime", "cookingtime", "cooking_time", "time", "duration", "ticks")
-# Almost Unified keeps one item per `c:<form>/<material>` tag and hides the others, so a full-pack dump lists only the
-# preferred mod's item. In a slice without that mod, the slice's own item of the same form and material stands in.
-UNIFIED_FORMS = {"ingots": ("ingot",), "plates": ("plate", "sheet"), "dusts": ("dust",), "nuggets": ("nugget",),
-                 "gears": ("gear",), "rods": ("rod",), "wires": ("wire",), "raw_materials": ("raw",),
-                 "storage_blocks": ("block",)}
-MATERIAL_ADJECTIVES = {"gold": ("gold", "golden"), "wood": ("wood", "wooden")}
-# Namespaces a slice always has (`check --mods`): vanilla, Arffornia, common tags and the drive pseudo-items.
-SLICE_BASE = frozenset({"minecraft", "arffornia", "c", "neoforge", "drive"})
-# Forms no one finds in the world: an item of these that nothing makes any more, while a twin of its tag is made, was
-# replaced by Almost Unified (config/almostunified/unification). Gems stay out: each mod's ores drop its own.
-CRAFTED_FORMS = frozenset(UNIFIED_FORMS) - {"raw_materials"}
 WORLD_FLUIDS = ("minecraft:water", "minecraft:lava")
 # Items the pack retired (kubejs/startup_scripts/01_globals.js): stripped of their tags, their recipes give a twin.
 HIDDEN_TAG = "c:hidden_from_recipe_viewers"
@@ -333,9 +339,24 @@ def load_catalogue(path: pathlib.Path | None = CATALOGUE) -> dict:
     return raw
 
 
+def load_entries(path: pathlib.Path, format_: str, key: str) -> dict:
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if raw.get("format") != format_:
+        raise ValueError(f"{path}: format must be {format_}")
+    return raw[key]
+
+
 def assembly_steps(j: dict) -> list[dict]:
     """The steps of a Create sequenced assembly, [] for any other recipe."""
     return j.get("sequence") or [] if j.get("type") == "create:sequenced_assembly" else []
+
+
+def grid_inputs(j: dict) -> int:
+    """How many inputs a crafting recipe asks. The dump lists an empty cell and an ingredient nothing matches the same
+    way; a recipe with one of the latter never runs."""
+    if isinstance(j.get("pattern"), list):
+        return sum(1 for line in j["pattern"] for c in line if c != " ")
+    return len(j["ingredients"]) if isinstance(j.get("ingredients"), list) else 0
 
 
 def step_machines(j: dict) -> list[str]:
@@ -408,7 +429,7 @@ def input_mods(key: str, tags: dict, fluid_names: dict[str, set[str]]) -> list[s
 
 
 def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalents: pathlib.Path | None = None,
-            catalogue: dict | None = None) -> dict:
+            catalogue: dict | None = None, shipped_routes: dict[str, dict] | None = None) -> dict:
     """`staged_gates` are kept only from a dump that says what the website pack changed (`pack` in summary.json,
     Arffornia_Mods#231): in an older dump taken with the pack loaded, the website's locks cannot be told from the
     mod's own."""
@@ -483,7 +504,10 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
             s = stack(d["item"])
             return s and (s[0], s[1], d.get("count", s[2]), d.get("chance", s[3]))
         if isinstance(d.get("ingredient"), (dict, list)):
-            s = slot(d["ingredient"])
+            inner = d["ingredient"]
+            if "amount" in d and isinstance(inner, dict) and isinstance(inner.get("tag"), str):
+                return stack({**inner, "amount": d["amount"]})
+            s = slot(inner)
             return s and (s[0], s[1], d.get("count", s[2]), d.get("chance", s[3]))
         if isinstance(d.get("output"), dict) and "chance" in d:
             s = stack(d["output"])
@@ -496,7 +520,7 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
                 if value == "minecraft:empty" or not d.get("amount", 1):
                     return None
                 return (kind, [add(value, kind)], d.get("amount", 1000), chance)
-        if d.get("type") == "fluid_stack" or ("amount" in d and isinstance(d.get("id"), str) and d["id"] not in item_ids):
+        if d.get("type") == "fluid_stack" or ("amount" in d and "count" not in d and isinstance(d.get("id"), str)):
             if isinstance(d.get("id"), str):
                 return (FLUID, [add(d["id"], FLUID)], d.get("amount", 1000), chance)
         ids = itemset(d)
@@ -515,7 +539,7 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
 
     out_key = re.compile(r"result|output|secondar|product|byproduct", re.I)
     in_key = re.compile(r"input|ingredient|source|additive|catalyst|reagent|base|addition|template|key|fuel|tool"
-                        r"|pedestal|activation_item|item_to_use|mold|soil", re.I)
+                        r"|evaporant|solute|pedestal|activation_item|item_to_use|mold|soil", re.I)
     skip_key = re.compile(r"^(type|sequence|ritual_dummy|target|category|conditions|neoforge:conditions|components|entity.*|pattern"
                           r"|route|drive|subtracted)$")
 
@@ -574,10 +598,14 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
         if r["serializer"] in grid or (r["type"].startswith("minecraft:") and r["ingredients"]) or not j:
             ins = [(ITEM, known(s), 1, None) for s in r["ingredients"]]
             outs = []
+            if sum(1 for s in ins if s[1]) < grid_inputs(j):
+                return None
         else:
             o = {"in": [], "out": []}
             walk(j, None, o)
             ins, outs = o["in"], o["out"]
+            if any(not s[1] for s in ins):
+                return None
             if not [s for s in ins if s[1]] and r["ingredients"]:
                 ins = [(ITEM, known(s), 1, None) for s in r["ingredients"]]
         if not outs and r.get("result"):
@@ -619,6 +647,8 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
             continue
         recipes.append(row)
         j = r.get("json") or {}
+        if r["id"] in (shipped_routes or {}) and "route" not in j:
+            j = {**j, "route": shipped_routes[r["id"]]}
         if r["serializer"] == ARFFORNIA_MACHINE and isinstance(j.get("machine"), str):
             routes[r["id"]] = route_entry(j)
         elif isinstance(j.get("route"), dict):
@@ -739,7 +769,7 @@ class MilestoneResult:
 
 class Pack:
     def __init__(self, graph: dict, model: dict, unwrapped_equivalents: bool = True, mod_locks: bool = False,
-                 base_only: bool = False, mods: frozenset[str] | None = None):
+                 base_only: bool = False):
         """`unwrapped_equivalents=False`: a staged equivalent no unlock wraps gives way to the original it replaced,
         which the game then keeps (the completability check). The generator keeps the equivalents to find its
         keystones.
@@ -753,11 +783,9 @@ class Pack:
 
         `base_only=True` (spec 029): the alternative recipes are left out, to prove nothing depends on them.
 
-        `mods` (a slice): only these mods and `SLICE_BASE` are installed. An item of another mod is neither a world
-        resource nor craftable, a recipe of another namespace or that needs another mod's item or machine is gone, and
-        another mod's output is dropped from a recipe that keeps a slice output. An item that only another mod's
-        recipes make stays unmakeable: it does not turn into a world resource."""
-        self.slice = mods
+        The graph's `sources` (world-sources.json) are the only things taken from the world besides `WORLD_TAGS`,
+        `WORLD_ITEMS` and `WORLD_FLUIDS`. A graph without them (unit tests, an old file) assumes that whatever no
+        recipe makes is found in the world."""
         self.ids = [e[0] for e in graph["entries"]]
         self.index = {(e[1], e[0]): i for i, e in enumerate(graph["entries"])}
         self.milestones = {m["key"]: m for m in model["milestones"]}
@@ -767,11 +795,6 @@ class Pack:
         canon = self._merge_fluids(graph["entries"])
         alts = [[canon[x] for x in alternatives] for alternatives in graph["alts"]]
         tags = graph.get("tags", {})
-        self.off_slice_recipes: list[str] = []
-        self.stand_ins: dict[int, list[int]] = self._stand_ins(tags) if mods is not None else {}
-        raw_alts = alts
-        if mods is not None:
-            alts = [self._slice_slot(alternatives) for alternatives in alts]
 
         self.gated: dict[int, list[str]] = collections.defaultdict(list)
         banned: set[str] = set()
@@ -799,7 +822,6 @@ class Pack:
         self.recipe_ids: list[str] = []
         self.owner: list[str | None] = []
         produced: set[int] = set()
-        banned_made: set[int] = set()
         base_made: set[int] = set()
         machines = [row[1] for row in graph["types"]]
         self.guessed_machines = sorted(row[0] for row in graph["types"] if row[2] == "guess")
@@ -813,27 +835,22 @@ class Pack:
         # An alternative dropped by --base-only still makes its item, so that item is never a world resource.
         dropped_alternatives = [row for row in graph["recipes"] if base_only and row[3] in skipped
                                 and (routes.get(row[3]) or {}).get("kind") == "alternative"]
-        self.alternative_outputs = {i for row in dropped_alternatives for o in row[2] for i in raw_alts[o[0]]}
+        self.alternative_outputs = {i for row in dropped_alternatives for o in row[2] for i in alts[o[0]]}
         produced.update(self.alternative_outputs)
         rows += [row for row in graph.get("equivalent_originals", []) if row[3] in skipped]
         # Recipe id -> the milestone the mod's own lock waits for, where the model leaves that lock in place.
         self.mod_locked: dict[str, str] = {}
         for type_idx, inputs, outputs, recipe_id in rows:
-            outs = [i for o in outputs for i in raw_alts[o[0]]]
+            outs = [i for o in outputs for i in alts[o[0]]]
             produced.update(outs)
             base_made.update(outs)
+            if graph["types"][type_idx][2] in ("missing", "unmapped"):
+                continue
             if recipe_id in banned and recipe_id not in self.wrapped:
-                banned_made.update(outs)
                 continue
             slots = [tuple(alts[s[0]]) for s in inputs]
             if machines[type_idx]:
                 slots.append(tuple(machines[type_idx]))
-            if mods is not None:
-                slots = [tuple(self._slice_slot(slot)) for slot in slots]
-                outs = self._slice_slot(outs, first=True)
-                if not (self.in_slice(recipe_id) and outs and all(slots)):
-                    self.off_slice_recipes.append(recipe_id)
-                    continue
             owner = self.wrapped.get(recipe_id)
             gate = graph.get("staged_gates", {}).get(recipe_id)
             if mod_locks and owner is None and gate:
@@ -847,11 +864,16 @@ class Pack:
             if id_.startswith("mysticalagriculture:") and id_.endswith("_seeds") and essence in self.index:
                 self._add_recipe([(i,)], [self.index[essence]], f"grow:{id_}", None)
                 produced.add(self.index[essence])
-        for sources, product in EXTRA_SOURCES + (SLICE_SOURCES if mods is not None else ()):
-            if (ITEM, product) in self.index and all(x[1:] in tags if x[0] == "#" else (ITEM, x) in self.index for x in sources):
-                self._add_recipe([self._ingredient(x, tags) for x in sources], [self.index[(ITEM, product)]],
-                                 f"source:{sources[0]}", None)
-                produced.add(self.index[(ITEM, product)])
+        for (kind, fluid), i in list(self.index.items()):
+            bucket = self.index.get((ITEM, f"{fluid}_bucket"))
+            if kind == FLUID and bucket is not None and fluid not in WORLD_FLUIDS:
+                self._add_recipe([(self._item("minecraft:bucket"),), (canon[i],)], [bucket], f"fill:{fluid}", None)
+                produced.add(bucket)
+        for made_from, product in EXTRA_SOURCES:
+            made, *used = [self._ingredient(x, tags) if x[0] == "#" else self._any_kind(x, canon) for x in (product, *made_from)]
+            if made and all(used):
+                self._add_recipe(used, list(made), f"source:{made_from[0]}", None)
+                produced.update(made)
 
         # A legacy Crafter recipe is still modelled, so the rest of the report reads as before; it is reported as
         # `crafter_retired` on its own.
@@ -869,31 +891,18 @@ class Pack:
                 outs = [self._item(r["item"]) for r in recipe.get("result") or []] or [self._item(unlock["item"])]
                 produced.update(outs)
                 base_made.update(outs)
-                slots = slots + [(self._item(machine),)]
-                if mods is not None:
-                    slots = [tuple(self._slice_slot(slot)) for slot in slots]
-                    if not all(slots):
-                        continue
-                self._add_recipe(slots, outs, recipe.get("type", ""), m["key"])
+                self._add_recipe(slots + [(self._item(machine),)], outs, recipe.get("type", ""), m["key"])
 
-        world = {i for i, id_ in enumerate(self.ids) if i not in produced and self.in_slice(id_)}
-        if mods is not None:
-            # A vanilla item only other mods craft is found in the world in vanilla (sweet berries, from a statue loot
-            # recipe in the full pack).
-            slice_made = {x for outs in self.outputs for x in outs}
-            world |= {i for i, id_ in enumerate(self.ids) if id_.startswith("minecraft:") and i not in slice_made}
+        world = {i for i, id_ in enumerate(self.ids) if (id_ in graph["sources"] if "sources" in graph else i not in produced)}
         # `c:seeds` also holds the resource seeds of Mystical Agriculture. One with a recipe is only ever infused, so
         # calling it a world item would grow any resource from nothing.
         infused = {i for i in produced if self.ids[i].startswith("mysticalagriculture:") and self.ids[i].endswith("_seeds")}
         world |= {self.index[(ITEM, x)] for t in WORLD_TAGS for x in tags.get(t, []) if (ITEM, x) in self.index} - infused
-        world -= {self.index[(ITEM, x)] for t, members in tags.items() if t.startswith("c:") and t[2:].split("/")[0] in CRAFTED_FORMS
-                  and "/" in t and any(self.index.get((ITEM, x)) in produced for x in members)
-                  for x in members if (ITEM, x) in self.index and self.index[(ITEM, x)] not in produced}
         world -= {self.index[(ITEM, x)] for x in tags.get(HIDDEN_TAG, []) if (ITEM, x) in self.index}
         world |= {self.index[(ITEM, x)] for x in WORLD_ITEMS if (ITEM, x) in self.index}
         world |= {canon[self.index[(FLUID, x)]] for x in WORLD_FLUIDS if (FLUID, x) in self.index}
         self.world = sorted(i for i in world if i not in self.gated and not NEVER_WORLD.search(self.ids[i])
-                            and self.ids[i] not in self.unknown_items and self.in_slice(self.ids[i]))
+                            and self.ids[i] not in self.unknown_items)
 
         self.uses: list[list[tuple[int, int]]] = [[] for _ in self.ids]
         self.producers: list[list[int]] = [[] for _ in self.ids]
@@ -908,9 +917,7 @@ class Pack:
             for x in set(self.outputs[r]):
                 self.producers[x].append(r)
         self.n_slots = n
-        no_maker = {x for x in range(len(self.ids)) if x in produced and not self.producers[x]}
-        self.banned_outputs = no_maker if mods is None else no_maker & banned_made
-        self.off_slice_outputs = no_maker - self.banned_outputs
+        self.banned_outputs = {x for x in range(len(self.ids)) if x in produced and not self.producers[x]}
         self.alternative_only_outputs = self.alternative_outputs - base_made
         self.owned: dict[str, list[int]] = collections.defaultdict(list)
         for r, owner in enumerate(self.owner):
@@ -919,46 +926,9 @@ class Pack:
         self._cache: dict[frozenset, bytearray] = {}
         self._base: tuple[bytearray, list[int], bytearray] | None = None
 
-    def in_slice(self, id_: str) -> bool:
-        """Whether a recipe, item, fluid or chemical id belongs to the slice; always true for the whole pack. A fluid
-        tag (`#ns:path`) belongs to it: its members were merged into it."""
-        return self.slice is None or id_.startswith("#") or id_.split(":", 1)[0] in self.slice | SLICE_BASE
-
-    def _stand_ins(self, tags: dict) -> dict[int, list[int]]:
-        """Off-slice item -> the slice items of the same `c:<form>/<material>` that Almost Unified hid (UNIFIED_FORMS).
-        Matched by path: `<material>_<form word>` or `<form word>_<material>`."""
-        by_path: dict[str, list[int]] = collections.defaultdict(list)
-        for (kind, id_), i in self.index.items():
-            if kind == ITEM and self.in_slice(id_) and ":" in id_:
-                by_path[id_.split(":", 1)[1]].append(i)
-        stand_ins: dict[int, list[int]] = {}
-        for tag, members in tags.items():
-            ns, _, rest = tag.partition(":")
-            form, _, material = rest.partition("/")
-            if ns != "c" or form not in UNIFIED_FORMS or not material or "/" in material:
-                continue
-            outside = [self.index[(ITEM, x)] for x in members if (ITEM, x) in self.index and not self.in_slice(x)]
-            if not outside:
-                continue
-            words = MATERIAL_ADJECTIVES.get(material, (material,))
-            inside = [self.index[(ITEM, x)] for x in members if (ITEM, x) in self.index and self.in_slice(x)]
-            found = inside + sorted({i for w in UNIFIED_FORMS[form] for m in words for path in (f"{m}_{w}", f"{w}_{m}")
-                                     for i in by_path.get(path, ())} - set(inside))
-            for x in outside:
-                stand_ins.setdefault(x, [])
-                stand_ins[x] += [i for i in found if i not in stand_ins[x]]
-        return stand_ins
-
-    def _slice_slot(self, slot, first: bool = False) -> list[int]:
-        """The slice's items of a slot: its slice members, then the stand-ins of its other members (only the first
-        stand-in for an output, the item Almost Unified would make)."""
-        kept = []
-        for x in slot:
-            if self.in_slice(self.ids[x]):
-                kept.append(x)
-            else:
-                kept += self.stand_ins.get(x, [])[:1] if first else self.stand_ins.get(x, [])
-        return list(dict.fromkeys(kept))
+    def _any_kind(self, id_: str, canon: list[int]) -> tuple[int, ...]:
+        """The chemical or fluid of that id, else the item; empty when the dump has none."""
+        return next(((canon[self.index[(kind, id_)]],) for kind in (CHEMICAL, FLUID, ITEM) if (kind, id_) in self.index), ())
 
     def _merge_fluids(self, entries: list[list]) -> list[int]:
         canon, self.unresolved_fluid_tags = merge_fluids(entries)
@@ -1070,8 +1040,6 @@ class Pack:
             return Blocker(self.ids[x], "made only by an alternative recipe, left out by --base-only")
         if x in self.banned_outputs:
             return Blocker(self.ids[x], "no recipe left (all banned)")
-        if x in self.off_slice_outputs:
-            return Blocker(self.ids[x], "made only by mods outside the slice")
         if not self.producers[x]:
             return Blocker(self.ids[x], "no recipe and not a world resource")
         return Blocker(self.ids[x], "no reachable recipe")
@@ -1264,10 +1232,9 @@ def unwrapped_originals(pack: Pack, graph: dict, model: dict) -> list[dict]:
     return rows
 
 
-def check(graph: dict, model: dict, base_only: bool = False, mods: frozenset[str] | None = None) -> dict:
-    """`base_only`: the same check with the alternative recipes left out (spec 029). `mods`: only these mods are
-    installed (a slice, see `Pack`)."""
-    pack = Pack(graph, model, unwrapped_equivalents=False, mod_locks=True, base_only=base_only, mods=mods)
+def check(graph: dict, model: dict, base_only: bool = False) -> dict:
+    """`base_only`: the same check with the alternative recipes left out (spec 029)."""
+    pack = Pack(graph, model, unwrapped_equivalents=False, mod_locks=True, base_only=base_only)
     alternatives = {rid for rid, r in graph.get("routes", {}).items() if r.get("kind") == "alternative"}
     anc = pack.ancestors
     descendants: dict[str, set[str]] = collections.defaultdict(set)
@@ -1368,8 +1335,6 @@ def check(graph: dict, model: dict, base_only: bool = False, mods: frozenset[str
         "types_without_machine": pack.machineless_types,
         "unmapped_machines": graph.get("unmapped_machines", []),
         "base_only": base_only,
-        "mods": sorted(mods) if mods is not None else None,
-        "off_slice_recipes": len(pack.off_slice_recipes),
         "alternatives": {"known": len(alternatives), "kept": sorted(alternatives & set(pack.recipe_ids))},
     }
 
@@ -1377,9 +1342,6 @@ def check(graph: dict, model: dict, base_only: bool = False, mods: frozenset[str
 def markdown(report: dict) -> str:
     s = report["summary"]
     lines = ["Base recipes only: the alternative recipes are left out (spec 029).", ""] if report.get("base_only") else []
-    if report.get("mods") is not None:
-        lines += [f"Slice: only {', '.join(report['mods'])} and vanilla and Arffornia are installed "
-                  f"({report['off_slice_recipes']} recipes of other mods left out).", ""]
     lines += [
         "| | Count |", "|---|---|",
         f"| Milestones checked | {s['milestones']} |",
@@ -1485,15 +1447,20 @@ def main(argv: list[str]) -> int:
     check_cmd = sub.add_parser("check")
     check_cmd.add_argument("--base-only", action="store_true",
                            help="leave the alternative recipes out (spec 029): every milestone must pass without them")
-    check_cmd.add_argument("--mods", help="a slice: comma-separated mod ids installed besides vanilla and Arffornia")
     check_cmd.add_argument("graph", type=pathlib.Path)
     check_cmd.add_argument("model", type=pathlib.Path)
     check_cmd.add_argument("--json", type=pathlib.Path)
     check_cmd.add_argument("--markdown", type=pathlib.Path)
+    compact_cmd.add_argument("--sources", type=pathlib.Path, default=SOURCES,
+                             help=f"world sources ({SOURCES_FORMAT}), default {SOURCES.name} of spec 017")
+    compact_cmd.add_argument("--routes", type=pathlib.Path, default=ROUTES,
+                             help=f"routes of the mod's recipes ({ROUTES_FORMAT}), which a dump does not hold, default {ROUTES.name}")
     args = parser.parse_args(argv)
 
     if args.command == "compact":
-        graph = compact(args.dump, args.recipes, args.equivalents, load_catalogue(args.catalogue))
+        graph = compact(args.dump, args.recipes, args.equivalents, load_catalogue(args.catalogue),
+                        load_entries(args.routes, ROUTES_FORMAT, "routes"))
+        graph["sources"] = sorted(load_entries(args.sources, SOURCES_FORMAT, "sources"))
         args.output.write_text(json.dumps(graph, separators=(",", ":")), encoding="utf-8")
         print(f"{len(graph['recipes'])} recipes, {len(graph['types'])} types, {len(graph['entries'])} entries")
         for how, ids in graph["overrides"].items():
@@ -1509,7 +1476,7 @@ def main(argv: list[str]) -> int:
         return 0
 
     report = check(json.loads(args.graph.read_text(encoding="utf-8")), json.loads(args.model.read_text(encoding="utf-8")),
-                   base_only=args.base_only, mods=frozenset(m.strip() for m in args.mods.split(",")) if args.mods else None)
+                   base_only=args.base_only)
     if args.json:
         args.json.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     text = markdown(report)

@@ -1,0 +1,23 @@
+{
+ "format": "arffornia.world-sources/1",
+ "about": "What a player finds in the world and no natural tag covers. Any other item without a recipe is out of reach for recipe_graph.py. Each entry names its proof in the mod's jar (or vanilla), checked on 2026-12-22.",
+ "sources": {
+  "extendedae:entro_shard": "ExtendedAE 2.2.12 loot_table/blocks/entro_cluster_large.json",
+  "fargostalismans:abominable_energy": "fargostalismans 2.2.3 loot_table/chests/dungeon_chest.json",
+  "forbidden_arcanus:darkstone": "forbidden_arcanus 2.5 worldgen/configured_feature/ore_darkstone.json",
+  "irons_spellbooks:arcane_essence": "irons_spellbooks 3.14 loot_table/chests/additional_generic_loot.json",
+  "irons_spellbooks:cinder_essence": "irons_spellbooks 3.14 loot_table/entities/citadel_keeper.json",
+  "minecolonies:rice": "minecolonies 1.1.972 loot_table/crops/blocks/seagrass.json",
+  "minecolonies:soybean": "minecolonies 1.1.972 loot_table/crops/blocks/short_grass.json",
+  "minecraft:elytra": "vanilla: end ship",
+  "minecraft:sculk": "vanilla: deep dark, silk touch",
+  "minecraft:sculk_shrieker": "vanilla: deep dark, silk touch",
+  "mysticalagriculture:soulstone_cobble": "MysticalAgriculture 8.0.20 loot_table/blocks/soulstone.json; soulstone generates in the Nether",
+  "statues:fox_snow_statue": "Statues 0.4.16 DropHandler.class: a mob killed by a player can drop its statue",
+  "statues:fox_statue": "Statues 0.4.16 DropHandler.class: a mob killed by a player can drop its statue",
+  "statues:ravager_statue": "Statues 0.4.16 DropHandler.class: a mob killed by a player can drop its statue",
+  "statues:warden_statue": "Statues 0.4.16 DropHandler.class: a mob killed by a player can drop its statue",
+  "twilightforest:borer_essence": "twilightforest 4.7.31 loot_table/entities/towerwood_borer.json",
+  "twilightforest:charm_of_keeping_1": "twilightforest 4.7.31 loot_table/chests/basement.json"
+ }
+}

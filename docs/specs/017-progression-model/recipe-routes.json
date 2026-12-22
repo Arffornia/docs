@@ -1,0 +1,48 @@
+{
+ "format": "arffornia.recipe-routes/1",
+ "about": "The `route` of each Arffornia_Mods recipe (spec 029), copied from its recipe files at 5c112253. The mod's codec does not keep the field, so a dump loses it and an alternative would read as a base recipe. Copy it again when the mod adds or changes an alternative.",
+ "routes": {
+  "arffornia:assembler/energy_lattice_battery": {
+   "base": "arffornia:assembler/energy_lattice",
+   "gain": 1.84,
+   "kind": "alternative",
+   "why": "better_material"
+  },
+  "arffornia:assembler/growth_matrix_fertilizer": {
+   "base": "arffornia:assembler/growth_matrix",
+   "gain": 1.81,
+   "kind": "alternative",
+   "why": "better_material"
+  },
+  "arffornia:assembler/machine_core_pack_oritech": {
+   "base": "arffornia:assembler/machine_core_pack",
+   "gain": 1.46,
+   "kind": "alternative",
+   "why": "skip_step"
+  },
+  "arffornia:assembler/mob_matrix_ferricore": {
+   "base": "arffornia:assembler/mob_matrix",
+   "gain": 1.31,
+   "kind": "alternative",
+   "why": "better_material"
+  },
+  "arffornia:assembler/polymer_plate_plastic": {
+   "base": "arffornia:assembler/polymer_plate",
+   "gain": 1.48,
+   "kind": "alternative",
+   "why": "abundant_input"
+  },
+  "arffornia:assembler/power_pack_battery": {
+   "base": "arffornia:assembler/power_pack",
+   "gain": 1.92,
+   "kind": "alternative",
+   "why": "better_material"
+  },
+  "arffornia:assembler/pressure_frame_compressed_iron": {
+   "base": "arffornia:assembler/pressure_frame",
+   "gain": 1.72,
+   "kind": "alternative",
+   "why": "better_material"
+  }
+ }
+}
