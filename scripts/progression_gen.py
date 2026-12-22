@@ -1829,7 +1829,7 @@ def main(argv: list[str]) -> int:
                     basics=basics, flagships=flagships, tutorial_module=tuple(tutorial_module), names=names,
                     exclude=frozenset(x for x in args.exclude.split(",") if x),
                     categories=mod_tags, catalogue=rg.load_catalogue(args.catalogue), emit_029=args.emit_029)
-    graph = json.loads(args.graph.read_text(encoding="utf-8"))
+    graph = rg.load_graph(args.graph)
     try:
         model, stats, gen = generate(graph, params, source=f"progression_gen.py {args.graph.name}")
     except ValueError as error:

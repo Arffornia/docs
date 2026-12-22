@@ -147,6 +147,9 @@ WORLD_TAGS = (
     "c:netherracks", "c:end_stones", "c:eggs", "c:strings", "c:bones", "c:feathers", "c:gunpowders",
     "c:ender_pearls", "c:rods/blaze", "minecraft:wool",
 )
+# In these tags an item of a mod counts only with an entry in world-sources.json: some ores generate nowhere or on
+# another planet, and some crops and seeds are only crafted.
+PROVEN_TAGS = frozenset({"c:ores", "c:raw_materials", "c:crops", "c:seeds"})
 WORLD_ITEMS = (
     "minecraft:diamond", "minecraft:emerald", "minecraft:lapis_lazuli", "minecraft:redstone", "minecraft:coal",
     "minecraft:quartz", "minecraft:amethyst_shard", "minecraft:glowstone_dust", "minecraft:flint",
@@ -202,6 +205,23 @@ EXTRA_SOURCES = (
     (("immersiveengineering:coke_oven", "minecraft:coal"), "immersiveengineering:creosote"),
     (("railcraft:coke_oven_bricks", "minecraft:coal", "minecraft:bucket"), "railcraft:creosote_bucket"),
     (("integrateddynamics:menril_leaves",), "integrateddynamics:menril_berries"),
+    (("minecraft:glass_bottle",), "minecraft:honey_bottle"),
+    (("ars_nouveau:magebloom_crop",), "ars_nouveau:magebloom"),
+    # ars_nouveau 5.8.3: RitualWildenSummoning calls the Chimera with these three items, WildenChimera drops the tribute.
+    (("ars_nouveau:ritual_brazier", "ars_nouveau:ritual_wilden_summon", "ars_nouveau:wilden_horn", "ars_nouveau:wilden_wing",
+      "ars_nouveau:wilden_spike"), "ars_nouveau:wilden_tribute"),
+    # farmingforblockheads 21.1.8 market_presets/seeds.json: one emerald.
+    (("farmingforblockheads:market", "minecraft:emerald"), "ars_nouveau:magebloom_crop"),
+    # ExtendedAE 2.2.12 guide entro_budding.md: the seed turns a fluix block into the budding block.
+    (("extendedae:entro_seed", "ae2:fluix_block"), "extendedae:entro_shard"),
+    # industrialforegoing 3.6.33 SewageComposterTile.onFinish, fed by SewerTile.
+    (("industrialforegoing:sewer", "industrialforegoing:sewage_composter"), "industrialforegoing:fertilizer"),
+    # stellaris 1.3.13 PumpjackBlockEntity takes oil from the ground of its chunk.
+    (("stellaris:pumpjack",), "stellaris:oil"),
+    # stellaris 1.3.13 biome_modifier/add_moon_ores.json: only on the Moon, which has no oxygen.
+    (("stellaris:rocket", "stellaris:rocket_launch_pad", "stellaris:fuel", "stellaris:space_suit_helmet",
+      "stellaris:space_suit_chestplate", "stellaris:space_suit_leggings", "stellaris:space_suit_boots"), "stellaris:moon_desh_ore"),
+    (("stellaris:moon_desh_ore",), "stellaris:raw_desh_ingot"),
     (("pneumaticcraft:empty_pcb", "pneumaticcraft:uv_light_box", "pneumaticcraft:etching_acid_bucket"),
      "pneumaticcraft:unassembled_pcb"),
 )
@@ -228,6 +248,12 @@ DURATION_KEYS = ("processing_time", "processingTime", "cookingtime", "cooking_ti
 WORLD_FLUIDS = ("minecraft:water", "minecraft:lava")
 # Items the pack retired (kubejs/startup_scripts/01_globals.js): stripped of their tags, their recipes give a twin.
 HIDDEN_TAG = "c:hidden_from_recipe_viewers"
+# Blocks a machine does not run without, any one of them. Powah 6.2.4: only EnergizingRodTile fills the orb.
+COMPANIONS = {"powah:energizing": tuple(f"powah:energizing_rod_{tier}" for tier in (
+    "starter", "basic", "hardened", "blazing", "niotic", "spirited", "nitro"))}
+# Recipe types whose top-level `fluid` is what they make; everywhere else it is an input.
+FLUID_RESULT_TYPES = frozenset({"immersiveengineering:squeezer", "immersiveengineering:fermenter",
+                                "irons_spellbooks:alchemist_cauldron_fill"})
 # What a Create recipe burns, by `heat_requirement`.
 BLAZE_FUEL = {"superheated": "create:blaze_cake"}
 NEVER_WORLD = re.compile(r"creative|spawn_egg|command_block|barrier|structure_block|structure_void|jigsaw"
@@ -360,7 +386,14 @@ def grid_inputs(j: dict) -> int:
 
 
 def step_machines(j: dict) -> list[str]:
-    return sorted({MACHINES[s["type"]] for s in assembly_steps(j)})
+    types = {s["type"] for s in assembly_steps(j)}
+    if types - MACHINES.keys():
+        raise ValueError(f"assembly steps with no entry in MACHINES: {', '.join(sorted(types - MACHINES.keys()))}")
+    return sorted({MACHINES[t] for t in types} - {None})
+
+
+def makes_its_fluid(j: dict) -> bool:
+    return j.get("type") in FLUID_RESULT_TYPES or (j.get("type") == "enderio:tank" and j.get("mode") == "empty")
 
 
 def drive_id(drive: dict | None) -> str | None:
@@ -494,6 +527,8 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
     def stack(d):
         if d.get("type") == "neoforge:difference" and isinstance(d.get("base"), dict):
             return stack(d["base"])
+        if isinstance(d.get("fluid_tag"), str):
+            return (FLUID, [add("#" + d["fluid_tag"].lstrip("#"), FLUID)], d.get("amount", 1000), None)
         if isinstance(d.get("tag"), str) and "amount" in d and not tags.get(d["tag"].lstrip("#")):
             return (FLUID, [add("#" + d["tag"].lstrip("#"), FLUID)], d["amount"], None)
         if isinstance(d.get("children"), list):
@@ -539,7 +574,7 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
 
     out_key = re.compile(r"result|output|secondar|product|byproduct", re.I)
     in_key = re.compile(r"input|ingredient|source|additive|catalyst|reagent|base|addition|template|key|fuel|tool"
-                        r"|evaporant|solute|pedestal|activation_item|item_to_use|mold|soil", re.I)
+                        r"|enhancer|evaporant|solute|pedestal|activation_item|item_to_use|mold|soil", re.I)
     skip_key = re.compile(r"^(type|sequence|ritual_dummy|target|category|conditions|neoforge:conditions|components|entity.*|pattern"
                           r"|route|drive|subtracted)$")
 
@@ -547,7 +582,12 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
         if depth > 6:
             return
         if isinstance(node, dict):
-            if (role and any(k in node for k in ("item", "tag", "fluid", "chemical", "gas", "children", "ingredient",
+            if role and isinstance(node.get("item"), dict) and isinstance(node.get("fluid"), dict):
+                # PneumaticCraft `inputs`: two ingredients, not one.
+                walk(node["item"], role, out, depth + 1)
+                walk(node["fluid"], role, out, depth + 1)
+                return
+            if (role and any(k in node for k in ("item", "tag", "fluid", "fluid_tag", "chemical", "gas", "children", "ingredient",
                                                  "infuse_type", "pigment", "slurry", "Name", "items"))) or (role == "out" and "id" in node) \
                     or (role == "in" and isinstance(node.get("id"), str) and ("amount" in node or node["id"] in item_ids)):
                 s = stack(node)
@@ -557,9 +597,17 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
             for k, v in node.items():
                 if skip_key.match(k):
                     continue
-                if k in ("catalyst", "mold") and isinstance(v, str) and v in item_ids:
+                if k in ("catalyst", "mold", "enhancer") and isinstance(v, str) and v in item_ids:
                     # A mold stays in the press: needed, never used up.
                     out["in"].append((ITEM, [add(v, ITEM)], 0 if k == "mold" else 1, None))
+                    continue
+                if depth == 0 and k == "fluid" and isinstance(v, (dict, str)):
+                    fluid = v if isinstance(v, dict) else {"fluid": v}
+                    if isinstance(fluid.get("tag"), str):
+                        fluid = {"fluid_tag": fluid["tag"], "amount": fluid.get("amount", 1000)}
+                    elif isinstance(fluid.get("id"), str):
+                        fluid = {"fluid": fluid["id"], "amount": fluid.get("amount", 1000)}
+                    walk(fluid, "out" if makes_its_fluid(node) else "in", out, depth + 1)
                     continue
                 walk(v, "out" if out_key.search(k) else ("in" if in_key.search(k) else role), out, depth + 1)
         elif isinstance(node, list) and role:
@@ -617,7 +665,13 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
         ins += [(ITEM, [add(x, ITEM)], 1, None) for x in step_machines(j) if x in item_ids]
         half_made = (j.get("transitional_item") or {}).get("id")
         steps = [slot(i) for step in assembly_steps(j) for i in step.get("ingredients") or []]
-        ins += [s for s in steps if s and half_made not in {entries[x][0] for x in s[1]}]
+        if any(not s or not s[1] for s in steps):
+            return None
+        loops = j.get("loops", 1)
+        ins += [(s[0], s[1], s[2] * loops, s[3]) for s in steps if half_made not in {entries[x][0] for x in s[1]}]
+        companions = known(COMPANIONS.get(r["type"], ()))
+        if companions:
+            ins += [(ITEM, companions, 0, None)]
         fuel = BLAZE_FUEL.get(j.get("heat_requirement"))
         if fuel in item_ids:
             ins += [(ITEM, [add(fuel, ITEM)], 1, None)]
@@ -792,8 +846,8 @@ class Pack:
         self.everything = frozenset(self.milestones) | stage_tokens(max((m["stage"] for m in model["milestones"]), default=1))
         self.unknown_items: set[str] = set()
         self.ancestors: dict[str, frozenset[str]] = ancestors(model)
-        canon = self._merge_fluids(graph["entries"])
-        alts = [[canon[x] for x in alternatives] for alternatives in graph["alts"]]
+        canon, members, self.unresolved_fluid_tags = merge_fluids(graph["entries"])
+        alts = [[y for x in alternatives for y in members.get(x, (canon[x],))] for alternatives in graph["alts"]]
         tags = graph.get("tags", {})
 
         self.gated: dict[int, list[str]] = collections.defaultdict(list)
@@ -894,10 +948,7 @@ class Pack:
                 self._add_recipe(slots + [(self._item(machine),)], outs, recipe.get("type", ""), m["key"])
 
         world = {i for i, id_ in enumerate(self.ids) if (id_ in graph["sources"] if "sources" in graph else i not in produced)}
-        # `c:seeds` also holds the resource seeds of Mystical Agriculture. One with a recipe is only ever infused, so
-        # calling it a world item would grow any resource from nothing.
-        infused = {i for i in produced if self.ids[i].startswith("mysticalagriculture:") and self.ids[i].endswith("_seeds")}
-        world |= {self.index[(ITEM, x)] for t in WORLD_TAGS for x in tags.get(t, []) if (ITEM, x) in self.index} - infused
+        world |= {self.index[(ITEM, x)] for x in tagged_world_items(graph) if (ITEM, x) in self.index}
         world -= {self.index[(ITEM, x)] for x in tags.get(HIDDEN_TAG, []) if (ITEM, x) in self.index}
         world |= {self.index[(ITEM, x)] for x in WORLD_ITEMS if (ITEM, x) in self.index}
         world |= {canon[self.index[(FLUID, x)]] for x in WORLD_FLUIDS if (FLUID, x) in self.index}
@@ -929,10 +980,6 @@ class Pack:
     def _any_kind(self, id_: str, canon: list[int]) -> tuple[int, ...]:
         """The chemical or fluid of that id, else the item; empty when the dump has none."""
         return next(((canon[self.index[(kind, id_)]],) for kind in (CHEMICAL, FLUID, ITEM) if (kind, id_) in self.index), ())
-
-    def _merge_fluids(self, entries: list[list]) -> list[int]:
-        canon, self.unresolved_fluid_tags = merge_fluids(entries)
-        return canon
 
     def _item(self, id_: str) -> int:
         if (ITEM, id_) not in self.index:
@@ -1045,30 +1092,48 @@ class Pack:
         return Blocker(self.ids[x], "no reachable recipe")
 
     def leak_recipe(self, x: int) -> str:
-        avail = self.reach(frozenset())
+        avail = self.reach(stage_tokens(1))
         return next((self.recipe_ids[r] for r in self.producers[x]
-                     if self.owner[r] is None and all(any(avail[a] for a in alt) for alt in self.slots[r])), "")
+                     if self.owner[r] in (None, *stage_tokens(1)) and all(any(avail[a] for a in alt) for alt in self.slots[r])), "")
 
 
-def merge_fluids(entries: list[list]) -> tuple[list[int], list[str]]:
-    """Fluids and chemicals are one node per id; a fluid tag joins the fluid of the same name. Returns the canonical
-    entry of each entry and the fluid tags no fluid matches."""
+def merge_fluids(entries: list[list]) -> tuple[list[int], dict[int, tuple[int, ...]], list[str]]:
+    """Fluids and chemicals are one node per id. Returns the canonical entry of each entry, the fluids each fluid tag
+    stands for, by name (`#c:fuels/ethanol` is any `ethanol`, `#mekanism:dirty/iron` only `dirty_iron`), and the tags
+    no fluid matches."""
     canon = list(range(len(entries)))
     first: dict[str, int] = {}
-    by_name: dict[str, int] = {}
+    by_name: dict[str, list[int]] = collections.defaultdict(list)
     for i, (id_, kind) in enumerate(entries):
         if kind != ITEM and not id_.startswith("#"):
+            if id_ not in first:
+                by_name[id_.split(":")[-1].replace("/", "_")].append(i)
             canon[i] = first.setdefault(id_, i)
-            by_name.setdefault(id_.rsplit("/", 1)[-1].split(":")[-1], canon[i])
-    unresolved = []
-    for i, (id_, kind) in enumerate(entries):
+    members, unresolved = {}, []
+    for i, (id_, _) in enumerate(entries):
         if id_.startswith("#"):
-            name = id_.rsplit("/", 1)[-1].split(":")[-1]
+            path = id_.split(":")[-1]
+            name = path.replace("/", "_") if path.startswith(("dirty/", "clean/")) else path.rsplit("/", 1)[-1]
             if name in by_name:
-                canon[i] = by_name[name]
+                members[i] = tuple(by_name[name])
+                canon[i] = by_name[name][0]
             else:
                 unresolved.append(id_)
-    return canon, unresolved
+    return canon, members, unresolved
+
+
+def tagged_world_items(graph: dict) -> set[str]:
+    """The members of WORLD_TAGS a player finds in the world."""
+    tags, sources = graph.get("tags", {}), graph.get("sources")
+    return {x for t in WORLD_TAGS for x in tags.get(t, [])
+            if t not in PROVEN_TAGS or sources is None or x.startswith("minecraft:") or x in sources}
+
+
+def load_graph(path: pathlib.Path) -> dict:
+    graph = json.loads(path.read_text(encoding="utf-8"))
+    if "sources" not in graph:
+        raise SystemExit(f"{path}: no `sources`, so every item without a recipe would count as found; run compact again")
+    return graph
 
 
 def gate_milestone(recipe_id: str, gate: str) -> str:
@@ -1257,7 +1322,7 @@ def check(graph: dict, model: dict, base_only: bool = False) -> dict:
     results = {m["key"]: run(m, anc[m["key"]])
                for m in sorted(model["milestones"], key=lambda m: (m["stage"], m["graph"], m["key"]))}
 
-    all_done, none_done = pack.reach(pack.everything), pack.reach(frozenset())
+    all_done, none_done = pack.reach(pack.everything), pack.reach(stage_tokens(1))
     gated = sorted(pack.gated)
     leaks = [{"item": pack.ids[x], "recipe": pack.leak_recipe(x), "unlocked_by": pack.gated[x]}
              for x in gated if none_done[x]]
@@ -1475,7 +1540,7 @@ def main(argv: list[str]) -> int:
                   f"{len(graph['pack']['banned'])} it banned")
         return 0
 
-    report = check(json.loads(args.graph.read_text(encoding="utf-8")), json.loads(args.model.read_text(encoding="utf-8")),
+    report = check(load_graph(args.graph), json.loads(args.model.read_text(encoding="utf-8")),
                    base_only=args.base_only)
     if args.json:
         args.json.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")

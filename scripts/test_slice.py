@@ -67,12 +67,13 @@ class VerdictTest(unittest.TestCase):
         return {"summary": {"ok": int(milestone_status == "ok"), "milestones": 1},
                 "milestones": [{"key": "mod/a", "status": milestone_status}],
                 "modules": [{"stage": 2, "item": "arffornia:relay_core", "status": module_status}],
-                "unusable_unlocks": [], "never_craftable": [], "leaks": [], "alternatives": {"known": 1, "kept": ["arffornia:alt"]},
+                "unusable_unlocks": [], "never_craftable": [], "leaks": [], "backward_links": [], "unwrapped_originals": [], "alternatives": {"known": 1, "kept": ["arffornia:alt"]},
                 **extra}
 
-    def test_fails_on_an_unusable_unlock_a_never_craftable_item_or_a_leak(self):
+    def test_fails_on_every_list_of_errors_of_the_report(self):
         cases = {"unusable_unlocks": [{"milestone": "mod/a", "item": "mod:gear"}], "never_craftable": [{"item": "mod:gear"}],
-                 "leaks": [{"item": "mod:gear"}]}
+                 "leaks": [{"item": "mod:gear"}], "backward_links": [{"milestone": "mod/a", "requires": "mod:gear"}],
+                 "unwrapped_originals": [{"milestone": "mod/a", "item": "mod:gear", "recipe": "mod:x", "reason": "wrapped_twice"}]}
         for name, rows in cases.items():
             with self.subTest(name):
                 # Act
@@ -173,6 +174,11 @@ class CutTest(unittest.TestCase):
 
         # Assert
         self.assertEqual(next(m["requires"] for m in cut["milestones"] if m["key"] == "mod/late"), ["mod/b", "tutorial/a"])
+
+    def test_a_link_to_a_milestone_the_cut_drops_stops_the_cut(self):
+        # Act / Assert
+        with self.assertRaisesRegex(SystemExit, "other/x"):
+            sl.cut(self.full_model(), {**self.SPEC, "links": {"mod/late": ["other/x"]}})
 
     def test_a_slice_graph_the_model_does_not_have_stops_the_cut(self):
         # Act / Assert

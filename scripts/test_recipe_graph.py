@@ -78,10 +78,107 @@ class ReachTest(unittest.TestCase):
                    ("minecraft:crafting", [essence], ["mod:crystal"], "crystal")], tags={"c:seeds": [seed]})
 
         # Act
-        report = rg.check(g, model(milestone("mod/a", 1, deliver=["mod:crystal"])))
+        report = rg.check({**g, "sources": []}, model(milestone("mod/a", 1, deliver=["mod:crystal"])))
 
         # Assert
         self.assertEqual({"mod/a": "unreachable"}, statuses(report))
+
+    def test_a_tagged_ore_raw_material_crop_or_seed_of_a_mod_is_found_only_when_listed(self):
+        for tag in ("c:ores", "c:raw_materials", "c:crops", "c:seeds"):
+            for item, sources, expected in (("other:thing", [], "unreachable"), ("other:thing", ["other:thing"], "ok"),
+                                            ("minecraft:thing", [], "ok")):
+                with self.subTest(tag=tag, item=item, sources=sources):
+                    # Arrange
+                    g = graph([("minecraft:crafting", [item], ["mod:product"], "product")], tags={tag: [item]})
+
+                    # Act
+                    report = rg.check({**g, "sources": sources}, model(milestone("mod/a", 1, deliver=["mod:product"])))
+
+                    # Assert
+                    self.assertEqual({"mod/a": expected}, statuses(report))
+
+    def shipped(self, recipes, **kwargs):
+        """The graph of these recipes with the world sources the checker ships."""
+        return {**graph(recipes, **kwargs), "sources": sorted(rg.load_entries(rg.SOURCES, rg.SOURCES_FORMAT, "sources"))}
+
+    def test_items_no_world_generation_places_are_not_shipped_as_found(self):
+        for item, tag in (("ars_nouveau:magebloom", "c:crops"), ("ars_nouveau:magebloom_crop", "c:seeds"),
+                          ("stellaris:mars_plutonium_ore", "c:ores"), ("stellaris:moon_desh_ore", "c:ores"),
+                          ("extendedae:entro_shard", "c:gems"), ("mysticalagriculture:ruby_seeds", "c:seeds")):
+            with self.subTest(item):
+                # Arrange
+                g = self.shipped([("minecraft:crafting", [item], ["mod:product"], "product")], tags={tag: [item]})
+
+                # Act
+                report = rg.check(g, model(milestone("mod/a", 1, deliver=["mod:product"])))
+
+                # Assert
+                self.assertEqual({"mod/a": "unreachable"}, statuses(report))
+
+    def test_a_product_no_recipe_type_covers_needs_every_part_of_its_source(self):
+        rocket = ["stellaris:rocket", "stellaris:rocket_launch_pad", "stellaris:fuel", "stellaris:space_suit_helmet",
+                  "stellaris:space_suit_chestplate", "stellaris:space_suit_leggings", "stellaris:space_suit_boots"]
+        for product, parts in {
+            "stellaris:moon_desh_ore": rocket,
+            "extendedae:entro_shard": ["extendedae:entro_seed", "ae2:fluix_block"],
+            "ars_nouveau:magebloom": ["ars_nouveau:magebloom_crop"],
+            "ars_nouveau:magebloom_crop": ["farmingforblockheads:market"],
+            "industrialforegoing:fertilizer": ["industrialforegoing:sewer", "industrialforegoing:sewage_composter"],
+            "industrialforegoing:dryrubber": ["industrialforegoing:latex_processing_unit", "industrialforegoing:latex"],
+            "immersiveengineering:creosote": ["immersiveengineering:coke_oven", "minecraft:coal"],
+            "mekanism:nuclear_waste": ["mekanismgenerators:fission_reactor_casing", "mekanismgenerators:fission_reactor_port",
+                                       "mekanismgenerators:fission_fuel_assembly", "mekanismgenerators:control_rod_assembly",
+                                       "mekanism:fissile_fuel"],
+        }.items():
+            for lost in (None, *parts):
+                with self.subTest(product=product, lost=lost):
+                    # Arrange: a part left out is not in the pack at all.
+                    held = [p for p in parts if p != lost]
+                    g = graph([("mod:use", [product], ["mod:product"], "product"),
+                               *(("mod:use", [p], ["mod:board"], f"use:{p}") for p in held)])
+                    everything = [*held, "minecraft:coal", "minecraft:emerald"]
+                    if lost in everything:
+                        everything.remove(lost)
+                        g["entries"] = [[f"gone:{e[0]}" if e[0] == lost else e[0], e[1]] for e in g["entries"]]
+                    if product == "ars_nouveau:magebloom_crop":
+                        g["entries"].append(["minecraft:emerald", rg.ITEM])
+
+                    # Act
+                    report = rg.check({**g, "sources": everything}, model(milestone("mod/a", 1, deliver=["mod:product"])))
+
+                    # Assert
+                    self.assertEqual({"mod/a": "unreachable" if lost else "ok"}, statuses(report))
+
+    def test_a_recipe_type_named_otherwise_than_its_machine_still_needs_the_machine(self):
+        for rtype, machine in {"ars_nouveau:crush": "ars_nouveau:glyph_crush", "occultism:crushing": "occultism:golden_sacrificial_bowl",
+                               "stellaris:rocket_station": "stellaris:rocket_station",
+                               "industrialforegoing:crusher": "industrialforegoing:material_stonework_factory",
+                               "xycraft_machines:refinery": "xycraft_machines:machine_base",
+                               "xycraft_machines:squasher": "xycraft_machines:machine_base"}.items():
+            with self.subTest(rtype):
+                self.assertEqual(machine, rg.MACHINES[rtype])
+
+    def test_an_enderio_vat_of_fluid_is_not_found_in_the_world(self):
+        # Arrange
+        g = graph([("mod:use", ["enderio:vat"], ["mod:product"], "product")])
+
+        # Act
+        report = rg.check(g, model(milestone("mod/a", 1, deliver=["mod:product"])))
+
+        # Assert
+        self.assertEqual({"mod/a": "unreachable"}, statuses(report))
+
+    def test_a_fluid_tag_is_any_fluid_of_its_name_and_a_dirty_slurry_is_not_the_gas(self):
+        # Arrange
+        entries = [["a:ethanol", rg.FLUID], ["b:ethanol", rg.FLUID], ["#c:fuels/ethanol", rg.FLUID],
+                   ["mekanism:iron", rg.CHEMICAL], ["mekanism:dirty_iron", rg.CHEMICAL], ["#mekanism:dirty/iron", rg.CHEMICAL],
+                   ["#mekanism:clean/iron", rg.CHEMICAL]]
+
+        # Act
+        _, members, unresolved = rg.merge_fluids(entries)
+
+        # Assert
+        self.assertEqual(({2: (0, 1), 5: (4,)}, ["#mekanism:clean/iron"]), (members, unresolved))
 
     def test_a_certus_crystal_drops_from_a_meteorite_cluster(self):
         # Arrange: the crystal's recipes unpack blocks made of it, or grow it from the charged crystal.
@@ -520,6 +617,17 @@ class CheckTest(unittest.TestCase):
         # Assert
         self.assertEqual([{"item": "mod:gear", "recipe": "gear_alt", "unlocked_by": ["m/gears"]}], leaks)
 
+    def test_reports_a_leak_through_a_machine_recipe_open_at_stage_1(self):
+        # Arrange
+        g = graph([("arffornia:assembler", ["mod:ore"], ["mod:gear"], "mod:gear")])
+        g["routes"] = {"mod:gear": {"kind": "base", "stage": "arffornia:stage/1"}}
+
+        # Act
+        report = rg.check(g, model(milestone("mod/a", 2, unlocks=[("mod:gear", ["mod:ore"], [])], deliver=["mod:ore"])))
+
+        # Assert
+        self.assertEqual([("mod:gear", "mod:gear")], [(x["item"], x["recipe"]) for x in report["leaks"]])
+
     def test_reports_an_unlock_whose_recipe_needs_itself(self):
         # Arrange
         g = graph([CRAFTER, ("minecraft:crafting", ["mod:controller"], ["mod:board"], "board")])
@@ -732,6 +840,124 @@ class CompactTest(unittest.TestCase):
 
                 # Assert
                 self.assertEqual([["mod:gem"], ["mod:sugar"]], sorted(slots))
+
+    def test_a_fluid_input_is_read_whatever_its_shape(self):
+        water = {"id": "minecraft:water", "amount": 250}
+        for rtype, body in {
+            "immersiveengineering:bottling_machine": {"input": {"item": "mod:sheet"}, "fluid": {"tag": "c:resin", "amount": 250}},
+            "bigreactors:reprocessor": {"input": {"item": "mod:sheet"}, "fluid": water},
+            "pneumaticcraft:thermo_plant": {"inputs": {"item": {"item": "mod:sheet"}, "fluid": {"fluid": "minecraft:water", "amount": 250}}},
+            "create:mixing": {"ingredients": [{"item": "mod:sheet"}, {"type": "fluid_tag", "fluid_tag": "c:resin", "amount": 250}]},
+        }.items():
+            with self.subTest(rtype):
+                # Act
+                slots, _ = self.slots_of({"type": rtype, **body, "result": {"id": "mod:sturdy"}}, ["mod:sheet", "mod:sturdy"])
+
+                # Assert
+                self.assertEqual([["mod:sheet"], ["#c:resin" if "resin" in json.dumps(body) else "minecraft:water"]], sorted(slots, reverse=True))
+
+    def test_the_fluid_of_a_fermenter_is_what_it_makes(self):
+        # Arrange
+        row = {"id": "mod:x", "type": "immersiveengineering:fermenter", "serializer": "x", "ingredients": [],
+               "json": {"type": "immersiveengineering:fermenter", "input": {"item": "mod:sheet"},
+                        "fluid": {"id": "immersiveengineering:ethanol", "amount": 80}}}
+
+        # Act
+        g = rg.compact(self.dump([row], ["mod:sheet"]))
+
+        # Assert
+        self.assertEqual(["immersiveengineering:ethanol"], [g["entries"][x][0] for s in g["recipes"][0][2] for x in g["alts"][s[0]]])
+
+    def test_inputs_with_uncommon_names_are_read(self):
+        for key in ("evaporant", "solute", "item_to_use", "enhancer"):
+            with self.subTest(key):
+                # Act
+                slots, _ = self.slots_of({"type": "mod:odd", "input": {"item": "mod:sheet"}, key: {"item": "mod:cog"},
+                                          "result": {"id": "mod:sturdy"}}, ["mod:sheet", "mod:cog", "mod:sturdy"])
+
+                # Assert
+                self.assertIn(["mod:cog"], slots)
+
+    def test_an_energizing_orb_needs_a_rod(self):
+        # Act
+        slots, machine = self.slots_of({"type": "powah:energizing", "ingredients": [{"item": "mod:sheet"}], "result": {"id": "mod:sturdy"}},
+                                       ["mod:sheet", "mod:sturdy", "powah:energizing_orb", "powah:energizing_rod_starter", "powah:energizing_rod_nitro"])
+
+        # Assert
+        self.assertEqual(([["mod:sheet"], ["powah:energizing_rod_starter", "powah:energizing_rod_nitro"]], ["powah:energizing_orb"]),
+                         (slots, machine))
+
+    def assembly(self, *steps, loops=1):
+        return {"id": "mod:x", "type": "create:sequenced_assembly", "serializer": "create:sequenced_assembly", "ingredients": [],
+                "json": {"type": "create:sequenced_assembly", "ingredient": {"item": "mod:sheet"}, "loops": loops,
+                         "transitional_item": {"id": "mod:unfinished"}, "results": [{"id": "mod:sturdy"}], "sequence": list(steps)}}
+
+    def test_an_assembly_step_nothing_matches_drops_the_recipe(self):
+        # Arrange
+        row = self.assembly({"type": "create:deploying", "ingredients": [{"item": "mod:unfinished"}, {"tag": "c:gone"}]})
+
+        # Act
+        g = rg.compact(self.dump([row], ["mod:sheet", "mod:unfinished", "mod:sturdy", "create:deployer"]))
+
+        # Assert
+        self.assertEqual(["mod:x"], g["skipped_recipes"])
+
+    def test_an_assembly_asks_each_step_input_once_per_loop(self):
+        # Arrange
+        row = self.assembly({"type": "create:deploying", "ingredients": [{"item": "mod:unfinished"}, {"item": "mod:cog"}]}, loops=5)
+
+        # Act
+        g = rg.compact(self.dump([row], ["mod:sheet", "mod:unfinished", "mod:sturdy", "mod:cog", "create:deployer"]))
+
+        # Assert
+        self.assertEqual({"mod:sheet": 1, "create:deployer": 1, "mod:cog": 5},
+                         {g["entries"][g["alts"][s[0]][0]][0]: s[1] for s in g["recipes"][0][1]})
+
+    def test_an_unknown_assembly_step_type_is_named(self):
+        # Act / Assert
+        with self.assertRaisesRegex(ValueError, "addon:rolling"):
+            rg.compact(self.dump([self.assembly({"type": "addon:rolling", "ingredients": []})], ["mod:sheet", "mod:sturdy"]))
+
+    def test_the_command_writes_the_shipped_sources_and_routes_and_refuses_a_graph_without_sources(self):
+        # Arrange
+        rid = next(iter(rg.load_entries(rg.ROUTES, rg.ROUTES_FORMAT, "routes")))
+        row = {"id": rid, "type": "arffornia:machine", "serializer": "arffornia:machine", "ingredients": [],
+               "json": {"machine": "arffornia:assembler", "ingredients": [{"ingredient": {"item": "mod:coal"}}], "results": [{"id": "mod:plate"}]}}
+        directory = self.dump([row], ["mod:coal", "mod:plate"])
+        path, old, tree = directory / "graph.json", directory / "old.json", directory / "tree.json"
+        tree.write_text(json.dumps(model()))
+
+        # Act
+        rg.main(["compact", str(directory), "-o", str(path)])
+        g = json.loads(path.read_text())
+        old.write_text(json.dumps({k: v for k, v in g.items() if k != "sources"}))
+
+        # Assert
+        self.assertIn("minecraft:elytra", g["sources"])
+        self.assertEqual("alternative", g["routes"][rid]["kind"])
+        with self.assertRaisesRegex(SystemExit, "sources"):
+            rg.main(["check", str(old), str(tree)])
+
+    def test_each_drive_needs_its_port_and_a_fast_one_its_gearing(self):
+        parts = ["create:water_wheel", "arffornia:kinetic_input_port", *rg.GEARING]
+        for lost in (None, *parts):
+            with self.subTest(lost=lost):
+                # Arrange
+                row = {"id": "mod:x", "type": "arffornia:machine", "serializer": "arffornia:machine", "ingredients": [],
+                       "json": {"machine": "arffornia:assembler", "ingredients": [{"ingredient": {"item": "mod:coal"}}],
+                                "results": [{"id": "mod:plate"}], "drive": {"type": "rotation", "min_rpm": 64}}}
+                locked = [("mod:use", ["mod:never"], [lost], "never")] if lost else []
+                g = rg.compact(self.dump([row, *({"id": r[3], "type": r[0], "serializer": r[0], "ingredients": [],
+                                                  "json": {"input": {"item": r[1][0]}, "output": {"id": r[2][0]}}} for r in locked)],
+                                         ["mod:coal", "mod:plate", "mod:never", "arffornia:assembler_controller", "arffornia:assembler", *parts]))
+                machines = [g["entries"][i][0] for t in g["types"] if t[0] == "arffornia:assembler" for i in t[1]]
+                g["sources"] = ["mod:coal", *machines, *(p for p in parts if p != lost)]
+
+                # Act
+                report = rg.check(g, model(milestone("mod/a", 1, deliver=["mod:plate"])))
+
+                # Assert
+                self.assertEqual({"mod/a": "unreachable" if lost else "ok"}, statuses(report))
 
     def test_a_sequenced_assembly_needs_the_items_and_machines_of_its_steps(self):
         # Arrange

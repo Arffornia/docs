@@ -549,6 +549,37 @@ class StagedLintTest(unittest.TestCase):
         row = next(a for a in report["alternatives"] if a["recipe"] == "arffornia:assembler/part_alt")
         self.assertEqual((2, "other/b"), (row["opens"], row["first_milestone"]))
 
+    def test_the_first_milestone_is_the_earliest_that_works_not_the_first_by_name(self):
+        for part, expected in (("othermod:thing", "z/opens"), ("minecraft:iron_ingot", None)):
+            with self.subTest(part):
+                # Arrange: `a/after` sorts first but requires `z/opens`.
+                lines = [BASE_PART, craft("othermod:thing", ["minecraft:iron_ingot"], "othermod:thing"),
+                         machine("arffornia:assembler/part_alt", [(part, 3, "structure")], [("arffornia:part", 1)],
+                                 route=alternative("arffornia:assembler/part", 1.33))]
+                model = model_of([("m/a", 1, [("minecraft:iron_ingot", 1)], []), ("z/opens", 2, [("minecraft:iron_ingot", 1)], ["othermod:thing"]),
+                                  ("a/after", 2, [("minecraft:iron_ingot", 1)], [])], {"m": "mod", "z": "othermod", "a": "mod"})
+                next(m for m in model["milestones"] if m["key"] == "a/after")["requires"] = ["z/opens"]
+
+                # Act
+                report = analyse(lines, model)
+
+                # Assert
+                row = next(a for a in report["alternatives"] if a["recipe"] == "arffornia:assembler/part_alt")
+                self.assertEqual(expected, row["first_milestone"])
+
+    def test_alt_never_runs_flags_an_alternative_no_stage_makes_possible(self):
+        # Arrange
+        lines = [BASE_PART, craft("othermod:a", ["othermod:b"], "othermod:a"), craft("othermod:b", ["othermod:a"], "othermod:b"),
+                 machine("arffornia:assembler/part_alt", [("othermod:a", 3, "structure")], [("arffornia:part", 1)],
+                         route=alternative("arffornia:assembler/part", 1.33))]
+        model = model_of([("m/a", 1, [("minecraft:iron_ingot", 1)], [])], {"m": "mod"})
+
+        # Act
+        report = analyse(lines, model)
+
+        # Assert
+        self.assertIn("alt_never_runs", codes(report, "arffornia:assembler/part_alt"))
+
 
 class BaseOnlyPassTest(unittest.TestCase):
     def build(self, lines, deliver):
@@ -822,6 +853,30 @@ class DepthTest(unittest.TestCase):
 
         # Assert
         self.assertEqual((128.0, 128.0), (alone, inside))
+
+    def test_a_price_does_not_depend_on_what_was_priced_before(self):
+        # Arrange: ten doubling steps, so the walk from the top is cut and the one from the middle is not.
+        steps = [("minecraft:crafting", [f"mod:s{n + 1}", f"mod:s{n + 1}"], [f"mod:s{n}"], f"mod:s{n}") for n in range(10)]
+        book = alt.Book(recipe_graph_of(steps))
+        fresh, warm = alt.Costs(book), alt.Costs(book)
+
+        # Act
+        for n in range(9, 0, -1):
+            warm.of(f"mod:s{n}")
+
+        # Assert
+        self.assertEqual(fresh.of("mod:s0"), warm.of("mod:s0"))
+
+    def test_a_component_made_with_essence_is_priced_by_its_recipe(self):
+        # Arrange
+        g = recipe_graph_of([("arffornia:assembler", ["mysticalagriculture:inferium_essence", "mod:ore", "mod:ore"], ["arffornia:mob_matrix"], "matrix")])
+        g["routes"] = {"matrix": {"kind": "base", "results": [{"item": "arffornia:mob_matrix", "count": 1}], "inputs": []}}
+
+        # Act
+        price = alt.Costs(alt.Book(g)).of("arffornia:mob_matrix")
+
+        # Assert
+        self.assertEqual(3.0, price)
 
 
 if __name__ == "__main__":

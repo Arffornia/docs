@@ -44,6 +44,9 @@ def cut(model: dict, spec: dict) -> dict:
     kept = [m for m in model["milestones"]
             if (m["graph"] in spec["graphs"] and m["stage"] <= full) or m["key"] in spec.get("preview", [])]
     names = {m["key"] for m in kept}
+    outside = sorted((set(links) | {k for ks in links.values() for k in ks}) - names)
+    if outside:
+        raise SystemExit(f"linked milestones outside the slice: {', '.join(outside)}")
     mods = set(spec["mods"])
     off = sorted({f"{m['key']}: {i['item']}" for m in kept for i in (m.get("validation") or {}).get("items", [])
                   if not in_slice(i["item"], mods)})
@@ -73,6 +76,8 @@ def failures(report: dict) -> list[str]:
     rows += [f"{u['milestone']}: unlock {u['item']} unusable" for u in report["unusable_unlocks"]]
     rows += [f"{n['item']}: never craftable" for n in report["never_craftable"]]
     rows += [f"{x['item']}: craftable before its milestone" for x in report["leaks"]]
+    rows += [f"{b['milestone']}: requires {b['requires']} of a later stage" for b in report["backward_links"]]
+    rows += [f"{u['milestone']}: {u['item']} by {u['recipe']}, {u['reason']}" for u in report["unwrapped_originals"]]
     return rows
 
 

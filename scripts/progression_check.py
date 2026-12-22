@@ -323,7 +323,7 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
 
     model, _ = load_model(json.loads(args.model.read_text(encoding="utf-8")), args.model.name)
-    graph = json.loads(args.graph.read_text(encoding="utf-8")) if args.graph else None
+    graph = rg.load_graph(args.graph) if args.graph else None
     doc = build(model, graph)
     output = json.dumps(doc, indent=1, ensure_ascii=False)
     if args.output:

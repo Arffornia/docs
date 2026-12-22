@@ -80,14 +80,13 @@ class Book:
 
     def __init__(self, graph: dict):
         entries = graph["entries"]
-        canon, _ = rg.merge_fluids(entries)
+        canon, members, _ = rg.merge_fluids(entries)
         self.ids = [e[0] for e in entries]
         self.kinds = [e[1] for e in entries]
         self.index = {(e[1], e[0]): canon[i] for i, e in enumerate(entries)}
-        alts = [tuple(dict.fromkeys(canon[x] for x in a)) for a in graph["alts"]]
+        alts = [tuple(dict.fromkeys(y for x in a for y in members.get(x, (canon[x],)))) for a in graph["alts"]]
         self.free = {i for i, id_ in enumerate(self.ids) if id_ in FREE or id_.startswith(rg.DRIVE_PREFIX)}
-        tags = graph.get("tags", {})
-        world = {x for t in rg.WORLD_TAGS for x in tags.get(t, [])} | set(rg.WORLD_ITEMS)
+        world = rg.tagged_world_items(graph) | set(rg.WORLD_ITEMS)
         self.world = {i for i, id_ in enumerate(self.ids) if id_ in world and self.kinds[i] == rg.ITEM}
         family = families(graph.get("tags", {}))
         self.recipes: list[Recipe] = []
@@ -100,7 +99,7 @@ class Book:
                     chance |= p < 1
                     outputs.append((alts[o[0]][0], float(o[1]) * p))
             recipe = Recipe(rid, inputs, outputs, chance)
-            recipe.multiplier = self._multiplies(recipe, family)
+            recipe.multiplier = self._multiplies(recipe, family, rid in graph.get("routes", {}))
             self.recipes.append(recipe)
         self.by_id = {r.id: r for r in self.recipes}
         # The output a recipe is for: an Arffornia machine recipe's component, else its first output.
@@ -122,10 +121,10 @@ class Book:
             return self.index.get((rg.FLUID, id_))
         return self.index.get((rg.ITEM, id_), self.index.get((rg.FLUID, id_)))
 
-    def _multiplies(self, recipe: Recipe, family: dict[str, tuple[str, float]]) -> bool:
+    def _multiplies(self, recipe: Recipe, family: dict[str, tuple[str, float]], is_machine_route: bool) -> bool:
         """Spec 029 multiplier recipes: they return more of a resource family than they take (ore doubling,
-        budding growth), or more of an item than they consume."""
-        if any(GROWN.match(self.ids[x]) for options, _ in recipe.inputs for x in options):
+        budding growth), or more of an item than they consume. An Arffornia component made with essence is not one."""
+        if not is_machine_route and any(GROWN.match(self.ids[x]) for options, _ in recipe.inputs for x in options):
             return True
         taken, given = collections.Counter(), collections.Counter()
         for options, amount in recipe.inputs:
@@ -159,8 +158,8 @@ class Costs:
     """Raw cost `R` of spec 029 over the recipes of `book` not in `exclude`. A raw item (no recipe, or a world
     resource: ores, raw drops, logs, crops) costs 1 (1 per 1,000 mB); water, lava and drives cost 0; a made item the
     cheapest of its recipes' inputs less the credit of their other outputs, per item made, floored at 0. The walk
-    stops at depth 8 or on a cycle, where the item counts as raw. The depth starts again at an Arffornia component:
-    counted from the item asked, it cut a component's dear inputs to 1 inside another component, not on its own.
+    stops at depth 8 or on a cycle, where the item counts as raw. An Arffornia component inside another one is priced
+    by a walk of its own, and no walk reuses what another one cut, so a price does not depend on what was asked before.
     Multiplier recipes count only with `multipliers`.
     A recipe with more than `MAX_OUTPUTS` outputs is a lossy read of a multi-step recipe (sequenced assembly, loot)
     and prices nothing."""
@@ -174,6 +173,9 @@ class Costs:
             for x in dict.fromkeys(x for x, _ in r.outputs):
                 self.producers[x].append(r)
         self.made_on_purpose = {book.main_of(r) for r in self.active}
+        self.prices: dict[int, float] = {}
+        self._asked: set[int] = set()
+        self._looped = False
         self.memo: dict[int, float] = {}
         self._local: dict[int, float] = {}
         self._stack: set[int] = set()
@@ -182,8 +184,21 @@ class Costs:
         return x not in self.producers or x in self.book.world
 
     def value(self, x: int) -> float:
-        self._local = {}
-        return self._r(x, 0)[0]
+        if x in self.prices:
+            return self.prices[x]
+        outer = self.memo, self._local, self._stack, self._looped
+        self.memo, self._local, self._stack, self._looped = {}, {}, set(), False
+        self._asked.add(x)
+        try:
+            price = self._r(x, 0)[0]
+        finally:
+            self._asked.discard(x)
+            looped = self._looped
+            self.memo, self._local, self._stack, self._looped = outer
+        if not looped or not self._asked:
+            self.prices[x] = price
+        self._looped |= looped
+        return price
 
     def _r(self, x: int, depth: int) -> tuple[float, bool]:
         if x in self.book.free:
@@ -196,8 +211,11 @@ class Costs:
             return self.book.unit(x), True
         if x in self._local:
             return self._local[x], True
-        if self.book.ids[x].startswith("arffornia:"):
-            depth = 0
+        if depth and self.book.ids[x].startswith("arffornia:"):
+            if x in self._asked:
+                self._looped = True
+                return self.book.unit(x), True
+            return self.value(x), x not in self.prices
         self._stack.add(x)
         best, cut = math.inf, False
         for r in self.producers[x]:
@@ -248,12 +266,11 @@ class Costs:
         r = self.book.by_id.get(recipe_id)
         if r is None:
             return math.inf
-        self._local = {}
-        self._stack = {item}
+        self.memo, self._local, self._stack, self._asked = {}, {}, {item}, {item}
         try:
             return self._recipe(r, item, 0)[0]
         finally:
-            self._stack = set()
+            self._stack, self._asked, self._looped = set(), set(), False
 
     def of(self, id_: str) -> float:
         x = self.book.item(id_)
@@ -369,7 +386,8 @@ def opening_stages(graph: dict, model: dict, ids: list[str]) -> tuple[dict[str, 
 
 
 def first_milestones(graph: dict, model: dict, opens: dict[str, int], ids: list[str]) -> dict[str, str]:
-    """The earliest milestone of its opening stage whose completion makes each alternative runnable."""
+    """The earliest milestone of its opening stage whose completion makes each alternative runnable; none when it runs
+    as soon as the stage opens."""
     pack = rg.Pack(graph, model, mod_locks=True)
     where = {rid: i for i, rid in enumerate(pack.recipe_ids)}
     anc = pack.ancestors
@@ -379,13 +397,18 @@ def first_milestones(graph: dict, model: dict, opens: dict[str, int], ids: list[
             continue
         n, i = opens[rid], where[rid]
         before = frozenset(m["key"] for m in model["milestones"] if m["stage"] < n) | rg.stage_tokens(n)
-        for m in sorted((m for m in model["milestones"] if m["stage"] == n), key=lambda m: m["key"]):
-            done = before | {m["key"]} | anc[m["key"]]
+        owner = pack.owner[i]
+
+        def runs(done: frozenset[str]) -> bool:
             avail = pack.reach(done)
-            owner = pack.owner[i]
-            if (owner is None or owner in done) and all(any(avail[a] for a in slot) for slot in pack.slots[i]):
-                out[rid] = m["key"]
-                break
+            return (owner is None or owner in done) and all(any(avail[a] for a in slot) for slot in pack.slots[i])
+
+        if runs(before):
+            continue
+        in_stage = sorted((m["key"] for m in model["milestones"] if m["stage"] == n), key=lambda k: (len(anc[k]), k))
+        first = next((k for k in in_stage if runs(before | {k} | anc[k])), None)
+        if first:
+            out[rid] = first
     return out
 
 
@@ -790,6 +813,8 @@ def alternative_findings(ctx: Context, book: Book, rid: str, route: dict, base_c
             <= ctx.currencies(base) | {base["machine"]} | ctx.families(base):
         out.append(finding("warning", "alt_same_currency",
                            "spends nothing the base does not: same mods, drive, machine and resource families", rid))
+    if opens and rid not in opens:
+        out.append(finding("warning", "alt_never_runs", "no stage of the tree makes all its inputs", rid))
     if rid in opens and base_id in opens and opens[rid] < opens[base_id]:
         out.append(finding("warning", "alt_earlier_than_base",
                            f"opens at stage {opens[rid]}, before its base (stage {opens[base_id]})", rid))
@@ -912,7 +937,7 @@ def main(argv: list[str]) -> int:
     parser.add_argument("-o", "--output", type=pathlib.Path)
     parser.add_argument("--markdown", type=pathlib.Path)
     args = parser.parse_args(argv)
-    graph = json.loads(args.graph.read_text(encoding="utf-8"))
+    graph = rg.load_graph(args.graph)
     model = json.loads(args.model.read_text(encoding="utf-8")) if args.model else None
     tags = json.loads(args.tags.read_text(encoding="utf-8")) if args.tags else None
     report = analyse(graph, model, tags, rg.load_catalogue(args.catalogue))
