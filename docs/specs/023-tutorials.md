@@ -342,8 +342,10 @@ stateDiagram-v2
 - **Leave** is `/tutorial leave`, a disconnect or a server stop. **Skip all** is the menu button.
 - Closing the welcome card leaves `new_player` at `not_started`: skipping is never assumed.
 - **Replay** starts at step 1 in a fresh plot. The reward is not granted again.
-- **Resume** pastes the plot from the template and replays the steps already done, as **Previous
-  step** does, so the factory is in the right state: the Space Elevator stands and the goal is set.
+- **Resume** pastes the plot from the template and replays the steps already done: each one's solution
+  and its `set_block`, `power_on`, `give` and `clear` actions, with triggers ignored. The factory is
+  then in the right state: the Space Elevator stands and the goal is set. **Previous step** rebuilds a
+  plot the same way, up to the step before; only the party leader can ask for it.
   A plot kept for its player is pasted again too, so its barrels are full.
 - **A new version** of a tutorial resets nobody. The menu marks it "new".
 
@@ -353,7 +355,7 @@ What is outlined is what the player can do now, on every step.
 
 - The block highlights of a step are **stops**, in order. Only the last one whose `when` conditions
   hold for a member is shown; the first has no `when`. The server checks them several times a
-  second. In "Craft your Space Elevator": the barrel, then the crafting table once the ingredients
+  second. In the `craft_elevator` step of `new_player`: the barrel, then the crafting table once the ingredients
   are in hand, then the pad once the Elevator is.
 - A stop's `text` replaces the step's hint while it shows. Stops belong in `on_enter`: one in
   `on_complete` is never shown.
@@ -363,11 +365,11 @@ What is outlined is what the player can do now, on every step.
 - A screen widget is outlined only while it answers a click. Before that the Space Elevator screen
   outlines what is missing (`launch` and `build` are the two ids it knows): the tab to open, the player's own stacks to put in, or the lines still
   short. The hint says the same thing. A widget highlight can name the `milestone` it is for: on
-  another goal the screen says so and outlines nothing.
+  another goal, the Goal tab says so and outlines nothing.
 - A recipe step keeps its recipe beside the open crafting table.
 - When the pointed block is out of view and more than 3 blocks away, an arrow on the edge shows the way. When a wall hides the
-  block, the arrow follows the trail round it. It never sits under the tracker. A toast that would
-  cover the tracker moves beside it or waits, and the game's recipe and advancement toasts stay
+  block, the arrow follows the trail round it. It never sits under the tracker. One of the mod's own toasts
+  that would cover the tracker moves beside it or waits, and the game's recipe and advancement toasts stay
   hidden while a step shows.
 - A plot tutorial that ends on a `wait` step plays its ending in the world: the Space Elevator
   opens no screen during that step.
@@ -416,7 +418,7 @@ memory and cleanup (research lesson 14), so they are small, capped and loaded on
 | Items | On entry the inventory, armour, XP and position are saved in the attachment, then replaced by the tour kit. On leave, disconnect or crash they are restored. Nothing leaves the plot. Ender chest and drops are disabled |
 | Progression | A **sandbox progression**: a private copy of the tutorial milestones, never sent to the website and never merged into the real one |
 | Blocks | Only blocks tagged `arffornia:tutorial_editable` can be placed. A `place_block` step with a `pos` refuses the block anywhere else ("Place it where it glows."). One can be broken only in a tutorial that has a `break_block` step |
-| Goals | Only a goal a step's `complete_when` names can be targeted, and it cannot be cleared |
+| Goals | When a step's `complete_when` names a sandbox milestone, only such goals can be targeted, and the goal cannot be cleared |
 
 ### Concurrency: many players at once
 
@@ -484,7 +486,7 @@ readable in 30 seconds, pausable by nature. The same page is in the tutorial men
 | Viewer in a plot | The page asks the game `{"type": "tour"}` on every refresh and shows the plot's own progression: its target, what it delivered, its quantities and unlocks. What the team has done in its world never blocks a step |
 | HUD tracker | Native panel next to the target line (`HudRenderHandler`, same corner setting): title, `step / total`, objective with an item icon, hint, the keys. Hidden while a screen is open, except screens a step names |
 | HUD chip | The **Tutorial** chip of the first 30 minutes |
-| Screens | Space Elevator, Crafter and Smelter screens outline a widget id a step names (`launch`, `recipe_list`) |
+| Screens | The Space Elevator screen outlines what a step's widget id (`launch`, `build`) needs now |
 | World | Highlighted blocks get an outline and a light beam, inside the plot only |
 
 ### Making it impressive
