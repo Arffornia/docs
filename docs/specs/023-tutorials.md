@@ -368,10 +368,11 @@ What is outlined is what the player can do now, on every step.
   another goal, the Goal tab says so and outlines nothing.
 - In the real world the target `team_block` is the Space Elevator of the player's team, followed when it
   is placed elsewhere. It is a landmark: an outline and a beam, but no trail, no arrow and no turn of the
-  view, since the step may send the player away for materials.
+  view, since the step may send the player away for materials. With no Elevator
+  in the player's dimension there is no outline, and no text speaks of one.
 - **Pick your next goal** leaves the HUD during a step that waits for something else.
 - A recipe step keeps its recipe beside the open crafting table.
-- When the pointed block is out of view and more than 3 blocks away, an arrow on the edge shows the way. When a wall hides the
+- When the pointed block is out of view, however close, an arrow on the edge shows the way. When a wall hides the
   block, the arrow follows the trail round it. The arrow and the trail never show together. It never sits under the tracker. One of the mod's own toasts
   that would cover the tracker moves beside it or waits, and the game's recipe and advancement toasts stay
   hidden while a step shows.
