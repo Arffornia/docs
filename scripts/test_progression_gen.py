@@ -503,6 +503,71 @@ class RulesOf28NovTest(unittest.TestCase):
         asked = (unlocked(model)["alpha:advanced_display"]["validation"] or {"items": []})["items"]
         self.assertEqual(["alpha:display"], [i["item"] for i in asked])
 
+    # Alpha's press and gamma's crusher both make the dust and the chip of the drive; each has the shorter way to one of
+    # them, and gamma's crusher is the simpler machine. Beta's mill needs the dust later on.
+    TWO_WAYS = graph(
+        [(HAND, ["mod:iron"], ["gamma:crusher"], "gamma:crusher"),
+         (HAND, ["mod:iron"], ["alpha:frame"], "alpha:frame"), (HAND, ["alpha:frame"], ["alpha:press"], "alpha:press"),
+         ("gamma:crushing", ["mod:iron"], ["alpha:dust"], "gamma:dust"),
+         ("alpha:pressing", ["mod:iron"], ["alpha:dust"], "alpha:dust"),
+         ("alpha:pressing", ["mod:gold"], ["alpha:chip"], "alpha:chip"),
+         *((HAND, [f"mod:paste{n}" if n else "mod:gold"], [f"mod:paste{n + 1}"], f"paste{n + 1}") for n in range(5)),
+         ("gamma:crushing", ["mod:paste5"], ["alpha:chip"], "gamma:chip"),
+         (HAND, ["alpha:dust", "alpha:chip"], ["alpha:drive"], "alpha:drive"),
+         (HAND, ["alpha:dust"], ["beta:mill"], "beta:mill"), ("beta:milling", ["mod:iron"], ["beta:flour"], "beta:flour")],
+        machines={"gamma:crushing": "gamma:crusher", "alpha:pressing": "alpha:press", "beta:milling": "beta:mill"},
+        blocks={"alpha:drive", "alpha:press", "gamma:crusher", "beta:mill"})
+
+    def test_a_tutorial_pick_brings_its_own_mods_machine_when_two_would_do(self):
+        # Arrange
+        pick = tutorial_pick(unlocks=["alpha:drive"], deliver=["mod:iron"])
+
+        # Act
+        model, _, _ = pg.generate(self.TWO_WAYS, pg.Params(stage_weights=(1, 1), tutorial=(pick,)))
+
+        # Assert
+        first = next(m for m in model["milestones"] if m["graph"] == "tutorial")
+        self.assertEqual(["alpha:press", "alpha:drive"], [u["item"] for u in first["unlocks"]])
+
+    def test_a_later_milestone_goes_through_the_machine_the_tutorial_opened(self):
+        # Arrange
+        pick = tutorial_pick(unlocks=["alpha:drive"], deliver=["mod:iron"])
+
+        # Act
+        model, _, _ = pg.generate(self.TWO_WAYS, pg.Params(stage_weights=(1, 1), tutorial=(pick,)))
+
+        # Assert
+        self.assertEqual(["tutorial/first"], unlocked(model)["beta:mill"]["requires"])
+
+    def test_two_milestones_never_ask_each_other_for_a_part(self):
+        # Arrange: each machine makes the part the other milestone would ask.
+        g = graph([(HAND, ["mod:iron"], ["alpha:press"], "alpha:press"), (HAND, ["mod:iron"], ["beta:mixer"], "beta:mixer"),
+                   ("alpha:pressing", ["mod:iron"], ["arffornia:plate_pack"], "plate_pack"),
+                   ("beta:mixing", ["mod:iron"], ["arffornia:alloy_pack"], "alloy_pack")],
+                  machines={"alpha:pressing": "alpha:press", "beta:mixing": "beta:mixer"}, blocks={"alpha:press", "beta:mixer"})
+        params = pg.Params(stage_weights=(1,), basics={1: ["arffornia:alloy_pack", "arffornia:plate_pack"]}, spine=False)
+
+        # Act
+        rows = unlocked(pg.generate(g, params)[0])
+
+        # Assert
+        self.assertEqual([[], ["beta/mixer"]], sorted([rows["alpha:press"]["requires"], rows["beta:mixer"]["requires"]]))
+
+    def test_a_milestone_never_asks_a_part_a_later_stage_opens(self):
+        # Arrange: the part comes from the deep press, on stage 2.
+        g = graph([(HAND, ["mod:gold"], ["beta:mixer"], "beta:mixer"), ("beta:mixing", ["mod:gold"], ["beta:alloy"], "beta:alloy"),
+                   (HAND, ["mod:iron"], ["alpha:f1"], "f1"), (HAND, ["alpha:f1"], ["alpha:f2"], "f2"),
+                   (HAND, ["alpha:f2"], ["alpha:press"], "alpha:press"),
+                   ("alpha:pressing", ["mod:iron"], ["arffornia:plate_pack"], "plate_pack")],
+                  machines={"alpha:pressing": "alpha:press", "beta:mixing": "beta:mixer"}, blocks={"alpha:press", "beta:mixer"})
+        params = pg.Params(stage_weights=(1, 1), basics={1: ["arffornia:plate_pack"]}, spine=False)
+
+        # Act
+        rows = unlocked(pg.generate(g, params)[0])
+
+        # Assert
+        self.assertEqual((1, 2, []), (rows["beta:mixer"]["stage"], rows["alpha:press"]["stage"], rows["beta:mixer"]["requires"]))
+
     def test_a_tutorial_pick_brings_only_the_machines_it_cannot_do_without(self):
         # Arrange: the drive needs dust and a chip. The press makes both; gamma's crusher is a shallower way to dust.
         g = graph([(HAND, ["mod:iron"], ["gamma:crusher"], "gamma:crusher"),

@@ -140,8 +140,10 @@ no tag; the report lists the graphs without an entry.
    `tier` (from its name) and
    `power = depth + weight_tier × tier + weight_reach × log2(1 + reach)`.
 5. **Stages.** The tutorial picks go to stage 1 with the keystones they cannot do without, a machine of
-   the pick's own mod first (the AE2 drive brings the charger and the inscriber, not another mod's
-   crusher). A keystone the stage's flagship needs sits no later than that stage. The other keystones are
+   the pick's own mod first when both are on the picks' shallowest routes (the AE2 drive brings the
+   charger and the inscriber, not another mod's crusher). A keystone the stage's flagship needs starts no
+   later than that stage; the magic floor and the lower tiers of its family below can still move it later,
+   and the module check then fails. The other keystones are
    ranked by power and cut along the stage weights, stage 1 excluded when there is a tutorial. A
    keystone of a mod tagged magic is moved to `magic_from` at the earliest. Then a keystone is moved later until it is never
    before a keystone it needs, and never before a lower tier of its own family

@@ -163,10 +163,10 @@ class ReachTest(unittest.TestCase):
 
         # Act
         built = statuses(rg.check(g, model(asks)))["mod/a"]
-        locked = statuses(rg.check(g, model(asks, staged("mod/b", 2, blocks[0], [blocks[0]], deliver=["mod:ore"]))))["mod/a"]
+        locked = {x: statuses(rg.check(g, model(asks, staged("mod/b", 2, x, [x], deliver=["mod:ore"]))))["mod/a"] for x in blocks}
 
         # Assert
-        self.assertEqual(("ok", "unreachable"), (built, locked))
+        self.assertEqual(("ok", dict.fromkeys(blocks, "unreachable")), (built, locked))
 
     def test_a_condenser_with_a_64k_component_makes_a_singularity(self):
         # Arrange
@@ -667,6 +667,19 @@ class CompactTest(unittest.TestCase):
         ids = [e[0] for e in g["entries"]]
         self.assertEqual(["advanced_ae:reaction", ["advanced_ae:reaction_chamber"]],
                          [g["types"][0][0], [ids[i] for i in g["types"][0][1]]])
+
+    def test_a_press_needs_its_mold_and_does_not_use_it_up(self):
+        # Arrange
+        recipe = {"type": "immersiveengineering:metal_press", "mold": "mod:mold", "input": {"item": "mod:ingot"},
+                  "result": {"id": "mod:plate", "count": 1}}
+        row = {"id": "mod:x", "type": recipe["type"], "serializer": recipe["type"], "ingredients": [], "json": recipe}
+
+        # Act
+        g = rg.compact(self.dump([row], ["mod:mold", "mod:ingot", "mod:plate"]))
+
+        # Assert
+        counts = {g["entries"][g["alts"][slot[0]][0]][0]: slot[1] for slot in g["recipes"][0][1]}
+        self.assertEqual({"mod:mold": 0, "mod:ingot": 1}, counts)
 
     def test_a_ritual_needs_its_pedestal_items_and_its_activation_item(self):
         cases = {

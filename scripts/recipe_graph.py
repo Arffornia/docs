@@ -534,7 +534,8 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
                 if skip_key.match(k):
                     continue
                 if k in ("catalyst", "mold") and isinstance(v, str) and v in item_ids:
-                    out["in"].append((ITEM, [add(v, ITEM)], 1, None))
+                    # A mold stays in the press: needed, never used up.
+                    out["in"].append((ITEM, [add(v, ITEM)], 0 if k == "mold" else 1, None))
                     continue
                 walk(v, "out" if out_key.search(k) else ("in" if in_key.search(k) else role), out, depth + 1)
         elif isinstance(node, list) and role:
