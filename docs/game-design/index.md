@@ -18,5 +18,6 @@ page here and the spec will say "Replaced by".
 | Rules we never break | [Design rules](../specs/017-progression-model/design-rules.md), [decision log](../decisions/log.md) | planned |
 | Arffornia machines and why each exists | [Spec 002](../specs/002-machine-framework.md), [spec 028](../specs/028-first-arffornia-materials.md) | planned |
 | Alternative recipes: rewarded, never forced | [Decision log](../decisions/log.md) | planned |
+| Private demo: the Ars Nouveau path | [Ars Nouveau](demo/ars-nouveau.md) | proposed |
 | Mod categories | Spec 017 `mod-tags.json` | planned |
 | Play styles and personas | [Personas and playthroughs](../specs/017-progression-model/personas-and-playthroughs.md) | planned |

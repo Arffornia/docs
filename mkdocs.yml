@@ -59,6 +59,7 @@ nav:
   - Game design:
       - game-design/index.md
       - Game screens art direction: design/game-screens.md
+      - "Private demo: Ars Nouveau": game-design/demo/ars-nouveau.md
   - Game reference:
       - game/index.md
   - Architecture:
