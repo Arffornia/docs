@@ -10,10 +10,10 @@ reviewed: 2026-12-22
 
 | | |
 |---|---|
-| **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, unless it is in [Choices for the owner](#choices-for-the-owner) |
+| **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, except the locks on the end prizes, Q1 and Q2 of [Choices for the owner](#choices-for-the-owner), which wait for him |
 | **Scope** | Ars Nouveau and the farming that feeds it (Farmer's Delight). Create and AE2 have their own pages; this one touches them only at the bridges |
 | **Versions** | Ars Nouveau 5.8.3, Farmer's Delight 1.2.7. The demo pack installs **no Ars addon**. The full pack adds Ars Elemental, Ars Nouveau's Flavors & Delight, Not Enough Glyphs and Alshanex's Familiars. Nothing below needs them |
-| **Sources** | Recipe dump of 2026-12-16 with its SHA256SUMS verified, Arffornia recipes of the slice fixture, the class and data files of the pinned Ars jar, the corrected checker of [docs#205](https://github.com/Arffornia/docs/pull/205) at `12edea2` |
+| **Sources** | Recipe dump of the demo pack, 2026-12-22, for the checker and the gains; full pack dump of 2026-12-16 for the reading of recipes, Arffornia recipes of the slice fixture, the class and data files of the pinned Ars jar, the checker of [docs#205](https://github.com/Arffornia/docs/pull/205) |
 | **Related** | [017](../../specs/017-progression-model/spec.md), [025](../../specs/025-space-elevator-and-builder.md), [028](../../specs/028-first-arffornia-materials.md), [029](../../specs/029-cross-mod-alternatives.md), spec 033 server life ([docs#204](https://github.com/Arffornia/docs/pull/204)) |
 
 ## Summary
@@ -44,7 +44,7 @@ Where this page and that one differ, that one is right.
 **Two branches after chapter 4.** A player who came for the factory goes from the apparatus straight to the brazier of
 chapter 7 and never writes a spell of their own: the one of chapter 3 is given in the guide. A player who came for magic takes chapter 5. Only the Chimera asks for both.
 
-**Checker result on this order: 26 of 26 milestones, 3 of 3 modules, base recipes only.** It stays green after closing a
+**Checker result, the three paths together: 43 of 43 milestones, 3 of 3 modules.** It stays green after closing a
 hole we found in the checker. **Today's order does not:** its first Ars milestone cannot be completed in the game. See
 [Checker result](#checker-result).
 
@@ -308,23 +308,25 @@ and the line already makes them.
 ## Bridges to Create and AE2
 
 Optional recipes under spec 029: in the Arffornia Assembler, never faster, never needed. Gains computed by
-`alternatives.py` on the pack dump with these exact recipes: **0 error**.
+`alternatives.py` on the dump of the demo pack: **0 error**. A1 and A2 are not built, so their gains are those of the 16 Dec
+dump and would have to be measured again.
 
 | # | Recipe | Inputs → output | Gain | What is seen in the world |
 |---|---|---|---|---|
 | A1, **new** | `assembler/energy_lattice_source`, stage 2 | 5 `arffornia:osmium_lattice`, 8 copper and 4 zinc ingots, 3 `ars_nouveau:source_gem` → 3 `arffornia:energy_lattice`, 600 t. Base: 2, 4, 2 and 2 paper → 1 | 1.38 | **Not built**: it makes the same part as the AE2 and Create bridge. A chamber on the Create line that washes the zinc, gems falling on the same belt |
 | A2, **new** | `assembler/growth_matrix_earth`, stage 3 (the essence needs pedestals) | 8 bone meal, 4 crops, 2 `arffornia:charged_lens`, 1 `ars_nouveau:earth_essence`, 2 `farmersdelight:rich_soil` → 4 `arffornia:growth_matrix`, 800 t. Base: 6, 2, 1 → 1 | 1.50 | **Not built**: stage 2 eats 49 of these and is over when it opens. Four are asked later. Compost rows by a pond, and a chamber with its three pedestals |
-| A3 | `assembler/waxed_wire_magebloom`, 029 E4, **stage 3, not 2** | 2 copper ingots, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t | 1.33 | The purple terraces, a harvest brazier, a Create belt to the Assembler |
-| A4 | `assembler/power_pack_source`, proposed as B2 on the AE2 page | 4 `arffornia:energy_lattice`, 1 `ae2:energy_cell`, 4 `ars_nouveau:source_gem`, 3 `arffornia:crucible_steel_ingot` → 2 `arffornia:power_pack`, 400 t | 1.42 | Jars and chambers inside the AE2 hall, fed by an export bus |
+| A3 | `assembler/waxed_wire_magebloom`, 029 E4, **stage 3, not 2** | 2 copper ingots, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t | 1.20 | The purple terraces, a harvest brazier, a Create belt to the Assembler |
+| A4 | `assembler/power_pack_source`, proposed as B2 on the AE2 page | 4 `arffornia:energy_lattice`, 1 `ae2:energy_cell`, 4 `ars_nouveau:source_gem`, 3 `arffornia:crucible_steel_ingot` → 2 `arffornia:power_pack`, 400 t | 1.28 | Jars and chambers inside the AE2 hall, fed by an export bus |
 
 The Create page adds C5, `assembler/pressure_frame_gem`, 2 `ars_nouveau:source_gem` for 2 `arffornia:pressure_frame`. A4 and
 C5 come first: they only need the gems of chapter 2. A3 needs a flower field.
 
-**C5 is the reward for who stops at chapter 3.** The gem line then feeds every Pressure Frame of the team, 48 of them in
-Create's last milestone.
+**C5 is meant as the reward for who stops at chapter 3.** The gem line would feed every Pressure Frame of the team, 48 of them
+in Create's last milestone. Today it gains 1.08, too little: the demo journey proposes one gem instead of two.
 
-The three pages were measured together: with the five chosen bridges, A3, A4 and C5 among them, the material saving on
-parts is 16 % at stage 2, 31 % at stage 3 and 30 % at stage 4. Spec 029 wants 10 to 40 %.
+**Measured on the dump of the real demo pack, the material saving on parts is 3 % at stage 2, 17 % at stage 3 and 18 % at
+stage 4.** Spec 029 wants 10 to 40 %. That is with the
+five chosen bridges, A3, A4 and C5 among them.
 
 ## Signature builds
 
@@ -388,7 +390,7 @@ If nights run short, T1, T2, T7 and T9 are the ones that matter.
 
 | # | What | How bad | Fix |
 |---|---|---|---|
-| S0 | Ritual tablets must come from their milestone only | **Must be right before the demo** | Part of T9 |
+| S0 | The flight tablet must come from its milestone only | **Must be right before the demo** | Part of T9 |
 | S1 | Break mines like a diamond pickaxe from the first book | Mild. It is one block at a time, on mana | Keep. It is the hook |
 | S2 | Drygmies and whirlisprigs give monster loot and plants for Source only | **Real.** A garden of resource crops may be copied | Block Mystical Agriculture crops and essences for the whirlisprig, by tag. Test drygmies against the Mob Matrix chain |
 | S3 | A wixie crafts items whose milestone is not done | Same as AE2 autocrafting and Create crafters | One rule for all three, already with the owner |
@@ -402,28 +404,28 @@ the owner, not to a public page.
 
 ## Checker result
 
-Run on the scripts of docs#205 at `12edea2`: demo mods only, full rebuild from the dump. The milestones of other mods are
-those the generator gives today, plus `mekanism/purification_chamber` at stage 3 and a stage 3 module of 32 Matrix Cores,
-as the AE2 page proposes.
+Checked as part of the [common order](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md#checker-result), with the scripts of docs#205 and the recipe dump of the real demo
+pack (2026-12-22, Provisioning#83). This page has no order of its own any more, so it has no run of its own.
+
+| Check | Result |
+|---|---|
+| **The three paths together**, all recipes and base recipes only | **43 of 43 milestones, 3 of 3 modules** |
+| Same, magebloom not counted as found in the world | 43 of 43, 3 of 3 |
+| Same, with the five bridges added | 43 of 43, 3 of 3. 5 of 5 bridges run |
+| `progression_check.py` | 0 error, 0 warning |
+| Leaks, items never craftable, missing links | 0, 0, 0 |
+| Ordered walk, each stage opened only by its module | Reaches the last milestone |
 
 **The hole.** The checker counts every item tagged as a crop or a seed as found in the world. The magebloom has both tags,
-but only the enchanting apparatus makes it. So each order was run twice: as the checker is, and with the magebloom taken
+but only the enchanting apparatus makes it. So the order was run twice: as the checker is, and with the magebloom taken
 out of the two tags in a scratch copy of the dump. That copy also says that a planted seed gives a flower, and that the
-Chimera, with its three offerings, gives a tribute.
-
-The two branches and the lighter deliveries of 2026-12-22 were run again: 26 of 26, 3 of 3, magebloom corrected.
-
-| Order | Checker as it is | Magebloom corrected |
-|---|---|---|
-| Today's demo tree | 20 of 20, 2 of 2 modules | **19 of 20.** `ars_nouveau/imbuement_chamber` unreachable, 2 unlocks unusable |
-| **This page's path**, base recipes only | **26 of 26, 3 of 3**, before the two branches | **26 of 26, 3 of 3** |
-| Same, A1 to A4 added | not run | 26 of 26, 3 of 3. 4 of 4 alternatives run |
-| `progression_check.py` on this page's path | not run | 0 error, 0 warning |
+Chimera, with its three offerings, gives a tribute. The demo tree the generator gives today fails the second run, on the 16 Dec dump:
+`ars_nouveau/imbuement_chamber` cannot be reached.
 
 **What a green result does not say.** The checker reads recipes. It does not know that an essence needs pedestals: it says A2
 opens at stage 2, and it is wrong. It does not know that a relay needs a wand. It knows
 nothing of time, of Source running out, of a
-hopper stealing a shard, or of a boss. The run with the Create and AE2 orders merged in is in the demo journey. Nothing on this page was
+hopper stealing a shard, or of a boss. Nothing on this page was
 played in game: T7 and T8 are that proof.
 
 ## Changes needed elsewhere
@@ -435,7 +437,7 @@ Not made here. This page edits no generator, checker or shared spec.
 | Checker | `ars_nouveau:magebloom` and `ars_nouveau:magebloom_crop` are not world items, although tagged `c:crops` and `c:seeds`. Better: a tagged crop counts only if something places it in the world |
 | Checker | A hand-kept list for boss drops, starting with `ars_nouveau:wilden_tribute` |
 | Checker | An imbuement recipe with pedestal items needs `ars_nouveau:arcane_pedestal` |
-| Checker | Villager trades and chest loot, or at least a warning on locked items they can give |
+| Checker | A warning on a locked item that the game can also give without a recipe |
 | Generator | A way to pin a graph by hand, as the AE2 page also asks |
 | Generator | Drop `ars_nouveau/sourceberry_sack`. Never lock `ars_nouveau:scribes_table` |
 | `slice-2026-12.json` | The nine milestones, in stages 2 to 4 |
@@ -456,7 +458,7 @@ Not made here. This page edits no generator, checker or shared spec.
 
 | # | Question | Recommendation |
 |---|---|---|
-| Q1 | Is flight over the base the right last prize for magic? | **Yes.** It is the one thing a player who dislikes magic will also want. Taken by the agent, under the owner's delegation of 2026-12-21, reversible, as are Q2 to Q4 |
-| Q2 | Then the Mekanism jetpack: wait for stage 4, or leave it free? | **Wait for stage 4** |
-| Q3 | Fighting between players inside claimed land? | **Never**, at least for the demo |
+| Q1 | Is flight over the base the right last prize for magic? | **Yes.** It is the one thing a player who dislikes magic will also want. Whether an end prize may be locked at all is **open**: it waits for the owner, in the [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md#open-for-the-owner) |
+| Q2 | Then the Mekanism jetpack: wait for stage 4, or leave it free? | **Wait for stage 4.** Same open question as Q1 |
+| Q3 | Fighting between players inside claimed land? | **Never**, at least for the demo. Taken by the agent, under the owner's delegation of 2026-12-21, reversible, as is Q4 |
 | Q4 | How much of a stage must a team finish? Shared with the Create page | **0.4 for the demo, at stages 2 and 3**, as Create asks. At 0.6, skipping Ars at stage 3 means doing everything else |
