@@ -366,7 +366,7 @@ built, proposed in the [demo journey](index.md), which has the full list with Cr
 | B1 | `assembler/crystal_detector_certus`, shipped, with the count of 029 E3 | 1 `ae2:charged_certus_quartz_crystal`, 1 `arffornia:waxed_wire`, 1 `arffornia:gunmetal_ingot` → 1 `arffornia:crystal_detector`, 200 t | 1.44 | A row of chargers beside the Assembler instead of a galena Smelter |
 | B2, **new** | `assembler/power_pack_source` | 4 `arffornia:energy_lattice`, 1 `ae2:energy_cell`, 4 `ars_nouveau:source_gem`, 3 `arffornia:crucible_steel_ingot` → 2 `arffornia:power_pack`, 400 t. Base: 2, 1, 2 steel and 4 waxed wire → 1 | 1.28 | An imbuement chamber and its Source jars inside the factory, fed with amethyst by an export bus |
 | B3, **new** | `assembler/energy_lattice_cell`, needs **Create rotation at 64 RPM** | 1 `ae2:energy_cell`, 4 `arffornia:osmium_lattice`, 1 copper ingot → 2 `arffornia:energy_lattice`, 400 t. Base: 2 lattices, 4 copper, 2 zinc, 2 paper → 1 | 1.06 | A shaft from the water wheels into the Assembler's Kinetic Input Port |
-| B4 | `assembler/waxed_wire_magebloom`, 029 E4 | 2 copper ingots, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t. Opens at stage 3 | 1.20 | A magebloom field that ends in an import bus |
+| B4 | `assembler/waxed_wire_magebloom`, 029 E4 | 2 copper ingots, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t. Opens at stage 3 | 1.41 | A magebloom field that ends in an import bus |
 
 **Measured on the dump of the real demo pack, the material saving on parts is 11 % at stage 2, 14 % at stage 3 and 16 % at
 stage 4.** Spec 029 wants 10 to 40 %.

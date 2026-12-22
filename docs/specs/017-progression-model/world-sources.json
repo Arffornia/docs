@@ -86,8 +86,6 @@
   "natures_spirit:chert_redstone_ore": "natures_spirit-2.2.5-1.21.1 worldgen/configured_feature/ores/ore_redstone.json",
   "occultism:datura": "occultism-1.21.1-neoforge-1.180.0 loot_table/blocks/datura.json; its seeds drop from grass",
   "occultism:datura_seeds": "occultism-1.21.1-neoforge-1.180.0 loot_modifiers/datura_seed_from_grass.json",
-  "occultism:iesnium_ore": "occultism-1.21.1-neoforge-1.180.0 loot_table/blocks/iesnium_ore_natural.json",
-  "occultism:raw_iesnium": "occultism-1.21.1-neoforge-1.180.0 loot_table/blocks/iesnium_ore_natural.json",
   "occultism:raw_silver": "occultism-1.21.1-neoforge-1.180.0 loot_table/blocks/silver_ore.json",
   "occultism:silver_ore": "occultism-1.21.1-neoforge-1.180.0 worldgen/configured_feature/ore_silver.json",
   "occultism:silver_ore_deepslate": "occultism-1.21.1-neoforge-1.180.0 worldgen/configured_feature/ore_silver_deepslate.json",

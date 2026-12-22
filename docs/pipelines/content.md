@@ -30,7 +30,7 @@ flowchart LR
 | Missing | staging and production drift; no energy or throughput model; alternatives only in PR |
 | Top improvement | Alternative-recipe proofs in CI: never forced, no exploit loop, gain band ([plan](improvement-plan.md#alternative-recipe-proofs)) |
 
-**Verified 2026-12-22** with docs#216 (`nix develop -c make slice-proof`): full pack 376/376 milestones,
+**Verified 2026-12-22** with docs#216 (`nix develop -c make slice-proof`): full pack 369/369 milestones,
 with and without alternatives; slice 18/18, on a demo pack that ships no alternative yet.
 
 ## C2 Persona playthroughs

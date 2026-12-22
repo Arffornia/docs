@@ -203,7 +203,7 @@ reward. If the answer to the second is no, one pattern can still make a locked i
 | *Green thumb* waited behind the first network, so stage 1 was a corridor | It follows *First automation*: the Grower works in parallel |
 | Three Ars milestones in a row asked 9 Mob Matrices | Only the first does |
 | The harvest brazier waited behind spell writing | It follows the apparatus. Only the Chimera asks for both branches |
-| One wire recipe had gains of 1.41 and 1.33, one lattice recipe 1.54 | Measured together on the demo pack: 1.20 and 1.06 |
+| One wire recipe had gains of 1.41 and 1.33, one lattice recipe 1.54 | Measured together on the demo pack: 1.41 and 1.06 |
 | Create said "no Nether before stage 3", AE2 used Nether quartz at stage 1 | A short trip near the portal in evening 2. The fortress is never required |
 | The jetpack is planned for stage 4 but no milestone held it | New `mekanism/jetpack`, small and optional. Its lock is proposed, [pending the owner's answer](#open-for-the-owner) |
 | Arcane has a first-evening quest to place a source jar, locked until stage 2 | The quest moves to the middle band |
@@ -243,7 +243,7 @@ visitor can see.
 | 3 | **Silicon cores**, `assembler/machine_core_pack_silicon` | 3 `drive_core`, 2 `steel_gear`, 6 `waxed_wire`, 3 `ae2:silicon` → 2 `machine_core_pack` | Same | 20 % | A millstone grinds certus, a fan through lava smelts it, on one belt | Both. The fan is stage 2 |
 | 4 | **Gem frames**, `assembler/pressure_frame_gem` | 3 `polymer_plate`, 4 `crucible_steel_ingot`, 2 `gunmetal_ingot`, 2 `ars_nouveau:source_gem` → 2 `pressure_frame` | Gems at stage 2, frames asked from stage 3 | 9 % | Chambers at the end of the Create line, gems falling on the belt | The factory player who stops at Ars chapter 3 |
 | 5 | **Source battery**, `assembler/power_pack_source` | 4 `energy_lattice`, 1 `ae2:energy_cell`, 4 `ars_nouveau:source_gem`, 3 `crucible_steel_ingot` → 2 `power_pack` | Same | 22 % | Jars and chambers inside the AE2 hall, fed by an export bus | The Ars player, towards AE2 |
-| 6 | **Flower wire**, `assembler/waxed_wire_magebloom` | 2 copper, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `waxed_wire` | Stage 3 | 17 % | A purple field cut by a brazier or a harvester arm | Everyone: wire is in every core |
+| 6 | **Flower wire**, `assembler/waxed_wire_magebloom` | 2 copper, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `waxed_wire` | Stage 3 | 29 % | A purple field cut by a brazier or a harvester arm | Everyone: wire is in every core |
 
 Measured together on the dump of the real demo pack, the saving on parts is **11 % at stage 2, 14 % at stage 3 and 16 % at stage 4**.
 Spec 029 wants 10 to 40 %. The earlier figures, 16, 31 and 30 %, were measured on the full pack, where recipes of mods the demo does

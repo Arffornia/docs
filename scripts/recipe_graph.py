@@ -115,6 +115,8 @@ CATALOGUE_FORMAT = "arffornia.machine-catalogue/1"
 ARFFORNIA_MACHINE = "arffornia:machine"
 SOURCES = CATALOGUE.with_name("world-sources.json")
 ROUTES = CATALOGUE.with_name("recipe-routes.json")
+# The members of the fluid and chemical tags the recipes use, copied from the jars: a dump holds item tags only.
+FLUID_TAGS = CATALOGUE.with_name("fluid-tags.json")
 ROUTES_FORMAT = "arffornia.recipe-routes/1"
 SOURCES_FORMAT = "arffornia.world-sources/1"
 NEUTRAL_NAMESPACES = frozenset({"minecraft", "arffornia", "c", "neoforge"})
@@ -210,6 +212,9 @@ EXTRA_SOURCES = (
     # ars_nouveau 5.8.3: RitualWildenSummoning calls the Chimera with these three items, WildenChimera drops the tribute.
     (("ars_nouveau:ritual_brazier", "ars_nouveau:ritual_wilden_summon", "ars_nouveau:wilden_horn", "ars_nouveau:wilden_wing",
       "ars_nouveau:wilden_spike"), "ars_nouveau:wilden_tribute"),
+    # occultism 1.180.0: IesniumOreNaturalBlock is tier TWO and gives netherrack to any other tool.
+    (("occultism:infused_pickaxe",), "occultism:iesnium_ore"),
+    (("occultism:iesnium_ore",), "occultism:raw_iesnium"),
     # farmingforblockheads 21.1.8 market_presets/seeds.json: one emerald.
     (("farmingforblockheads:market", "minecraft:emerald"), "ars_nouveau:magebloom_crop"),
     # ExtendedAE 2.2.12 guide entro_budding.md: the seed turns a fluix block into the budding block.
@@ -574,7 +579,7 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
 
     out_key = re.compile(r"result|output|secondar|product|byproduct", re.I)
     in_key = re.compile(r"input|ingredient|source|additive|catalyst|reagent|base|addition|template|key|fuel|tool"
-                        r"|enhancer|evaporant|solute|pedestal|activation_item|item_to_use|mold|soil", re.I)
+                        r"|enhancer|evaporant|solute|pedestal|activation_item|item_to_use|mold|soil|^container$", re.I)
     skip_key = re.compile(r"^(type|sequence|ritual_dummy|target|category|conditions|neoforge:conditions|components|entity.*|pattern"
                           r"|route|drive|subtracted)$")
 
@@ -669,6 +674,12 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
             return None
         loops = j.get("loops", 1)
         ins += [(s[0], s[1], s[2] * loops, s[3]) for s in steps if half_made not in {entries[x][0] for x in s[1]}]
+        if r["type"] == "theurgy:reformation":
+            # ReformationRecipe.matches: the target pedestal already holds the sulfur the recipe makes more of.
+            target = slot(j["target"])
+            if not target or not target[1]:
+                return None
+            ins.append((*target[:2], 0, None))
         companions = known(COMPANIONS.get(r["type"], ()))
         if companions:
             ins += [(ITEM, companions, 0, None)]
@@ -1098,25 +1109,20 @@ class Pack:
 
 
 def merge_fluids(entries: list[list]) -> tuple[list[int], dict[int, tuple[int, ...]], list[str]]:
-    """Fluids and chemicals are one node per id. Returns the canonical entry of each entry, the fluids each fluid tag
-    stands for, by name (`#c:fuels/ethanol` is any `ethanol`, `#mekanism:dirty/iron` only `dirty_iron`), and the tags
-    no fluid matches."""
+    """Fluids and chemicals are one node per id. Returns the canonical entry of each entry, the fluids of the pack each
+    fluid tag stands for, and the tags that have none."""
+    tagged = json.loads(FLUID_TAGS.read_text(encoding="utf-8"))
     canon = list(range(len(entries)))
     first: dict[str, int] = {}
-    by_name: dict[str, list[int]] = collections.defaultdict(list)
     for i, (id_, kind) in enumerate(entries):
         if kind != ITEM and not id_.startswith("#"):
-            if id_ not in first:
-                by_name[id_.split(":")[-1].replace("/", "_")].append(i)
             canon[i] = first.setdefault(id_, i)
     members, unresolved = {}, []
     for i, (id_, _) in enumerate(entries):
         if id_.startswith("#"):
-            path = id_.split(":")[-1]
-            name = path.replace("/", "_") if path.startswith(("dirty/", "clean/")) else path.rsplit("/", 1)[-1]
-            if name in by_name:
-                members[i] = tuple(by_name[name])
-                canon[i] = by_name[name][0]
+            found = tuple(first[x] for x in tagged.get(id_[1:], ()) if x in first)
+            if found:
+                members[i], canon[i] = found, found[0]
             else:
                 unresolved.append(id_)
     return canon, members, unresolved

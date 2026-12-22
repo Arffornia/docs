@@ -120,6 +120,8 @@ class ReachTest(unittest.TestCase):
                   "stellaris:space_suit_chestplate", "stellaris:space_suit_leggings", "stellaris:space_suit_boots"]
         for product, parts in {
             "stellaris:moon_desh_ore": rocket,
+            "occultism:iesnium_ore": ["occultism:infused_pickaxe"],
+            "occultism:raw_iesnium": ["occultism:iesnium_ore"],
             "extendedae:entro_shard": ["extendedae:entro_seed", "ae2:fluix_block"],
             "ars_nouveau:magebloom": ["ars_nouveau:magebloom_crop"],
             "ars_nouveau:magebloom_crop": ["farmingforblockheads:market", "minecraft:emerald"],
@@ -168,17 +170,16 @@ class ReachTest(unittest.TestCase):
         # Assert
         self.assertEqual({"mod/a": "unreachable"}, statuses(report))
 
-    def test_a_fluid_tag_is_any_fluid_of_its_name_and_a_dirty_slurry_is_not_the_gas(self):
+    def test_a_fluid_tag_holds_the_fluids_its_mod_gives_it_and_not_every_fluid_of_its_name(self):
         # Arrange
-        entries = [["a:ethanol", rg.FLUID], ["b:ethanol", rg.FLUID], ["#c:fuels/ethanol", rg.FLUID],
-                   ["mekanism:iron", rg.CHEMICAL], ["mekanism:dirty_iron", rg.CHEMICAL], ["#mekanism:dirty/iron", rg.CHEMICAL],
-                   ["#mekanism:clean/iron", rg.CHEMICAL]]
+        entries = [["immersiveengineering:biodiesel", rg.FLUID], ["pneumaticcraft:biodiesel", rg.FLUID], ["#c:fuels/biodiesel", rg.FLUID],
+                   ["#c:not_in_the_list", rg.FLUID]]
 
         # Act
         _, members, unresolved = rg.merge_fluids(entries)
 
         # Assert
-        self.assertEqual(({2: (0, 1), 5: (4,)}, ["#mekanism:clean/iron"]), (members, unresolved))
+        self.assertEqual(({2: (1,)}, ["#c:not_in_the_list"]), (members, unresolved))
 
     def test_a_certus_crystal_drops_from_a_meteorite_cluster(self):
         # Arrange: the crystal's recipes unpack blocks made of it, or grow it from the charged crystal.
@@ -767,6 +768,20 @@ class CompactTest(unittest.TestCase):
             (directory / "banned.jsonl").write_text("\n".join(json.dumps(r) for r in banned))
         return directory
 
+    def test_a_reformation_needs_the_sulfur_it_makes_more_of(self):
+        # Arrange
+        recipe = {"type": "theurgy:reformation", "sources": [{"ingredient": {"item": "mod:iron_sulfur"}, "count": 1}],
+                  "target": {"item": "mod:desh_sulfur"}, "result": {"id": "mod:desh_sulfur", "count": 1}}
+        row = {"id": "mod:desh", "type": recipe["type"], "serializer": recipe["type"], "ingredients": [["mod:iron_sulfur"]],
+               "result": {"item": "mod:desh_sulfur", "count": 1}, "json": recipe}
+
+        # Act
+        g = rg.compact(self.dump([row], ["mod:iron_sulfur", "mod:desh_sulfur"]))
+
+        # Assert
+        counts = {g["entries"][g["alts"][s[0]][0]][0]: s[1] for s in g["recipes"][0][1]}
+        self.assertEqual({"mod:iron_sulfur": 1, "mod:desh_sulfur": 0}, counts)
+
     def test_reads_machine_inputs_from_the_recipe_json(self):
         # Arrange
         recipe = {"id": "mekanism:enriching/x", "type": "mekanism:enriching", "serializer": "mekanism:enriching",
@@ -869,7 +884,7 @@ class CompactTest(unittest.TestCase):
         self.assertEqual(["immersiveengineering:ethanol"], [g["entries"][x][0] for s in g["recipes"][0][2] for x in g["alts"][s[0]]])
 
     def test_inputs_with_uncommon_names_are_read(self):
-        for key in ("evaporant", "solute", "item_to_use", "enhancer"):
+        for key in ("evaporant", "solute", "item_to_use", "enhancer", "container"):
             with self.subTest(key):
                 # Act
                 slots, _ = self.slots_of({"type": "mod:odd", "input": {"item": "mod:sheet"}, key: {"item": "mod:cog"},

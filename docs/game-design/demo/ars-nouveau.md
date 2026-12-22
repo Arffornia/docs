@@ -315,7 +315,7 @@ dump and would have to be measured again.
 |---|---|---|---|---|
 | A1, **new** | `assembler/energy_lattice_source`, stage 2 | 5 `arffornia:osmium_lattice`, 8 copper and 4 zinc ingots, 3 `ars_nouveau:source_gem` → 3 `arffornia:energy_lattice`, 600 t. Base: 2, 4, 2 and 2 paper → 1 | 1.38 | **Not built**: it makes the same part as the AE2 and Create bridge. A chamber on the Create line that washes the zinc, gems falling on the same belt |
 | A2, **new** | `assembler/growth_matrix_earth`, stage 3 (the essence needs pedestals) | 8 bone meal, 4 crops, 2 `arffornia:charged_lens`, 1 `ars_nouveau:earth_essence`, 2 `farmersdelight:rich_soil` → 4 `arffornia:growth_matrix`, 800 t. Base: 6, 2, 1 → 1 | 1.50 | **Not built**: stage 2 eats 49 of these and is over when it opens. Four are asked later. Compost rows by a pond, and a chamber with its three pedestals |
-| A3 | `assembler/waxed_wire_magebloom`, 029 E4, **stage 3, not 2** | 2 copper ingots, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t | 1.20 | The purple terraces, a harvest brazier, a Create belt to the Assembler |
+| A3 | `assembler/waxed_wire_magebloom`, 029 E4, **stage 3, not 2** | 2 copper ingots, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t | 1.41 | The purple terraces, a harvest brazier, a Create belt to the Assembler |
 | A4 | `assembler/power_pack_source`, proposed as B2 on the AE2 page | 4 `arffornia:energy_lattice`, 1 `ae2:energy_cell`, 4 `ars_nouveau:source_gem`, 3 `arffornia:crucible_steel_ingot` → 2 `arffornia:power_pack`, 400 t | 1.28 | Jars and chambers inside the AE2 hall, fed by an export bus |
 
 The Create page adds C5, `assembler/pressure_frame_gem`, 2 `ars_nouveau:source_gem` for 2 `arffornia:pressure_frame`. A4 and
