@@ -17,12 +17,12 @@ the factory finds, makes, moves and loads the delivery.
 | Ch. | Name | Stage | New mechanic | Proud moment |
 |---|---|---|---|---|
 | 1 | The fallen star | 1 | Meteorite, charging, one shared inventory | The chest wall fits in one block |
-| 2 | The network has hands | 2 | Buses, storage bus, level emitter | The base refills its own Assembler |
+| 2 | The network has hands | 2 | Buses, storage bus, level emitter | The base presses its own Polymer Plates |
 | 3 | Thirty-two lanes | 3 | Controller, channels, tree layout | The ninth device starts, and you know why |
 | 4 | Ask, and it is made | 3 | Autocrafting | One click makes 32 Logic Modules |
 | 5 | The factory obeys | 3 | Processing patterns, fluids | The terminal runs the Arffornia Assembler |
-| 6 | Scale | 4 | Big jobs, co-processors, P2P | Four halls, one thin cable |
-| 7 | The crystal heist | 4 | Spatial IO | A crystal nobody can pick up sits in your vault |
+| 6 | The crystal heist | 4 | Spatial IO | A crystal nobody can pick up sits in your vault |
+| 7 | Scale | 4 | Big jobs, co-processors, P2P | A second hall on one thin cable |
 | 8 | The base that ships | 4 | Quantum bridge, self-requesting dock | You pick a goal from an outpost; the Elevator fills |
 
 Ten milestones follow the tour: 8 reuse an existing key, 2 are new.
@@ -53,9 +53,9 @@ Machine rates used below:
 | Machine | Rate | Source |
 |---|---|---|
 | Arffornia Assembler, Smelter | one craft each 10 s | recipe `time` 200 |
-| Inscriber, no card | one step each 5 s, so 15 s of inscriber per processor | class file: 200 steps, 2 per tick |
+| Inscriber, no card | one step each 5 s, 4 steps and 20 s per processor, silicon dust included | class file: 200 steps, 2 per tick |
 | Import or export bus | 4 moves/s, of 1 item, or 96 with 4 speed cards | AE2 guide |
-| Certus vault, 4 accelerators and 1 annihilation plane | 16.9 crystals/min | AE2 guide chart |
+| Certus vault, 3 accelerators and 3 annihilation planes on one budding block | 34.8 crystals/min | AE2 guide chart |
 
 ### Chapter 1 · The fallen star (stage 1)
 
@@ -68,47 +68,58 @@ cores and glass cable.
 **Build.**
 
 1. Follow the compass to a crater. Take the clusters, the four presses in the `ae2:mysterious_cube` and the budding
-   blocks. **Leave the flawless one.** It degrades if broken. Write down where it is: chapter 7 comes back for it.
+   blocks. **Leave the flawless one.** It degrades if broken. Write down where it is: chapter 6 comes back for it.
 2. Put `ae2:charger` and `ae2:crank` side by side and turn. Throw one charged certus, one redstone and one nether
    quartz in water: two `ae2:fluix_crystal`.
-3. `ae2:energy_acceptor` on any FE source, `ae2:drive`, `ae2:item_storage_cell_1k`, `ae2:terminal`,
+3. **Your first processor.** In the `ae2:inscriber`, crush certus into dust. Smelt the dust
+   into `ae2:silicon`. Print silicon with the silicon press and gold with the logic press. Join the two prints with
+   redstone between them. Same
+   steps with a diamond for the engineering processor. The first network needs 2 engineering and 2 logic processors.
+4. Power: a `mekanismgenerators:heat_generator` burning coal, a `mekanism:basic_universal_cable`, and
+   `ae2:energy_acceptor`. All three can be made at stage 1.
+5. Next to it, joined by glass cable: `ae2:drive` with one `ae2:item_storage_cell_1k` inside, `ae2:terminal`,
    `ae2:energy_cell`.
-4. One `ae2:growth_accelerator` against a budding block. A crank can turn it.
+6. One `ae2:growth_accelerator` against a budding block. A crank can turn it.
 
 **Why it is fun.** An expedition, then the biggest comfort jump of the game in one evening.
 **Ours.** The drive needs an `arffornia:crystal_detector`, made in the Assembler.
 
 | Time | Solo | Team of 4 |
 |---|---|---|
-| Meteorite, crystals, first network | 1 h 15 | 30 min |
+| Meteorite, crystals, first processors, first network | 1 h 30 | 40 min |
 
 **Unlocks next.** Import and export buses can be made at once.
 
 ### Chapter 2 · The network has hands (stage 2)
 
-**The moment.** You take the last paper out of the Assembler's port and it comes back by itself.
+**The moment.** You take a stack of Polymer Plates from the terminal, and the Assembler is already pressing more.
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
 | Craft From the Couch | `ae2/crafting_terminal`, moved from stage 6 | 7 `arffornia:polymer_plate`, 2 `arffornia:growth_matrix`, 32 `ae2:fluix_crystal` | 32 fluix is 16 dips of 2: enough to want a farm. The parts take 1.5 min of Assembler | `ae2:crafting_terminal` |
-| The Network Has Hands | `ae2/interface`, moved from stage 5 | 2 `arffornia:energy_lattice`, 2 `arffornia:machine_core_pack`, 16 `ae2:logic_processor` | 16 processors are 48 inscriber steps: 4 min on one inscriber, 80 s on three. The first reason to build a line | `ae2:interface`, `ae2:storage_monitor`, `ae2:fluix_smart_cable` |
+| The Network Has Hands | `ae2/interface`, moved from stage 5 | 2 `arffornia:energy_lattice`, 2 `arffornia:machine_core_pack`, 16 `ae2:logic_processor` | 16 processors are 64 inscriber steps: 5 min 20 on one inscriber, under 2 min on three. The first reason to build a line | `ae2:interface`, `ae2:storage_monitor`, `ae2:fluix_smart_cable` |
 
 **Mechanic.** Import bus: in. Export bus: out. Storage bus: *this chest is part of the network*, and it needs the
 interface. Level emitter: redstone when stock is low.
 
-**Build: the first eight.** A network without a controller has exactly 8 channels, and this spends them all:
+**Build: the plate line.** A network without a controller has exactly 8 channels. This spends 6 and keeps 2 spare:
 
 | Device | Channels |
 |---|---|
 | `ae2:drive`, `ae2:crafting_terminal` | 2 |
-| `ae2:storage_bus` on the chests you already have | 3 |
-| `ae2:import_bus` on the Assembler's Item Output Port | 1 |
-| `ae2:export_bus` on the Assembler's Item Input Port and the Smelter | 2 |
+| `ae2:storage_bus` on the chests you already have | 1 |
+| `ae2:export_bus` for logs into the Smelter | 1 |
+| `ae2:export_bus` for paper into the Assembler | 1 |
+| `ae2:import_bus` for plates out of the Assembler | 1 |
 | Level emitters, storage monitors, energy acceptor and cell | 0 |
 
-An export bus fills until the port is full, so each Assembler makes **one part** in this chapter. That is the
-problem chapter 5 solves. The smart cable shows 8 of 8: the page says "one more device stops everything", which is
-the door to chapter 3.
+Tar runs from the Smelter to the Assembler by its own fluid pipe, and charcoal is collected by hand or by a seventh
+device. The smart cable shows the lanes in use.
+
+**Buses only feed one-ingredient parts.** An export bus fills every slot of the port with its first item, and nothing
+can pull it back out. Paper for plates and logs for tar are safe. A part with two ingredients jams. The page says so
+in a box, and chapter 5 is the answer. If the ninth device is added by mistake the whole network stops: remove it and
+it comes back.
 
 **Why it is fun.** Nothing is thrown away: the chests stay and become smart.
 
@@ -117,8 +128,8 @@ the door to chapter 3.
 | Craft From the Couch | 45 min | 20 min |
 | The Network Has Hands | 1 h | 30 min |
 
-**Unlocks next.** Relay Core parts in quantity. The stage 2 module at 41 Relay Cores is 75 min of one Assembler;
-two fed by the network halve it while the player does something else.
+**Unlocks next.** The 82 Polymer Plates of the stage 2 module, 41 Relay Cores, press themselves in 14 min. The other
+61 min of Assembler for that module stay fed by hand or by belts: a good place for the Create page.
 
 ### Chapter 3 · Thirty-two lanes (stage 3)
 
@@ -142,7 +153,7 @@ Elevator. At most 8 devices per branch. No loops. One colour per wing, so that w
 
 ### Chapter 4 · Ask, and it is made (stage 3)
 
-**The moment.** You type 32, press Start, and watch twelve things you used to craft by hand happen in order.
+**The moment.** You type 32, press Start, and 32 Logic Modules arrive without a crafting table.
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
@@ -151,8 +162,14 @@ Elevator. At most 8 devices per branch. No loops. One colour per wing, so that w
 **Mechanic.** Pattern, provider, crafting CPU. One CPU does one job at a time.
 
 **Build: the smallest one that works.** One `ae2:1k_crafting_storage`, one `ae2:pattern_provider`, one
-`ae2:molecular_assembler` touching it, one `ae2:pattern_encoding_terminal`. First pattern:
-`arffornia:logic_module`. Second: `ae2:energy_cell`. Then an `ae2:crafting_monitor` to show off.
+`ae2:molecular_assembler` touching it, one `ae2:pattern_encoding_terminal`. Then:
+
+1. Craft `ae2:blank_pattern`. Two take 3 glowstone dust, 2 quartz glass, a certus, 2 iron and a copper.
+2. In the encoding terminal, in crafting mode, lay out `arffornia:logic_module` and encode it.
+3. **Put the encoded pattern in the provider.** Until then the terminal offers nothing.
+4. Second pattern: `ae2:energy_cell`. Then an `ae2:crafting_monitor` to show off.
+
+Silicon, fluix and gold sheets must be in stock: nothing makes them on request yet.
 
 **Two assemblers, two jobs.** AE2's Molecular Assembler makes crafting-table parts: Logic Module, Control Frame,
 Living Core, Matrix Core. The Arffornia Assembler makes machine parts. Neither replaces the other.
@@ -171,23 +188,31 @@ it arrives.
 | Tar on Tap | `ae2/fluid_storage_cell_1k` | 64 `arffornia:polymer_plate`, 16 `arffornia:pressure_frame` | 112 Assembler crafts: 19 min on one, 5 on four. 9.6 buckets of tar. Slow by hand, idle time with chapter 4 | `ae2:fluid_storage_cell_1k` and the 1k portable cells |
 
 **Mechanic.** A processing pattern is a promise: *I send this, I will get that back*. It knows no recipe. What JEI
-writes is a first draft.
+writes is a first draft. A **subnet** is a second small network with its own channels, joined to the main one only
+for power.
 
-**Build: the Assembler bay.** Repeat it for each Assembler.
+**Build 1: the Assembler bay.** Repeat it for each Assembler.
 
 1. A pattern provider against the Item Input Port, **blocking mode on**. The Assembler has 4 slots and picks its
-   recipe from what is inside, so two mixed patterns can jam it.
-2. An import bus on the Item Output Port and a storage bus on the provider, on their own small cable with
-   `ae2:quartz_fiber` for power. Parts come home without a main channel.
+   recipe from what is inside, so two mixed patterns can jam it. Use the flat `ae2:cable_pattern_provider`: the full
+   block would join the subnet of step 2 to the main network.
+2. The way home is a subnet: an import bus on the Item Output Port, a cable, a storage bus on the provider, and
+   `ae2:quartz_fiber` to bring power. It uses no main channel.
 3. Tar goes from the Smelter's Fluid Output Port to a fluid cell by import bus, then to every Fluid Input Port by
    export bus. **Tar is not written in the pattern**: the provider touches the item port only.
-4. The same bay on the Smelter gives steel. On five inscribers it gives processors.
+4. **AE2 will therefore never order tar.** With an empty tank a job waits for ever and says nothing. An
+   `ae2:level_emitter` set on tar starts the log export bus, with an `ae2:redstone_card`, below 16 buckets.
+5. The same bay on the Smelter gives steel.
+
+**Build 2: the processor line.** A build of its own, the *Processor Automation* example of AE2's guide: five
+inscribers, one provider, small subnets as pipes. The pattern goes from raw items straight to the processor, with no
+press in it. We show the guide's build and add nothing.
 
 **Why it is fun.** AE2 stops being about AE2. The machines you built since stage 1 become its hands.
 
 | Time | Solo | Team of 4 |
 |---|---|---|
-| Two bays and the delivery | 1 h 45 | 45 min |
+| Two bays, the processor line, the delivery | 2 h 15 | 1 h |
 
 **Unlocks next: the stage 3 module.** One `arffornia:matrix_core` hides 80 s of Assembler, 68 s of Smelter, 31 s
 of inscriber and about 9 certus. AE2 decides how that feels:
@@ -197,46 +222,49 @@ of inscriber and about 9 certus. AE2 decides how that feels:
 | 32, proposed for the demo | 43 min | 11 min | 280 |
 | 120, full-tree number | 2 h 40 | 40 min | 1,050 |
 
-### Chapter 6 · Scale (stage 4)
+### Chapter 6 · The crystal heist (stage 4)
+
+**The moment.** Lever down. In the crater, the crystal is gone. In your vault, it is there.
+
+| Milestone | Key | Delivery | Why these | Opens |
+|---|---|---|---|---|
+| The Crystal Heist | `ae2/spatial_io_port`, **new** | 16 `arffornia:living_core`, 16 `ae2:fluix_pearl` | 16 ender pearls and 180 certus. About 600 certus are spent up to here, module included; about 790 come after, bridge included. The vault pays for those | `ae2:spatial_io_port` |
+
+**Why it is fun.** A `ae2:flawless_budding_quartz` never wears out and no pickaxe can move it. Spatial IO can. The
+player left it there in chapter 1. It is the longest set-up and pay-off of the path, and it is real AE2.
+
+**Build.** Two pylon frames of the **same size**, one round the crystal and one in the vault, each with its own small
+network, IO port and energy cells. The two ports take 4 drives to craft. One `ae2:spatial_storage_cell_2`.
+**Charge the energy cells before the trip.** Swap out, carry the cell home, swap in. The port shows the energy it
+needs; a frame with more pylons in its shell needs less.
+
+| Time | Solo | Team of 4 |
+|---|---|---|
+| Delivery, frames, trip | 2 h | 1 h |
+
+### Chapter 7 · Scale (stage 4)
 
 **The moment.** You ask for 64 of something absurd, close the terminal and go fishing.
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
 | 4k Components | `ae2/cell_component_4k`, moved from stage 7 | 16 `arffornia:control_frame`, 16 `ae2:cell_component_1k` | 104 certus, 7 min of inscriber: one order to a chapter 5 factory | `ae2:cell_component_4k`, `ae2:4k_crafting_storage`. Bigger cells follow with **no further milestone** |
-| Brains and Batteries | `ae2/dense_energy_cell`, moved from stage 5 | 8 `arffornia:living_core`, 16 `ae2:energy_cell` | 174 certus: the vault pays for itself here | `ae2:crafting_accelerator`, `ae2:dense_energy_cell`, so the wireless terminal too |
+| Brains and Batteries | `ae2/dense_energy_cell`, moved from stage 5 | 8 `arffornia:living_core`, 16 `ae2:energy_cell` | 174 certus, from the vault of chapter 6 | `ae2:crafting_accelerator`, `ae2:dense_energy_cell`, so the wireless terminal too |
 | Point to Point | `ae2/me_p2p_tunnel`, **new** | 16 `arffornia:control_frame`, 16 `ae2:fluix_smart_dense_cable` | You hand in the thick cable that the tunnel replaces | `ae2:me_p2p_tunnel` |
 
-**Mechanic.** Co-processors run steps side by side. A P2P tunnel carries 32 channels and costs one. The same tunnel
-becomes an item, fluid or energy tunnel by clicking it with a chest, a bucket or a battery.
+**Mechanic.** Co-processors run steps side by side. An ME P2P tunnel carries 32 channels, and each of its two ends costs
+one. The two ends are linked with an `ae2:memory_card`. The same tunnel becomes an item, fluid or energy tunnel by
+clicking it with the right object.
 
-**Build: the annex.** A second hall 50 blocks away: four Assembler bays, one thin cable, an ME tunnel for channels
-and an energy tunnel for FE.
+**Build: the annex.** A second hall 50 blocks away: four Assembler bays on one thin cable. An ME tunnel and an
+energy tunnel use 4 of its 8 channels. The annex's own cables start at the far end of the tunnel and must never touch
+the thin cable.
 
 | Time | Solo | Team of 4 |
 |---|---|---|
 | 4k Components | 1 h 15 | 30 min |
 | Brains and Batteries | 1 h 15 | 30 min |
 | Point to Point, with the annex | 1 h | 30 min |
-
-### Chapter 7 · The crystal heist (stage 4)
-
-**The moment.** Lever down. In the crater, the crystal is gone. In your vault, it is there.
-
-| Milestone | Key | Delivery | Why these | Opens |
-|---|---|---|---|---|
-| The Crystal Heist | `ae2/spatial_io_port`, **new** | 16 `arffornia:living_core`, 16 `ae2:fluix_pearl` | 16 ender pearls and 180 certus. A spatial cell needs 4 pearls, so the delivery is also practice | `ae2:spatial_io_port` |
-
-**Why it is fun.** A `ae2:flawless_budding_quartz` never wears out and no pickaxe can move it. Spatial IO can. The
-player left it there in chapter 1. It is the longest set-up and pay-off of the path, and it is real AE2.
-
-**Build.** Two pylon frames of the **same size**, one round the crystal and one in the vault, each with its own small
-network, IO port and dense cells. One `ae2:spatial_storage_cell_2`. Swap out, carry the cell home, swap in. The port
-shows the energy it needs; an almost full frame needs far less.
-
-| Time | Solo | Team of 4 |
-|---|---|---|
-| Delivery, frames, trip | 2 h | 1 h |
 
 ### Chapter 8 · The base that ships (stage 4, the endgame)
 
@@ -247,8 +275,15 @@ wake up, the Assemblers turn, the capsule fills. When you walk in, one lever is 
 |---|---|---|---|---|
 | Honey, I Shrunk the Items | `ae2/condenser` | 8 `arffornia:matrix_core`, 8 `ae2:cell_component_4k` | 11 min of Assembler, 16 of inscriber, 216 certus. Matrix Cores get a use after their module | `ae2:condenser`, `ae2:quantum_ring` |
 
-**Mechanic.** The condenser turns overflow into an `ae2:singularity`. One singularity makes two entangled ones, so
-one bridge: 32 channels at any distance.
+**Mechanic.** The condenser turns overflow into an `ae2:singularity`. It needs a storage component inside: 64k at
+AE2's price, 16k at the price of T8. Throw the singularity on the ground with `ae2:ender_dust` and set off TNT: it
+becomes two entangled ones, so one bridge, 32 channels at any distance.
+
+**Cost of the bridge.** 16 rings and 2 links: 16 energy cells, 16 dense smart cables, 8 fluix pearls, 48 processors.
+In raw items about 240 certus and 16 diamonds. One order, half an hour on one inscriber.
+
+**What to feed the condenser.** Cobblestone from a Create drill line, by an export bus with one speed card, which
+moves up to 32 items/s.
 
 **Three finals, in order.**
 
@@ -262,8 +297,8 @@ one bridge: 32 channels at any distance.
 | Delivery, bridge, Mission Control | 3 h | 1 h 15 |
 | Singularity, in the background, at the setting of T8 | 2 h at 9 items/s | same |
 
-**Total, estimate.** About 16 h solo and 7 h for a team of four. The ten AE2 deliveries hold about 870 certus, and
-the vault makes that in under an hour.
+**Total, estimate.** About 16 h 30 solo and 7 h 30 for a team of four. The ten AE2 deliveries hold about 870 certus, and
+the vault makes that in 25 min.
 
 ## Where Arffornia enters
 
@@ -280,7 +315,8 @@ What the network can do with the Space Elevator, read in Mods `main`:
 | Feed the Noyau module | **Missing.** The Noyau port exists as a shape and accepts nothing. **No team can open stage 2 in game without it** | Existing gap G17. It blocks the whole demo, not only this page |
 
 **After T2 the network already ships by itself.** An export bus with an `ae2:crafting_card` on the capsule port asks
-for the goal's items, and the port refuses the first one too many. The player only sets the filter.
+for the goal's items, and the port refuses the first one too many. The player only sets the filter. It is slow
+without speed cards: one item per job, one job at a time per filter. Four cards and several CPUs are part of the build.
 
 **Manifest Dock**, `arffornia:manifest_dock`, **new**. Removes the filter. One block against the capsule port, one
 channel.
@@ -288,7 +324,7 @@ channel.
 | Rule | Value |
 |---|---|
 | Reads | The team's current goal and what the capsule still misses |
-| Does | Exports what is in stock, orders what has a pattern, shows the rest in amber as "no pattern" |
+| Does | Exports what is in stock, orders the whole missing amount as one job per item when it has a pattern, shows the rest in amber as "no pattern" |
 | Never | Chooses a goal, launches, or touches items under the *keep* number set by the team |
 | Modes | Off, Stock only, Stock and craft. Default: Stock only, so that nobody's reserves vanish by surprise |
 | Recipe, proposed | 1 `arffornia:control_frame`, 1 `ae2:interface`, 1 `ae2:crafting_card`, 2 `arffornia:logic_module`, crafting table. Not locked: the Control Frame needs stage 3 parts |
@@ -331,13 +367,14 @@ in bulk, Ars owns growing and imbuing, AE2 owns knowing what is missing.
 
 **2. The Crystal Vault.** A meteorite rebuilt indoors.
 
-- The flawless crystal of chapter 7 on `ae2:sky_stone_block`, accelerators and annihilation planes around it.
+- The flawless crystal of chapter 6 on `ae2:sky_stone_block`, accelerators and annihilation planes around it.
 - `ae2:quartz_vibrant_glass` and a walkway above. A plaque with the crater's coordinates.
-- 16.9 crystals per minute with 4 accelerators and 1 plane.
+- 34.8 crystals per minute with 3 accelerators and 3 planes.
 
 *The picture:* crystals growing under the floor of the control room. It proves the heist.
 
-**3. The Long Hall.** Eight Assembler bays in two facing rows, one thin cable along the ceiling, a kinetic shaft down
+**3. The Long Hall.** Eight Assembler bays in two facing rows, one dense cable along the ceiling for their
+16 channels, a kinetic shaft down
 one side and Source jars down the other, so that B2 and B3 are both on show.
 
 *The picture:* eight Assemblers starting one after the other from a single order.
@@ -355,16 +392,16 @@ Sizes as in the other specs: S is under a day of agent work, M a few steps, L se
 | T4 | Manifest Dock: block, AE2 node, screen, guide page, GameTests. Loaded only with AE2 | Mods | L | T2 | Should |
 | T5 | Model and texture of the dock, by the concept round | Assets | M | Owner's pick | Should |
 | T6 | AE2 milestones of this page in the tree, see [Changes needed elsewhere](#changes-needed-elsewhere) | docs, Website | M | docs#205 | **Must** |
-| T7 | Eight guide pages FR and EN, one per chapter: one picture, one build to copy, one "if it does not work" box. GuideME is already used by the mod and can draw the build in 3D | Mods | M | T6 | **Must**, chapters 1 to 5 first |
+| T7 | Eight guide pages FR and EN, one per chapter: one picture, one build to copy, one "if it does not work" box. GuideME is already used by the mod and can draw the build in 3D | Mods | M | T6, T14 | **Must**, chapters 1 to 5 first |
 | T8 | AE2 config: `condenser.singularity` from 256,000 to 64,000 | Provisioning | S | | Should |
-| T9 | Decide and test chunk loading: `ae2:spatial_anchor` against FTB Chunks claims and the server's performance budget | Provisioning, Playtest | S | | Must before chapter 8 |
-| T10 | Spatial IO safety: machine parts and claims. The Elevator is already protected by a tag; formed machines, `arffornia:multiblock_part`, are not. Test a swap over another team's claim | Mods, Playtest | S | | **Must** before chapter 7 opens |
+| T9 | Decide and test chunk loading: `ae2:spatial_anchor` against FTB Chunks claims and the server's performance budget | Provisioning, Playtest | S | | **Must** before chapter 8 |
+| T10 | Spatial IO safety: machine parts and claims. The Elevator is already protected by a tag; formed machines, block `arffornia:multiblock_part`, are not. Test a swap over another team's claim, and the entangling explosion inside a claim | Mods, Playtest | S | | **Must** before chapter 6 opens |
 | T11 | Two demonstration rooms in the tutorial dimension: *Eight channels* and *First pattern*, each under 4 min, replayable | Mods | M | T7 | Should, best help for beginners |
 | T12 | Recipes B2 and B3; counts and `route` of B1 and B4 | Mods | S | 029 items a4 and a5 | Should |
 | T13 | Achievements: *The heist* and *Hands off*, FR and EN | Mods, Website | S | T3, T4 | Could |
-| T14 | Playtest in game: the bay of chapter 5, the four chapter 4 patterns, both swaps, a full delivery | Playtest | M | T2, T6 | **Must** |
+| T14 | Playtest in game, **before the guide pages are final**: the plate line of chapter 2, the bay and processor line of chapter 5, both swaps with their energy cost, the annex, a full delivery | Playtest | M | T6; T2 for the delivery | **Must** |
 
-If time runs out, T0, T1, T2, T6, T7 and T10 give a complete path to chapter 7, with filters set by hand.
+If time runs out, T0, T1, T2, T6, T7, T10 and T14 give a complete path to chapter 7, with filters set by hand.
 
 ## Boring, confusing or grindy, and the fix
 
@@ -376,21 +413,22 @@ AE2 is where beginners give up. The rule here is **one new word per chapter, and
 | Fluix in water | Nobody guesses it | The chapter 1 page opens with it |
 | First network flickers | A big deposit drains the 25 AE per block buffer and the network restarts | The chapter 1 build includes an energy cell, and says why |
 | Presses lost or missed | The path stops dead | Any press copies itself on an iron block in the inscriber. If all four are lost, another meteorite |
-| Processors by hand | 3 steps each, dull after ten | Never more than 16 of one processor in a delivery. The line is chapter 5's second bay |
-| **Channels** | "Device missing channel" and no idea why. The top reason to quit | 8 until chapter 3, spent on purpose. Smart cable **before** the controller. T11 room. Channels stay on: they are the only layout puzzle AE2 has. If the playtest shows people stuck here, `/ae2 channelmode x2` is one command, see Q2 |
+| Processors by hand | 4 steps each, dull after ten | Never more than 16 of one processor in a delivery. The line is chapter 5's second build |
+| **Channels** | "Device missing channel" and no idea why. The top reason to quit | 8 until chapter 3, with 2 kept spare. Smart cable **before** the controller. T11 room. Channels stay on: they are the only layout puzzle AE2 has. If the playtest shows people stuck here, `/ae2 channelmode x2` is one command, see Q2 |
 | Too many terminals | Terminal, crafting, encoding, access | The page names one per chapter. JEI shows the encoding terminal from chapter 2; the page says to wait |
 | JEI writes a wrong pattern | A press in the processor pattern, tar in the plate pattern | The two wrong patterns are shown side by side with the right ones |
-| A jammed Assembler | Two patterns mixed in 4 slots | Blocking mode in the build, and a "jammed" box: empty the port, turn it on |
+| A jammed Assembler | An export bus with two ingredients, or two patterns mixed in 4 slots | Buses for one-ingredient parts only, blocking mode for the rest, and a "jammed" box: empty the port by hand |
+| A job that never ends | The tar tank is empty and AE2 does not know tar exists | The level emitter of the bay, and a storage monitor on tar |
 | "Missing ingredients" in a job | The CPU is blamed; the cause is an empty raw stock | Page: read the red line, then the monitor of that item |
-| Certus | About 1,200 with the stage 3 module at 32: 9 meteorites' worth of digging is dull | The farm starts in chapter 1. 16.9 per minute from chapter 4 |
+| Certus | About 1,200 with the stage 3 module at 32: 9 meteorites' worth of digging is dull | The farm starts in chapter 1 and grows with each accelerator. Until chapter 6 its budding blocks wear out and must be recharged in water |
 | Cell tiers | 1k to 256k is six times the same step | One milestone, at 4k. The rest is free |
-| Singularity | 256,000 items is 10 h at 7 items/s | T8. It runs on overflow, and nothing else waits for it |
+| Singularity | 256,000 items is 8 h at 9 items/s | T8. It runs on overflow, and nothing else waits for it |
 | Spatial IO | A player can be carried off and trapped; cells keep their size for ever | Red box on the page: stand outside, take a spare cell. T10 |
 | In a team, one person "does AE2" | The others never learn | The first chapters have separate jobs: crater, chargers, line, chest wall |
 
 **What stays hard, honestly.** Chapter 5 is a real step. About half its time is spent finding one's own mistakes. The
-page can shorten that; it cannot remove it. A player who hates it can stop after chapter 4 and feed the Assemblers with
-buses: everything in the demo can still be delivered.
+page can shorten that; it cannot remove it. A player who hates it can stop after chapter 4 and fill
+the Assemblers by hand or by belt: everything in the demo can still be delivered.
 
 ## Never forced
 
@@ -424,7 +462,7 @@ Two things had to be added to get there:
 2. A module of 32 Matrix Cores at stage 3. The demo tree has none.
 
 **What a green result does not say.** The checker reads recipes. It does not know that a network needs power, that
-channels exist, how long anything takes, that the Noyau port accepts nothing, or that autocrafting ignores locks.
+channels exist, that a port can jam, how long anything takes, that the Noyau port accepts nothing, or that autocrafting ignores locks.
 Nothing on this page was played in game. T14 is that proof.
 
 ??? note "The ten milestones, to replay the check"
@@ -439,7 +477,7 @@ Nothing on this page was played in game. T14 is that proof.
     | `ae2/cell_component_4k` | 4 | `ae2/vibration_chamber` | `ae2:cell_component_4k`, `ae2:4k_crafting_storage` |
     | `ae2/dense_energy_cell` | 4 | `ae2/vibration_chamber` | `ae2:dense_energy_cell`, `ae2:crafting_accelerator` |
     | `ae2/me_p2p_tunnel` | 4 | `ae2/energy_acceptor` | `ae2:me_p2p_tunnel` |
-    | `ae2/spatial_io_port` | 4 | `ae2/dense_energy_cell` | `ae2:spatial_io_port` |
+    | `ae2/spatial_io_port` | 4 | `ae2/vibration_chamber` | `ae2:spatial_io_port` |
     | `ae2/condenser` | 4 | `ae2/cell_component_4k`, `ae2/me_p2p_tunnel`, `mekanism/purification_chamber` | `ae2:condenser`, `ae2:quantum_ring` |
 
     Deliveries are those of the chapter tables.
