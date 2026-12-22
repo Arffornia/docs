@@ -233,7 +233,7 @@ and why".
         steps on industrial-only machines;
       - optimiser: no alternative chain above x2 net; no single alternative used by every persona;
       - per basic: chain depth and hand steps at or under the spec cap
-- [ ] Mods (after the demo): both new machines form with each drive, run every base and alternative recipe, and stop without
+- [ ] Mods (the two new machines come after the demo, the rest does not wait for them): both new machines form with each drive, run every base and alternative recipe, and stop without
       power. A world without Create blocks runs every base route except the Relay Core's logged exception.
       `SliceLadderGameTest` delivers every slice milestone in order and checks that its unlocks become
       craftable. JEI shows the alternative category and each machine screen shows its hint line

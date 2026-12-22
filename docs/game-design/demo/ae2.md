@@ -31,7 +31,7 @@ the factory finds, makes, moves and loads the delivery.
 | 5 | The factory obeys | 3 | Processing patterns, fluids | The terminal runs the Arffornia Assembler |
 | 6 | The crystal heist | 4 | Spatial IO | A crystal nobody can pick up sits in your vault |
 | 7 | Scale | 4 | Big jobs, co-processors, P2P | A second hall on one thin cable |
-| 8 | The base that ships | 4 | Quantum bridge, self-requesting dock | You pick a goal from an outpost; the Elevator fills |
+| 8 | The base that ships | 4 | Quantum bridge, self-requesting dock (after the demo) | You pick a goal from an outpost; the Elevator fills |
 
 Ten milestones follow the tour: 8 reuse an existing key, 2 are new.
 
@@ -412,7 +412,7 @@ The order to build them in, with the other two paths, is in the [demo journey](i
 | T2 | Capsule port accepts only what the goal and the next build phase still miss: **done**, Mods#269. Left: a GameTest with a real export bus and crafting card | Mods | S | | **Must** |
 | T3 | Launch by redstone pulse, for the team's current goal, one launch per pulse | Mods | S | T2 | Should |
 | T4 | Manifest Dock: block, AE2 node, screen, guide page, GameTests. Loaded only with AE2 | Mods | L | T2 | After the demo |
-| T5 | Model and texture of the dock, by the concept round | Assets | M | Owner's pick | Should |
+| T5 | Model and texture of the dock, by the concept round | Assets | M | Owner's pick | After the demo |
 | T6 | AE2 milestones of this page in the tree, see [Changes needed elsewhere](#changes-needed-elsewhere) | docs, Website | M | docs#205 | **Must** |
 | T7 | Eight guide pages FR and EN, one per chapter: one picture, one build to copy, one "if it does not work" box. GuideME is already used by the mod and can draw the build in 3D | Mods | M | T6, T14 | **Must**, chapters 1 to 5 first |
 | T8 | AE2 config: `condenser.singularity` from 256,000 to 64,000 | Provisioning | S | | Should |

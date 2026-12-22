@@ -134,8 +134,6 @@
       "status": "todo",
       "verify": "./gradlew runGameTestServer -> noBaseRouteNeedsCreateRotation, alternativeNeedsDrive, autoMatchFallsBackToBase, selectedRecipeWins, alternative tests green",
       "depends_on": [
-        "M5a",
-        "M5b",
         "M3"
       ],
       "evidence": [],
@@ -155,7 +153,7 @@
     },
     {
       "id": "M5e",
-      "title": "Mods: screens of both machines in the game screens direction (A with B's glass tank gauge) and alternative hint line",
+      "title": "After the demo. Mods: screens of both machines in the game screens direction (A with B's glass tank gauge) and alternative hint line",
       "status": "todo",
       "verify": "nix develop -c make gui-lint-check; evaluator >= 7/10 on screenshots",
       "depends_on": [
