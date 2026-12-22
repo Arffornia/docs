@@ -5,7 +5,7 @@
 | **Status** | Phase 3 of initiative [#28](https://github.com/Arffornia/docs/issues/28), first version, for Brian's review |
 | **Input** | The compact recipe graph of [`recipe_graph.py compact`](https://github.com/Arffornia/docs/blob/main/scripts/recipe_graph.py), built from the dump of [Mods#59](https://github.com/Arffornia/Arffornia_Mods/pull/59) |
 | **Output** | A draft snapshot that follows [`progression-model.schema.json`](progression-model.schema.json), its editor checks, a report and the [excluded or partial mods](excluded-mods.md) register |
-| **Tool** | [`scripts/progression_gen.py`](https://github.com/Arffornia/docs/blob/main/scripts/progression_gen.py), `make progression-generate DUMP=<dir>` (under 10 seconds) |
+| **Tool** | [`scripts/progression_gen.py`](https://github.com/Arffornia/docs/blob/main/scripts/progression_gen.py), `make progression-generate DUMP=<dir>` (about a minute on the full pack) |
 
 The generator proposes, for every mod of the pack, a graph of milestones placed on stages. It
 follows the game design rules of [spec 017](spec.md): a mod is never unlocked whole, its milestones
@@ -134,12 +134,18 @@ no tag; the report lists the graphs without an entry.
    | `create:crushing_wheel` | Create mechanical crafting (5x5, mechanical crafter of stage 4) | Staged equivalent: 6 andesite alloy, 2 planks, 1 stone for 1 wheel. Without it the stage 2 Noyau module is not completable (the Relay Core's crushed raw osmium, decision docs#150) |
 
    A keystone that the gating makes unreachable is dropped.
-4. **Scores.** On the gated pack, with every recipe enabled, a shortest-route search gives each item
-   its **depth** (recipe steps on its shallowest route) and the keystones that route goes through.
+4. **Scores.** On the gated pack, with every base recipe enabled (alternatives left out, spec 029), a
+   shortest-route search gives each item its **depth** (recipe steps on its shallowest route) and the
+   keystones that route goes through. With a tutorial, the search for `needs` runs a second time with
+   what the tutorial opened as raw resources, so later routes go through it.
    For each keystone: `needs` (keystones on its route), `reach` (items whose route goes through it),
    `tier` (from its name) and
    `power = depth + weight_tier × tier + weight_reach × log2(1 + reach)`.
-5. **Stages.** The tutorial picks and the keystones they need go to stage 1; the other keystones are
+5. **Stages.** The tutorial picks go to stage 1 with the keystones they cannot do without, a machine of
+   the pick's own mod first when both are on the picks' shallowest routes (the AE2 drive brings the
+   charger and the inscriber, not another mod's crusher). A keystone the stage's flagship needs starts no
+   later than that stage; the magic floor and the lower tiers of its family below can still move it later,
+   and the module check then fails. The other keystones are
    ranked by power and cut along the stage weights, stage 1 excluded when there is a tutorial. A
    keystone of a mod tagged magic is moved to `magic_from` at the earliest. Then a keystone is moved later until it is never
    before a keystone it needs, and never before a lower tier of its own family
@@ -159,12 +165,14 @@ no tag; the report lists the graphs without an entry.
    stage and tier share milestones up to the size of the largest (the nine elite factories, then the
    elite cables together); a goal group is one milestone. Groups caught in a loop of needs are split. A milestone requires the milestones that unlock what its
    keystones need, in any graph, plus the previous milestone of its graph on the same stage (the
-   spine), reduced to the direct links. Every link points to an earlier layer or an earlier spine
-   step, so the graph has no cycle by construction.
+   spine), reduced to the direct links. Every such link points to an earlier layer or an earlier
+   spine step. The links of step 7 are added only when they close no loop, so the graph has no cycle.
 7. **Deliveries.** A milestone asks for `basics_per_milestone` Arffornia basics of its stage, taken in
-   turn from the `--basics` list, plus one intermediate of its own mod: an ungated item its
+   turn from the `--basics` list, and requires the milestones that open them; a basic behind its own
+   unlocks, behind a milestone that waits for this one, or behind a later stage is passed over for the
+   next one. It adds one intermediate of its own mod: an ungated item its
    prerequisites let the player make, a material (not a placed block) first, then an ingredient of
-   its unlocks. The stage load `load_base × load_growth^(stage − 1)`, in pack items, is split between
+   its unlocks. With neither, it asks an item its direct prerequisites unlock. The stage load `load_base × load_growth^(stage − 1)`, in pack items, is split between
    the Noyau module (`module_share`, when the stage has basics or a flagship) and the material
    deliveries, by weight: 1 for an item a machine can mass-produce, 0.25 for an assembled item, 0.02
    for an item made only by a ritual, altar or other hand step, which is also capped at 16
@@ -270,6 +278,43 @@ the unlocked items: the viewer shows them with their display names.
 | `--checklist` | none | With `--compare`: JSON of each hand graph against the proposal (status, stage, reason of every hand unlock; added keystones; free machines), Markdown next to it |
 | `--design`, `--throughput` | none | Sidecar files for the design rules (below) |
 | `--names` | none | Curated names file (`arffornia.progression-names/1`); `make progression-generate` passes [milestone-names.json](milestone-names.json) |
+| `--emit-029` | off | Writes the spec 029 fields: top-level `machines` and `components` (asked by a milestone or module, or consumed behind an unlock), `machines` per milestone, `categories` per graph (the tutorial graph loses its `mod_id`). Off until the website and launcher readers accept them |
+| `--catalogue` | [machines.json](machines.json) | Machine catalogue (`arffornia.machine-catalogue/1`) |
+
+## Cross-mod alternatives (spec 029)
+
+`scripts/alternatives.py` reads the `routes` that `recipe_graph.py compact` keeps for every
+`arffornia:machine` recipe (route, drive, process, roles) and prices them with the raw cost `R`.
+`progression_check.py` and the generator call it whenever the graph has an alternative.
+
+| Topic | Rule in the code |
+|---|---|
+| Pricing of counts | Pack items of a component skip its alternatives (X12): the base route sets the counts |
+| Raw cost | Raw item or world resource 1 (1 per 1,000 mB), water, lava and drives 0, a made item its cheapest recipe less byproduct credits, per item, floored at 0. An item only ever made as a byproduct costs the floor (0.25). Cut at depth 8 or on a cycle (counts as raw). An Arffornia component inside another is priced on its own, so a price does not depend on the order of the questions. Multiplier recipes (more of a resource family out than in, Mystical Agriculture essence, Arffornia components aside) only in the cheap-filler price |
+| Guards | A byproduct pays for at most half a craft (`CREDIT_CAP`), and a recipe with more than 4 outputs (a lossy read of sequenced assembly or loot) prices nothing. Without them, recycling and ore lines of the full pack credit each other around cycles until every price is 0 |
+| Gain | `R_base / R_alt` of the component, inputs priced without alternatives. Extra currencies: mod items, mod-only tags, fluid tags no fluid of the pack matches, and a drive other than the firebox |
+| Opening stage | First stage where the recipe, its drive and its controller are reachable with every milestone of that stage and earlier done; `first_milestone` is the milestone of that stage that opens it |
+| Breadth | Per stage, `L_base` and `L_best` over the counts its milestones and module ask, components only and whole stage |
+| `alt_loop` | Linear program (scipy) per strongly connected component holding an alternative. Only a loop the alternatives add is reported: the full pack already has loops of its own (AE2 sky stone and quartz blocks). On the safe side: an honest alternative that feeds on a loop the pack already has can be reported too; none is on the 22 Dec dump |
+| CI | `make progression-alt-check`, part of `make check`: the 028 recipes and the E1 to E7 examples of spec 029 in [scripts/fixtures/029-alternatives](https://github.com/Arffornia/docs/tree/main/scripts/fixtures/029-alternatives) |
+| Full-pack proof | `make progression-proof`, part of `make check`: compacts the 22 Dec 2026 dump (Arffornia_Mods f26e5c5; 35,820 recipes dumped, 33,257 kept by `compact`; `nopack`, 1.6 MB as [nopack.tar.xz](https://github.com/Arffornia/docs/tree/main/scripts/fixtures/pack-2026-12-22)), generates the tree and fails on any error of `recipe_graph.py check`, `progression_check.py` or `alternatives.py --model`. It then adds the spec 029 alternatives E1 to E7, and the Polymer Plate base the dump lacks (`scripts/fixtures/029-alternatives/pack-overlay.jsonl`), over the same pack; every other recipe stays the pack's own. It generates a second tree from that graph and checks it, so the base-only pass (`alt_only_route`) runs on a tree the generator built with alternatives present. The dump is checked against `SHA256SUMS` first. On that dump: 369 milestones, 369 ok, 30 machine routes, 0 error; with the examples 14 alternatives, 0 error. About 4 minutes. A failing step prints its report. To move it to a newer dump, replace the archive and its `SHA256SUMS` in the same PR as the code that needs it |
+
+How the owner rules are held on the shipped pack:
+
+| Rule | Held by |
+|---|---|
+| Machines are the real ones | Every catalogue controller must be in the full-pack dump (`machine_unmapped`, error), and a machine recipe whose machine is not in the catalogue fails the same lint. A controller must be makeable without alternatives by its catalogue stage (`machine_forces_mod`); the other mandatory blocks of a structure are not checked, since the dump does not list them. Every id in `decided_inputs` must be in the dump (`decided_input_unknown`, error). The committed dump is a snapshot: a machine renamed in the mod fails here only once the dump is refreshed. The list of machine types and their `drives` are copied by hand from Mods `MachineTypes` and the multiblock files (checked 2026-12-17); a Mods-side test (029 a4) or a machine export in the dump will replace the hand copy |
+| No other mod's energy in a base recipe | Until the mod ships the `drive` recipe field (029 a4), a machine recipe runs on any drive its structure accepts, so the rule is held per machine: `machine_forces_mod` fails a machine that accepts neither the firebox nor FE, or that needs FE before FE is neutral. A machine's stage is the earliest stage its recipes open, else its catalogue stage; a machine with neither (today the Particle Injector) is reported as `machine_stage_unset` (info). A machine with no drive (Settling Tank, Accelerator Detector) is passive and needs no energy. FE is neutral at a stage only when generators of two mods run with every earlier stage done (measured on the 16 Dec dump: from stage 2). Once recipes carry `drive`, `base_needs_drive` fails a base recipe that asks for one |
+| No mandatory alternative | `progression_check.py` runs the completability pass a second time without alternatives; a milestone, an unlock or a module that passes only with them, or a milestone that then needs a link it does not have, is `alt_only_route` (error). The seven alternatives the mod ships and the E1 to E7 examples both go through this pass |
+| Proof on the real pack | `make progression-proof` above, in CI. The dump has item tags only: a fluid tag such as `#c:plantoil` (defined by IE and Create Crafts & Additions) looks empty to the checker and counts as a mod-only currency until the dump exports fluid tags. Not gated: `base_forces_mod` stays a warning. Spec 029 D11 (2026-12-21) made the Create shaft, the Create cogwheel and lead decided inputs of the stage 1 bases; 3 warnings remain on the 22 Dec dump: the spec 028 combos (`thermopile_constantan`, `crystal_detector_certus`, `crucible_steel_coke`), which ship without a `route` and so read as base recipes |
+
+Lints in code: `alt_only_route`, `base_needs_drive`, `base_forces_mod`, `alt_handcraft`,
+`alt_same_currency`, `alt_gain_band`, `alt_gain_tier`, `alt_gain_mismatch`, `alt_cheap_filler`,
+`alt_speed`, `alt_random_output`, `alt_loop`, `alt_why_missing`, `alt_earlier_than_base`,
+`alt_chain_gain`, `breadth_reward_band`, `breadth_stage_share`, `machine_unmapped`,
+`machine_forces_mod`, `machine_process_mismatch`, `decided_input_unknown`, and from part b `ingredient_role_mismatch` and
+`alt_crowded`. Not yet: `machine_single_category`, `category_no_component`, `alt_coverage`,
+`alt_native_magic_agri` and the skip-one-mod report.
 
 ## Sample run (16 Dec 2026, fresh dump after the spec 028 stage 1 keystones)
 

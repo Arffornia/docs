@@ -23,15 +23,15 @@ flowchart LR
 
 | | |
 |---|---|
-| Maturity | Partly automated: script tests run in `make check`; the full-pack proof (`progression-proof`) joins `make check` with [docs#187](https://github.com/Arffornia/docs/pull/187), the slice proof with [docs#194](https://github.com/Arffornia/docs/pull/194) |
+| Maturity | Partly automated: script tests run in `make check`; the full-pack proof (`progression-proof`) and the slice proof are part of `make check` since [docs#216](https://github.com/Arffornia/docs/pull/216) |
 | Where it lives | Mods `/arffornia dump recipes`; docs `scripts/recipe_graph.py`, `progression_gen.py`, `progression_check.py`, `make progression-check`; Website `/admin/progression` |
-| Gates | same input gives the same bytes; completability of every milestone; design lint ([design rules](../specs/017-progression-model/design-rules.md)). In PR: spec 029 alternative checks (docs#187) and `make slice-proof` (docs#194) |
+| Gates | same input gives the same bytes; completability of every milestone; design lint ([design rules](../specs/017-progression-model/design-rules.md)). Spec 029 alternative checks and `make slice-proof` (docs#216) |
 | Who decides | Tags, caps, tutorial list: **Brian**. Publishing to production: **Brian** |
 | Missing | staging and production drift; no energy or throughput model; alternatives only in PR |
 | Top improvement | Alternative-recipe proofs in CI: never forced, no exploit loop, gain band ([plan](improvement-plan.md#alternative-recipe-proofs)) |
 
-**Verified 2026-12-17** on the docs#194 branch (`nix develop -c make slice-proof`): full pack 370/370 milestones,
-slice 21/21, both with and without alternatives.
+**Verified 2026-12-22** with docs#216 (`nix develop -c make slice-proof`): full pack 369/369 milestones,
+with and without alternatives; slice 18/18, on a demo pack that ships no alternative yet.
 
 ## C2 Persona playthroughs
 

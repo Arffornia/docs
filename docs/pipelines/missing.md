@@ -34,12 +34,12 @@ flowchart LR
 
 | | |
 |---|---|
-| Maturity | Spec only, data in PR: [docs#184](https://github.com/Arffornia/docs/pull/184) adds `docs/specs/031-machine-catalogue/machines.json` (9 machines, 22 components) with items and recipes; [docs#187](https://github.com/Arffornia/docs/pull/187) adds `017-progression-model/machines.json`, read by its checker |
+| Maturity | Spec only, data in PR: [docs#184](https://github.com/Arffornia/docs/pull/184) adds `docs/specs/031-machine-catalogue/machines.json` (9 machines, 22 components) with items and recipes; [docs#216](https://github.com/Arffornia/docs/pull/216) adds `017-progression-model/machines.json`, read by its checker |
 | Where it would live | the two `machines.json` files above, merged into one; a roster lint in docs `scripts/` (proposed) |
 | Gates | machine kinds capped (Q1); each machine serves 3 or more `mod-tags.json` categories; no machine per mod; each item's product class is one its machine may make (Q5); every gating machine runs on the neutral drive |
 | Product classes (Q5 proposal) | `hard-metal-part` (hammer, forge), `sheet-press`, `precision-electronic` (laser, etching), `chemical-fluid`, `organic-agri`, `arcane-catalyst` (no glow), `structural` |
 | Who decides | The roster and each machine's function: **Brian**, on one page, once. Not image by image |
-| Missing | one roster file instead of two; a product-class field and its lint (spec 029 already has `machine_single_category`, #187 `machine_process_mismatch`); Brian's one sitting |
+| Missing | one roster file instead of two; a product-class field and its lint (spec 029 already has `machine_single_category`, docs#216 `machine_process_mismatch`); Brian's one sitting |
 | Top improvement | Function fits product as data: a hammer for hard metal parts, etching for microelectronics, checked by a lint instead of a judge |
 
 ## M2 Alternative recipes and balance
@@ -55,9 +55,9 @@ flowchart LR
 
 | | |
 |---|---|
-| Maturity | Spec only, with tools in PR: spec 029 ([docs#185](https://github.com/Arffornia/docs/pull/185)) and its checker ([docs#187](https://github.com/Arffornia/docs/pull/187)) |
-| Where it lives | docs `scripts/alternatives.py` (in #187), plumbing in `scripts/recipe_graph.py` |
-| Gates | spec 029 lints: gain = base raw cost / alternative raw cost, inside the band of Q4 (proposed 1.15 to 1.5 for one extra currency, 1.5 to 2.0 for two or more, cap 2.0); never the only route (also proved by `make slice-proof` in #194); no positive-yield loop. Proposed, not in spec 029: no dominant route |
+| Maturity | Spec 029 ([docs#185](https://github.com/Arffornia/docs/pull/185)) and its checker ([docs#216](https://github.com/Arffornia/docs/pull/216)) |
+| Where it lives | docs `scripts/alternatives.py` (in docs#216), plumbing in `scripts/recipe_graph.py` |
+| Gates | spec 029 lints: gain = base raw cost / alternative raw cost, inside the band of Q4 (proposed 1.15 to 1.5 for one extra currency, 1.5 to 2.0 for two or more, cap 2.0); never the only route (also proved by `make slice-proof` in docs#216); no positive-yield loop. Proposed, not in spec 029: no dominant route |
 | Who decides | Gain band and target hours: **Brian** (Q4, spec 029 D2 and others open) |
 | Missing | generation and the persona simulation |
 | Top improvement | Generate then repair: the LLM proposes, the solver rejects with a reason, 3 bounded retries ([proofs](improvement-plan.md#alternative-recipe-proofs)) |
@@ -94,10 +94,10 @@ flowchart LR
 
 | | |
 |---|---|
-| Maturity | Partly automated, in PR. Mods#243 (merged) moved seven stage 2-3 components to slice-only base routes; [docs#194](https://github.com/Arffornia/docs/pull/194) adds `make slice-proof` to `make check` (stacked on docs#187); slice plan [docs#183](https://github.com/Arffornia/docs/pull/183) |
-| Verified | 2026-12-17, docs#194 branch: full pack 370/370 milestones and slice 21/21, with and without alternatives |
+| Maturity | Partly automated. Mods#243 (merged) moved seven stage 2-3 components to slice-only base routes; [docs#216](https://github.com/Arffornia/docs/pull/216) adds `make slice-proof` to `make check`; slice plan [docs#183](https://github.com/Arffornia/docs/pull/183) |
+| Verified | 2026-12-22, docs#216: full pack 369/369 milestones, with and without alternatives; slice 18/18, the demo pack ships no alternative yet |
 | Gates | slice completable with slice mods only; every alternative optional; slice playthrough green (missing); server budget per machine (R9) |
-| Where it lives | docs `scripts/slice.py`, `make slice-proof` (#194); Mods `make playthrough` (slice scenario to add); a playtest slot (R4) |
+| Where it lives | docs `scripts/slice.py`, `make slice-proof` (docs#216); Mods `make playthrough` (slice scenario to add); a playtest slot (R4) |
 | Who decides | Slice mods: **Brian** (decided). Playtest verdict: **Brian** |
 | Missing | scripted playthrough, persona panel, playtest card |
 | Top improvement | Each persona must name, from screenshots and on-screen text only, the next action and where, at each milestone |

@@ -366,10 +366,10 @@ built, proposed in the [demo journey](index.md), which has the full list with Cr
 | B1 | `assembler/crystal_detector_certus`, shipped, with the count of 029 E3 | 1 `ae2:charged_certus_quartz_crystal`, 1 `arffornia:waxed_wire`, 1 `arffornia:gunmetal_ingot` → 1 `arffornia:crystal_detector`, 200 t | 1.44 | A row of chargers beside the Assembler instead of a galena Smelter |
 | B2, **new** | `assembler/power_pack_source` | 4 `arffornia:energy_lattice`, 1 `ae2:energy_cell`, 4 `ars_nouveau:source_gem`, 3 `arffornia:crucible_steel_ingot` → 2 `arffornia:power_pack`, 400 t. Base: 2, 1, 2 steel and 4 waxed wire → 1 | 1.28 | An imbuement chamber and its Source jars inside the factory, fed with amethyst by an export bus |
 | B3, **new** | `assembler/energy_lattice_cell`, needs **Create rotation at 64 RPM** | 1 `ae2:energy_cell`, 4 `arffornia:osmium_lattice`, 1 copper ingot → 2 `arffornia:energy_lattice`, 400 t. Base: 2 lattices, 4 copper, 2 zinc, 2 paper → 1 | 1.06 | A shaft from the water wheels into the Assembler's Kinetic Input Port |
-| B4 | `assembler/waxed_wire_magebloom`, 029 E4 | 2 copper ingots, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t. Opens at stage 3 | 1.20 | A magebloom field that ends in an import bus |
+| B4 | `assembler/waxed_wire_magebloom`, 029 E4 | 2 copper ingots, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `arffornia:waxed_wire`, 400 t. Opens at stage 3 | 1.41 | A magebloom field that ends in an import bus |
 
-**Measured on the dump of the real demo pack, the material saving on parts is 3 % at stage 2, 17 % at stage 3 and 18 % at
-stage 4.** Spec 029 wants 10 to 40 %, so stage 2 misses it.
+**Measured on the dump of the real demo pack, the material saving on parts is 11 % at stage 2, 14 % at stage 3 and 16 % at
+stage 4.** Spec 029 wants 10 to 40 %.
 
 In all four the network does the same thing: it holds the other mod's product and serves it. Create owns moving parts
 in bulk, Ars owns growing and imbuing, AE2 owns knowing what is missing.
@@ -463,13 +463,12 @@ the Assemblers by hand or by belt: everything in the demo can still be delivered
 
 ## Checker result
 
-Checked as part of the [common order](index.md#checker-result), with the scripts of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) and the recipe dump of the real demo
+Checked as part of the [common order](index.md#checker-result), with the corrected checker of [docs#216](https://github.com/Arffornia/docs/pull/216) and the recipe dump of the real demo
 pack (2026-12-22, Provisioning#83). This page has no order of its own any more, so it has no run of its own.
 
 | Check | Result |
 |---|---|
 | **The three paths together**, all recipes and base recipes only | **43 of 43 milestones, 3 of 3 modules** |
-| Same, magebloom not counted as found in the world | 43 of 43, 3 of 3 |
 | Same, with the five bridges added | 43 of 43, 3 of 3. 5 of 5 bridges run |
 | `progression_check.py` | 0 error, 0 warning |
 | Leaks, items never craftable, missing links | 0, 0, 0 |

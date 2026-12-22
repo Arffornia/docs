@@ -1,4 +1,5 @@
 import collections
+import itertools
 import json
 import pathlib
 import tempfile
@@ -311,6 +312,30 @@ MAGIC = graph(
     machines={"mage:ritual": "mage:altar"}, blocks={"mage:altar"})
 
 
+PART_OF = {"beta:mixer": ["alloy"], "alpha:mill": ["flour"], "alpha:a": ["a"], "beta:b": ["b"], "beta:c": ["c"], "gamma:d": ["d"]}
+
+
+def parts_asked_before_their_maker(model):
+    """Milestones that wait for themselves, or ask an Arffornia part none of their prerequisites opens, with what is wrong."""
+    rows = {m["key"]: m for m in model["milestones"]}
+    maker = {f"arffornia:{name}_pack": key for key, m in rows.items() for u in m["unlocks"]
+             for name in PART_OF.get(u["item"], ())}
+    if not any(i["item"] in maker for m in rows.values() for i in m["validation"]["items"]):
+        return {"no milestone": ["asks a part"]}
+    wrong = {}
+    for key, m in rows.items():
+        before, todo = set(), list(m["requires"])
+        while todo:
+            k = todo.pop()
+            if k not in before:
+                before.add(k)
+                todo += rows[k]["requires"]
+        asked = {maker[i["item"]] for i in m["validation"]["items"] if i["item"] in maker}
+        if key in before or asked - before:
+            wrong[key] = sorted(asked - before) or ["itself"]
+    return wrong
+
+
 class RulesOf28NovTest(unittest.TestCase):
     def test_stage_one_holds_only_the_tutorial_picks_and_what_they_need(self):
         # Arrange
@@ -470,6 +495,166 @@ class RulesOf28NovTest(unittest.TestCase):
 
         # Assert
         self.assertLess(weights[0], weights[1])
+
+    # The part needs alpha's press; beta's mixer needs nothing of alpha.
+    PART_BEHIND_A_PRESS = graph(
+        [(HAND, ["mod:iron"], ["alpha:press"], "alpha:press"),
+         ("alpha:pressing", ["mod:iron"], ["arffornia:plate_pack"], "arffornia:plate_pack"),
+         (HAND, ["mod:gold"], ["beta:mixer"], "beta:mixer"),
+         ("beta:mixing", ["mod:gold"], ["beta:alloy"], "beta:alloy")],
+        machines={"alpha:pressing": "alpha:press", "beta:mixing": "beta:mixer"}, blocks={"alpha:press", "beta:mixer"})
+
+    def test_a_milestone_requires_the_one_that_opens_the_part_it_asks(self):
+        # Arrange
+        params = pg.Params(stage_weights=(1,), basics={1: ["arffornia:plate_pack"]}, spine=False)
+
+        # Act
+        model, _, _ = pg.generate(self.PART_BEHIND_A_PRESS, params)
+
+        # Assert
+        rows = unlocked(model)
+        self.assertEqual([rows["alpha:press"]["key"]], rows["beta:mixer"]["requires"])
+
+    def test_a_milestone_with_only_locked_ingredients_asks_what_the_one_before_it_unlocks(self):
+        # Arrange: the panel is cut from the display, and nothing else of the mod is craftable.
+        g = graph([(HAND, ["mod:iron"], ["alpha:display"], "alpha:display"),
+                   (HAND, ["alpha:display"], ["alpha:advanced_display"], "alpha:advanced_display")],
+                  blocks={"alpha:display", "alpha:advanced_display"})
+
+        # Act
+        model, _, _ = pg.generate(g, pg.Params(stage_weights=(1, 1), shared_min=1))
+
+        # Assert
+        asked = (unlocked(model)["alpha:advanced_display"]["validation"] or {"items": []})["items"]
+        self.assertEqual(["alpha:display"], [i["item"] for i in asked])
+
+    # Alpha's press and gamma's crusher both make the dust and the chip of the drive; each has the shorter way to one of
+    # them, and gamma's crusher is the simpler machine. Beta's mill needs the dust later on.
+    TWO_WAYS = graph(
+        [(HAND, ["mod:iron"], ["gamma:crusher"], "gamma:crusher"),
+         (HAND, ["mod:iron"], ["alpha:frame"], "alpha:frame"), (HAND, ["alpha:frame"], ["alpha:press"], "alpha:press"),
+         ("gamma:crushing", ["mod:iron"], ["alpha:dust"], "gamma:dust"),
+         ("alpha:pressing", ["mod:iron"], ["alpha:dust"], "alpha:dust"),
+         ("alpha:pressing", ["mod:gold"], ["alpha:chip"], "alpha:chip"),
+         *((HAND, [f"mod:paste{n}" if n else "mod:gold"], [f"mod:paste{n + 1}"], f"paste{n + 1}") for n in range(5)),
+         ("gamma:crushing", ["mod:paste5"], ["alpha:chip"], "gamma:chip"),
+         (HAND, ["alpha:dust", "alpha:chip"], ["alpha:drive"], "alpha:drive"),
+         (HAND, ["alpha:dust"], ["beta:mill"], "beta:mill"), ("beta:milling", ["mod:iron"], ["beta:flour"], "beta:flour")],
+        machines={"gamma:crushing": "gamma:crusher", "alpha:pressing": "alpha:press", "beta:milling": "beta:mill"},
+        blocks={"alpha:drive", "alpha:press", "gamma:crusher", "beta:mill"})
+
+    def test_a_tutorial_pick_brings_its_own_mods_machine_when_two_would_do(self):
+        # Arrange
+        pick = tutorial_pick(unlocks=["alpha:drive"], deliver=["mod:iron"])
+
+        # Act
+        model, _, _ = pg.generate(self.TWO_WAYS, pg.Params(stage_weights=(1, 1), tutorial=(pick,)))
+
+        # Assert
+        first = next(m for m in model["milestones"] if m["graph"] == "tutorial")
+        self.assertEqual(["alpha:press", "alpha:drive"], [u["item"] for u in first["unlocks"]])
+
+    def test_a_later_milestone_goes_through_the_machine_the_tutorial_opened(self):
+        # Arrange
+        pick = tutorial_pick(unlocks=["alpha:drive"], deliver=["mod:iron"])
+
+        # Act
+        model, _, _ = pg.generate(self.TWO_WAYS, pg.Params(stage_weights=(1, 1), tutorial=(pick,)))
+
+        # Assert
+        self.assertEqual(["tutorial/first"], unlocked(model)["beta:mill"]["requires"])
+
+    def test_two_milestones_never_ask_each_other_for_a_part(self):
+        # Arrange: each machine makes the part the other milestone would ask.
+        g = graph([(HAND, ["mod:iron"], ["alpha:press"], "alpha:press"), (HAND, ["mod:iron"], ["beta:mixer"], "beta:mixer"),
+                   ("alpha:pressing", ["mod:iron"], ["arffornia:plate_pack"], "plate_pack"),
+                   ("beta:mixing", ["mod:iron"], ["arffornia:alloy_pack"], "alloy_pack")],
+                  machines={"alpha:pressing": "alpha:press", "beta:mixing": "beta:mixer"}, blocks={"alpha:press", "beta:mixer"})
+        params = pg.Params(stage_weights=(1,), basics={1: ["arffornia:alloy_pack", "arffornia:plate_pack"]}, spine=False)
+
+        # Act
+        rows = unlocked(pg.generate(g, params)[0])
+
+        # Assert
+        self.assertEqual([[], ["beta/mixer"]], sorted([rows["alpha:press"]["requires"], rows["beta:mixer"]["requires"]]))
+
+    def test_a_part_link_never_closes_a_loop_through_a_third_milestone(self):
+        # Arrange: the press asks beta's part, the mill waits for the press, and the mixer could ask the mill's part.
+        g = graph([(HAND, ["mod:iron"], ["alpha:press"], "alpha:press"), ("alpha:pressing", ["mod:iron"], ["alpha:plate"], "plate"),
+                   (HAND, ["mod:iron"], ["beta:mixer"], "beta:mixer"), ("beta:mixing", ["mod:iron"], ["arffornia:alloy_pack"], "alloy"),
+                   (HAND, ["mod:iron"], ["gamma:gate"], "gamma:gate"), ("gamma:gating", ["mod:iron"], ["gamma:cog"], "cog"),
+                   (HAND, ["gamma:cog"], ["alpha:mill"], "alpha:mill"), ("alpha:milling", ["mod:iron"], ["arffornia:flour_pack"], "flour")],
+                  machines={"alpha:pressing": "alpha:press", "beta:mixing": "beta:mixer", "gamma:gating": "gamma:gate",
+                            "alpha:milling": "alpha:mill"},
+                  blocks={"alpha:press", "beta:mixer", "gamma:gate", "alpha:mill"})
+        for basics in (["arffornia:alloy_pack", "arffornia:flour_pack"], ["arffornia:flour_pack", "arffornia:alloy_pack"]):
+            with self.subTest(basics=basics):
+                # Act
+                model, _, _ = pg.generate(g, pg.Params(stage_weights=(1,), basics={1: basics}, basics_per_milestone=1))
+
+                # Assert
+                self.assertEqual({}, parts_asked_before_their_maker(model))
+
+    def test_a_part_link_never_closes_a_loop_through_a_chain_of_milestones(self):
+        # Arrange: four independent machines, each making one part, asked in an order that could tie them in a ring.
+        makers = {"alpha:a": "arffornia:a_pack", "beta:b": "arffornia:b_pack", "beta:c": "arffornia:c_pack", "gamma:d": "arffornia:d_pack"}
+        g = graph([(HAND, ["mod:iron"], [block], block) for block in makers]
+                  + [(f"{block}_work", ["mod:iron"], [part], part) for block, part in makers.items()],
+                  machines={f"{block}_work": block for block in makers}, blocks=set(makers))
+        for order in itertools.permutations(makers.values()):
+            with self.subTest(order=order):
+                # Act
+                model, _, _ = pg.generate(g, pg.Params(stage_weights=(1,), basics={1: list(order)}, basics_per_milestone=1, max_unlocks=1))
+
+                # Assert
+                self.assertEqual({}, parts_asked_before_their_maker(model))
+
+    def test_a_milestone_never_asks_a_part_a_later_stage_opens(self):
+        # Arrange: the part comes from the deep press, on stage 2.
+        g = graph([(HAND, ["mod:gold"], ["beta:mixer"], "beta:mixer"), ("beta:mixing", ["mod:gold"], ["beta:alloy"], "beta:alloy"),
+                   (HAND, ["mod:iron"], ["alpha:f1"], "f1"), (HAND, ["alpha:f1"], ["alpha:f2"], "f2"),
+                   (HAND, ["alpha:f2"], ["alpha:press"], "alpha:press"),
+                   ("alpha:pressing", ["mod:iron"], ["arffornia:plate_pack"], "plate_pack")],
+                  machines={"alpha:pressing": "alpha:press", "beta:mixing": "beta:mixer"}, blocks={"alpha:press", "beta:mixer"})
+        params = pg.Params(stage_weights=(1, 1), basics={1: ["arffornia:plate_pack"]}, spine=False)
+
+        # Act
+        rows = unlocked(pg.generate(g, params)[0])
+
+        # Assert
+        self.assertEqual((1, 2, []), (rows["beta:mixer"]["stage"], rows["alpha:press"]["stage"], rows["beta:mixer"]["requires"]))
+
+    def test_a_tutorial_pick_brings_only_the_machines_it_cannot_do_without(self):
+        # Arrange: the drive needs dust and a chip. The press makes both; gamma's crusher is a shallower way to dust.
+        g = graph([(HAND, ["mod:iron"], ["gamma:crusher"], "gamma:crusher"),
+                   (HAND, ["mod:iron"], ["alpha:frame"], "alpha:frame"), (HAND, ["alpha:frame"], ["alpha:body"], "alpha:body"),
+                   (HAND, ["alpha:body"], ["alpha:press"], "alpha:press"),
+                   ("gamma:crushing", ["mod:iron"], ["alpha:dust"], "gamma:dust"),
+                   ("alpha:pressing", ["mod:iron"], ["alpha:dust"], "alpha:dust"),
+                   ("alpha:pressing", ["mod:gold"], ["alpha:chip"], "alpha:chip"),
+                   (HAND, ["alpha:dust", "alpha:chip"], ["alpha:drive"], "alpha:drive")],
+                  machines={"gamma:crushing": "gamma:crusher", "alpha:pressing": "alpha:press"},
+                  blocks={"alpha:drive", "alpha:press", "gamma:crusher"})
+        pick = tutorial_pick(unlocks=["alpha:drive"], deliver=["mod:iron"])
+
+        # Act
+        model, _, _ = pg.generate(g, pg.Params(stage_weights=(1, 1), tutorial=(pick,)))
+
+        # Assert
+        first = next(m for m in model["milestones"] if m["graph"] == "tutorial")
+        self.assertEqual((["alpha:press", "alpha:drive"], 2),
+                         ([u["item"] for u in first["unlocks"]], unlocked(model)["gamma:crusher"]["stage"]))
+
+    def test_a_milestone_never_asks_a_part_that_needs_its_own_unlock(self):
+        # Arrange
+        params = pg.Params(stage_weights=(1,), basics={1: ["arffornia:plate_pack", "mod:iron"]}, basics_per_milestone=1)
+
+        # Act
+        model, _, _ = pg.generate(self.PART_BEHIND_A_PRESS, params)
+
+        # Assert
+        asked = [i["item"] for i in unlocked(model)["alpha:press"]["validation"]["items"]]
+        self.assertNotIn("arffornia:plate_pack", asked)
 
     def test_deliveries_take_basics_of_the_stage_and_one_item_of_the_mod(self):
         # Arrange
@@ -1086,6 +1271,41 @@ class FlagshipModuleTest(unittest.TestCase):
 
         # Assert
         self.assertEqual(["arffornia:seed_core"], [i["item"] for i in model["stages"][1]["module"]])
+
+    def test_a_machine_the_module_needs_comes_no_later_than_the_module(self):
+        # Arrange: the flagship needs the crusher, by far the most powerful of the three machines.
+        frames = [(HAND, ["mod:iron"], ["alpha:f1"], "f1"), (HAND, ["alpha:f1"], ["alpha:f2"], "f2")]
+        g = graph([*frames, (HAND, ["alpha:f2"], ["alpha:crusher"], "alpha:crusher"),
+                   ("alpha:crushing", ["mod:iron"], ["mod:dust"], "dust"), (HAND, ["mod:dust"], ["arffornia:core"], "core"),
+                   *((HAND, ["mod:iron"], [f"{m}:press"], f"{m}:press") for m in ("beta", "gamma")),
+                   *((f"{m}:pressing", ["mod:iron"], [f"{m}:plate"], f"{m}:plate") for m in ("beta", "gamma"))],
+                  machines={"alpha:crushing": "alpha:crusher", "beta:pressing": "beta:press", "gamma:pressing": "gamma:press"},
+                  blocks={"alpha:crusher", "beta:press", "gamma:press"})
+        params = pg.Params(stage_weights=(1, 1, 1), basics={1: ["mod:iron"]}, flagships={1: "arffornia:core"})
+
+        # Act
+        model, _, _ = pg.generate(g, params)
+
+        # Assert
+        self.assertEqual(1, unlocked(model)["alpha:crusher"]["stage"])
+
+    def test_a_milestone_requires_the_base_route_of_a_part_not_its_alternative(self):
+        # Arrange: the base route of the part goes through alpha's press, the shorter alternative needs no machine.
+        g = graph([(HAND, ["mod:iron"], ["alpha:press"], "alpha:press"),
+                   ("alpha:pressing", ["mod:iron"], ["arffornia:plate_pack"], "base"),
+                   (HAND, ["mod:gold"], ["arffornia:plate_pack"], "shortcut"),
+                   (HAND, ["mod:gold"], ["beta:mixer"], "beta:mixer"), ("beta:mixing", ["mod:gold"], ["beta:alloy"], "beta:alloy")],
+                  machines={"alpha:pressing": "alpha:press", "beta:mixing": "beta:mixer"}, blocks={"alpha:press", "beta:mixer"})
+        g["routes"] = {"shortcut": {"kind": "alternative"}}
+        gen = pg.Generator(g, pg.Params(stage_weights=(1,), basics={1: ["arffornia:plate_pack"]}, spine=False))
+
+        # Act
+        keystones = gen.candidates()
+        pack = gen.score(keystones)
+
+        # Assert
+        x = pack.index[(rg.ITEM, "arffornia:plate_pack")]
+        self.assertEqual(["alpha:press"], [pack.ids[j] for j in gen.keys[x]])
 
     def test_the_module_divides_its_share_of_the_load_by_the_flagship_pack_items(self):
         # Arrange: stage 2 load 6,900 and stage 3 15,870; Relay Core 54 and Matrix Core 44 pack items (spec 026 sketch).

@@ -14,7 +14,9 @@
     "stages": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/stage"}},
     "graphs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/graph"}},
     "milestones": {"type": "array", "items": {"$ref": "#/$defs/milestone"}},
-    "layout": {"$ref": "#/$defs/graphLayout"}
+    "layout": {"$ref": "#/$defs/graphLayout"},
+    "machines": {"type": "object", "description": "Spec 029, optional: the Arffornia machines of the machine catalogue, with the components they make and the display categories those serve.", "propertyNames": {"$ref": "#/$defs/itemId"}, "additionalProperties": {"$ref": "#/$defs/machine"}},
+    "components": {"type": "object", "description": "Spec 029, optional: every Arffornia component a milestone or module asks for or an unlock's recipe consumes, its base recipe first, then its alternatives.", "propertyNames": {"$ref": "#/$defs/itemId"}, "additionalProperties": {"$ref": "#/$defs/component"}}
   },
   "$defs": {
     "point": {"type": "object", "required": ["x", "y"], "additionalProperties": false, "properties": {"x": {"type": "number"}, "y": {"type": "number"}}},
@@ -76,7 +78,8 @@
         "mod_id": {"type": ["string", "null"], "pattern": "^[a-z0-9_.-]+$"},
         "branch": {"enum": ["tech", "magic", "neutral"]},
         "tags": {"type": "array", "description": "Tags of the graph's mod (mod-tags.json), for the viewer filters; magic puts it on the magic branch.", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z0-9_]+$"}},
-        "icon_item": {"$ref": "#/$defs/itemId"}
+        "icon_item": {"$ref": "#/$defs/itemId"},
+        "categories": {"type": "array", "uniqueItems": true, "description": "Spec 029, optional: display categories of the graph's mod, primary first.", "items": {"$ref": "#/$defs/category"}}
       }
     },
     "validation": {
@@ -119,11 +122,71 @@
         "effort": {"type": ["integer", "null"], "minimum": 0, "description": "Estimated effort, set by the graph tool."},
         "power": {"type": ["object", "null"], "description": "Power metrics of what this milestone unlocks, set by the graph tool."},
         "source": {"enum": ["manual", "tool", "legacy"]},
+        "machines": {"type": "array", "uniqueItems": true, "description": "Spec 029, optional: Arffornia machines in the base route of what it delivers and of its unlocks' Arffornia inputs, by first stage.", "items": {"$ref": "#/$defs/itemId"}},
         "layout": {
           "type": "object",
           "additionalProperties": false,
           "properties": {"x": {"type": "integer"}, "y": {"type": "integer"}}
         }
+      }
+    },
+    "category": {"enum": ["magic", "agriculture", "food", "combat", "exploration", "transport", "energy", "storage", "logistics", "decoration", "tech"], "description": "Display category of spec 029 (mod-tags.json categories)."},
+    "drive": {"enum": ["firebox", "fe", "rotation", "source"]},
+    "machine": {
+      "type": "object",
+      "required": ["name", "icon_item", "processes", "stage", "drives", "makes", "serves"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"$ref": "#/$defs/text"},
+        "icon_item": {"$ref": "#/$defs/itemId"},
+        "processes": {"type": "array", "items": {"type": "string", "pattern": "^[a-z_]+$"}},
+        "stage": {"type": ["integer", "null"], "minimum": 1},
+        "drives": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/drive"}},
+        "makes": {"type": "array", "items": {"$ref": "#/$defs/itemId"}},
+        "serves": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/category"}}
+      }
+    },
+    "component": {
+      "type": "object",
+      "required": ["serves", "routes"],
+      "additionalProperties": false,
+      "properties": {
+        "serves": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/category"}},
+        "routes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/route"}}
+      }
+    },
+    "route": {
+      "type": "object",
+      "description": "One recipe of a component (spec 029): the base recipe works for everyone; an alternative spends another currency for a saving of 1 - 1/gain.",
+      "required": ["recipe", "kind", "machine", "inputs", "output", "stage", "drive", "mods"],
+      "additionalProperties": false,
+      "properties": {
+        "recipe": {"type": "string", "pattern": "^[a-z0-9_.-]+:[a-z0-9_./-]+$"},
+        "kind": {"enum": ["base", "alternative"]},
+        "machine": {"$ref": "#/$defs/itemId"},
+        "name_key": {"type": "string"},
+        "inputs": {"type": "array", "items": {"$ref": "#/$defs/routeInput"}},
+        "output": {"type": "number", "exclusiveMinimum": 0},
+        "stage": {"type": ["integer", "null"], "minimum": 1, "description": "First stage where its inputs, power and machine are all reachable."},
+        "drive": {"oneOf": [{"type": "null"}, {"type": "object", "required": ["type"], "additionalProperties": false, "properties": {"type": {"$ref": "#/$defs/drive"}, "min_rpm": {"type": "integer", "minimum": 1}}}]},
+        "mods": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z0-9_.-]+$"}},
+        "categories": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/category"}},
+        "first_milestone": {"$ref": "#/$defs/key"},
+        "raw_cost": {"type": ["number", "null"], "minimum": 0},
+        "gain": {"type": ["number", "null"], "minimum": 0},
+        "why": {"enum": ["better_material", "byproduct_use", "skip_step", "spare_drive", "abundant_input", null]}
+      }
+    },
+    "routeInput": {
+      "type": "object",
+      "oneOf": [{"required": ["item", "count"]}, {"required": ["fluid", "amount"]}],
+      "additionalProperties": false,
+      "properties": {
+        "item": {"$ref": "#/$defs/itemId"},
+        "count": {"type": "integer", "minimum": 1},
+        "fluid": {"$ref": "#/$defs/itemId"},
+        "amount": {"type": "integer", "minimum": 1},
+        "role": {"enum": ["structure", "motion", "energy", "control", "storage", "binding", "organic", "heat", "optics"]}
       }
     }
   }

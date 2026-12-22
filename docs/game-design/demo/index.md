@@ -27,8 +27,7 @@ A team builds one factory with one customer, the Space Elevator. The three mods 
 | **Ars Nouveau** | Grows and imbues | Wheat from a harvester, a belt out of the chamber | Gems, magebloom fiber, a harvest without a shaft, flight for all |
 | **Arffornia** | Turns the three into parts, and parts into launches | All of them | The reason to build any of it |
 
-**Checker, on the recipes of the real demo pack: 43 of 43 milestones and 3 of 3 modules**, with and without bridges,
-magebloom corrected. With the recipe scripts of the full pack only 29 of 43 passed; the demo pack of Provisioning#83 does not
+**Checker, on the recipes of the real demo pack: 43 of 43 milestones and 3 of 3 modules**, with and without bridges. With the recipe scripts of the full pack only 29 of 43 passed; the demo pack of Provisioning#83 does not
 have them. See [Checker result](#checker-result).
 
 ## The first five evenings
@@ -204,7 +203,7 @@ reward. If the answer to the second is no, one pattern can still make a locked i
 | *Green thumb* waited behind the first network, so stage 1 was a corridor | It follows *First automation*: the Grower works in parallel |
 | Three Ars milestones in a row asked 9 Mob Matrices | Only the first does |
 | The harvest brazier waited behind spell writing | It follows the apparatus. Only the Chimera asks for both branches |
-| One wire recipe had gains of 1.41 and 1.33, one lattice recipe 1.54 | Measured together on the demo pack: 1.20 and 1.06 |
+| One wire recipe had gains of 1.41 and 1.33, one lattice recipe 1.54 | Measured together on the demo pack: 1.41 and 1.06 |
 | Create said "no Nether before stage 3", AE2 used Nether quartz at stage 1 | A short trip near the portal in evening 2. The fortress is never required |
 | The jetpack is planned for stage 4 but no milestone held it | New `mekanism/jetpack`, small and optional. Its lock is proposed, [pending the owner's answer](#open-for-the-owner) |
 | Arcane has a first-evening quest to place a source jar, locked until stage 2 | The quest moves to the middle band |
@@ -241,23 +240,23 @@ visitor can see.
 |---|---|---|---|---|---|---|
 | 1 | **Fluix from a mixer**, shipped by Create | 1 redstone, 1 `ae2:charged_certus_quartz_crystal`, 1 quartz, 250 mB water → 2 `ae2:fluix_crystal` | Stage 1 | None, it saves clicks | A mixer on a water pipe that feeds the network | The AE2 player, towards Create |
 | 2 | **Geared lattice**, `assembler/energy_lattice_cell` | 1 `ae2:energy_cell`, 4 `osmium_lattice`, 1 copper → 2 `energy_lattice`, at 64 RPM | Stage 1 parts, asked from stage 2 | 6 % | A geared-up shaft into the Assembler, a stack of cells beside it | The Create player, towards AE2 |
-| 3 | **Silicon cores**, `assembler/machine_core_pack_silicon` | 3 `drive_core`, 2 `steel_gear`, 6 `waxed_wire`, 3 `ae2:silicon` → 2 `machine_core_pack` | Same | 21 % | A millstone grinds certus, a fan through lava smelts it, on one belt | Both. The fan is stage 2 |
-| 4 | **Gem frames**, `assembler/pressure_frame_gem` | 3 `polymer_plate`, 4 `crucible_steel_ingot`, 2 `gunmetal_ingot`, 2 `ars_nouveau:source_gem` → 2 `pressure_frame` | Gems at stage 2, frames asked from stage 3 | 7 % | Chambers at the end of the Create line, gems falling on the belt | The factory player who stops at Ars chapter 3 |
+| 3 | **Silicon cores**, `assembler/machine_core_pack_silicon` | 3 `drive_core`, 2 `steel_gear`, 6 `waxed_wire`, 3 `ae2:silicon` → 2 `machine_core_pack` | Same | 20 % | A millstone grinds certus, a fan through lava smelts it, on one belt | Both. The fan is stage 2 |
+| 4 | **Gem frames**, `assembler/pressure_frame_gem` | 3 `polymer_plate`, 4 `crucible_steel_ingot`, 2 `gunmetal_ingot`, 2 `ars_nouveau:source_gem` → 2 `pressure_frame` | Gems at stage 2, frames asked from stage 3 | 9 % | Chambers at the end of the Create line, gems falling on the belt | The factory player who stops at Ars chapter 3 |
 | 5 | **Source battery**, `assembler/power_pack_source` | 4 `energy_lattice`, 1 `ae2:energy_cell`, 4 `ars_nouveau:source_gem`, 3 `crucible_steel_ingot` → 2 `power_pack` | Same | 22 % | Jars and chambers inside the AE2 hall, fed by an export bus | The Ars player, towards AE2 |
-| 6 | **Flower wire**, `assembler/waxed_wire_magebloom` | 2 copper, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `waxed_wire` | Stage 3 | 17 % | A purple field cut by a brazier or a harvester arm | Everyone: wire is in every core |
+| 6 | **Flower wire**, `assembler/waxed_wire_magebloom` | 2 copper, 1 `ars_nouveau:magebloom_fiber`, 2 honeycomb → 8 `waxed_wire` | Stage 3 | 29 % | A purple field cut by a brazier or a harvester arm | Everyone: wire is in every core |
 
-Measured together on the dump of the real demo pack, the saving on parts is **3 % at stage 2, 17 % at stage 3 and 18 % at stage 4**.
+Measured together on the dump of the real demo pack, the saving on parts is **11 % at stage 2, 14 % at stage 3 and 16 % at stage 4**.
 Spec 029 wants 10 to 40 %. The earlier figures, 16, 31 and 30 %, were measured on the full pack, where recipes of mods the demo does
 not install made AE2 and Ars parts cheaper.
 
-**Bridges 2 and 4 gain 1.06 and 1.08, under the 1.1 floor.** Proposed amounts, measured the same way, for task 19:
+**Bridge 2 gains 1.06, under the 1.1 floor, and bridge 4 gains 1.10, just at it.** Proposed amounts, measured the same way, for task 19:
 
 | Bridge | Change | Gain | Still to settle |
 |---|---|---|---|
-| 2 | 3 `energy_lattice` instead of 2, in 600 t and 6,000 FE so that it is not faster | 1.59 | 2.14 with the cheapest fillers, above the cap of 2: one warning |
-| 4 | 1 `ars_nouveau:source_gem` instead of 2 | 1.19 | Nothing |
+| 2 | 3 `energy_lattice` instead of 2, in 600 t and 6,000 FE so that it is not faster | 1.59 | Nothing |
+| 4 | 1 `ars_nouveau:source_gem` instead of 2 | 1.21 | Nothing |
 
-With both changes the saving is 13 %, 27 % and 28 %.
+With both changes the saving is 20 %, 23 % and 25 %.
 
 Left out: `energy_lattice_source` makes the same part as bridge 2, and `growth_matrix_earth` opens when the stage that
 eats that part is over. The certus crystal detector is shipped and stays, but a team makes a handful of them.
@@ -333,7 +332,7 @@ command. The sky launch and the contract come in cut 2: until then the others se
 |---|---|---|---|---|---|---|
 | 1 | Demo pack without the full pack's recipe scripts, for **Create and Mekanism** (Create T1) | Provisioning | M | | No recipe gives an item of an absent mod. The run below gives 43 of 43 on a fresh dump | **Done**, Provisioning#82, #83 |
 | 2 | Noyau port takes the module and opens the stage (AE2 T0) | Mods | M | | GameTest: 32 Seed Cores by hopper, stage 2 opens once | **Done**, Mods#269 |
-| 3 | Corrected checker on main, on a fresh dump | docs | S | 1 | `make check` green on main | In progress. Works at [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130), not on main yet |
+| 3 | Corrected checker on main, on a fresh dump | docs | S | 1 | `make check` green on main | Done in [docs#216](https://github.com/Arffornia/docs/pull/216) |
 | 4 | Pin this order: stage, delivery, requirements, unlocks, thresholds, modules (Create T3, AE2 T6, Ars T1 and T2) | docs | M | 3, and the owner's answer 1 for the end prize locks and the early endgame items | The generator run twice gives the same 43 milestones | To do, [docs#212](https://github.com/Arffornia/docs/issues/212) |
 | 5 | Names and one-line texts, EN and FR, and publish the graph on staging (Ars T3 and T11) | docs, Website | S | 4 | Screenshots of the four stages, both languages | To do, [docs#213](https://github.com/Arffornia/docs/issues/213) |
 | 6 | Milestone gifts: compass after *First automation*, lit burner after *Copper Veins* (AE2 T1) | Mods, Website | S | | GameTest: given once per team | To do, [Mods#272](https://github.com/Arffornia/Arffornia_Mods/issues/272) |
@@ -385,7 +384,6 @@ Not made here.
 | Where | Change |
 |---|---|
 | Checker | Drop a recipe whose result is from a mod that is not installed. Today it hides the broken pack |
-| Checker | Magebloom and its seed are not world items. Boss drops need a list |
 | Checker | Powered blocks need a power source, imbuing with pedestals needs pedestals, heat needs a burner |
 | Generator | Pin a graph by hand: stage, requirements, delivery, unlocks. Read a threshold per stage |
 | Generator | Never lock `ae2:energy_acceptor`, `ae2:energy_cell` or `ars_nouveau:scribes_table`. No single-item delivery above a cap |
@@ -393,14 +391,13 @@ Not made here.
 
 ## Checker result
 
-Scripts of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130), demo mods only. The input is the recipe dump of a server started with the
-demo pack of Provisioning#83 on 2026-12-22. **Magebloom corrected** means it was taken out of the crop and seed tags in a scratch copy,
-as on the Ars page.
+Corrected checker of [docs#216](https://github.com/Arffornia/docs/pull/216), demo mods only. The input is the recipe dump of a server started with the
+demo pack of Provisioning#83 on 2026-12-22. The checker knows by itself that the magebloom and
+the boss tribute are not found in the world: no scratch copy of the dump is needed any more.
 
 | Run | Milestones | Modules |
 |---|---|---|
 | **This order**, with and without alternatives | **43 of 43** | **3 of 3** |
-| **Same, magebloom corrected** | **43 of 43** | **3 of 3** |
 | Same, five new bridges added | 43 of 43, 5 of 5 bridges run | 3 of 3 |
 | `progression_check.py` | 0 error, 0 warning | |
 | Ordered walk, each stage opened only by its module | Reaches the last milestone | |
