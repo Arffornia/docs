@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Proposed, for the owner's reaction. No code or recipe follows from this page yet |
 | **Part of** | [031 machine catalogue](../031-machine-catalogue.md). Machines, stages and component numbers (C1 to C22) come from it unless marked otherwise |
-| **Rests on** | [022](../022-spectacular-multiblocks.md) variable-size machines · [028](../028-first-arffornia-materials.md) Assembler · [demo journey](../../game-design/demo/index.md) · [decision log](../../decisions/log.md) |
+| **Rests on** | [022](../022-spectacular-multiblocks.md) variable-size machines · [028](../028-first-arffornia-materials.md) Assembler · [demo journey](https://github.com/Arffornia/docs/blob/main/docs/game-design/demo/index.md) · [decision log](../../decisions/log.md) |
 
 ## Summary
 
@@ -67,7 +67,7 @@ build it. It takes no Smelter recipe.
 | Machine | Stage | New work | What it takes from its parent | The parent afterwards |
 |---|---|---|---|---|
 | **Reaction Vat** | 2, specified | Opens the line: cooks and mixes, so matter changes | | |
-| **Settling Tank** | 3, in the mod as a test machine | Separates by weight and rest: clear liquid above, solids below | The copper casing both use in the [slice plan](../../exec-plans/active/playable-slice.md). **Idea:** the vat's brass tap and stone trough at the outlet | The vat makes the brine that the tank clears |
+| **Settling Tank** | 3, in the mod as a test machine | Separates by weight and rest: clear liquid above, solids below | The copper casing both use in the [slice plan](https://github.com/Arffornia/docs/blob/main/docs/exec-plans/active/playable-slice.md). **Idea:** the vat's brass tap and stone trough at the outlet | The vat makes the brine that the tank clears |
 
 This is the thinnest line. The tank is optional: no component needs it.
 
