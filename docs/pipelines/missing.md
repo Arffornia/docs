@@ -87,7 +87,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    mods["Slice mods"] --> cut["Slice cut of<br/>the graph"] --> proof["make slice-proof<br/>with and without alts"]
+    mods["Slice mods"] --> cut["Pinned order of<br/>the demo"] --> proof["make slice-proof<br/>with and without alts"]
     proof --> build["Recipes, models,<br/>screens in the mod"] --> play["Scripted slice<br/>playthrough"] --> panel["Persona panel<br/>on screenshots"]
     panel --> owner["Brian plays<br/>on a slot"]
 ```
@@ -95,7 +95,7 @@ flowchart LR
 | | |
 |---|---|
 | Maturity | Partly automated. Mods#243 (merged) moved seven stage 2-3 components to slice-only base routes; [docs#216](https://github.com/Arffornia/docs/pull/216) adds `make slice-proof` to `make check`; slice plan [docs#183](https://github.com/Arffornia/docs/pull/183) |
-| Verified | 2026-12-22, docs#216: full pack 369/369 milestones, with and without alternatives; slice 18/18, the demo pack ships no alternative yet |
+| Verified | 2026-12-22, docs#216: full pack 369/369 milestones, with and without alternatives; 2026-12-23, docs#212: pinned demo order 43/43, the demo pack ships no alternative yet |
 | Gates | slice completable with slice mods only; every alternative optional; slice playthrough green (missing); server budget per machine (R9) |
 | Where it lives | docs `scripts/slice.py`, `make slice-proof` (docs#216); Mods `make playthrough` (slice scenario to add); a playtest slot (R4) |
 | Who decides | Slice mods: **Brian** (decided). Playtest verdict: **Brian** |
