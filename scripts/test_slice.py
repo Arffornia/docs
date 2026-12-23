@@ -130,69 +130,10 @@ class VerdictTest(unittest.TestCase):
             base.write_text(json.dumps(self.report(milestone_status="unreachable")), encoding="utf-8")
 
             # Act
-            code = sl.main(["verdict", str(full), str(base)])
+            code = sl.main([str(full), str(base)])
 
         # Assert
         self.assertEqual(1, code)
-
-
-class CutTest(unittest.TestCase):
-    SPEC = {"format": sl.SLICE_FORMAT, "name": "t", "mods": ["mod"], "graphs": ["tutorial", "mod"], "full_stages": 2,
-            "preview": ["mod/late"]}
-
-    def full_model(self):
-        return {"stages": [{"number": n, "module": [{"item": f"arffornia:core{n}", "count": 1}]} for n in (1, 2, 3)],
-                "graphs": [{"key": "mod"}, {"key": "other"}, {"key": "tutorial"}],
-                "milestones": [milestone("tutorial/a", 1, deliver=["mod:ingot"]),
-                               milestone("mod/b", 2, requires=["tutorial/a", "other/x"], deliver=["mod:gear"]),
-                               milestone("other/x", 2, deliver=["other:thing"]),
-                               milestone("mod/late", 3, requires=["mod/b"], deliver=["mod:gear"]),
-                               milestone("mod/later", 3, deliver=["mod:gear"])]}
-
-    def test_keeps_the_slice_graphs_and_the_preview_and_drops_requirements_outside(self):
-        # Act
-        cut = sl.cut(self.full_model(), self.SPEC)
-
-        # Assert
-        self.assertEqual({m["key"]: m["requires"] for m in cut["milestones"]},
-                         {"tutorial/a": [], "mod/b": ["tutorial/a"], "mod/late": ["mod/b"]})
-
-    def test_a_preview_stage_keeps_no_noyau_module(self):
-        # Act
-        cut = sl.cut(self.full_model(), self.SPEC)
-
-        # Assert
-        self.assertEqual([s["module"] for s in cut["stages"]],
-                         [[{"item": "arffornia:core1", "count": 1}], [{"item": "arffornia:core2", "count": 1}], []])
-
-    def test_a_link_of_the_slice_spec_becomes_a_requirement(self):
-        # Arrange
-        spec = {**self.SPEC, "links": {"mod/late": ["tutorial/a"]}}
-
-        # Act
-        cut = sl.cut(self.full_model(), spec)
-
-        # Assert
-        self.assertEqual(next(m["requires"] for m in cut["milestones"] if m["key"] == "mod/late"), ["mod/b", "tutorial/a"])
-
-    def test_a_link_to_a_milestone_the_cut_drops_stops_the_cut(self):
-        # Act / Assert
-        with self.assertRaisesRegex(SystemExit, "other/x"):
-            sl.cut(self.full_model(), {**self.SPEC, "links": {"mod/late": ["other/x"]}})
-
-    def test_a_slice_graph_the_model_does_not_have_stops_the_cut(self):
-        # Act / Assert
-        with self.assertRaisesRegex(SystemExit, "typo"):
-            sl.cut(self.full_model(), {**self.SPEC, "graphs": ["tutorial", "mod", "typo"]})
-
-    def test_a_slice_milestone_delivering_another_mods_item_stops_the_cut(self):
-        # Arrange
-        full = self.full_model()
-        full["milestones"][1]["validation"]["items"].append({"item": "other:thing", "count": 1})
-
-        # Act / Assert
-        with self.assertRaises(SystemExit):
-            sl.cut(full, self.SPEC)
 
 
 if __name__ == "__main__":

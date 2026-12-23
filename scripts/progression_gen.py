@@ -3,6 +3,7 @@
 
   python3 scripts/progression_gen.py <graph.json> -o proposal.json [--checks checks.json]
       [--report report.md] [--compare model.json] [--stages 11] [--max-unlocks 4] ...
+  python3 scripts/progression_gen.py <graph.json> -o model.json --pin slice.json [--tutorial tutorial.json] [--tags tags.json]
 
 Reads the compact recipe graph of `recipe_graph.py compact`, finds the keystones of every mod (its
 machines and the assembled items that build machines and blocks), scores their power, places them
@@ -924,15 +925,20 @@ class Generator:
             fixed.update((key, x) for x in (pick or {}).get("counts", {}))
         self._counts(out, fixed)
         self.graph_names: dict[str, str] = {}
-        graph_rows = []
+        graph_rows = self.graph_rows(graphs)
+        self.graph_names.update((g["key"], g["name"]["en"]) for g in graph_rows)
+        return out, graph_rows
+
+    def graph_rows(self, graphs: dict[str, tuple[str | None, str]]) -> list[dict]:
+        """graphs: key -> (mod, icon item); the tutorial has no mod."""
+        rows = []
         for graph, (mod, icon) in sorted(graphs.items()):
             name = "Tutorial" if graph == TUTORIAL else mod.replace("_", " ").title()
             tags = list(self.tags.get(mod, ())) if mod else []
             branch = "neutral" if graph == TUTORIAL else "magic" if "magic" in tags else "tech"
-            graph_rows.append({"key": graph, "name": {"en": name}, "mod_id": mod, "branch": branch, "tags": tags,
-                               "icon_item": icon})
-            self.graph_names[graph] = name
-        return out, graph_rows
+            rows.append({"key": graph, "name": {"en": name}, "mod_id": mod, "branch": branch, "tags": tags,
+                         "icon_item": icon})
+        return rows
 
     def _link_basics(self, rows: list[tuple], picked_by: dict[str, dict], owner: dict[str, str],
                      requires: dict[str, set[str]], ancestors: dict[str, set[str]]) -> dict[str, list[str]]:
@@ -1215,6 +1221,88 @@ def generate(graph: dict, params: Params, source: str = "") -> tuple[dict, dict,
         stats["cross_mod"] = alternatives.analyse(graph, model, params.categories or None, params.catalogue)
     gen.keystones = keystones
     return model, stats, gen
+
+
+PIN_FORMAT = "arffornia.slice/2"
+PIN_FIELDS = frozenset({"key", "stage", "title", "description", "requires", "deliver", "unlocks"})
+
+
+def check_pin(pin: dict, texts: dict[str, dict]) -> None:
+    """Stops on a pin the generator cannot build. Cycles, later-stage links and locked inputs are left to the checker,
+    which explains them."""
+    if pin.get("format") != PIN_FORMAT:
+        raise ValueError(f"pin: format {pin.get('format')!r}, expected {PIN_FORMAT}")
+    mods = set(pin["mods"]) | {"minecraft", "arffornia"}
+    keys = [m["key"] for m in pin["milestones"]]
+    opened: dict[str, str] = {}
+    for n, stage in enumerate(pin["stages"], start=1):
+        if wrong := _bad_counts(stage["module"]):
+            raise ValueError(f"pin, stage {n}: module counts must be whole and at least 1: {', '.join(wrong)}")
+    for m in pin["milestones"]:
+        where = f"pin {m['key']}"
+        if unknown := sorted(set(m) - PIN_FIELDS):
+            raise ValueError(f"{where}: unknown field {', '.join(unknown)}")
+        if absent := sorted(PIN_FIELDS - {"title", "description"} - set(m)):
+            raise ValueError(f"{where}: missing field {', '.join(absent)}")
+        if keys.count(m["key"]) > 1:
+            raise ValueError(f"{where}: pinned twice")
+        if not (m.get("title") or texts.get(m["key"], {}).get("title", {})).get("en"):
+            raise ValueError(f"{where}: no English title")
+        if type(m["stage"]) is not int or not 1 <= m["stage"] <= len(pin["stages"]):
+            raise ValueError(f"{where}: stage {m['stage']} is not one of the {len(pin['stages'])} stages")
+        if unknown := sorted(set(m["requires"]) - set(keys)):
+            raise ValueError(f"{where}: requires an unknown milestone: {', '.join(unknown)}")
+        if not m["deliver"]:
+            raise ValueError(f"{where}: nothing to deliver")
+        if wrong := _bad_counts(m["deliver"]):
+            raise ValueError(f"{where}: a delivery needs a whole count of at least 1: {', '.join(wrong)}")
+        if outside := sorted(x for x in [*m["deliver"], *m["unlocks"]] if mod_of(x) not in mods):
+            raise ValueError(f"{where}: items of mods outside the slice: {', '.join(outside)}")
+        if not m["unlocks"]:
+            raise ValueError(f"{where}: unlocks nothing")
+        for x in m["unlocks"]:
+            if x in pin["free"]:
+                raise ValueError(f"{where}: {x} must stay free")
+            if x in opened:
+                raise ValueError(f"{where}: {x} is already opened by {opened[x]}")
+            opened[x] = m["key"]
+
+
+def generate_pinned(graph: dict, params: Params, pin: dict) -> dict:
+    """The snapshot of a hand-made order (`--pin`): stages, requirements, deliveries and unlocks are taken as written,
+    and only the recipe wrappers come from the graph. Nothing is scored, placed or counted, so `power` is null."""
+    texts = {f"{TUTORIAL}/{m['key']}": {"title": m["title"], "description": m.get("teaches")} for m in params.tutorial}
+    check_pin(pin, texts)
+    gen = Generator(graph, params)
+    mod_of_graph = {graph_key(mod): mod for mod in pin["mods"]}
+    milestones, graphs = [], {}
+    for m in pin["milestones"]:
+        key, where = m["key"], f"pin {m['key']}"
+        graph_ = key.split("/")[0]
+        if graph_ != TUTORIAL and graph_ not in mod_of_graph:
+            raise ValueError(f"{where}: {graph_} is not the graph of a mod of the slice")
+        graphs.setdefault(graph_, (mod_of_graph.get(graph_), m["unlocks"][0]))
+        unlocks = []
+        for x in m["unlocks"]:
+            rows = gen.producers.get(x, [])
+            why = gen._unwrappable(rows) if rows else "no recipe makes it"
+            if why:
+                raise ValueError(f"{where}: {x} cannot be an unlock: {why}")
+            unlocks.append(unlock(Keystone(x, mod_of(x), [], sorted({row[3] for row in rows})), key, gen.crafting_json))
+        text = {**texts.get(key, {}), **{f: m[f] for f in ("title", "description") if m.get(f)}}
+        milestones.append({"key": key, "graph": graph_, "stage": m["stage"], "title": dict(text["title"]),
+                           "requires": sorted(m["requires"]),
+                           "validation": {"type": "deliver", "items": [{"item": x, "count": n}
+                                                                       for x, n in m["deliver"].items()]},
+                           "unlocks": unlocks, "effort": None, "power": None, "source": "manual"})
+        if text.get("description"):
+            milestones[-1]["description"] = dict(text["description"])
+    title_wrappers(milestones)
+    stages = [{"number": n, "name": {"en": f"Stage {n}"}, "threshold": s.get("threshold", progression.DEFAULT_THRESHOLD),
+               "module": [{"item": x, "count": c} for x, c in s["module"].items()]}
+              for n, s in enumerate(pin["stages"], start=1)]
+    return {"schema_version": 1, "version": 0, "status": "draft", "source": f"progression_gen.py --pin {pin['name']}",
+            "stages": stages, "graphs": gen.graph_rows(graphs), "milestones": milestones}
 
 
 def route_name_key(recipe_id: str) -> str:
@@ -1773,6 +1861,27 @@ def report(stats: dict, checks: dict, problems: list[str], design: list[dict], c
     return "\n".join(lines)
 
 
+def write_json(path: pathlib.Path, data: dict) -> None:
+    path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def write_pinned(graph: dict, params: Params, args: argparse.Namespace) -> int:
+    try:
+        model = generate_pinned(graph, params, json.loads(args.pin.read_text(encoding="utf-8")))
+    except ValueError as error:
+        print(f"progression_gen: {error}", file=sys.stderr)
+        return 2
+    checks = progression_check.build(model, graph)
+    write_json(args.output, model)
+    if args.checks:
+        write_json(args.checks, checks)
+    problems = verdict(checks)
+    per_stage = collections.Counter(m["stage"] for m in model["milestones"])
+    print(f"{len(model['milestones'])} pinned milestones, {' / '.join(str(per_stage[s['number']]) for s in model['stages'])} "
+          f"per stage. Verdict: {'clean' if not problems else '; '.join(problems)}")
+    return 1 if problems else 0
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("graph", type=pathlib.Path, help="output of recipe_graph.py compact")
@@ -1787,6 +1896,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--tags", type=pathlib.Path, help="mod tags file (arffornia.progression-mod-tags/1)")
     parser.add_argument("--tutorial", type=pathlib.Path,
                         help="stage 1 tutorial file (arffornia.progression-tutorial/1); without it stage 1 is per mod")
+    parser.add_argument("--pin", type=pathlib.Path,
+                        help=f"hand-made order ({PIN_FORMAT}): build exactly its milestones instead of proposing some; "
+                             "only --checks, --tags and --tutorial apply")
     parser.add_argument("--checklist", type=pathlib.Path,
                         help="with --compare: JSON of each hand graph against the proposal, Markdown next to it")
     parser.add_argument("--names", type=pathlib.Path,
@@ -1809,6 +1921,11 @@ def main(argv: list[str]) -> int:
                              "only once the website and launcher readers accept them")
     parser.add_argument("--catalogue", type=pathlib.Path, default=rg.CATALOGUE, help="machine catalogue (spec 029)")
     args = parser.parse_args(argv)
+    if args.pin:
+        kept = {"graph", "output", "pin", "checks", "tags", "tutorial"}
+        ignored = sorted(k for k, v in vars(args).items() if k not in kept and v != parser.get_default(k))
+        if ignored:
+            parser.error("--pin does not take " + ", ".join("--" + k.replace("_", "-") for k in ignored))
 
     mod_tags = json.loads(args.tags.read_text(encoding="utf-8")) if args.tags else {}
     tags = mod_tags.get("mods", {})
@@ -1830,15 +1947,17 @@ def main(argv: list[str]) -> int:
                     exclude=frozenset(x for x in args.exclude.split(",") if x),
                     categories=mod_tags, catalogue=rg.load_catalogue(args.catalogue), emit_029=args.emit_029)
     graph = rg.load_graph(args.graph)
+    if args.pin:
+        return write_pinned(graph, params, args)
     try:
         model, stats, gen = generate(graph, params, source=f"progression_gen.py {args.graph.name}")
     except ValueError as error:
         print(f"progression_gen: {error}", file=sys.stderr)
         return 2
-    args.output.write_text(json.dumps(model, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    write_json(args.output, model)
     checks = progression_check.build(model, graph)
     if args.checks:
-        args.checks.write_text(json.dumps(checks, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_json(args.checks, checks)
     if args.design:
         args.design.write_text(json.dumps(design_fields(gen, model), indent=1) + "\n", encoding="utf-8")
     if args.throughput:

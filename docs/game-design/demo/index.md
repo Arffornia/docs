@@ -332,7 +332,7 @@ command. The sky launch and the contract come in cut 2: until then the others se
 | 1 | Demo pack without the full pack's recipe scripts, for **Create and Mekanism** (Create T1) | Provisioning | M | | No recipe gives an item of an absent mod. The run below gives 43 of 43 on a fresh dump | **Done**, Provisioning#82, #83 |
 | 2 | Noyau port takes the module and opens the stage (AE2 T0) | Mods | M | | GameTest: 32 Seed Cores by hopper, stage 2 opens once | **Done**, Mods#269 |
 | 3 | Corrected checker on main, on a fresh dump | docs | S | 1 | `make check` green on main | Done in [docs#216](https://github.com/Arffornia/docs/pull/216) |
-| 4 | Pin this order: stage, delivery, requirements, unlocks, thresholds, modules (Create T3, AE2 T6, Ars T1 and T2) | docs | M | 3 | The generator run twice gives the same 43 milestones | To do, [docs#212](https://github.com/Arffornia/docs/issues/212) |
+| 4 | Pin this order: stage, delivery, requirements, unlocks, thresholds, modules (Create T3, AE2 T6, Ars T1 and T2) | docs | M | 3 | The generator run twice gives the same 43 milestones | **Done**, [docs#212](https://github.com/Arffornia/docs/issues/212), `slice-2026-12.json` |
 | 5 | Names and one-line texts, EN and FR, and publish the graph on staging (Ars T3 and T11) | docs, Website | S | 4 | Screenshots of the four stages, both languages | To do, [docs#213](https://github.com/Arffornia/docs/issues/213) |
 | 6 | Milestone gifts: compass after *First automation*, lit burner after *Copper Veins* (AE2 T1) | Mods, Website | S | | GameTest: given once per team | To do, [Mods#272](https://github.com/Arffornia/Arffornia_Mods/issues/272) |
 | 7 | First production line taught: Smelter with its fluid port, then Assembler | Mods | M | | Robot playthrough, then an independent UX verdict | To do, [Mods#273](https://github.com/Arffornia/Arffornia_Mods/issues/273) |
@@ -378,15 +378,15 @@ events of spec 033.
 
 ### Changes needed in the checker and generator
 
-Not made here.
+The pinned order is done ([docs#212](https://github.com/Arffornia/docs/issues/212)): `progression_gen.py --pin` with
+`slice-2026-12.json`. A test compares it with the tables of [The common order](#the-common-order), so the two change together.
+Still to do:
 
 | Where | Change |
 |---|---|
 | Checker | Drop a recipe whose result is from a mod that is not installed. Today it hides the broken pack |
 | Checker | Powered blocks need a power source, imbuing with pedestals needs pedestals, heat needs a burner |
-| Generator | Pin a graph by hand: stage, requirements, delivery, unlocks. Read a threshold per stage |
-| Generator | Never lock `ae2:energy_acceptor`, `ae2:energy_cell` or `ars_nouveau:scribes_table`. No single-item delivery above a cap |
-| `slice-2026-12.json` | Four stages, 43 milestones, modules of stages 2 and 3, thresholds 0.8, 0.4, 0.4 |
+| Generator, full pack | Never lock `ae2:energy_acceptor`, `ae2:energy_cell` or `ars_nouveau:scribes_table`: done for the demo only. No single-item delivery above a cap |
 
 ## Checker result
 

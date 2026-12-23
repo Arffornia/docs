@@ -240,6 +240,29 @@ default, 9,148 crafted or hand-made. Shapes: 149 `tier_up`, 60 `new_chain`, 48 `
 27 `capstone`, 16 `logistics`, 6 `tutorial`, 5 `ritual`, 2 `power`. The `kind` the design pass names
 is this `shape`; the fit class of each mod is the [register](excluded-mods.md) for now.
 
+## A pinned order
+
+`--pin <file>` builds a hand-made order instead of proposing one. The first is the private demo,
+[`slice-2026-12.json`](slice-2026-12.json): 43 milestones in four stages, from the [demo journey](../../game-design/demo/index.md).
+
+| Field | Meaning |
+|---|---|
+| `mods` | Mods of the pack. A delivery or an unlock of another mod is refused |
+| `free` | Items no milestone may lock |
+| `stages` | In order: `module` (item to count) and `threshold`, 0.8 when absent |
+| `milestones` | `key`, `stage`, `requires`, `deliver` (item to count), `unlocks`, `title` and `description` (`en`, `fr`). A tutorial milestone without them takes the texts of the tutorial file |
+
+The generator changes nothing in it: no score, no placement, no count, so `power` is null and `source` is `manual`. It
+adds the recipe locks, then runs the same checks as for a proposal. It stops on an unknown milestone or item, an item
+opened twice, a free item locked and an unlock the milestone lock cannot wrap. The checker reports cycles, links to a
+later stage and deliveries behind a lock.
+
+The texts of a pinned order live in its file, not in `milestone-names.json`: the same key can open other items in the
+full tree (`ae2/energy_acceptor` opens the ME controller in the demo).
+
+`scripts/test_demo_order.py` compares the result with the tables of the demo journey, row by row, and plays it from an
+empty world. To change the order, edit the page and the file in the same PR.
+
 ## Milestone names
 
 [milestone-names.json](milestone-names.json) holds a `name`, `name_fr`, `description` and
