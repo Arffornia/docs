@@ -153,7 +153,7 @@ say why.
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
-| Thirty-Two Lanes | `ae2/energy_acceptor`, moved from stage 4, **new unlock** | 8 `arffornia:pressure_frame`, 8 `arffornia:logic_module`, 8 `ae2:engineering_processor` | 4 min of Assembler, 5 of Smelter, 8 diamonds. Small on purpose: the build is the lesson | `ae2:controller`. Pending the owner's answer, [demo journey](index.md#early-endgame-items) |
+| Thirty-Two Lanes | `ae2/energy_acceptor`, moved from stage 4, **new unlock** | 8 `arffornia:pressure_frame`, 8 `arffornia:logic_module`, 8 `ae2:engineering_processor` | 4 min of Assembler, 5 of Smelter, 8 diamonds. Small on purpose: the build is the lesson | `ae2:controller`. Accepted by the owner, 2026-12-23 |
 
 **Mechanic.** A channel is a lane. A controller face gives 32, a dense cable carries 32, a normal cable 8.
 
@@ -530,6 +530,6 @@ Not made here. This page edits no generator, checker or shared spec.
 
 | # | Question | Recommendation |
 |---|---|---|
-| Q1 | AE2 autocrafting makes locked items, by your decision G1 of 2026-12-08. You said you would think again. With chapter 4 at stage 3 it matters: one pattern opens any AE2 lock of stage 4 | **Keep G1 for machines, but refuse to *encode* a pattern whose milestone is not done.** A player is there at that moment, so the game knows the team. The Water Wheel case that led to G1 still works. This goes against your "pattern encoding stays free" of 2026-12-09, so nothing is built before your answer |
+| Q1 | AE2 autocrafting makes locked items, by your decision G1 of 2026-12-08. You said you would think again. With chapter 4 at stage 3 it matters: one pattern opens any AE2 lock of stage 4 | **Keep G1 for machines, but refuse to *encode* a pattern whose milestone is not done.** A player is there at that moment, so the game knows the team. The Water Wheel case that led to G1 still works. Accepted by the owner on 2026-12-23 |
 | Q2 | Channels: AE2's normal rules, or doubled? | **Normal**, with the help above, then look at the first playtest. Taken by the agent, under the owner's delegation of 2026-12-21, reversible |
 | Q3 | The Manifest Dock: in the demo, or after? | **After.** The capsule port as it is should already give a network that ships by itself, with a filter set by hand. Taken by the agent, same delegation, reversible |

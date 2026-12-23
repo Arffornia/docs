@@ -179,18 +179,17 @@ A delivery is one or two Arffornia parts and one thing of its own mod, the owner
 
 ### Early endgame items
 
-**Pending the owner's answer. Nothing here is decided.** In the tree the generator gives today, no milestone locks these three items, so
-a player can make them at stage 1. This order proposes a place for each:
+**Accepted by the owner on 2026-12-23.** In the tree the generator gives today, no milestone locks these three items, so
+a player can make them at stage 1. This order gives each its place:
 
-| Item | Proposed milestone | Opens at | Why there |
+| Item | Milestone | Opens at | Why there |
 |---|---|---|---|
 | `ae2:controller` | *Thirty-Two Lanes*, `ae2/energy_acceptor` | Stage 3 | The first network lives on 8 channels. The controller comes when the workshops need more |
 | `create:steam_engine` | *Full Steam Ahead*, `create/steam_engine` | Stage 3 | It takes the place of the water wheels, after the pipes that feed a boiler |
 | `ars_nouveau:archmage_spell_book` | *Tribute*, `ars_nouveau/archmage_spell_book` | Stage 4 | It is the last spell book, and it asks for the Chimera |
 
-Two questions of [Open for the owner](#open-for-the-owner) bear on them: whether end prizes may be locked, and whether AE2 may refuse to
-encode a pattern for a locked item. If the answer to the first is no, the three items become free and their milestones need another
-reward. If the answer to the second is no, one pattern can still make a locked item once autocrafting is open.
+AE2 will also refuse to encode a pattern for a locked item (owner, 2026-12-23). Until that is built, one pattern can still make a
+locked item once autocrafting is open.
 
 ### Conflicts between the pages, settled
 
@@ -205,7 +204,7 @@ reward. If the answer to the second is no, one pattern can still make a locked i
 | The harvest brazier waited behind spell writing | It follows the apparatus. Only the Chimera asks for both branches |
 | One wire recipe had gains of 1.41 and 1.33, one lattice recipe 1.54 | Measured together on the demo pack: 1.41 and 1.06 |
 | Create said "no Nether before stage 3", AE2 used Nether quartz at stage 1 | A short trip near the portal in evening 2. The fortress is never required |
-| The jetpack is planned for stage 4 but no milestone held it | New `mekanism/jetpack`, small and optional. Its lock is proposed, [pending the owner's answer](#open-for-the-owner) |
+| The jetpack is planned for stage 4 but no milestone held it | New `mekanism/jetpack`, small and optional. Its lock was accepted by the owner on 2026-12-23 |
 | Arcane has a first-evening quest to place a source jar, locked until stage 2 | The quest moves to the middle band |
 | Arcane kit 2 gives magebloom seeds, which need a stage 3 machine | Sourceberry bushes instead |
 
@@ -333,7 +332,7 @@ command. The sky launch and the contract come in cut 2: until then the others se
 | 1 | Demo pack without the full pack's recipe scripts, for **Create and Mekanism** (Create T1) | Provisioning | M | | No recipe gives an item of an absent mod. The run below gives 43 of 43 on a fresh dump | **Done**, Provisioning#82, #83 |
 | 2 | Noyau port takes the module and opens the stage (AE2 T0) | Mods | M | | GameTest: 32 Seed Cores by hopper, stage 2 opens once | **Done**, Mods#269 |
 | 3 | Corrected checker on main, on a fresh dump | docs | S | 1 | `make check` green on main | Done in [docs#216](https://github.com/Arffornia/docs/pull/216) |
-| 4 | Pin this order: stage, delivery, requirements, unlocks, thresholds, modules (Create T3, AE2 T6, Ars T1 and T2) | docs | M | 3, and the owner's answer 1 for the end prize locks and the early endgame items | The generator run twice gives the same 43 milestones | To do, [docs#212](https://github.com/Arffornia/docs/issues/212) |
+| 4 | Pin this order: stage, delivery, requirements, unlocks, thresholds, modules (Create T3, AE2 T6, Ars T1 and T2) | docs | M | 3 | The generator run twice gives the same 43 milestones | To do, [docs#212](https://github.com/Arffornia/docs/issues/212) |
 | 5 | Names and one-line texts, EN and FR, and publish the graph on staging (Ars T3 and T11) | docs, Website | S | 4 | Screenshots of the four stages, both languages | To do, [docs#213](https://github.com/Arffornia/docs/issues/213) |
 | 6 | Milestone gifts: compass after *First automation*, lit burner after *Copper Veins* (AE2 T1) | Mods, Website | S | | GameTest: given once per team | To do, [Mods#272](https://github.com/Arffornia/Arffornia_Mods/issues/272) |
 | 7 | First production line taught: Smelter with its fluid port, then Assembler | Mods | M | | Robot playthrough, then an independent UX verdict | To do, [Mods#273](https://github.com/Arffornia/Arffornia_Mods/issues/273) |
@@ -423,10 +422,12 @@ page was not scored again.
 
 ## Open for the owner
 
+Both recommendations were accepted on 2026-12-23. Nothing is open here today.
+
 | # | Question | Recommendation |
 |---|---|---|
 | 1 | Your rules say "lock only what builds machines" (2026-11-08) and "one item of its own mod per delivery" (2026-11-28). The end prizes bend them: the flywheel, the flight tablet, the jetpack and the archmage spell book would be locked, and the flight asks three Ars items. The AE2 controller and the steam engine would be locked at stage 3 too. Accept, for these items only? | **Yes.** A last milestone needs a prize, and one bulk item made it a tax. If no: these items are free, the last deliveries ask one item, and *Tribute*, *Thirty-Two Lanes*, *Full Steam Ahead*, *The Great Regulator*, *The Works Take Off* and *Ready for Take-off* need another reward |
-| 2 | Pattern encoding stays free, your choice of 2026-12-09, under review since 2026-12-18. With autocrafting at stage 3, one pattern opens any lock of stage 4 | **Refuse to encode a locked item**, machines keep passing. Not built before your answer |
+| 2 | Pattern encoding stays free, your choice of 2026-12-09, under review since 2026-12-18. With autocrafting at stage 3, one pattern opens any lock of stage 4 | **Refuse to encode a locked item**, machines keep passing. Accepted, not built yet |
 
 One more thing to know: the pacing curve of 2026-11-28 gives 1.5 h to stage 1 for an experienced player. The estimate here is
 about 8 h for a solo beginner, all building included. Playtest 1 measures it.

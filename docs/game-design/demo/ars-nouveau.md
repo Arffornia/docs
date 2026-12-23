@@ -10,7 +10,7 @@ reviewed: 2026-12-22
 
 | | |
 |---|---|
-| **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible, except the locks on the end prizes, which wait for him: Q1 and Q2 of [Choices for the owner](#choices-for-the-owner), and the archmage book, one of the [early endgame items](index.md#early-endgame-items) |
+| **Status** | Proposed content. Every choice here: agent, under the owner's delegation of 2026-12-21, reversible. The owner accepted the locks on the end prizes and the archmage book on 2026-12-23 |
 | **Scope** | Ars Nouveau and the farming that feeds it (Farmer's Delight). Create and AE2 have their own pages; this one touches them only at the bridges |
 | **Versions** | Ars Nouveau 5.8.3, Farmer's Delight 1.2.7. The demo pack installs **no Ars addon**. The full pack adds Ars Elemental, Ars Nouveau's Flavors & Delight, Not Enough Glyphs and Alshanex's Familiars. Nothing below needs them |
 | **Sources** | Recipe dump of the demo pack, 2026-12-22, for the checker and the gains; full pack dump of 2026-12-16 for the reading of recipes, Arffornia recipes of the slice fixture, the class and data files of the pinned Ars jar, the checker of docs#205 at commit [`8889733`](https://github.com/Arffornia/docs/commit/8889733adbf72e942af8ca6a1ac7676bbb598130) |
@@ -250,7 +250,7 @@ Nothing here can be locked: the apparatus is not a crafting table. That is fine.
 | **Requires** | `ars_nouveau/ritual_brazier`, `ars_nouveau/magebloom_block` |
 | **Deliver** | 4 `arffornia:control_frame`, 4 `arffornia:living_core`, 1 `ars_nouveau:wilden_tribute` |
 | **Why these counts** | One boss, once per team. The parts are the stage 3 parts joined, because stage 4 has none of its own |
-| **Unlocks** | `ars_nouveau:archmage_spell_book`: third-tier glyphs, such as Blink. Pending the owner's answer, [demo journey](index.md#early-endgame-items) |
+| **Unlocks** | `ars_nouveau:archmage_spell_book`: third-tier glyphs, such as Blink. Accepted by the owner, 2026-12-23 |
 | **Time** | Solo 3 h, team 1 h 30 |
 
 **Build. An arena, away from the base.** The Chimera has **1,000 health** and 6 armour. It breaks blocks when it arrives and
@@ -273,7 +273,7 @@ milestone does not ask for it.
 | **Requires** | `ars_nouveau/archmage_spell_book` |
 | **Deliver** | 8 `arffornia:living_core`, 64 `ars_nouveau:source_gem_block`, 32 `ars_nouveau:magebloom`, 16 `ars_nouveau:manipulation_essence` |
 | **Why these counts** | One of each thing the path taught: gems, flowers, essences, parts. 168,000 Source, or 100 rolls. We first asked 256 gem blocks alone: the review called it a tax, and a pickaxe in a geode paid it |
-| **Unlocks** | `ars_nouveau:ritual_flight`. Pending the owner's answer, [demo journey](index.md#open-for-the-owner) |
+| **Unlocks** | `ars_nouveau:ritual_flight`. Accepted by the owner, 2026-12-23 |
 | **Time** | Solo 3 h, team 1 h 30 |
 
 | Part | One chamber | Where it comes from |
@@ -390,7 +390,7 @@ If nights run short, T1, T2, T7 and T9 are the ones that matter.
 
 | # | What | How bad | Fix |
 |---|---|---|---|
-| S0 | If the owner accepts locked end prizes (Q1), each one must come from its milestone only | To settle before the demo, after his answer | Part of T9 |
+| S0 | Each locked end prize must come from its milestone only (locks accepted 2026-12-23) | To settle before the demo | Part of T9 |
 | S1 | Break mines like a diamond pickaxe from the first book | Mild. It is one block at a time, on mana | Keep. It is the hook |
 | S2 | Helpers give loot and plants for Source only | To test before the demo | Limit by tag what they may produce. The cases are in the private notes |
 | S3 | A wixie crafts items whose milestone is not done | Same as AE2 autocrafting and Create crafters | One rule for all three, already with the owner |
@@ -453,7 +453,7 @@ Not made here. This page edits no generator, checker or shared spec.
 
 | # | Question | Recommendation |
 |---|---|---|
-| Q1 | Is flight over the base the right last prize for magic? | **Yes.** It is the one thing a player who dislikes magic will also want. Whether an end prize may be locked at all is **open**: it waits for the owner, in the [demo journey](index.md#open-for-the-owner) |
+| Q1 | Is flight over the base the right last prize for magic? | **Yes.** It is the one thing a player who dislikes magic will also want. Its lock was accepted by the owner on 2026-12-23 |
 | Q2 | Then the Mekanism jetpack: wait for stage 4, or leave it free? | **Wait for stage 4.** Same open question as Q1 |
 | Q3 | Fighting between players inside claimed land? | **Never**, at least for the demo. Taken by the agent, under the owner's delegation of 2026-12-21, reversible, as is Q4 |
 | Q4 | How much of a stage must a team finish? Shared with the Create page | **0.4 for the demo, at stages 2 and 3**, as Create asks. At 0.6, skipping Ars at stage 3 means doing everything else |
