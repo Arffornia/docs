@@ -138,7 +138,7 @@ in bulk.
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
 | Tube Amp | `create/electron_tube` | 4 `arffornia:polymer_plate`, 1 `arffornia:energy_lattice`, 12 `create:polished_rose_quartz` | 12 quartz and 96 redstone, side products of the hall. Polishing is by hand, so 12 and no more | `create:electron_tube`, `create:mechanical_saw`, `create:transmitter`, `create:chute` |
-| Copper Veins, today *Fluid Pipe* | `create/fluid_pipe` | 4 `arffornia:polymer_plate`, 1 `arffornia:energy_lattice`, 16 `create:copper_casing` | Copper clicked onto stripped logs, the way every casing is made | `create:fluid_pipe`, and gives one lit `create:blaze_burner` |
+| Copper Veins | `create/fluid_pipe` | 4 `arffornia:polymer_plate`, 1 `arffornia:energy_lattice`, 16 `create:copper_casing` | Copper clicked onto stripped logs, the way every casing is made | `create:fluid_pipe`, and gives one lit `create:blaze_burner` |
 
 **No Nether needed yet.** Crushed diorite gives quartz one time in four, so 12 quartz is about 48 diorite. Washing
 gold gives more.
@@ -167,7 +167,7 @@ first brass and a level 1 boiler. **Nobody has to enter a fortress to finish the
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
 | Full Steam Ahead | `create/steam_engine`, **new** | 6 `arffornia:pressure_frame`, 16 `create:fluid_tank` | 3 min of Assembler, 3 of Smelter. The same 16 tanks are the size of a level 4 boiler, so the player learns to make them in bulk | `create:steam_engine`. Accepted by the owner, 2026-12-23 |
-| Spout | `create/spout` | 2 `arffornia:pressure_frame`, 32 `create:blaze_cake_base` | Netherrack through the crushers, then egg, sugar and flour under the press: 1 min of press at 64 RPM | `create:spout` |
+| Pour It On | `create/spout` | 2 `arffornia:pressure_frame`, 32 `create:blaze_cake_base` | Netherrack through the crushers, then egg, sugar and flour under the press: 1 min of press at 64 RPM | `create:spout` |
 
 **Lava without buckets.** A `create:hose_pulley` over a Nether lava lake fills tanks for as long as the lake is large.
 Sturdy sheets need it, and each train takes one railway casing.
@@ -185,7 +185,7 @@ wants it.
 |---|---|---|
 | The first brass. The trip, if wanted, comes on top | 1 h | 30 min |
 | Full Steam Ahead | 2 h | 1 h |
-| Spout | 2 h | 45 min |
+| Pour It On | 2 h | 45 min |
 
 ### Chapter 5 · Clockwork (stage 3)
 

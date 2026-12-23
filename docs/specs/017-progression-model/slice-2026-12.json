@@ -95,7 +95,7 @@
    "stage": 2,
    "title": {"en": "The Network Has Hands", "fr": "Le réseau a des mains"},
    "description": {
-    "en": "The ME Interface hands items to your machines and stores what they send back.",
+    "en": "The ME Interface keeps items ready for your machines and stores what they send back.",
     "fr": "L'interface ME prépare les objets pour tes machines et range ce qu'elles te renvoient."},
    "requires": ["tutorial/first_storage"],
    "deliver": {"arffornia:energy_lattice": 2, "arffornia:machine_core_pack": 2, "ae2:logic_processor": 16},
@@ -113,8 +113,8 @@
    "stage": 2,
    "title": {"en": "Bottled Lightning", "fr": "La foudre en bocal"},
    "description": {
-    "en": "Keep magic in a Source Jar beside your chamber, and gems come out much faster.",
-    "fr": "Garde ta magie dans un pot source, près de ta chambre : les gemmes sortent bien plus vite."},
+    "en": "Fill a Source Jar near the Imbuement Chamber, and gems come out much faster.",
+    "fr": "Remplis un pot source près de la chambre d'imprégnation : les gemmes sortent plus vite."},
    "requires": ["ars_nouveau/imbuement_chamber"],
    "deliver": {"arffornia:machine_core_pack": 1, "arffornia:growth_matrix": 2, "ars_nouveau:source_gem": 8},
    "unlocks": ["ars_nouveau:source_jar"]},
@@ -159,7 +159,7 @@
    "title": {"en": "Pour It On", "fr": "Ça coule à flots"},
    "description": {
     "en": "The Spout fills buckets and bottles by itself, and makes Blaze Cakes for hotter fires.",
-    "fr": "Le bec verseur remplit seaux et bouteilles tout seul, et fait des cakes pour Blaze."},
+    "fr": "Le bec verseur remplit tes seaux et fait des cakes pour Blaze, qui chauffent bien plus."},
    "requires": ["create/fluid_pipe"],
    "deliver": {"arffornia:pressure_frame": 2, "create:blaze_cake_base": 32},
    "unlocks": ["create:spout"]},
@@ -213,7 +213,7 @@
    "title": {"en": "Tar on Tap", "fr": "Du goudron à volonté"},
    "description": {
     "en": "The Fluid Storage Cell keeps wood tar and water in your network, next to your items.",
-    "fr": "Le disque de stockage de fluide garde goudron de bois et eau dans ton réseau."},
+    "fr": "Le disque de stockage de fluide garde goudron de bois et eau à côté de tes objets."},
    "requires": ["ae2/vibration_chamber"],
    "deliver": {"arffornia:polymer_plate": 64, "arffornia:pressure_frame": 16, "ae2:logic_processor": 16},
    "unlocks": ["ae2:fluid_storage_cell_1k", "ae2:portable_fluid_cell_1k", "ae2:portable_item_cell_1k"]},
@@ -240,7 +240,7 @@
    "title": {"en": "Flower Power", "fr": "Le pouvoir des fleurs"},
    "description": {
     "en": "Weave Magebloom Fiber into mage armor, and write stronger spells in a new Spell Book.",
-    "fr": "Écris des sorts plus forts dans un nouveau livre, et tisse ton armure de magefleur."},
+    "fr": "Écris des sorts plus forts dans un nouveau livre. La fibre de magefleur fera ton armure."},
    "requires": ["ars_nouveau/enchanting_apparatus"],
    "deliver": {"arffornia:power_pack": 2, "arffornia:growth_matrix": 4, "ars_nouveau:magebloom": 32},
    "unlocks": ["ars_nouveau:magebloom_fiber", "ars_nouveau:apprentice_spell_book"]},
@@ -257,8 +257,8 @@
    "stage": 3,
    "title": {"en": "Ore, Tripled", "fr": "Minerai triplé"},
    "description": {
-    "en": "The Purification Chamber gives three ingots for each ore block, instead of two.",
-    "fr": "La chambre de purification donne trois lingots par bloc de minerai, au lieu de deux."},
+    "en": "The Purification Chamber gets more ingots from your ore, up to three per ore block.",
+    "fr": "La chambre de purification tire plus de lingots du minerai, jusqu'à trois par bloc."},
    "requires": ["tutorial/ore_doubling"],
    "deliver": {"arffornia:pressure_frame": 4, "arffornia:mob_matrix": 4, "mekanism:advanced_control_circuit": 8},
    "unlocks": ["mekanism:purification_chamber"]},
@@ -285,7 +285,7 @@
    "title": {"en": "The Factory Restocks Itself", "fr": "L'usine passe commande"},
    "description": {
     "en": "Say how many to keep, and the Factory Gauge orders more before you run out.",
-    "fr": "Dis combien en garder : la jauge d'usine en commande avant que tu en manques."},
+    "fr": "Dis combien d'objets garder : la jauge d'usine en commande avant que tu en manques."},
    "requires": ["create/display_board", "create/mechanical_arm"],
    "deliver": {"arffornia:machine_core_pack": 12, "arffornia:energy_lattice": 12, "create:precision_mechanism": 32},
    "unlocks": ["create:factory_gauge"]},
@@ -321,7 +321,7 @@
    "title": {"en": "Brains and Batteries", "fr": "Cerveau et batteries"},
    "description": {
     "en": "Craft several steps at once, with a Dense Energy Cell in reserve for big orders.",
-    "fr": "Fabrique plusieurs étapes à la fois, avec une cellule énergétique dense en réserve."},
+    "fr": "Lance plusieurs étapes à la fois, avec une cellule énergétique dense pour les gros crafts."},
    "requires": ["ae2/vibration_chamber"],
    "deliver": {"arffornia:living_core": 8, "ae2:energy_cell": 16},
    "unlocks": ["ae2:dense_energy_cell", "ae2:crafting_accelerator"]},
@@ -347,8 +347,8 @@
    "stage": 4,
    "title": {"en": "Tribute", "fr": "Tribut"},
    "description": {
-    "en": "Beat the Chimera and earn the Archmage Spell Book, home of the strongest spells.",
-    "fr": "Bats la Chimère et gagne le livre de sorts d'archimage, celui des sorts les plus forts."},
+    "en": "Beat the Chimera to unlock the Archmage Spell Book, home of the strongest spells.",
+    "fr": "Bats la Chimère pour débloquer le livre de sorts d'archimage et les sorts les plus forts."},
    "requires": ["ars_nouveau/magebloom_block", "ars_nouveau/ritual_brazier"],
    "deliver": {"arffornia:control_frame": 4, "arffornia:living_core": 4, "ars_nouveau:wilden_tribute": 1},
    "unlocks": ["ars_nouveau:archmage_spell_book"]},
