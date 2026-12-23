@@ -30,18 +30,10 @@ Build two descendants first, both after the private demo: the **Forge Press**, t
 
 ```mermaid
 flowchart LR
-  subgraph Fire
-    SM["Smelter<br/>stage 1"] --> AF["Alloy Furnace<br/>stage 1"] --> TK["Tunnel Kiln<br/>stage 3"]
-  end
-  subgraph Force
-    AS["Assembler<br/>stage 1"] --> FP["Forge Press<br/>stage 2"]
-  end
-  subgraph Liquids
-    RV["Reaction Vat<br/>stage 2"] --> ST["Settling Tank<br/>stage 3"]
-  end
-  subgraph Beam
-    EB["Engraving Bench<br/>stage 3"] --> HF["Heliostat Field<br/>stage 6"] --> PA["Particle Accelerator<br/>stages 8 to 11"]
-  end
+  L1(["Fire"]) --- SM["Smelter<br/>stage 1"] --> AF["Alloy Furnace<br/>stage 1"] --> TK["Tunnel Kiln<br/>stage 3 proposed"]
+  L2(["Force"]) --- AS["Assembler<br/>stage 1"] --> FP["Forge Press<br/>stage 2"]
+  L3(["Liquids"]) --- RV["Reaction Vat<br/>stage 2"] --> ST["Settling Tank<br/>stage 3"]
+  L4(["Beam"]) --- EB["Engraving Bench<br/>stage 3"] --> HF["Heliostat Field<br/>stage 6"] --> PA["Particle Accelerator<br/>stages 8 to 11"]
 ```
 
 ### Fire: from one kiln to a street of fire
