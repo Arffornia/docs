@@ -1,4 +1,5 @@
 import json
+import math
 import pathlib
 import re
 import tarfile
@@ -36,6 +37,17 @@ def order_of_the_page() -> list[dict]:
                          "delivery": sorted((full_id(x), int(n)) for n, x in re.findall(r"(\d+) `(.+?)`", delivery)),
                          "opens": sorted(re.findall(r"`(.+?)`", opens))})
     return rows
+
+
+def bars_of_the_page() -> list[tuple[int, int]]:
+    """(milestones needed, milestones of the stage) for each stage that opens another."""
+    return [(int(k), int(n)) for k, n in re.findall(r"^(\d+) of (\d+)(?: milestones)? and \d+ \w+ Cores open stage",
+                                                     PAGE.read_text(encoding="utf-8"), re.M)]
+
+
+def modules_of_the_page() -> list[list[tuple[str, int]]]:
+    line = PAGE.read_text(encoding="utf-8").split("**Modules.**", 1)[1].split("\n\n", 1)[0]
+    return [[(full_id(x), int(n))] for n, x in re.findall(r"Stage \d+: (\d+) `(\w+)`", line)]
 
 
 def order_of_the_model(model: dict) -> list[dict]:
@@ -105,14 +117,21 @@ class DemoOrderTest(unittest.TestCase):
     def test_two_runs_give_the_same_bytes(self):
         self.assertEqual(json.dumps(self.model), json.dumps(self.generate(self.pin)))
 
-    def test_thresholds_and_modules_are_those_of_the_page(self):
+    def test_each_stage_opens_with_the_module_of_the_page(self):
         # Act
-        stages = [(s["threshold"], [(i["item"], i["count"]) for i in s["module"]]) for s in self.model["stages"]]
+        modules = [[(i["item"], i["count"]) for i in s["module"]] for s in self.model["stages"]]
 
         # Assert
-        self.assertEqual([(0.8, [("arffornia:seed_core", 32)]), (0.4, [("arffornia:relay_core", 41)]),
-                          (0.4, [("arffornia:matrix_core", 32)])], stages[:3])
-        self.assertEqual([[]], [module for _, module in stages[3:]])
+        self.assertEqual(modules_of_the_page() + [[]], modules)
+
+    def test_each_stage_opens_with_as_many_milestones_as_the_page_says(self):
+        # Act
+        sizes = [sum(m["stage"] == s["number"] for m in self.model["milestones"]) for s in self.model["stages"][:3]]
+        bars = [(math.ceil(s["threshold"] * n - 1e-9), n) for s, n in zip(self.model["stages"], sizes)]
+
+        # Assert
+        self.assertEqual([0.8, 0.4, 0.4], [s["threshold"] for s in self.model["stages"][:3]])
+        self.assertEqual(bars_of_the_page(), bars)
 
     def test_the_model_follows_the_snapshot_schema(self):
         try:
@@ -181,6 +200,18 @@ class DemoOrderTest(unittest.TestCase):
         for message, fields in cases.items():
             with self.subTest(message), self.assertRaisesRegex(ValueError, message):
                 self.generate(self.edited(ae2__interface=fields))
+
+    def test_a_wrong_stage_or_top_level_field_is_refused(self):
+        stage = self.pin["stages"][0]
+        cases = {"stage 1: unknown field treshold": {"stages": [{**stage, "treshold": 0.4}]},
+                 "stage 1: missing field module": {"stages": [{"threshold": 0.4}]},
+                 "stage 1: threshold": {"stages": [{**stage, "threshold": 1.5}]},
+                 "pin: unknown field fre": {"fre": []}}
+        for message, fields in cases.items():
+            with self.subTest(message), self.assertRaisesRegex(ValueError, message):
+                self.generate({**self.pin, **fields})
+        with self.assertRaisesRegex(ValueError, "pin: missing field free"):
+            self.generate({k: v for k, v in self.pin.items() if k != "free"})
 
 
 if __name__ == "__main__":

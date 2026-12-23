@@ -459,9 +459,9 @@ Not made here. This page edits no generator, checker or shared spec.
 
 | Where | Change |
 |---|---|
-| Generator | A way to pin a graph by hand, as the AE2 page asks. Without it the next run overwrites this page |
+| Generator | Done for the demo in docs#212: `progression_gen.py --pin` |
 | Generator | `create/spout` never behind `ae2/energy_cell` |
-| `slice-2026-12.json` | Stages 3 and 4 kept for Create, `mekanism/purification_chamber` and the module of 32 Matrix Cores, same as the AE2 page |
+| `slice-2026-12.json` | Done in docs#212, with the common order |
 | Checker | T9 |
 | Spec 029 | C3 and C5 |
 | Full tree | The three links of [Checker result](#checker-result) |

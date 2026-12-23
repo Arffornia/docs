@@ -507,11 +507,11 @@ Not made here. This page edits no generator, checker or shared spec.
 
 | Where | Change |
 |---|---|
-| Generator | A way to pin a graph by hand: stage, delivery and unlocks per milestone, as the tutorial file does for stage 1. Without it the next run overwrites this page |
+| Generator | Done for the demo in docs#212: `progression_gen.py --pin` |
 | Generator | Never lock `ae2:energy_acceptor` or `ae2:energy_cell`, in the full tree too |
 | Generator | No single-item delivery above a cap; no milestone per cell tier |
 | Checker | "Works only when powered": a drive or terminal needs a reachable AE source, so that P1 becomes an error |
-| `slice-2026-12.json` | Stages 3 and 4 kept for AE2, `mekanism/purification_chamber` added, module of 32 Matrix Cores at stage 3, to agree with the Create and Ars pages |
+| `slice-2026-12.json` | Done in docs#212, with the common order |
 | `basics.json` | A note that Control Frame and Living Core may be delivered at stage 4, which has no part of its own |
 | Spec 025 | T3 is written there but not built; add the Manifest Dock |
 | Spec 029 | B2 and B3; E3 and E4 as counted here |

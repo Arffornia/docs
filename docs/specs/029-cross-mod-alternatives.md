@@ -574,7 +574,7 @@ its accepted stations. A heavy forming machine from the catalogue would inherit 
 Coverage (*non vérifié*, computed by `alternatives.py` in item a3): stage 1 can only have the
 alternatives whose currency opens at stage 1, at most E1, E2 and E6 (Energy and Tech). K2 does not
 apply at stage 1. For the slice's stage 2, E3 (Storage), E4 (Magic), E5 (Agriculture; E7 A
-needs canvas, a stage 3 preview milestone of the slice) and E2 or E6 (Energy, Tech) give at least three categories with
+needs canvas, a stage 2 milestone of the demo) and E2 or E6 (Energy, Tech) give at least three categories with
 Magic and Agriculture, so `alt_coverage` would pass there. K3 at stage 2 needs E8 or an alternative
 whose only extra currencies are Magic or Agriculture: E4 and E5 qualify.
 

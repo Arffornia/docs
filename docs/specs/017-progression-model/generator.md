@@ -253,9 +253,9 @@ is this `shape`; the fit class of each mod is the [register](excluded-mods.md) f
 | `milestones` | `key`, `stage`, `requires`, `deliver` (item to count), `unlocks`, `title` and `description` (`en`, `fr`). A tutorial milestone without them takes the texts of the tutorial file |
 
 The generator changes nothing in it: no score, no placement, no count, so `power` is null and `source` is `manual`. It
-adds the recipe locks, then runs the same checks as for a proposal. It stops on an unknown milestone or item, an item
-opened twice, a free item locked and an unlock the milestone lock cannot wrap. The checker reports cycles, links to a
-later stage and deliveries behind a lock.
+adds the recipe locks, then runs the editor checks of a proposal, without the design and name lints. It stops on an
+unknown field, milestone or unlock, an item opened twice, a free item locked and an unlock the milestone lock cannot
+wrap. The checker reports cycles, links to a later stage, and deliveries that are unknown or behind a lock.
 
 The texts of a pinned order live in its file, not in `milestone-names.json`: the same key can open other items in the
 full tree (`ae2/energy_acceptor` opens the ME controller in the demo).

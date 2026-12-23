@@ -1224,7 +1224,16 @@ def generate(graph: dict, params: Params, source: str = "") -> tuple[dict, dict,
 
 
 PIN_FORMAT = "arffornia.slice/2"
-PIN_FIELDS = frozenset({"key", "stage", "title", "description", "requires", "deliver", "unlocks"})
+PIN_FIELDS = frozenset({"format", "name", "mods", "free", "stages", "milestones"})
+PIN_STAGE_FIELDS = frozenset({"module"})
+PIN_MILESTONE_FIELDS = frozenset({"key", "stage", "requires", "deliver", "unlocks"})
+
+
+def _check_fields(where: str, row: dict, required: frozenset[str], optional: frozenset[str]) -> None:
+    if unknown := sorted(set(row) - required - optional):
+        raise ValueError(f"{where}: unknown field {', '.join(unknown)}")
+    if missing := sorted(required - set(row)):
+        raise ValueError(f"{where}: missing field {', '.join(missing)}")
 
 
 def check_pin(pin: dict, texts: dict[str, dict]) -> None:
@@ -1232,18 +1241,19 @@ def check_pin(pin: dict, texts: dict[str, dict]) -> None:
     which explains them."""
     if pin.get("format") != PIN_FORMAT:
         raise ValueError(f"pin: format {pin.get('format')!r}, expected {PIN_FORMAT}")
+    _check_fields("pin", pin, PIN_FIELDS, frozenset({"about"}))
     mods = set(pin["mods"]) | {"minecraft", "arffornia"}
     keys = [m["key"] for m in pin["milestones"]]
     opened: dict[str, str] = {}
     for n, stage in enumerate(pin["stages"], start=1):
+        _check_fields(f"pin, stage {n}", stage, PIN_STAGE_FIELDS, frozenset({"threshold"}))
+        if not 0 < stage.get("threshold", progression.DEFAULT_THRESHOLD) <= 1:
+            raise ValueError(f"pin, stage {n}: threshold must be above 0 and at most 1")
         if wrong := _bad_counts(stage["module"]):
             raise ValueError(f"pin, stage {n}: module counts must be whole and at least 1: {', '.join(wrong)}")
     for m in pin["milestones"]:
         where = f"pin {m['key']}"
-        if unknown := sorted(set(m) - PIN_FIELDS):
-            raise ValueError(f"{where}: unknown field {', '.join(unknown)}")
-        if absent := sorted(PIN_FIELDS - {"title", "description"} - set(m)):
-            raise ValueError(f"{where}: missing field {', '.join(absent)}")
+        _check_fields(where, m, PIN_MILESTONE_FIELDS, frozenset({"title", "description"}))
         if keys.count(m["key"]) > 1:
             raise ValueError(f"{where}: pinned twice")
         if not (m.get("title") or texts.get(m["key"], {}).get("title", {})).get("en"):

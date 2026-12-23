@@ -433,9 +433,9 @@ Not made here. This page edits no generator, checker or shared spec.
 |---|---|
 | Checker | An imbuement recipe with pedestal items needs `ars_nouveau:arcane_pedestal` |
 | Checker | A warning on a locked item that the game can also give without a recipe |
-| Generator | A way to pin a graph by hand, as the AE2 page also asks |
+| Generator | Done for the demo in docs#212: `progression_gen.py --pin` |
 | Generator | Drop `ars_nouveau/sourceberry_sack`. Never lock `ars_nouveau:scribes_table` |
-| `slice-2026-12.json` | The nine milestones, in stages 2 to 4 |
+| `slice-2026-12.json` | Done in docs#212, with the common order |
 | `basics.json` | Control Frame and Living Core may be delivered at stage 4, Growth Matrix and Machine Core Pack at stage 3 |
 | Spec 029 | A4. E4 opens at stage 3, not 2 |
 | Spec 033 | The source jar quest cannot be an early one |
