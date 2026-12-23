@@ -166,7 +166,7 @@ first brass and a level 1 boiler. **Nobody has to enter a fortress to finish the
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
-| Full Steam Ahead | `create/steam_engine`, **new** | 6 `arffornia:pressure_frame`, 16 `create:fluid_tank` | 3 min of Assembler, 3 of Smelter. The same 16 tanks are the size of a level 4 boiler, so the player learns to make them in bulk | `create:steam_engine`. Pending the owner's answer, [demo journey](index.md#early-endgame-items) |
+| Full Steam Ahead | `create/steam_engine`, **new** | 6 `arffornia:pressure_frame`, 16 `create:fluid_tank` | 3 min of Assembler, 3 of Smelter. The same 16 tanks are the size of a level 4 boiler, so the player learns to make them in bulk | `create:steam_engine`. Accepted by the owner, 2026-12-23 |
 | Spout | `create/spout` | 2 `arffornia:pressure_frame`, 32 `create:blaze_cake_base` | Netherrack through the crushers, then egg, sugar and flour under the press: 1 min of press at 64 RPM | `create:spout` |
 
 **Lava without buckets.** A `create:hose_pulley` over a Nether lava lake fills tanks for as long as the lake is large.
@@ -268,7 +268,7 @@ Each gauge is a workshop. Reading the wall is reading the factory.
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
-| The Great Regulator | `create/flywheel`, **new** | 48 `arffornia:pressure_frame`, 32 `arffornia:machine_core_pack`, 128 `create:precision_mechanism` | See the table below. Three products from three workshops | `create:flywheel`. Pending the owner's answer, [demo journey](index.md#open-for-the-owner) |
+| The Great Regulator | `create/flywheel`, **new** | 48 `arffornia:pressure_frame`, 32 `arffornia:machine_core_pack`, 128 `create:precision_mechanism` | See the table below. Three products from three workshops | `create:flywheel`. Accepted by the owner, 2026-12-23 |
 
 | Part | Work behind it | One line | Three lines |
 |---|---|---|---|
@@ -280,8 +280,8 @@ Each gauge is a workshop. Reading the wall is reading the factory.
 workshops to the capsule. The milestone rewards the workshops. The network is rewarded by *Hands off*, task T8.
 
 The flywheel does nothing but turn. It is a trophy: large, brass, and seen from far away. The real rewards are the
-Create title and the achievement of task T8. Locking a trophy departs from a rule of 2026-11-08; see the open question of
-the [demo journey](index.md#open-for-the-owner).
+Create title and the achievement of task T8. Locking a trophy departs from a rule of 2026-11-08; the owner accepted
+the exception on 2026-12-23.
 
 **Three finals, in order.**
 
@@ -471,4 +471,4 @@ Not made here. This page edits no generator, checker or shared spec.
 | # | Question | Recommendation |
 |---|---|---|
 | Q1 | How much of a stage must a team finish? Stages 2 and 3 have 12 milestones each, so 0.6 asks for 8. Create has 4 in each | **0.4 for the demo, at stages 2 and 3**: 5 of 12. A Create fan does their whole path and one more; at stage 3 that one is *Ore, Tripled*, which the module needs anyway. At 0.6 they need four milestones of other mods in each. Taken by the agent, under the owner's delegation of 2026-12-21, reversible |
-| Q2 | The last reward: a flywheel, or something only this server has? | **Flywheel now, and the Create title of T8.** A unique trophy block is a good later asset, once players reach it. Whether an end prize may be locked at all is **open**: it waits for the owner, in the [demo journey](index.md#open-for-the-owner) |
+| Q2 | The last reward: a flywheel, or something only this server has? | **Flywheel now, and the Create title of T8.** A unique trophy block is a good later asset, once players reach it. Its lock was accepted by the owner on 2026-12-23 |
