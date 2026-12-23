@@ -37,7 +37,7 @@
    },
    "teaches": {
     "en": "Free rotation from a river: the Create water wheel, built from tarred planks and a bushed hub.",
-    "fr": "La rotation gratuite d'une rivière : la roue à aubes de Create, faite de planches goudronnées et d'un moyeu à coussinet."
+    "fr": "La rotation gratuite d'une rivière : la roue à eau de Create, faite de planches goudronnées et d'un moyeu à coussinet."
    },
    "unlocks": [
     "create:water_wheel"
@@ -60,7 +60,7 @@
    },
    "teaches": {
     "en": "Machines that work for you: Create's press and mixer on a basin.",
-    "fr": "Des machines qui travaillent à ta place : la presse et le mélangeur de Create sur un bassin."
+    "fr": "Des machines qui travaillent à ta place : la presse et le mixeur de Create sur un bassin."
    },
    "unlocks": [
     "create:mechanical_press",
@@ -139,7 +139,7 @@
    },
    "teaches": {
     "en": "Items stored as data: an AE2 drive, a 1k cell and a terminal.",
-    "fr": "Les objets rangés comme des données : un lecteur AE2, une cellule 1k et un terminal."
+    "fr": "Les objets rangés comme des données : un range-disque ME, un disque de stockage 1k et un terminal ME."
    },
    "unlocks": [
     "ae2:drive",

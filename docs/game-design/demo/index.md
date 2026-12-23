@@ -160,7 +160,7 @@ The last stage, everything is optional.
 |---|---|---|---|---|
 | **Return to Sender** `create/display_board` | `create/deployer`, `create/fluid_pipe` | 24 `polymer_plate`, 128 `create:cardboard` | `create:display_board`, `create:stock_link` | 1 h 15 / 3 h |
 | **All Aboard** `create/track_station` | `create/mechanical_arm`, `create/spout` | 12 `pressure_frame`, 256 `create:track` | `create:track_station`, `create:track_signal` | 2 h 30 / 6 h |
-| **The Factory Orders for Itself** `create/factory_gauge` | `create/display_board`, `create/mechanical_arm` | 12 `machine_core_pack`, 12 `energy_lattice`, 32 `create:precision_mechanism` | `create:factory_gauge` | 1 h 15 / 3 h |
+| **The Factory Restocks Itself** `create/factory_gauge` | `create/display_board`, `create/mechanical_arm` | 12 `machine_core_pack`, 12 `energy_lattice`, 32 `create:precision_mechanism` | `create:factory_gauge` | 1 h 15 / 3 h |
 | **The Great Regulator** `create/flywheel` | `create/factory_gauge`, `create/track_station`, `create/steam_engine` | 48 `pressure_frame`, 32 `machine_core_pack`, 128 `create:precision_mechanism` | `create:flywheel` | 4 h / 10 h |
 | **Point to Point** `ae2/me_p2p_tunnel` | `ae2/energy_acceptor` | 16 `control_frame`, 16 `ae2:fluix_smart_dense_cable` | `ae2:me_p2p_tunnel` | 30 min / 1 h |
 | **4k Components** `ae2/cell_component_4k` | `ae2/vibration_chamber` | 16 `control_frame`, 16 `ae2:cell_component_1k` | `ae2:cell_component_4k`, `ae2:4k_crafting_storage` | 30 min / 1 h 15 |

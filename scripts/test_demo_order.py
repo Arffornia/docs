@@ -155,6 +155,16 @@ class DemoOrderTest(unittest.TestCase):
         # Assert
         self.assertEqual([], [t for t in texts if re.search(r"\b(tower|elevator|tour|ascenseur)\b", t, re.I)])
 
+    def test_every_milestone_has_a_name_and_a_line_that_fit_in_both_languages(self):
+        # Act
+        wrong = [(m["key"], field, lang) for m in self.model["milestones"]
+                 for field, cap in (("title", pg.NAME_MAX), ("description", pg.DESCRIPTION_MAX)) for lang in ("en", "fr")
+                 if not (text := m.get(field, {}).get(lang, "").strip()) or "\u2014" in text
+                 or (len(text) > cap and not (field == "description" and m["graph"] == pg.TUTORIAL))]
+
+        # Assert
+        self.assertEqual([], wrong)
+
     def test_the_checker_finds_no_error_in_the_order(self):
         self.assertEqual("", self.problems(self.model))
 

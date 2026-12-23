@@ -258,7 +258,9 @@ unknown field, milestone or unlock, an item opened twice, a free item locked and
 wrap. The checker reports cycles, links to a later stage, and deliveries that are unknown or behind a lock.
 
 The texts of a pinned order live in its file, not in `milestone-names.json`: the same key can open other items in the
-full tree (`ae2/energy_acceptor` opens the ME controller in the demo).
+full tree (`ae2/energy_acceptor` opens the ME controller in the demo). Same limits as below: 28 characters for a name, 90 for
+a line. `scripts/test_demo_order.py` checks both, in both languages; the tutorial lines, shared with the full tree, are exempt
+from the 90.
 
 `scripts/test_demo_order.py` compares the result with the tables of the demo journey, row by row, and plays it from an
 empty world. To change the order, edit the page and the file in the same PR.

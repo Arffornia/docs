@@ -358,7 +358,7 @@ Sizes: S is one agent run, M is one night, L is several nights.
 |---|---|---|---|---|
 | T1 | Fix the magebloom hole in the checker, with a test. Done in docs#216 | Docs scripts | S | |
 | T2 | Pin the nine milestones: stage, delivery, unlocks | Generator, slice file | M | T1 |
-| T3 | Names and one-line texts, EN and FR | `milestone-names.json` | S | T2 |
+| T3 | Names and one-line texts, EN and FR | `slice-2026-12.json` | S | T2 |
 | T4 | Alternatives A3 and A4 as recipes | Mod | S | T2 |
 | T5 | Guide page "Source in five minutes": sourcelink, jar, chamber, the filtered output | Mod guide, EN and FR | M | T7 |
 | T6 | Guide pages for the apparatus, the wand, writing a spell, the staff, rituals and the arena | Mod guide, EN and FR | M | T7 |

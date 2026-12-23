@@ -138,7 +138,7 @@ in bulk.
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
 | Tube Amp | `create/electron_tube` | 4 `arffornia:polymer_plate`, 1 `arffornia:energy_lattice`, 12 `create:polished_rose_quartz` | 12 quartz and 96 redstone, side products of the hall. Polishing is by hand, so 12 and no more | `create:electron_tube`, `create:mechanical_saw`, `create:transmitter`, `create:chute` |
-| Copper Veins, today *Fluid Pipe* | `create/fluid_pipe` | 4 `arffornia:polymer_plate`, 1 `arffornia:energy_lattice`, 16 `create:copper_casing` | Copper clicked onto stripped logs, the way every casing is made | `create:fluid_pipe`, and gives one lit `create:blaze_burner` |
+| Copper Veins | `create/fluid_pipe` | 4 `arffornia:polymer_plate`, 1 `arffornia:energy_lattice`, 16 `create:copper_casing` | Copper clicked onto stripped logs, the way every casing is made | `create:fluid_pipe`, and gives one lit `create:blaze_burner` |
 
 **No Nether needed yet.** Crushed diorite gives quartz one time in four, so 12 quartz is about 48 diorite. Washing
 gold gives more.
@@ -167,7 +167,7 @@ first brass and a level 1 boiler. **Nobody has to enter a fortress to finish the
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
 | Full Steam Ahead | `create/steam_engine`, **new** | 6 `arffornia:pressure_frame`, 16 `create:fluid_tank` | 3 min of Assembler, 3 of Smelter. The same 16 tanks are the size of a level 4 boiler, so the player learns to make them in bulk | `create:steam_engine`. Accepted by the owner, 2026-12-23 |
-| Spout | `create/spout` | 2 `arffornia:pressure_frame`, 32 `create:blaze_cake_base` | Netherrack through the crushers, then egg, sugar and flour under the press: 1 min of press at 64 RPM | `create:spout` |
+| Pour It On | `create/spout` | 2 `arffornia:pressure_frame`, 32 `create:blaze_cake_base` | Netherrack through the crushers, then egg, sugar and flour under the press: 1 min of press at 64 RPM | `create:spout` |
 
 **Lava without buckets.** A `create:hose_pulley` over a Nether lava lake fills tanks for as long as the lake is large.
 Sturdy sheets need it, and each train takes one railway casing.
@@ -185,7 +185,7 @@ wants it.
 |---|---|---|
 | The first brass. The trip, if wanted, comes on top | 1 h | 30 min |
 | Full Steam Ahead | 2 h | 1 h |
-| Spout | 2 h | 45 min |
+| Pour It On | 2 h | 45 min |
 
 ### Chapter 5 · Clockwork (stage 3)
 
@@ -245,7 +245,7 @@ gives it a place to go.
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
 | Return to Sender | `create/display_board`, moved from stage 2 | 24 `arffornia:polymer_plate`, 128 `create:cardboard` | 512 bamboo or sugar cane: the forester's second job. 128 pulp mixes with piped water are 9 min of one mixer | `create:stock_link`, `create:display_board` |
-| The Factory Orders for Itself | `create/factory_gauge`, **new** | 12 `arffornia:machine_core_pack`, 12 `arffornia:energy_lattice`, 32 `create:precision_mechanism` | 40 tries: 8 min of the chapter 5 line. 8 min of Assembler | `create:factory_gauge` |
+| The Factory Restocks Itself | `create/factory_gauge`, **new** | 12 `arffornia:machine_core_pack`, 12 `arffornia:energy_lattice`, 32 `create:precision_mechanism` | 40 tries: 8 min of the chapter 5 line. 8 min of Assembler | `create:factory_gauge` |
 
 `create:packager`, `create:package_frogport`, `create:chain_conveyor` and `create:stock_ticker` have no lock of
 their own. Without a Stock Link they only move boxes. A frogport needs a slime ball too. Boxes that travel by train go
@@ -260,7 +260,7 @@ Each gauge is a workshop. Reading the wall is reading the factory.
 | Time | Solo | Team of 4 |
 |---|---|---|
 | Return to Sender | 3 h | 1 h 15 |
-| The Factory Orders for Itself | 3 h | 1 h 15 |
+| The Factory Restocks Itself | 3 h | 1 h 15 |
 
 ### Chapter 8 · The great regulator (stage 4, the endgame)
 
@@ -436,22 +436,8 @@ need a new link there: `forbidden_arcanus/deorum_nugget` to `ae2/energy_cell`, `
 
 ## Player text
 
-One line per milestone on the graph. Existing titles stay unless marked.
-
-| Key | EN | FR |
-|---|---|---|
-| `create/crushing_wheel` | **Crush It, Polish It.** Two big wheels that find in ore what a furnace burns | **Broyer et faire briller.** Deux grandes roues qui trouvent dans le minerai ce qu'un four brûle |
-| `create/encased_fan` | **Big Fan of This.** Blow through water to wash, through fire to cook | **Fan de la première heure.** Souffler à travers l'eau pour laver, à travers le feu pour cuire |
-| `create/electron_tube` | **Tube Amp.** Machines that can choose | **Lampe électronique.** Des machines qui savent choisir |
-| `create/fluid_pipe` | **Copper Veins**, new. Water where you want it | **Veines de cuivre**, nouveau. L'eau là où tu la veux |
-| `create/steam_engine` | **Full Steam Ahead.** Light the burner and stop counting stress | **À toute vapeur.** Allume le brûleur et arrête de compter le stress |
-| `create/spout` | **Pour It On**, new. Fill, glaze and make blaze cakes | **À verse**, nouveau. Remplir, napper et faire des gâteaux de blaze |
-| `create/deployer` | **Give Me a Hand.** A brass hand that never gets tired | **Un coup de main ?** Une main de laiton qui ne fatigue jamais |
-| `create/mechanical_arm` | **Clockwork Arms.** Precision, five rounds at a time | **Des bras d'horloger.** La précision, cinq tours à la fois |
-| `create/track_station` | **All Aboard.** Your mine is far away. Not any more | **En voiture !** Ta mine est loin. Plus maintenant |
-| `create/display_board` | **Return to Sender.** Every chest can answer the network | **Retour à l'envoyeur.** Chaque coffre répond au réseau |
-| `create/factory_gauge` | **The Factory Orders for Itself.** Say how many to keep. It does the rest | **L'usine passe commande.** Dis combien garder. Elle fait le reste |
-| `create/flywheel` | **The Great Regulator.** Three workshops, one delivery, no hands | **Le grand régulateur.** Trois ateliers, une livraison, aucune main |
+The name and the line of each milestone, in English and French, live in
+[`slice-2026-12.json`](../../specs/017-progression-model/slice-2026-12.json) (docs#213).
 
 ## Changes needed elsewhere
 
