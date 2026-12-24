@@ -1171,7 +1171,32 @@
             },
             "target": {
               "type": "object",
-              "description": "One of block, area, team_block (arffornia:space_elevator, the team's own in the real world), slot, widget (a screen widget id, with an optional milestone it is for) or viewer_card (a milestone key)."
+              "description": "One of block, area, team_block (arffornia:space_elevator, the team's own in the real world), slot, widget (a screen widget id, with an optional milestone it is for) or viewer_card (a milestone key).",
+              "properties": {
+                "stand": {
+                  "$ref": "#/$defs/position",
+                  "description": "For a block or area only: the block where the player's feet go to see and reach the target. The trail and the arrow lead there first."
+                }
+              },
+              "if": {
+                "required": [
+                  "stand"
+                ]
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "block"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "area"
+                    ]
+                  }
+                ]
+              }
             },
             "when": {
               "type": "array",

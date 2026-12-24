@@ -62,6 +62,13 @@ bucket work on the first evening, in every pack. The last text says that pipes, 
 - If only the tar is missing, the Assembler's screen says so. In a machine left open after its step, the panel says to go back outside.
 - A step can be skipped, and Previous step rebuilds the room, as in every tutorial.
 
+## Where to stand
+
+The hopper is behind the Assembler, so a straight arrow would point at a machine panel. The steps `hopper`, `open_port` and
+`flow` name a place to `stand` in their highlight ([format](../023-tutorials.md#what-the-game-points-at)). The trail,
+the arrow and a lit tile on the floor lead there first, then to the hopper. While they do, the arrow says "Turn left" or
+"Turn right".
+
 ## How they take it home
 
 `first_line_home` starts by itself after the lesson: build the Smelter, then the Assembler. Its texts send to the machine sheet (JEI's

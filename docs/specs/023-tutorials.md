@@ -372,6 +372,12 @@ What is outlined is what the player can do now, on every step.
   are in hand, then the pad once the Elevator is.
 - A stop's `text` replaces the step's hint while it shows. Stops belong in `on_enter`: one in
   `on_complete` is never shown.
+- A `block` or `area` target can name where to `stand`, for a block that a wall or a machine hides:
+  `{"block": [15, 6, 12], "stand": [15, 5, 14]}`. `stand` is the block of the player's feet, counted from the
+  plot origin like `block`. It must be free, with a floor under it and a clear view of the target. The trail, the arrow
+  and a lit tile on the floor lead there first, then to the target. They go straight to the target once
+  the player is there, or sees the middle of the target from 4.5 blocks or less. Without `stand`, they always lead
+  straight to the target.
 - `has_ingredients` looks at one member and at the first recipe found for the item. `has_delivery`
   adds up the party, needs a sandbox milestone, and counts what is in the Space Elevator only in a
   plot where a step's `pos` places it.
