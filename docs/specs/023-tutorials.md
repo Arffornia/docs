@@ -169,6 +169,10 @@ player who joined a team further ahead skips to the first step their team has no
 that already has a placed Space Elevator skips steps 1 and 2. One Space Elevator per team is
 enough; nobody needs to craft their own.
 
+### The first line
+
+After First power, a second lesson teaches to link a Smelter to an Assembler: [The first line](023-tutorials/first-line.md).
+
 ### Back in the world: the field guide
 
 The field guide is a tips tutorial (`space: tips`): no order, each tip fires once, the first
@@ -285,8 +289,9 @@ with a test.
 | Trigger | Fired by |
 |---|---|
 | `enter_area` | The player enters a box, relative to the plot origin or absolute |
-| `interact_block`, `place_block`, `break_block` | Block events, with an optional block id or tag |
-| `item_obtained`, `item_crafted` | Inventory change or craft event, item and count |
+| `interact_block`, `place_block`, `break_block` | Block events, with an optional block id or tag. `place_block` can ask a `facing` |
+| `item_obtained`, `item_crafted` | An item picked up from the ground, or a craft event, item and count |
+| `item_held` | The player has the item, however it came (checked several times a second) |
 | `machine_output` | An Arffornia machine finished a recipe (002) |
 | `multiblock_formed` | A controller formed its structure |
 | `milestone_targeted`, `milestone_delivered`, `stage_opened` | Progression events (017), on the session's progression |
