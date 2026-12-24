@@ -16,4 +16,4 @@ server. The mod then loads the player's progression from the website API.
 
 A voting site sends a NuVotifier vote to the proxy; the plugin gets a service token and posts
 the vote to the website, which credits points and queues a reward. In game, the player claims
-pending rewards; today the mod reads them straight from Postgres (an API is proposed).
+pending rewards through the website API (`/api/rewards/*`).

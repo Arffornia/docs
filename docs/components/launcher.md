@@ -36,13 +36,13 @@ flowchart LR
 ```bash
 npm ci
 npm run dev      # electron-vite dev
-make check       # lint + tests + build
+make check       # lint + format check + architecture guards + tests + build
 ```
 
-Game data lives in `./.Arffornia_V.5.2` relative to the working directory today
-(moving it to the OS user-data folder is tracked as an issue).
+Game data lives in a per-user folder: `%LOCALAPPDATA%\Arffornia`,
+`~/Library/Application Support/Arffornia` or `~/.local/share/arffornia` (`src/main/dataDir.js`).
 
 ## Known gaps (October 2026 audit)
 
 Electron hardening (sandbox, IPC validation, CSP), secure token storage, unsigned updates,
-missing hash checks on downloads, no tests yet. All tracked as issues in milestone M1/M2.
+missing hash checks on downloads. All tracked as issues in milestone M1/M2.

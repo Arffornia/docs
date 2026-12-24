@@ -176,10 +176,10 @@ flowchart LR
 
 | | |
 |---|---|
-| Maturity | Partly automated, in PR ([Mods#249](https://github.com/Arffornia/Arffornia_Mods/pull/249)). Server and model gates run in CI; client frame times only on the owner's workstation |
-| Verified | 2026-12-17, branch of [Mods#249](https://github.com/Arffornia/Arffornia_Mods/pull/249): `make perf` PASS 22/22, `make perf-models` PASS 4/4, `make perf-client` on an RTX 5080 |
+| Maturity | Partly automated ([Mods#249](https://github.com/Arffornia/Arffornia_Mods/pull/249), merged 2026-12-17). Server and model gates run in CI; client frame times only on the owner's workstation |
+| Verified | 2026-12-24, Mods `main` 8ae89a34 in CI: `make perf` 22/22, model budgets green. `make perf-client` last run on 2026-12-17 on an RTX 5080 |
 | Gates | MSPT added by the factory, MSPT p95, µs/tick per machine type, machines working, clientbound bytes/s per packet kind, a budget for every ticking type; cube and bone budgets per model kind; a GUI cutaway never named by a world renderer |
 | Where it lives | Mods `make perf`, `make perf-models`, `make perf-client`, `tools/perf/budgets.json`, `.github/workflows/perf.yml` |
-| Who decides | Raising a budget: the PR author says why, the reviewer checks. Chunk rule (spec 032 D1) and client reference hardware (D2): **Brian** |
-| Missing | a mid-range client profile (D2); spark profiles on the preview server under real players |
+| Who decides | Raising a budget: the PR author says why, the reviewer checks. Chunk rule (spec 032 D1) and client reference hardware (D2): the owner, 2026-12-18 |
+| Missing | the simulated mid-range and low-end PCs (D2); any measure of the whole pack with several players |
 | Top improvement | Distance tiers and LOD models ([Mods#246](https://github.com/Arffornia/Arffornia_Mods/issues/246)), then remove its waiver so the client gate is strict |

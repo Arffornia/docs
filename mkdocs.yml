@@ -58,6 +58,10 @@ nav:
       - learn/index.md
   - Game design:
       - game-design/index.md
+      - "Private demo: the journey": game-design/demo/index.md
+      - "Private demo: Create": game-design/demo/create.md
+      - "Private demo: AE2": game-design/demo/ae2.md
+      - "Private demo: Ars Nouveau": game-design/demo/ars-nouveau.md
       - Game screens art direction: design/game-screens.md
   - Game reference:
       - game/index.md
@@ -162,6 +166,7 @@ nav:
           - 026 Noyau modules, stage 1: specs/026-noyau-stage-1.md
           - 027 Player paths, kits and cosmetic economy: specs/027-player-paths-kits-cosmetic-economy.md
           - 028 First Arffornia materials and the Assembler: specs/028-first-arffornia-materials.md
+          - 029 Cross-mod alternatives and multi-mod machines: specs/029-cross-mod-alternatives.md
           - 030 Daily orders and live events: specs/030-daily-orders-and-live-events.md
           - 032 Performance budgets and architecture: specs/032-performance-budgets.md
       - Research:
@@ -177,6 +182,7 @@ nav:
           - Pipelines inventory 2026-12: research/pipelines-2026-12/pipelines-inventory.md
           - Pipelines state of the art 2026-12: research/pipelines-2026-12/pipelines-sota.md
           - Innovation burst 2026-12: research/pipelines-2026-12/innovation.md
+          - AI-native features 2026-12: research/ai-native-features-2026-12.md
       - Roadmap: roadmap.md
       - Chantiers: chantiers.md
   - Glossary: glossary.md

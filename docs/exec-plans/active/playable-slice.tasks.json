@@ -1,0 +1,254 @@
+{
+  "plan": "playable-slice",
+  "updated": "2026-12-21T22:15:00Z",
+  "tasks": [
+    {
+      "id": "D",
+      "title": "D1-D8 decided: D1, D6 and D2's mod by the owner, the rest by an agent under the delegation of 2026-12-21, reversible (magic mod, agriculture and tour mods, new machines, stage 2 basics, slot route, multi-mod rule, process sheets, slice threshold/module/Elevator target)",
+      "status": "done",
+      "verify": "test \"$(grep -c '^| 2026-12-16 (open' docs/exec-plans/active/playable-slice.md)\" -eq 0",
+      "depends_on": [],
+      "evidence": [
+        "docs/decisions/log.md rows of 2026-12-16, 2026-12-21 and 2026-12-22"
+      ],
+      "pr": null
+    },
+    {
+      "id": "M1a",
+      "title": "Slice spec draft (PR open): slice.json with lock modes, threshold, module; recipes/items overrides incl. controllers and casings; machine sheets, unlocks, costs; persona-targets.json; amend spec 026 and personas doc",
+      "status": "todo",
+      "verify": "nix develop -c make check; jq . docs/specs/NNN-playable-slice/slice.json >/dev/null",
+      "depends_on": [
+        "D"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M2a",
+      "title": "recipe_graph maps arffornia:machine to its controller (docs#155); upload DUMP16 as release asset dump-2026-12-16",
+      "status": "todo",
+      "verify": "(cd /home/brian/Documents/arffornia/ops/dumps/2026-12-16 && sha256sum -c SHA256SUMS); make test-scripts; make progression-check DUMP=/home/brian/Documents/arffornia/ops/dumps/2026-12-16/nopack MODEL=/home/brian/Documents/arffornia/ops/dumps/2026-12-16/proposal-docs168.json -> 370/370",
+      "depends_on": [],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M2b",
+      "title": "Generator slice mode (--slice slice.json, slice threshold and module), requires_machine, make slice-generate/slice-check with RECIPES= and ITEMS=",
+      "status": "todo",
+      "verify": "make test-scripts (SliceModeTest); make slice-generate DUMP=/home/brian/Documents/arffornia/ops/dumps/2026-12-16/nopack SLICE=... RECIPES=... -> verdict clean, only slice graphs",
+      "depends_on": [
+        "M1a",
+        "M2a"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M2c",
+      "title": "Recipe graph learns multiblock formation and drives; finding machine_unreachable",
+      "status": "todo",
+      "verify": "make test-scripts (MachineDriveTest: rotation-only without source -> error; uncraftable casing -> error)",
+      "depends_on": [
+        "M2a"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M1.5",
+      "title": "Pre-proof on DUMP16 with RECIPES=/ITEMS= overrides: base routes and controllers completable, zinc/tin/salt reachability, module line time, first sim",
+      "status": "todo",
+      "verify": "make slice-check DUMP=/home/brian/Documents/arffornia/ops/dumps/2026-12-16/nopack SLICE=docs/specs/NNN-playable-slice/slice.json RECIPES=docs/specs/NNN-playable-slice/recipes.jsonl ITEMS=docs/specs/NNN-playable-slice/items.jsonl -> 0 errors",
+      "depends_on": [
+        "M1a",
+        "M2a",
+        "M2b",
+        "M2c",
+        "M3",
+        "M4"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M1b",
+      "title": "Slice spec merged with M1.5 numbers, after /arffornia:challenge against",
+      "status": "todo",
+      "verify": "nix develop -c make check; spec counts equal the M1.5 report",
+      "depends_on": [
+        "M1.5"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M3",
+      "title": "Alternatives in data and checker: base_route_mod_scope, alternative_only_route, _bonus_cap (net value, chained), _speed, _unreachable_base, _infinite_input; snapshot field",
+      "status": "todo",
+      "verify": "make test-scripts (incl. halve-inputs x2 pass and x4 fail fixtures); make slice-check -> 0 alternative findings",
+      "depends_on": [
+        "M1a",
+        "M2b"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M4",
+      "title": "Cheap design lints and throughput cap; graph_unskippable and throughput_infeasible are errors in slice mode, graph_share a warning",
+      "status": "todo",
+      "verify": "make test-scripts; make slice-check -> 0 lint errors",
+      "depends_on": [
+        "M2b"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M5a",
+      "title": "After the demo. Mods: chemistry vessel machine (multiblock, recipes, GameTests per drive, JEI, Ponder, guide en/fr)",
+      "status": "todo",
+      "verify": "./gradlew runGameTestServer -> vesselRunsOnFirebox and drive tests green",
+      "depends_on": [
+        "M1b"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M5b",
+      "title": "After the demo. Mods: heavy press machine (same scope)",
+      "status": "todo",
+      "verify": "./gradlew runGameTestServer -> pressRunsOnFirebox and drive tests green",
+      "depends_on": [
+        "M1b"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M5c",
+      "title": "Mods: recipe codec drive + alternative_of with selection rule and JEI category; basics base routes and alternatives (old Oritech/IF moved into the Assembler); GameTest per alternative",
+      "status": "todo",
+      "verify": "./gradlew runGameTestServer -> noBaseRouteNeedsCreateRotation, alternativeNeedsDrive, autoMatchFallsBackToBase, selectedRecipeWins, alternative tests green",
+      "depends_on": [
+        "M3"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M5d",
+      "title": "Mods: SliceLadderGameTest; /arffornia slice kit <name> (stage2-start, vessel-parts, stage2-mid) completing milestones through the Elevator path (ADR 0017); tour end message and slice guide",
+      "status": "todo",
+      "verify": "./gradlew runGameTestServer -> sliceLadder*, sliceKitOnlyOnTestProfiles green",
+      "depends_on": [
+        "M5c",
+        "M2b"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M5e",
+      "title": "After the demo. Mods: screens of both machines in the game screens direction (A with B's glass tank gauge) and alternative hint line",
+      "status": "todo",
+      "verify": "nix develop -c make gui-lint-check; evaluator >= 7/10 on screenshots",
+      "depends_on": [
+        "M5a",
+        "M5b"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M5f",
+      "title": "Assets: concept tournament under press constraints (low, <= 3 blocks), Brian pick (D7), Blockbench, evaluator >= 7/10",
+      "status": "todo",
+      "verify": "evaluator verdict file >= 7/10, no glow, no belts, low silhouette",
+      "depends_on": [
+        "M1b",
+        "D"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M6a",
+      "title": "Provisioning slice branch (never merged), FTB Chunks force-load check, slice dump under shared lock copied to ops/dumps with SHA256SUMS, hopper automation check, trimmed fixture committed",
+      "status": "todo",
+      "verify": "systemctl --user list-units 'arf-*' empty after; fixture < 2 MB gzipped",
+      "depends_on": [
+        "D",
+        "M5c"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M6b",
+      "title": "Slice proofs; equivalence (same verdicts on slice and full+RECIPES dumps; v6+RECIPES 370/370, diff only basics = v7); slice-check-fixture in CI; amend spec",
+      "status": "todo",
+      "verify": "make slice-check -> all zeros; make test-scripts in CI green",
+      "depends_on": [
+        "M6a",
+        "M3",
+        "M4",
+        "M2c"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M6c",
+      "title": "Persona simulator with team-of-4 machine queue, effort estimates, bot times as lower bound, evaluator verdict per target",
+      "status": "todo",
+      "verify": "make test-scripts (PersonaSimTest); make slice-sim -> every target ok",
+      "depends_on": [
+        "M6b"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M7",
+      "title": "Display: mod-tags fixes, category words, machine badge and alternatives on cards, stage names FR/EN",
+      "status": "todo",
+      "verify": "docs make test-scripts; Website make check + Playwright /progression slice spec; card density evaluator >= 7/10 FR and EN",
+      "depends_on": [
+        "M2b",
+        "M3"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M8",
+      "title": "Save v6 with stripped sha256, kubectl import/publish slice on staging, playtest up, timed agent run of each Brian session with kits, evaluator, check completion timestamps",
+      "status": "todo",
+      "verify": "curl staging model -> slice count; nc -zv test.arffornia.com 25566; evaluator >= 7/10",
+      "depends_on": [
+        "M5d",
+        "M5e",
+        "M5f",
+        "M6c",
+        "M7"
+      ],
+      "evidence": [],
+      "pr": null
+    },
+    {
+      "id": "M9",
+      "title": "Brian plays three sessions (1.5 h, 1.5 h, 45 min), form filled, verdicts logged, follow-up issues; restore v6 content, reset test accounts",
+      "status": "todo",
+      "verify": "decisions log rows; curl staging model -> 370 and stripped sha256 equals evidence/v6.sha256",
+      "depends_on": [
+        "M8"
+      ],
+      "evidence": [],
+      "pr": null
+    }
+  ]
+}

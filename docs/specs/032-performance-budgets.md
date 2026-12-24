@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposed · one open decision (D1, chunk rule) and one to confirm (D2, client reference hardware) · the model split is an owner decision of 2026-12-17 |
+| **Status** | Accepted: D1 and D2 answered by the owner on 2026-12-18, the model split on 2026-12-17. The benchmark runs on every PR; the fixes and the chunk rule are not built yet ([state](#state-on-2026-12-24)) |
 | **Milestone** | M3 · Gameplay foundations (rules and pipeline); M4 · Vertical slice (server budget gate) |
 | **Repos** | Arffornia_Mods (benchmark, budgets, fixes), Arffornia_Assets (world, LOD and cutaway models), docs |
 | **Related** | [002](002-machine-framework.md) (framework, task 14) · [005](005-3d-model-pipeline.md) (model budgets) · [022](022-spectacular-multiblocks.md) (chunks and unloading) · [025](025-space-elevator-and-builder.md) (tower) · Research: [large multiblocks](../research/multiblock-state-of-the-art.md) · Mods [#244](https://github.com/Arffornia/Arffornia_Mods/pull/244) (GUI cutaway frame cost) · Fixes: Mods [#245](https://github.com/Arffornia/Arffornia_Mods/issues/245), [#246](https://github.com/Arffornia/Arffornia_Mods/issues/246), [#247](https://github.com/Arffornia/Arffornia_Mods/issues/247) |
@@ -23,8 +23,42 @@ Measured with the new benchmark ([Mods#249](https://github.com/Arffornia/Arfforn
 - **Client: the real cost.** **50 Smelters cost 5.7 ms per frame** on an RTX 5080, about 0.11 ms each for a 50-cube
   model, and **framework machines (Smelter, kiln, tank, Alloy Furnace, Assembler) vanish past 64 blocks** ([#246](https://github.com/Arffornia/Arffornia_Mods/issues/246)).
 
-The pipeline is in [Mods#249](https://github.com/Arffornia/Arffornia_Mods/pull/249) (`make perf`, `make perf-client`, `make perf-models`, workflow `perf.yml`). The open question
-is the chunk rule: whether a formed machine needs all its chunks loaded (spec 002) or only its master chunk (D1).
+The pipeline is on `main` since 2026-12-17 ([Mods#249](https://github.com/Arffornia/Arffornia_Mods/pull/249)): `make perf`, `make perf-client`, `make perf-models`, workflow `perf.yml`.
+A formed machine will need only its master chunk loaded, not all its chunks as spec 002 said (D1).
+
+## State on 2026-12-24
+
+Read on Mods `main` 8ae89a34; server figures from its CI run (4 CPUs, no scaling applied to the values).
+
+| | 2026-12-17, workstation | 2026-12-24, CI | Budget (CI allows 3 times the time) |
+|---|---|---|---|
+| MSPT added by the 59-machine factory, median | 0.07 ms | 0.155 ms | 2 ms |
+| MSPT p95 with the factory | 0.72 ms | 1.27 ms | 10 ms |
+| Costliest type per master (Particle Injector) | 6.24 µs | 7.9 µs | 30 µs |
+| Smelter | 0.83 µs | 2.59 µs | 5 µs |
+| Bytes to one player, whole factory | 14,915 B/s | 11,664 B/s | 4,000 B/s (waiver, #245) |
+| 4 Tunnel Kilns | 14,484 B/s | 11,040 B/s | 2,000 B/s (waiver, #245) |
+| 50 Smelters | 0 | 335 B/s | 500 B/s |
+
+The two machines differ, so the time columns do not show a slowdown by themselves.
+
+| Item | State |
+|---|---|
+| Benchmark, budgets, model lint | Done, every PR, `main` and nightly |
+| Sync packets (#245) | Partly: positions are packed, about a quarter fewer bytes. The parts list still goes out with every state change |
+| Port calls (#247, H3) | Partly: they no longer load the master's chunk. The search in the parts list on each call remains |
+| Disassembly in unloaded chunks (#247, M2) | Open: it still loads the master's chunk, on purpose, so that no machine works with a hole |
+| Chunk rule D1 | Not built: the Tunnel Kiln still pauses unless every chunk it spans ticks |
+| Idle machines asleep (L1) | Not built |
+| Distance tiers and LOD (#246) | Not built: no LOD model, framework machines still vanish past 64 blocks |
+| Smelter cutaway for its screen | Done ([Mods#250](https://github.com/Arffornia/Arffornia_Mods/pull/250)), 296 cubes and 22 bones |
+
+**Client numbers are out of date.** They were taken with a 50-cube Smelter. The accepted model has 235 cubes and 14
+bones, and the Assembler 399 cubes, one under its cap. Run `make perf-client` again before trusting the client table.
+
+**What this does not say.** The benchmark holds Arffornia machines and one player. It does not measure the rest of the
+pack, world generation or ten players in ten places, which is what loads a real server. That needs a session with
+several players and a spark profile before the private beta.
 
 ## Goals
 
@@ -39,7 +73,7 @@ is the chunk rule: whether a formed machine needs all its chunks loaded (spec 00
   [#247](https://github.com/Arffornia/Arffornia_Mods/issues/247).
 - Flywheel instancing: it switches itself off under shader packs (see R-R7), so the baseline must be cheap without it.
 - A production ledger for unloaded chunks (still shelved, spec 025).
-- Low-end client hardware numbers: only the owner's workstation was measured (D2).
+- Low-end client hardware numbers: only the owner's workstation was measured so far (D2 adds simulated PCs).
 
 ## How large mods do it
 
@@ -181,8 +215,8 @@ with a 2x2-chunk footprint cap (D9) to keep that check cheap. The code is split 
 | **(b)** master chunk + cached validity | a formed machine runs while its **master chunk** ticks. The structure is a cached description on the master with a generation number. Parts in unloaded chunks are trusted (they cannot change). A part chunk that loads with a stale generation asks for revalidation; a part break notifies the master (or queues a notice). **Ports in unloaded chunks are inactive**: nothing enters or leaves there, the machine works on its internal buffers. | one rule for every machine including the ring; fewer force-loaded chunks; cheapest check (one `isLoaded`); matches research R5 | needs the generation number and notices on every shape, not only the ring; a player may see a machine work whose far end is not loaded (expected, as for the ring) |
 | **(c)** (b) for "static" machines, (a) for machines with moving contents (Tunnel Kiln) | | keeps the kiln's current behaviour | two rules; the kiln's lots are internal state on the master anyway |
 
-**Recommendation: (b).** It generalises what the owner already chose for the ring, it is what research R5 says, and
-it removes the chunk reads that load chunks today. Spec 002's row and the Tunnel Kiln pause would be superseded; the
+**Decided: (b)**, owner, 2026-12-18. It generalises what the owner already chose for the ring, it is what research R5 says, and
+it removes the chunk reads that load chunks today. Spec 002's row is superseded, and the Tunnel Kiln pause goes when the rule is built; the
 2x2 footprint cap stays as a design cap (machines readable on screen), no longer as a performance need.
 
 ## Budgets
@@ -216,7 +250,7 @@ A new ticking block entity type without a budget entry fails the gate.
 | Settling Tank updates (2 tanks) | 1,000 B/s | 350 B/s |
 | Smelter, Injector, receiver, Elevator | 500 / 500 / 500 / 100 B/s | 0 |
 
-### Client (RTX 5080, 1600x900, render distance 12; local only, D2)
+### Client (RTX 5080, 1600x900, render distance 12; local only, regressions only, D2)
 
 | View | Median budget | p95 budget | Measured median / p95 |
 |---|---|---|---|
@@ -228,7 +262,8 @@ A new ticking block entity type without a budget entry fails the gate.
 
 ### Models
 
-See [Models](#models-world-distance-lod-gui-cutaway). Today: Smelter 50 cubes / 6 bones, Space Elevator 1,387 / 65.
+See [Models](#models-world-distance-lod-gui-cutaway). On 2026-12-24: Smelter 235 cubes / 14 bones, Assembler 399 / 21,
+Space Elevator 1,387 / 65; Smelter cutaway 296 / 22.
 
 ## Pipeline
 
@@ -251,7 +286,7 @@ Rules for using it:
 - The GameTest server runs ticks back to back, so its MSPT is work time per tick, not wall time.
 - The loaded MSPT includes `TimeTracker`'s own cost per ticking block entity, so the delta errs high. The harness's
   supply lines run after each tick is timed.
-- Client numbers come from one GPU; they catch regressions on that machine, not low-end performance (D2).
+- Client numbers come from one GPU; they catch regressions on that machine, not low-end performance (D2: simulated PCs).
 
 ## Audit of `main` (9c9f511)
 
@@ -275,19 +310,21 @@ The full list is in [#245](https://github.com/Arffornia/Arffornia_Mods/issues/24
 | # | Question | Options | Recommendation | Status |
 |---|---|---|---|---|
 | — | Separate world and GUI cutaway models | | | **Decided** by the owner, 2026-12-17 ([log](../decisions/log.md)) |
-| D1 | Chunk rule for formed machines | (a) every chunk loaded; (b) master chunk + cached validity, ports in unloaded chunks inactive; (c) mixed | **(b)** | Open |
-| D2 | Client reference hardware | (a) the owner's RTX 5080 only; (b) also a mid-range profile (for example a GTX 1660-class laptop or the Steam Deck class) measured by hand before a release | **(a) now, (b) before Bêta 1**: the gate catches regressions; a second profile tells whether the absolute numbers are acceptable for players | To confirm |
+| D1 | Chunk rule for formed machines | (a) every chunk loaded; (b) master chunk + cached validity, ports in unloaded chunks inactive; (c) mixed | **(b)** | **Decided (b)**, owner, 2026-12-18 ([log](../decisions/log.md)). Not built yet |
+| D2 | Client reference hardware | (a) the owner's RTX 5080 only; (b) also a mid-range profile measured by hand | (a) now, (b) before Bêta 1 | **Decided**, owner, 2026-12-18: budgets are set on a simulated mid-range PC and a simulated low-end PC. The RTX 5080 only catches regressions. The lab starts as a game limited in CPU, GPU and RAM on the workstation; other real PCs come later. Not built yet |
 
 ## Work breakdown
 
 | # | Task | Repo | Verify | Effort |
 |---|---|---|---|---|
-| 1 | Benchmark, budgets, model lint, CI workflow | Mods | `make perf`, `make perf-models` green; this spec's numbers | [Mods#249](https://github.com/Arffornia/Arffornia_Mods/pull/249) |
+| 1 | Benchmark, budgets, model lint, CI workflow | Mods | `make perf`, `make perf-models` green | done ([Mods#249](https://github.com/Arffornia/Arffornia_Mods/pull/249)) |
 | 2 | State-only sync packets | Mods [#245](https://github.com/Arffornia/Arffornia_Mods/issues/245) | waiver removed | M |
 | 3 | Distance tiers, LOD, static shell, view distance | Mods [#246](https://github.com/Arffornia/Arffornia_Mods/issues/246) + Assets | client waiver removed; overview shows every machine | L |
 | 4 | Server-side fixes, chunk rule per D1, idle sleep | Mods [#247](https://github.com/Arffornia/Arffornia_Mods/issues/247) | `make perf` green, chunk GameTests for every shape | L |
 | 5 | Machine-model skill exports world, LOD and cutaway models | Assets | `make perf-models` on the exported files | M |
 | 6 | Performance pipeline in the [pipeline catalogue](../pipelines/index.md) | docs | `make check` | done (this PR) |
+| 7 | Simulated mid-range and low-end PCs for `make perf-client`, then new client budgets | Mods | a report per PC profile | M |
+| 8 | One session with several players on the whole pack, spark profile kept | Playtest | MSPT and heap under play, compared with the budgets | S |
 
 ## Sources
 

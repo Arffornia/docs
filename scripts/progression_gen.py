@@ -3,6 +3,7 @@
 
   python3 scripts/progression_gen.py <graph.json> -o proposal.json [--checks checks.json]
       [--report report.md] [--compare model.json] [--stages 11] [--max-unlocks 4] ...
+  python3 scripts/progression_gen.py <graph.json> -o model.json --pin slice.json [--tutorial tutorial.json] [--tags tags.json]
 
 Reads the compact recipe graph of `recipe_graph.py compact`, finds the keystones of every mod (its
 machines and the assembled items that build machines and blocks), scores their power, places them
@@ -25,6 +26,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 
+import alternatives
 import progression
 import progression_check
 import recipe_graph as rg
@@ -101,6 +103,10 @@ class Params:
     exclude: frozenset[str] = frozenset()
     tags: dict[str, tuple[str, ...]] = field(default_factory=dict)
     names: dict[str, dict] = field(default_factory=dict)
+    # Spec 029: display categories and machine catalogue, written only with `emit_029` (readers first, step b3).
+    categories: dict = field(default_factory=dict)
+    catalogue: dict = field(default_factory=dict)
+    emit_029: bool = False
 
     @property
     def stages(self) -> int:
@@ -247,15 +253,16 @@ def ladders(items: dict[str, tuple[int, str]]) -> dict[tuple[str, str], dict[str
             if len(set(steps.values())) >= 2 and max(steps.values()) >= 1}
 
 
-def routes(pack: rg.Pack) -> tuple[list[int], list[frozenset[int]]]:
+def routes(pack: rg.Pack, open_first: frozenset[int] = frozenset()) -> tuple[list[int], list[frozenset[int]]]:
     """With every recipe enabled: the depth of each item (recipe steps on its shallowest route, -1 when out of
-    reach) and the gated items that route goes through, the item itself included."""
+    reach) and the gated items that route goes through, the item itself included. The items of `open_first` (the
+    tutorial's unlocks) count as raw resources, so a route through them comes before one through another machine."""
     n, empty = len(pack.ids), frozenset()
     depth, keys = [-1] * n, [empty] * n
     missing = [len(s) for s in pack.slots]
     satisfied = bytearray(pack.n_slots)
     recipe_depth, recipe_keys = [0] * len(pack.slots), [empty] * len(pack.slots)
-    heap = [(0, x, -1) for x in pack.world]
+    heap = [(0, x, -1) for x in {*pack.world, *open_first}]
     heapq.heapify(heap)
     while heap:
         d, x, via = heapq.heappop(heap)
@@ -306,6 +313,7 @@ class Generator:
         self.tags.update((mod, ("magic",)) for mod in self.untagged)
         self.magic = {mod for mod, tags in self.tags.items() if "magic" in tags}
         self._pack_items: dict[str, float] = {}
+        self.alternatives = {rid for rid, r in graph.get("routes", {}).items() if r.get("kind") == "alternative"}
         self.producers: dict[str, list[list]] = collections.defaultdict(list)
         for row in graph["recipes"]:
             for out in row[2]:
@@ -323,7 +331,8 @@ class Generator:
             return 1
         if not visiting and item in self._pack_items:
             return self._pack_items[item]
-        rows = self.producers.get(item, [])
+        # Spec 029 X12: counts are priced on base routes; an alternative never makes a stage cheaper on paper.
+        rows = [r for r in self.producers.get(item, []) if r[3] not in self.alternatives]
         if not rows:
             return 1
         inside = visiting | {item}
@@ -539,7 +548,8 @@ class Generator:
     def score(self, keystones: dict[str, Keystone]) -> rg.Pack:
         """Drops keystones that gating makes unreachable, then fills depth, needs, reach, tier and score."""
         for _ in range(4):
-            pack = rg.Pack(self.graph, self.gated_model(keystones))
+            # Spec 029: an alternative is never mandatory, so what an item needs is read on base routes.
+            pack = rg.Pack(self.graph, self.gated_model(keystones), base_only=True)
             depth, keys = routes(pack)
             lost = [x for x in keystones if depth[pack.index[(rg.ITEM, x)]] < 0]
             if not lost:
@@ -557,11 +567,59 @@ class Generator:
             k.needs = frozenset(pack.ids[j] for j in keys[i] if j != i)
             k.tier, k.family = tier_and_family(x)
             k.score = k.depth + self.params.weight_tier * k.tier + self.params.weight_reach * math.log2(1 + k.reach)
-        for k in sorted(keystones.values(), key=lambda k: (k.depth, k.item)):
+        keys = self._tutorial_routes(keystones, pack, keys)
+        for k in sorted(keystones.values(), key=lambda k: (len(k.needs), k.depth, k.item)):
             k.direct = k.needs - {n for j in k.needs for n in keystones[j].needs}
             k.layer = 1 + max((keystones[j].layer for j in k.direct), default=-1)
         self.pack, self.depth, self.keys = pack, depth, keys
         return pack
+
+    def _tutorial_routes(self, keystones: dict[str, Keystone], pack: rg.Pack,
+                         keys: list[frozenset[int]]) -> list[frozenset[int]]:
+        """Stage 1 opens the tutorial's picks and only the machines they cannot do without: of those on their
+        shallowest routes, another mod's crusher is dropped when the pick's own mod has a machine for the job. Every
+        later route then goes through what the tutorial opened. Sets `needs`, returns the gated items per item."""
+        if not self.params.tutorial:
+            return keys
+        single = rg.Pack(self.graph, {"milestones": [
+            {"key": x, "graph": "all", "stage": 1, "requires": [], "validation": None,
+             "unlocks": [unlock(k, x, self.crafting_json)]} for x, k in sorted(keystones.items())]}, base_only=True)
+
+        def smallest(wanted: list[str], opened: list[str], have: list[str]) -> list[str]:
+            """`opened` without what `wanted` can be made without, other mods' machines dropped first."""
+            mods = {mod_of(x) for x in wanted}
+            for j in sorted(opened, key=lambda j: (mod_of(j) in mods, -keystones[j].depth, j)):
+                rest = [i for i in opened if i != j]
+                avail = single.reach(frozenset([*have, *rest, *wanted]))
+                if all(avail[single.index[(rg.ITEM, x)]] for x in [*wanted, *rest]):
+                    opened = rest
+            return opened
+
+        opened: list[str] = []
+        for m in self.params.tutorial:
+            picks = [x for x in m["unlocks"] if x in keystones]
+            later = {x for t in self.params.tutorial for x in t["unlocks"]} - set(opened) - set(picks)
+            on_route = sorted({j for x in picks for j in keystones[x].needs} - set(opened) - set(picks))
+            if not picks or later & set(on_route):
+                # An ordering error, or a dropped pick: `_pull_tutorial_needs` reports it.
+                return keys
+            todo = [*smallest(picks, on_route, opened), *picks]
+            while todo:
+                x = next(x for x in sorted(todo, key=lambda x: (keystones[x].depth, x))
+                         if single.reach(frozenset([*opened, x]))[single.index[(rg.ITEM, x)]])
+                needs = smallest([x], opened, [])
+                keystones[x].needs = frozenset(needs).union(*(keystones[j].needs for j in needs))
+                opened.append(x)
+                todo.remove(x)
+        first = frozenset(pack.index[(rg.ITEM, x)] for x in opened)
+        _, found = routes(pack, first)
+        closed = {pack.index[(rg.ITEM, x)]: frozenset(pack.index[(rg.ITEM, j)] for j in keystones[x].needs) for x in opened}
+        keys = [k.union(*(closed[j] for j in k if j in closed)) for k in found]
+        for x, k in keystones.items():
+            i = pack.index[(rg.ITEM, x)]
+            if i not in first:
+                k.needs = frozenset(pack.ids[j] for j in keys[i] if j != i)
+        return keys
 
     def place(self, keystones: dict[str, Keystone]) -> None:
         """Stage by power, cut along the stage weights; then never before what it needs, never before a lower
@@ -583,6 +641,13 @@ class Generator:
             if k.mod in self.magic and k.stage < min(self.params.magic_from, self.params.stages):
                 k.stage = min(self.params.magic_from, self.params.stages)
                 k.why_stage.append(f"tag magic: stage {k.stage} at the earliest")
+        for stage, flagship in sorted(self.params.flagships.items(), reverse=True):
+            x = self.pack.index.get((rg.ITEM, flagship))
+            for j in self.keys[x] if x is not None else ():
+                k = keystones[self.pack.ids[j]]
+                if k.stage > max(stage, first):
+                    k.stage = max(stage, first)
+                    k.why_stage.append(f"the stage {stage} module needs it: stage {k.stage}")
         for k in keystones.values():
             if k.tutorial:
                 k.stage, k.why_stage = 1, [f"stage 1 tutorial, milestone {k.tutorial}"]
@@ -818,29 +883,27 @@ class Generator:
             ancestors[key] = set().union(*({p} | ancestors[p] for p in requires[key]))
             requires[key] = {p for p in requires[key] if not any(p in ancestors[q] for q in requires[key] if q != p)}
 
+        basics_of = self._link_basics(rows, picked_by, owner, requires, ancestors)
         chunk_of = {key: chunk for key, _, chunk in rows}
         self.by_mod: dict[str, list[int]] = collections.defaultdict(list)
         for i, x in enumerate(self.pack.ids):
             self.by_mod[mod_of(x)].append(i)
-        seen_in_stage: collections.Counter = collections.Counter()
         out, graphs, fixed = [], {}, set()
         for key, graph, chunk in rows:
             pick = picked_by.get(key)
             lead = keystones[pick["unlocks"][0]] if pick else chunk[0]
             stage = chunk[0].stage
             graphs.setdefault(graph, (None if graph == TUTORIAL else lead.mod, lead.item))
-            basics = self.params.basics.get(stage, [])
-            picked = [basics[(seen_in_stage[stage] + i) % len(basics)]
-                      for i in range(min(self.params.basics_per_milestone, len(basics)))]
-            if pick and "parts" in pick:
-                picked = list(pick["parts"])
-            seen_in_stage[stage] += 1
+            picked = list(pick["parts"]) if pick and "parts" in pick else basics_of[key]
             allowed = {self.pack.index[(rg.ITEM, k.item)] for a in ancestors[key] for k in chunk_of[a]}
             if pick and ("counts" in pick or pick.get("deliver")):
                 deliver = list(dict.fromkeys(picked + pick.get("deliver", [])))
             else:
                 intermediate = self._intermediate(chunk, allowed, lead.mod)
                 deliver = list(dict.fromkeys(picked + ([intermediate] if intermediate else [])))
+                if not deliver:
+                    # Nothing ungated fits: the player shows an item the milestones just before unlocked.
+                    deliver = [k.item for p in sorted(requires[key]) for k in chunk_of[p]][:1]
             out.append({
                 "key": key,
                 "graph": graph,
@@ -862,15 +925,55 @@ class Generator:
             fixed.update((key, x) for x in (pick or {}).get("counts", {}))
         self._counts(out, fixed)
         self.graph_names: dict[str, str] = {}
-        graph_rows = []
+        graph_rows = self.graph_rows(graphs)
+        self.graph_names.update((g["key"], g["name"]["en"]) for g in graph_rows)
+        return out, graph_rows
+
+    def graph_rows(self, graphs: dict[str, tuple[str | None, str]]) -> list[dict]:
+        """graphs: key -> (mod, icon item); the tutorial has no mod."""
+        rows = []
         for graph, (mod, icon) in sorted(graphs.items()):
             name = "Tutorial" if graph == TUTORIAL else mod.replace("_", " ").title()
             tags = list(self.tags.get(mod, ())) if mod else []
             branch = "neutral" if graph == TUTORIAL else "magic" if "magic" in tags else "tech"
-            graph_rows.append({"key": graph, "name": {"en": name}, "mod_id": mod, "branch": branch, "tags": tags,
-                               "icon_item": icon})
-            self.graph_names[graph] = name
-        return out, graph_rows
+            rows.append({"key": graph, "name": {"en": name}, "mod_id": mod, "branch": branch, "tags": tags,
+                         "icon_item": icon})
+        return rows
+
+    def _link_basics(self, rows: list[tuple], picked_by: dict[str, dict], owner: dict[str, str],
+                     requires: dict[str, set[str]], ancestors: dict[str, set[str]]) -> dict[str, list[str]]:
+        """The stage's basics each milestone asks, in turn. A basic may need keystones of another graph: the milestone
+        then requires the milestones that unlock them, or no list of prerequisites tells the player where the part
+        comes from. A basic behind the milestone's own unlocks, or behind a milestone that waits for it, is passed
+        over for the next one. Updates `requires` and `ancestors`."""
+        stage_of = {key: chunk[0].stage for key, _, chunk in rows}
+        seen_in_stage: collections.Counter = collections.Counter()
+        chosen = {}
+        for key, _, _ in rows:
+            stage = stage_of[key]
+            basics = self.params.basics.get(stage, [])
+            turn = seen_in_stage[stage]
+            seen_in_stage[stage] += 1
+            fixed = (picked_by.get(key) or {}).get("parts")
+            chosen[key] = []
+            for i in range(len(basics) if fixed is None else 0):
+                if len(chosen[key]) == self.params.basics_per_milestone:
+                    break
+                basic = basics[(turn + i) % len(basics)]
+                x = self.pack.index.get((rg.ITEM, basic))
+                needs = {owner[self.pack.ids[j]] for j in (self.keys[x] if x is not None else ())} - ancestors[key]
+                if any(k == key or key in ancestors[k] or stage_of[k] > stage for k in needs):
+                    continue
+                chosen[key].append(basic)
+                if needs:
+                    requires[key] |= needs
+                    gained = needs.union(*(ancestors[k] for k in needs))
+                    for k in ancestors:
+                        if k == key or key in ancestors[k]:
+                            ancestors[k] = ancestors[k] | gained
+        for key in requires:
+            requires[key] = {p for p in requires[key] if not any(p in ancestors[q] for q in requires[key] if q != p)}
+        return chosen
 
     def _intermediate(self, chunk: list[Keystone], allowed: set[int], mod: str) -> str:
         """An ungated item of the milestone's own mod that its prerequisites let the player make: an ingredient
@@ -1112,8 +1215,257 @@ def generate(graph: dict, params: Params, source: str = "") -> tuple[dict, dict,
         "equivalents": [{"recipe": w["id"], "item": u["item"], "milestone": m["key"]} for m in milestones
                         for u in m["unlocks"] for w in u.get("recipes") or [] if w["id"] in graph.get("equivalents", [])],
     }
+    if params.emit_029:
+        stats["cross_mod"] = cross_mod_fields(model, graph, params)
+    elif any(r.get("kind") == "alternative" for r in graph.get("routes", {}).values()):
+        stats["cross_mod"] = alternatives.analyse(graph, model, params.categories or None, params.catalogue)
     gen.keystones = keystones
     return model, stats, gen
+
+
+PIN_FORMAT = "arffornia.slice/2"
+PIN_FIELDS = frozenset({"format", "name", "mods", "free", "stages", "milestones"})
+PIN_STAGE_FIELDS = frozenset({"module"})
+PIN_MILESTONE_FIELDS = frozenset({"key", "stage", "requires", "deliver", "unlocks"})
+
+
+def _check_fields(where: str, row: dict, required: frozenset[str], optional: frozenset[str]) -> None:
+    if unknown := sorted(set(row) - required - optional):
+        raise ValueError(f"{where}: unknown field {', '.join(unknown)}")
+    if missing := sorted(required - set(row)):
+        raise ValueError(f"{where}: missing field {', '.join(missing)}")
+
+
+def check_pin(pin: dict, texts: dict[str, dict]) -> None:
+    """Stops on a pin the generator cannot build. Cycles, later-stage links and locked inputs are left to the checker,
+    which explains them."""
+    if pin.get("format") != PIN_FORMAT:
+        raise ValueError(f"pin: format {pin.get('format')!r}, expected {PIN_FORMAT}")
+    _check_fields("pin", pin, PIN_FIELDS, frozenset({"about"}))
+    mods = set(pin["mods"]) | {"minecraft", "arffornia"}
+    keys = [m["key"] for m in pin["milestones"]]
+    opened: dict[str, str] = {}
+    for n, stage in enumerate(pin["stages"], start=1):
+        _check_fields(f"pin, stage {n}", stage, PIN_STAGE_FIELDS, frozenset({"threshold"}))
+        if not 0 < stage.get("threshold", progression.DEFAULT_THRESHOLD) <= 1:
+            raise ValueError(f"pin, stage {n}: threshold must be above 0 and at most 1")
+        if wrong := _bad_counts(stage["module"]):
+            raise ValueError(f"pin, stage {n}: module counts must be whole and at least 1: {', '.join(wrong)}")
+    for m in pin["milestones"]:
+        where = f"pin {m['key']}"
+        _check_fields(where, m, PIN_MILESTONE_FIELDS, frozenset({"title", "description"}))
+        if keys.count(m["key"]) > 1:
+            raise ValueError(f"{where}: pinned twice")
+        if not (m.get("title") or texts.get(m["key"], {}).get("title", {})).get("en"):
+            raise ValueError(f"{where}: no English title")
+        if type(m["stage"]) is not int or not 1 <= m["stage"] <= len(pin["stages"]):
+            raise ValueError(f"{where}: stage {m['stage']} is not one of the {len(pin['stages'])} stages")
+        if unknown := sorted(set(m["requires"]) - set(keys)):
+            raise ValueError(f"{where}: requires an unknown milestone: {', '.join(unknown)}")
+        if not m["deliver"]:
+            raise ValueError(f"{where}: nothing to deliver")
+        if wrong := _bad_counts(m["deliver"]):
+            raise ValueError(f"{where}: a delivery needs a whole count of at least 1: {', '.join(wrong)}")
+        if outside := sorted(x for x in [*m["deliver"], *m["unlocks"]] if mod_of(x) not in mods):
+            raise ValueError(f"{where}: items of mods outside the slice: {', '.join(outside)}")
+        if not m["unlocks"]:
+            raise ValueError(f"{where}: unlocks nothing")
+        for x in m["unlocks"]:
+            if x in pin["free"]:
+                raise ValueError(f"{where}: {x} must stay free")
+            if x in opened:
+                raise ValueError(f"{where}: {x} is already opened by {opened[x]}")
+            opened[x] = m["key"]
+
+
+def generate_pinned(graph: dict, params: Params, pin: dict) -> dict:
+    """The snapshot of a hand-made order (`--pin`): stages, requirements, deliveries and unlocks are taken as written,
+    and only the recipe wrappers come from the graph. Nothing is scored, placed or counted, so `power` is null."""
+    texts = {f"{TUTORIAL}/{m['key']}": {"title": m["title"], "description": m.get("teaches")} for m in params.tutorial}
+    check_pin(pin, texts)
+    gen = Generator(graph, params)
+    mod_of_graph = {graph_key(mod): mod for mod in pin["mods"]}
+    milestones, graphs = [], {}
+    for m in pin["milestones"]:
+        key, where = m["key"], f"pin {m['key']}"
+        graph_ = key.split("/")[0]
+        if graph_ != TUTORIAL and graph_ not in mod_of_graph:
+            raise ValueError(f"{where}: {graph_} is not the graph of a mod of the slice")
+        graphs.setdefault(graph_, (mod_of_graph.get(graph_), m["unlocks"][0]))
+        unlocks = []
+        for x in m["unlocks"]:
+            rows = gen.producers.get(x, [])
+            why = gen._unwrappable(rows) if rows else "no recipe makes it"
+            if why:
+                raise ValueError(f"{where}: {x} cannot be an unlock: {why}")
+            unlocks.append(unlock(Keystone(x, mod_of(x), [], sorted({row[3] for row in rows})), key, gen.crafting_json))
+        text = {**texts.get(key, {}), **{f: m[f] for f in ("title", "description") if m.get(f)}}
+        milestones.append({"key": key, "graph": graph_, "stage": m["stage"], "title": dict(text["title"]),
+                           "requires": sorted(m["requires"]),
+                           "validation": {"type": "deliver", "items": [{"item": x, "count": n}
+                                                                       for x, n in m["deliver"].items()]},
+                           "unlocks": unlocks, "effort": None, "power": None, "source": "manual"})
+        if text.get("description"):
+            milestones[-1]["description"] = dict(text["description"])
+    title_wrappers(milestones)
+    stages = [{"number": n, "name": {"en": f"Stage {n}"}, "threshold": s.get("threshold", progression.DEFAULT_THRESHOLD),
+               "module": [{"item": x, "count": c} for x, c in s["module"].items()]}
+              for n, s in enumerate(pin["stages"], start=1)]
+    return {"schema_version": 1, "version": 0, "status": "draft", "source": f"progression_gen.py --pin {pin['name']}",
+            "stages": stages, "graphs": gen.graph_rows(graphs), "milestones": milestones}
+
+
+def route_name_key(recipe_id: str) -> str:
+    namespace, _, path = recipe_id.partition(":")
+    return f"arffornia.route.{namespace}.{path.replace('/', '.')}"
+
+
+def graph_categories(mod: str | None, tags: list[str], mod_tags: dict) -> list[str]:
+    """Display categories of a graph (spec 029): every category whose tags meet the graph's, in priority order, the
+    mod's `primary` first."""
+    found = [name for name, c in mod_tags.get("categories", {}).items() if set(c["tags"]) & set(tags)]
+    primary = mod_tags.get("primary", {}).get(mod or "")
+    if primary:
+        found = [primary] + [c for c in found if c != primary]
+    return found
+
+
+def _canonical(entry: dict) -> dict:
+    """An input in the snapshot form of spec 029: `{"item", "count"}` (a tag as `#ns:path`) or `{"fluid", "amount"}`."""
+    out = {"fluid": entry["fluid"], "amount": entry["amount"]} if entry.get("fluid") else {"item": entry["item"],
+                                                                                         "count": entry["count"]}
+    if entry.get("role"):
+        out["role"] = entry["role"]
+    return out
+
+
+def _drive_field(drive: str | None) -> dict | None:
+    if not drive:
+        return None
+    kind = rg.drive_type(drive)
+    return {"type": kind, "min_rpm": int(drive.split("@")[1])} if "@" in drive else {"type": kind}
+
+
+def cross_mod_fields(model: dict, graph: dict, params: Params) -> dict:
+    """Spec 029 snapshot fields: `machines` and `components` at the top, `machines` per milestone, `categories` per
+    graph. Returns the alternatives report the routes were priced from."""
+    routes = graph.get("routes", {})
+    machines = params.catalogue.get("machines", {})
+    mod_tags = params.categories
+    primary = {mod: cats[0] for mod, cats in alternatives.categories_of_mods(mod_tags).items() if cats} if mod_tags else {}
+    for g in model["graphs"]:
+        if g["key"] == TUTORIAL:
+            g.pop("mod_id", None)
+        elif mod_tags:
+            g["categories"] = graph_categories(g.get("mod_id"), g.get("tags", []), mod_tags)
+    report = alternatives.analyse(graph, model, mod_tags or None, params.catalogue)
+    priced = {a["recipe"]: a for a in report["alternatives"]}
+    opens = report["opening_stages"]
+    book = alternatives.Book(graph)
+    base_costs = alternatives.Costs(book, exclude=frozenset(r for r, v in routes.items() if v.get("kind") == "alternative"))
+    first = alternatives.first_milestones(graph, model, opens, sorted(priced))
+    by_item: dict[str, list[str]] = collections.defaultdict(list)
+    for rid, route in routes.items():
+        item = alternatives.main_result(route)
+        if item and route.get("machine"):
+            by_item[item].append(rid)
+
+    ids = [e[0] for e in graph["entries"]]
+    alts = [[ids[i] for i in a] for a in graph["alts"]]
+    consumers: dict[str, set[str]] = collections.defaultdict(set)
+    inputs_of: dict[str, list[str]] = {}
+    for _, ins, outs, rid in graph["recipes"]:
+        made = [alts[o[0]][0] for o in outs if alts[o[0]]]
+        used = [x for s_ in ins for x in alts[s_[0]]]
+        inputs_of[rid] = used
+        for x in used:
+            consumers[x].update(made)
+
+    def serves(item: str) -> list[str]:
+        """The display categories of the mods whose recipes consume `item`, through Arffornia intermediates."""
+        seen, queue, mods = {item}, [item], set()
+        while queue:
+            x = queue.pop()
+            for y in consumers.get(x, ()):
+                ns = y.split(":")[0]
+                if ns == "arffornia" and y not in seen:
+                    seen.add(y)
+                    queue.append(y)
+                elif ns not in rg.NEUTRAL_NAMESPACES:
+                    mods.add(ns)
+        return sorted({primary[m] for m in mods if m in primary})
+
+    reached: set[str] = set()
+
+    def base_machines(item: str, seen: set[str]) -> set[str]:
+        if not item.startswith("arffornia:") or item in seen:
+            return set()
+        seen.add(item)
+        reached.add(item)
+        out = set()
+        for rid in by_item.get(item, []):
+            route = routes[rid]
+            if route.get("kind") == "alternative":
+                continue
+            out.add(route["machine"])
+            for entry in route["inputs"]:
+                key = entry.get("item") or entry.get("fluid") or ""
+                out |= base_machines(key, seen)
+        return out
+
+    def stage_order(m: str) -> tuple:
+        stage = (machines.get(m) or {}).get("stage")
+        return (stage is None, stage or 0, m)
+
+    for m in model["milestones"]:
+        needed: set[str] = set()
+        validation = m.get("validation") or {}
+        for i in validation.get("items", []) if validation.get("type") == "deliver" else []:
+            needed |= base_machines(i["item"], set())
+        for unlock in m["unlocks"]:
+            keys = [i["item"] for i in (unlock.get("recipe") or {}).get("ingredients") or [] if i]
+            keys += [x for w in unlock.get("recipes") or [] for x in inputs_of.get(w["id"], [])]
+            for key in keys:
+                needed |= base_machines(key, set())
+        if needed:
+            m["machines"] = sorted(needed, key=stage_order)
+
+    # Delivered by a milestone or module, or behind an unlock's recipe: the cards of both show the alternatives.
+    asked = {i for counter in alternatives.asked_per_stage(model).values() for i in counter} | reached
+    components = {}
+    for item in sorted(asked & set(by_item)):
+        rows = []
+        for rid in sorted(by_item[item], key=lambda r: (routes[r].get("kind") == "alternative",
+                                                       -(priced.get(r, {}).get("gain") or 0), r)):
+            route = routes[rid]
+            x = book.item(item)
+            row = {"recipe": rid, "kind": route.get("kind", "base"), "machine": route["machine"],
+                   "inputs": [_canonical(e) for e in route["inputs"]],
+                   "output": alternatives.output_count(route, item), "stage": opens.get(rid),
+                   "drive": _drive_field(route.get("drive")), "mods": route.get("mods", [])}
+            cost = base_costs.recipe(rid, x) if x is not None else math.inf
+            row["raw_cost"] = None if math.isinf(cost) else round(cost, 4)
+            if row["kind"] == "alternative":
+                a = priced.get(rid, {})
+                base = routes.get(route.get("base") or "", {})
+                extra = set(route.get("mods", [])) - set(base.get("mods", []))
+                row.update({"name_key": route_name_key(rid),
+                            "categories": sorted({primary[m] for m in extra if m in primary}),
+                            "first_milestone": first.get(rid), "gain": a.get("gain"), "why": route.get("why")})
+            rows.append({k: v for k, v in row.items() if v is not None or k in ("stage", "drive")})
+        components[item] = {"serves": serves(item), "routes": rows}
+    model["components"] = components
+
+    makes: dict[str, set[str]] = collections.defaultdict(set)
+    for item, rids in by_item.items():
+        for rid in rids:
+            makes[routes[rid]["machine"]].add(item)
+    model["machines"] = {
+        mid: {"name": spec["name"], "icon_item": spec["controller"], "processes": spec["processes"],
+              "stage": spec["stage"], "drives": spec["drives"], "makes": sorted(makes.get(mid, ())),
+              "serves": sorted({c for item in makes.get(mid, ()) for c in serves(item)})}
+        for mid, spec in sorted(machines.items())}
+    return report
 
 
 POWER_WORDS = re.compile(r"generator|reactor|turbine|solar|panel|dynamo|furnator|alternator|energizing_orb|battery")
@@ -1505,8 +1857,39 @@ def report(stats: dict, checks: dict, problems: list[str], design: list[dict], c
     if comparison:
         lines += ["", f"Hand tree comparison: {comparison['also_gated']} of {comparison['hand_unlocks']} hand-made "
                       f"unlocks of the same mods are keystones here (recall {comparison['recall']})."]
+    if stats.get("cross_mod"):
+        lines += ["", "Cross-mod alternatives (spec 029), priced on base routes (L_base) and with every alternative "
+                      "open by the stage (L_best):", ""]
+        lines += ["| Stage | Components asked | L_base | L_best | Component saving | Stage saving |", "|---|---|---|---|---|---|"]
+        for st in stats["cross_mod"]["stages"]:
+            pct = (lambda v: f"{v:.0%}" if v is not None else "")
+            lines.append(f"| {st['stage']} | {', '.join(f'{k} x{v}' for k, v in st['components'].items())} | {st['l_base']} | "
+                         f"{st['l_best']} | {pct(st['component_saving'])} | {pct(st['stage_saving'])} |")
+        lines += ["", "| Alternative | Gain | Opens at stage |", "|---|---|---|"]
+        lines += [f"| `{a['recipe']}` | {a.get('gain')} | {a.get('opens') or 'never'} |" for a in stats["cross_mod"]["alternatives"]]
     lines += ["", "Verdict: " + ("clean" if not problems else "; ".join(problems))]
     return "\n".join(lines)
+
+
+def write_json(path: pathlib.Path, data: dict) -> None:
+    path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def write_pinned(graph: dict, params: Params, args: argparse.Namespace) -> int:
+    try:
+        model = generate_pinned(graph, params, json.loads(args.pin.read_text(encoding="utf-8")))
+    except ValueError as error:
+        print(f"progression_gen: {error}", file=sys.stderr)
+        return 2
+    checks = progression_check.build(model, graph)
+    write_json(args.output, model)
+    if args.checks:
+        write_json(args.checks, checks)
+    problems = verdict(checks)
+    per_stage = collections.Counter(m["stage"] for m in model["milestones"])
+    print(f"{len(model['milestones'])} pinned milestones, {' / '.join(str(per_stage[s['number']]) for s in model['stages'])} "
+          f"per stage. Verdict: {'clean' if not problems else '; '.join(problems)}")
+    return 1 if problems else 0
 
 
 def main(argv: list[str]) -> int:
@@ -1523,6 +1906,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--tags", type=pathlib.Path, help="mod tags file (arffornia.progression-mod-tags/1)")
     parser.add_argument("--tutorial", type=pathlib.Path,
                         help="stage 1 tutorial file (arffornia.progression-tutorial/1); without it stage 1 is per mod")
+    parser.add_argument("--pin", type=pathlib.Path,
+                        help=f"hand-made order ({PIN_FORMAT}): build exactly its milestones instead of proposing some; "
+                             "only --checks, --tags and --tutorial apply")
     parser.add_argument("--checklist", type=pathlib.Path,
                         help="with --compare: JSON of each hand graph against the proposal, Markdown next to it")
     parser.add_argument("--names", type=pathlib.Path,
@@ -1540,9 +1926,19 @@ def main(argv: list[str]) -> int:
     for name in ("weight_tier", "weight_reach", "load_base", "load_growth", "module_share"):
         parser.add_argument("--" + name.replace("_", "-"), type=float, default=getattr(defaults, name))
     parser.add_argument("--exclude", default="", help="comma-separated namespaces that get no graph")
+    parser.add_argument("--emit-029", action="store_true",
+                        help="write the spec 029 fields (machines, components, milestone machines, graph categories); "
+                             "only once the website and launcher readers accept them")
+    parser.add_argument("--catalogue", type=pathlib.Path, default=rg.CATALOGUE, help="machine catalogue (spec 029)")
     args = parser.parse_args(argv)
+    if args.pin:
+        kept = {"graph", "output", "pin", "checks", "tags", "tutorial"}
+        ignored = sorted(k for k, v in vars(args).items() if k not in kept and v != parser.get_default(k))
+        if ignored:
+            parser.error("--pin does not take " + ", ".join("--" + k.replace("_", "-") for k in ignored))
 
-    tags = json.loads(args.tags.read_text(encoding="utf-8"))["mods"] if args.tags else {}
+    mod_tags = json.loads(args.tags.read_text(encoding="utf-8")) if args.tags else {}
+    tags = mod_tags.get("mods", {})
     try:
         basics, flagships = load_basics(json.loads(args.basics.read_text(encoding="utf-8"))) if args.basics else ({}, {})
         tutorial, tutorial_module = (load_tutorial(json.loads(args.tutorial.read_text(encoding="utf-8")))
@@ -1558,17 +1954,20 @@ def main(argv: list[str]) -> int:
                     weight_reach=args.weight_reach, load_base=args.load_base, load_growth=args.load_growth,
                     module_share=args.module_share, basics_per_milestone=args.basics_per_milestone,
                     basics=basics, flagships=flagships, tutorial_module=tuple(tutorial_module), names=names,
-                    exclude=frozenset(x for x in args.exclude.split(",") if x))
-    graph = json.loads(args.graph.read_text(encoding="utf-8"))
+                    exclude=frozenset(x for x in args.exclude.split(",") if x),
+                    categories=mod_tags, catalogue=rg.load_catalogue(args.catalogue), emit_029=args.emit_029)
+    graph = rg.load_graph(args.graph)
+    if args.pin:
+        return write_pinned(graph, params, args)
     try:
         model, stats, gen = generate(graph, params, source=f"progression_gen.py {args.graph.name}")
     except ValueError as error:
         print(f"progression_gen: {error}", file=sys.stderr)
         return 2
-    args.output.write_text(json.dumps(model, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    write_json(args.output, model)
     checks = progression_check.build(model, graph)
     if args.checks:
-        args.checks.write_text(json.dumps(checks, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        write_json(args.checks, checks)
     if args.design:
         args.design.write_text(json.dumps(design_fields(gen, model), indent=1) + "\n", encoding="utf-8")
     if args.throughput:

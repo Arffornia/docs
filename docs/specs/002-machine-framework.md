@@ -86,9 +86,9 @@ count.
 
 | Machine (tier) | Footprint (W×D×H) | Base rate example | Notes |
 |---|---|---|---|
-| Smelter (0) | 2×2×3 | 30 ingots/min | first machine, hand-built from casings |
+| Smelter (0) | 3×3×3 | 30 ingots/min | first machine, hand-built from casings |
 | Constructor (0) | 2×3×3 | 20 plates/min | a row of them is the first "factory" |
-| Assembler (2) | 3×5×3 | 5 reinforced plates/min | two inputs, item ports on the long sides |
+| Assembler (2) | 5×2×3 | 5 reinforced plates/min | up to four inputs and one fluid, item ports on the long sides |
 | Foundry (3) | 5×5×5 | 10 steel/min | first flagship multiblock (D2) |
 | Refinery (5) | 5×7×7 | fluids, 30 plastic/min | pipes in/out on opposite faces |
 | Manufacturer (6) | 7×9×6 | 1 heavy frame/min | four inputs |
@@ -109,7 +109,7 @@ Design rules:
 
 | Pitfall | Rule |
 |---|---|
-| Machine across two chunks, one unloaded | The master ticks only when **every chunk of its bounding box is loaded and entity-ticking** (`level.hasChunksAt(min, max)` once per second, cached). Otherwise it pauses, keeping progress. Never call `getBlockEntity` on an unloaded position; never force-load from a tick. |
+| Machine across two chunks, one unloaded | **Superseded 2026-12-18 by [spec 032](032-performance-budgets.md) D1: the machine runs while its master chunk ticks.** Until that is built: the master ticks only when **every chunk of its bounding box is loaded and entity-ticking** (`level.hasChunksAt(min, max)` once per second, cached). Otherwise it pauses, keeping progress. Never call `getBlockEntity` on an unloaded position; never force-load from a tick. |
 | Footprint limit | A template may span at most **2×2 chunks** (32×32 blocks), so the bounding-box check stays cheap and predictable. |
 | Unloaded machines stop | Expected, as in vanilla. Factories stay loaded with **FTB Chunks force-loading**, whose limits come from ranks (spec 009). The machine itself never force-loads, to avoid hidden lag. |
 | Parts that tick | Parts never tick. Only the master has a ticker, and it **sleeps** (ticks every 20 ticks) when idle or output-blocked, waking up on input change. |
@@ -120,7 +120,7 @@ Design rules:
 | Client chunk unload | Rendering uses the master's synced state only; parts carry no render data. |
 | Capability lookups | Ports cache neighbour capabilities with `BlockCapabilityCache` (invalidated by NeoForge), never per-tick lookups. |
 | Save size | Parts store only the master offset (a few bytes); the master stores the original block states once, palette-compressed. |
-| Profiling | Every flagship machine PR attaches a **spark** profile (spark is in the pack) of 50 running machines on the preview server. [Spec 032](032-performance-budgets.md) (proposed) would replace this with the `make perf` benchmark report and reopens the chunk rule above as D1. |
+| Profiling | Every flagship machine PR attaches a **spark** profile (spark is in the pack) of 50 running machines on the preview server. Replaced by the `make perf` report of [spec 032](032-performance-budgets.md), whose D1 (owner, 2026-12-18) also replaces the chunk rule above. |
 
 ### Art direction research (next step)
 
@@ -134,8 +134,8 @@ the same Blockbench sources:
 
 | Example machine | Why it is a good test |
 |---|---|
-| Smelter (2×2×3) | small; shows how the style reads at block scale |
-| Assembler (3×5×3) | item ports and moving arms |
+| Smelter (3×3×3) | small; shows how the style reads at block scale |
+| Assembler (5×2×3) | item ports and moving arms |
 | Foundry (5×5×5) | heat shown by smoke and flames, no glow (decision log 2026-12-16), the first "wow" |
 | Particle Accelerator (ring) | huge, the endgame showpiece (no light trails, decision log 2026-12-16) |
 | Space Elevator (existing) | the pack's identity object; must match the others |
