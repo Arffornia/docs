@@ -279,7 +279,7 @@ allowed.
 
 ## Design: the Alloy Furnace (built)
 
-Brian's idea: the tier 1 alloy branch is S1 kilns (the beehive Smelter) joined by
+Brian's idea: the tier 1 alloy branch is S1 kilns (kilns in the Smelter's earlier layout) joined by
 molten-metal channels. Two simple furnaces combined act as one alloy furnace. Combining
 kilns is what enables alloys, and more kilns give more output. Craft speed never changes.
 It is the first machine on the variable-size framework.
@@ -289,7 +289,7 @@ It is the first machine on the variable-size framework.
 
 | Element | Rule |
 |---|---|
-| Kiln | an unformed Smelter (its exact 3x3x3 template), any orientation, its controller facing a channel |
+| Kiln | an unformed 3x3x3 kiln, not the tier-0 Smelter's layout: casings below; Smelter controller, item input and output ports, magma block and energy port (or firebox, or kinetic port) with bricks in the middle layer; bricks on top. Any orientation, its controller facing a channel |
 | Alloy Crucible | the trigger; the Wrench forms the furnace from it |
 | Molten Channel | a brick trough; runs level from the crucible, any path, up to 16 blocks |
 | Kiln count | 2 to 4 kilns touching the channel network |
@@ -308,7 +308,7 @@ finds units of a fixed pattern linked to a hub; `Formation.units` records how ma
 `MachineBlockEntity.maxBatch(recipe)` tells the `RecipeProcessor` how many crafts may run at
 once (Mods #110 replaced #106's craft-time hook). A running craft keeps its batch while
 it still fits, so items arriving mid-craft do not restart it. Its definition is
-generated from the Smelter's own pattern, so the two cannot drift apart. Recipes come
+generated from `KILN_LAYERS`, the Smelter's earlier layout, not from the Smelter's current pattern. Recipes come
 from the website datapack (machine `arffornia:alloy_furnace`); none ship in the mod.
 
 Tests: GameTests build it at 2, 3 and 4 kilns. They check that it:
@@ -405,8 +405,8 @@ Every scalable machine has caps that protect progression balance.
 
 ## Migration
 
-None. Every block here is new. The Smelter keeps its template; the Alloy Furnace reuses
-its blocks unformed.
+None. Every block here is new. The Alloy Furnace kilns keep the Smelter's earlier 3x3x3
+layout; the coal-fired Smelter has its own.
 
 ## Decisions
 

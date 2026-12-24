@@ -15,7 +15,7 @@ it picks the **four things** that make a small server feel alive, sizes them for
 the work.
 
 1. **Live launch.** When a team opens a stage, every connected player sees and hears it.
-2. **Orbital contract.** One shared delivery goal a week.
+2. **Weekly contract.** One shared goal a week, filled by playing.
 3. **Paths in game.** Pick a path, get its kit, do its first quests, wear its title.
 4. **While you were away.** Five lines at login, ending with what to do next.
 
@@ -23,18 +23,19 @@ Everything else is *should* or *later* ([cut line](#demo-cut-line)).
 
 ## What exists today
 
-Read on `origin/main` on 2026-12-22 (Mods `d79b525f`, Website `82e7269`).
+Read on `origin/main` on 2026-12-24 (Mods `8ae89a34`, Website `3e5dba2`).
 
 | Piece | State |
 |---|---|
-| Paths, XP, level kits, quests, Arffs ledger, cosmetics, wardrobe | Website API and data only. **The mod has no path, quest, wallet or title code** |
-| Path kits | **Cannot be delivered.** Each level holds a `cosmetic` entry, which the mod's `RewardEntry` does not know. `RewardPlanner` refuses a whole reward when one entry is unsupported or one item is missing from the pack. 027 says a bad entry is skipped |
+| Paths, quests, titles | **In the game**: choice screen, "My path", quests counted and sent once ([Mods#303](https://github.com/Arffornia/Arffornia_Mods/pull/303), [#305](https://github.com/Arffornia/Arffornia_Mods/pull/305)). Not played yet against a real website |
+| Path kits | **Delivered**: website entries are accepted and an item missing from the pack is skipped ([Mods#262](https://github.com/Arffornia/Arffornia_Mods/pull/262)). A crash during a claim loses nothing ([#263](https://github.com/Arffornia/Arffornia_Mods/pull/263), [#265](https://github.com/Arffornia/Arffornia_Mods/pull/265)) |
+| Quest and kit content | Every path reaches level 5 with the demo pack ([Website#279](https://github.com/Arffornia/Arffornia_Website/pull/279), [#317](https://github.com/Arffornia/Arffornia_Website/pull/317)); `content:check` guards it |
+| Weekly contract | Website half on `main`, **off by default** ([Website#299](https://github.com/Arffornia/Arffornia_Website/pull/299), [#321](https://github.com/Arffornia/Arffornia_Website/pull/321)). Mod half in draft ([Mods#311](https://github.com/Arffornia/Arffornia_Mods/pull/311)) |
+| Live launch | On hold. Server and client drafts on two branches, no pull request. The rocket that becomes the Elevator ([Mods#310](https://github.com/Arffornia/Arffornia_Mods/pull/310), draft) has its own launch, seen from near |
+| While you were away | Website endpoint in review ([Website#300](https://github.com/Arffornia/Arffornia_Website/pull/300)). Nothing in the mod |
 | Stage opening | `Progressions.store` detects it, gives stage keys and plays the ring on the team's own Elevator. Nobody else is told |
-| Milestone delivery | Chat line to everyone; a capsule climbs the Station tether, seen within 256 blocks (`TetherLaunches`) |
 | Station | Safe zone, `/station`, compass, tether, crates, event stage, **10 empty stalls** (`stall_sign` slots) |
-| Achievements | 46 entries, toast, firework, website wall, `event_goer` badge |
 | Orders, team contracts, event runtime (030) | Designed, not built |
-| Content check | [Website#279](https://github.com/Arffornia/Arffornia_Website/pull/279), open |
 | Payments | Stripe code on the website. The demo sells nothing |
 
 ## The player's life
@@ -43,7 +44,7 @@ Read on `origin/main` on 2026-12-22 (Mods `d79b525f`, Website `82e7269`).
 |---|---|---|---|
 | First join | Tour, first steps, compass, 16 cooked beef | A human sign; a path | Path choice at the tour's end; a **Say welcome** button for the others (should) |
 | First evening | Milestones, Elevator, crafting locks | A small personal goal; a sign that others exist | Path kit, four early quests, title; other teams' launches |
-| First week | Streak, crates, badges | A reason to come back that is not a chore | The contract: one crate is about 8 minutes |
+| First week | Streak, crates, badges | A reason to come back that is not a chore | The contract: one share is about 8 minutes |
 | In a team | FTB Teams, shared stages, stage keys | A moment that belongs to the team | The team's own launch, held until one member is online |
 | After an absence | Streak and reward lines | What changed, what to do now | While you were away |
 | End of progression | Nothing past the demo's last module | An honest answer | Contracts and open days go on. We do not add an endless grind |
@@ -61,6 +62,11 @@ Read on `origin/main` on 2026-12-22 (Mods `d79b525f`, Website `82e7269`).
 | P7 | **No generative AI at runtime.** It would add cost, latency and a moderation risk with players' text, for lines a template writes as well. AI drafts content ahead of time, reviewed (030 D6) |
 
 ## 1. Live launch (must, M)
+
+**On hold since 2026-12-22**, until the rocket of [Mods#310](https://github.com/Arffornia/Arffornia_Mods/pull/310) is merged: the far view must show that rocket,
+not a second idea of a launch. On 2026-12-24 the owner asked for a button in the console that starts the launch once
+everything is loaded. The show then starts with that press, not 30 s after the stage opens; the rules below on who
+sees what, spacing and comfort still hold.
 
 **Story.** Léa sorts chests. A chat line says "Les Boulons launch towards stage 2 in 30 s · [Watch from the
 Station]". She keeps working. A low rumble, a line of light climbs over the hills in the direction of their
@@ -97,83 +103,43 @@ launch carries **[See it]**: the server sends that player the same packet again.
 **Tests.** GameTests: one launch per stage, none for a sandbox id, held while offline, grouped, restart in the
 countdown. Client: screenshots near, far, cave and Nether, FR and EN; frame time within spec 032's budget.
 
-## 2. Orbital contract (must, L)
+## 2. Weekly contract (must, L)
 
-**Story.** Monday, the Station board reads "Bread for the orbital crew · 25 crates". Tom drops one crate on his
-way to the market. Each evening at 20:00 a capsule takes part of the hold. On Wednesday the goal is reached, a
-lamp lights on the plaza for good, and everyone who brought a crate is paid, including Inès, who
-brings hers on Saturday.
+**Story.** Monday evening, the home page and the game say "Bread for the orbital crew · 15 shares". Tom bakes 16
+loaves for his own team: that is one share. Each evening at 20:00 a third of the goal at most is locked in. On
+Wednesday the goal is reached. Everyone with a share is paid, including Inès, who does hers on Saturday.
 
-This replaces the *Orbital Directive* of 030 (idea 9, work item 17) and its 40 % and three-team caps, which do
-not fit three players. The *team contract* of 030 waits until after the demo: two contracts would confuse.
+This replaces the *Orbital Directive* of 030 (idea 9, work item 17). The *team contract* of 030 waits until after the
+demo: two contracts would confuse. The first version of this section asked for crates brought to a dock. It was
+dropped on 2026-12-24: the dock does not exist, and counting what players already do needs no block, takes no item
+and cannot lose one.
+
+The rules, the API and the counting rules live with the code: `docs/api/contracts.md` in Arffornia_Website. In short:
 
 | Rule | Value |
 |---|---|
-| Unit | The **crate**: a fixed number of one item, about 8 minutes of work by hand |
-| Goal | **5 crates per active player**. Active: 30 minutes played in the last 7 days. At least 3, at most 40 players |
-| Opens | Monday 18:00 Europe/Paris, if hold and lifted cover the last goal. What is left in the hold goes up first, so crates brought on Saturday do not delay the next contract. An admin can open one at any time with a player count, needed for the first |
-| Deliver | Right-click the **cargo dock** at the Station: it takes the item from the inventory. Sneak for one crate only |
-| Hold | What is delivered waits in the hold. **At 20:00 each day the Station lifts at most `ceil(goal / 3)` crates**, on the current goal. The rest goes up on the next days by itself |
-| Share | Until Thursday 20:00 one player may bring a third of the goal at most, so a full warehouse does not end the work on Monday. Then the limit goes: one player alone can still finish |
-| Full hold | Once hold and lifted cover the goal, the dock takes only a first crate from players who have none in |
-| Reward | Every player who brought one crate, before or after the goal is reached, until the next contract opens. Paid at the last lift, or at once for a later crate |
-| Not reached by Monday | It stays open. The goal may shrink to the current active count, never grow. Nothing is lost |
-
-**Why these numbers.** One third a day means three lifts at least, whoever comes.
-
-| Active | Goal | Everyone comes | A third come | Earliest end |
-|---|---|---|---|---|
-| 3 | 15 crates | 40 min each | 2 h for one player, ending after Thursday | Wednesday 20:00 |
-| 8 | 40 | 40 min each | 2 h each | Wednesday 20:00 |
-| 20 | 100 | 40 min each | 2 h each | Wednesday 20:00 |
-
-Factories make crates faster, which is the point. They cannot make the week shorter than three lifts, and
-one player cannot take the whole goal in the first days.
-
-**First goods.** All exist in the 2026-12-16 dump, none is locked by a milestone, none needs a mod outside the
-demo. Crate sizes are estimates, to measure in step 5.
-
-| Order | Item | Crate | | Order | Item | Crate |
-|---|---|---|---|---|---|---|
-| 1 | `minecraft:bread` | 16 | | 4 | `minecraft:brick` | 48 |
-| 2 | `minecraft:glass` | 64 | | 5 | `minecraft:paper` | 48 |
-| 3 | `create:andesite_alloy` | 32 | | 6 | `minecraft:charcoal` | 48 |
-
-Andesite alloy is third because the first milestone also asks for it.
-
-**Reward.** 150 Arffs (5 % of a regular week, 027), 32 decorative blocks named in the
-contract file, and a badge ladder at 1, 4 and 12 contracts. A player with an active path also
-gets 100 path XP; without one, none. No key, no progression item. For the server: one of
-12 plaza lamps stays lit.
-
-**Data and API**
-
-| Piece | Detail |
-|---|---|
-| `data/arffornia/arffornia_contract/<key>.json` | item, crate size, decor, texts FR and EN. Loaded like crates; a bad file is skipped and logged |
-| SavedData `arffornia_contract` | id, key, goal, hold, lifted, last lift date, crates per player, lamps |
-| SavedData `arffornia_activity` | seconds per player and UTC day, 8 days, written in `PlaytimeTracker.record` before its early return for fake backends |
-| `PUT /api/contracts/{id}` | Game server role. Whole state, stamped in epoch milliseconds; an older stamp does not change the public figures. **Players to pay are always merged, whatever the stamp**, so a world restored after a crash loses no payout. One `RewardGrants` row each (Arffs, decor), key `contract:<id>:<user>`. The XP is a separate `PathProgress::grantXp` call with a new source `contract`; its refusal never undoes the rest |
-| `GET /api/contracts/current` | Public: item, goal, lifted, crate and player **counts**. No names |
-| Commands | `/arffornia contract open <key> [players]`, `status`, `close`, `credit <player> <crates>` (op 2, logged) |
+| Unit | The **share**: a small task by one player, such as 16 loaves crafted or 8 zombies defeated. About 8 minutes, an estimate never measured |
+| Goal | 5 shares per active player (30 minutes played in the last 7 days), counted for 3 players at least and 40 at most |
+| One player | Counts for half of the goal at most, on any day. Two players are always enough, one never is |
+| Opens | Monday 18:00 Europe/Paris. A contract that asks for a stage one active player has not reached is skipped |
+| Evening step | Every day at 20:00, at most a third of the goal is locked in, so three evenings at least |
+| Reward | One share earns all of it: 150 Arffs, 32 decorative blocks, 100 path XP. More shares earn nothing more. No key, no progression item |
+| Paid | When the goal is locked in, and on the first Monday at the latest |
+| Not reached by Monday | One more week. The goal may shrink, never grow. The second Monday closes it |
+| What counts | `item_crafted` and `entity_killed` only, by a real player outside creative and tutorial plots. No machine, no Deployer, no AE2 autocrafting |
 
 | Failure | Behaviour |
 |---|---|
-| Website down | Delivering and lifting go on. State and payouts are resent, as `ProgressionEventOutbox` does |
-| Server off at 20:00 | One lift per missed evening at the next start |
-| Crash | World and players are saved together every 5 minutes. A player who left just before the crash can lose a delivery: `credit` repairs it |
-| Empty server | No active player in 7 days: no new contract opens |
-| Goal set too high | It shrinks on Monday |
-| Item missing from the pack | The file is skipped, the next one is used |
+| Website down | Shares are counted, written with the world and sent later under the same number, so none counts twice |
+| Server off at 20:00 | The website runs the evenings; a share made in time still counts |
+| Crash | A share finished since the last world save can be lost, as any play since then |
+| Empty server | No active player in 7 days: nothing changes |
 
-**Tests.** GameTests: goal for 2, 3, 20 and 60 players; exactly three lifts for goals of 15, 25, 40 and 100; Saturday crates and the
-Monday opening; the share limit before and after Thursday; restart across two
-evenings; first crate after the goal; **a contract with a milestone's own item leaves the milestone and the
-Elevator untouched**. Website: replay pays once, an old stamp still pays a new player,
-no path means no XP, unknown player skipped.
+**Left to do.** Merge the mod half, then play one contract on staging with two accounts and a website cut once.
+Badges at 1, 4 and 12 contracts and the plaza lamps wait until a real contract has been played.
 
-**Then (should, M): the team dock.** The same block, craftable, linked to the team as machines are. It accepts
-pipes, belts and AE2, so a factory can feed the contract. Each full crate counts for a member who has none yet.
+**Later.** Goods brought by a factory (the cargo dock and the team dock of the first version) can come back as one
+more kind of contract, once the mod can count a delivery.
 
 ## 3. Paths in game: kits, quests, titles (must, L)
 
@@ -183,9 +149,12 @@ between switches, XP kept, kits once per level.
 **Story.** At the end of the tour Tom picks Workshop. He gets goggles, reads "Bricoleur" beside his name, and
 sees four small quests. Two later he is "Mécanicien".
 
-**Delivery fix first (S).** The mod accepts `currency` and `cosmetic` entries as "already applied by the
+**Delivery fix (done, [Mods#262](https://github.com/Arffornia/Arffornia_Mods/pull/262)).** The mod accepts `currency` and `cosmetic` entries as "already applied by the
 website". For `path_level` and tutorial rewards only, it skips an item absent from the pack with a warning and
 delivers the rest. A reward with nothing deliverable stays pending. Shop, vote and streak rewards keep today's strict rule.
+
+**Content.** The two tables below are the first proposal. The live lists are `quests.json` and the kits on the website,
+adjusted since by [Website#313](https://github.com/Arffornia/Arffornia_Website/pull/313), [#315](https://github.com/Arffornia/Arffornia_Website/pull/315), [#317](https://github.com/Arffornia/Arffornia_Website/pull/317) and [#324](https://github.com/Arffornia/Arffornia_Website/pull/324).
 
 **One catalogue, two packs.** The demo pack holds only Create, AE2, Ars Nouveau, Farmer's Delight, Mekanism,
 Mystical Agriculture, Arffornia and vanilla, plus unconfirmed utilities. The mod hides a quest whose target is
@@ -226,8 +195,8 @@ Crop quests count what is picked up from the ground, and their text says so. Dro
 cheat them; for 50 XP once, we accept it. `Criteria.matches` takes an `AchievementDef` today and must first accept
 a quest.
 
-**Screen.** Key `Ctrl+P` (027 said `P`, which Minecraft uses for social interactions): path, level bar, open quests, a Track button. The tour's end opens the same screen to
-choose, with "Later". No website page is needed.
+**Screen (done, [Mods#305](https://github.com/Arffornia/Arffornia_Mods/pull/305)).** "My path" opens from the pause menu, the help screen and the end of the tour, with "Later".
+It has no key of its own: `Ctrl+P` was dropped. It shows title, level, points and the next three quests. No website page is needed.
 
 | Failure | Behaviour |
 |---|---|
@@ -246,7 +215,7 @@ advancement; offline then replay; switch refused in the cooldown. Screens throug
 > **While you were away (9 days)**
 > Your team: Tom delivered *Water power* and *First automation*.
 > Les Boulons reached stage 2. [See it]
-> Orbital contract: glass, 12 of 25 crates. One crate is enough to share the reward.
+> Weekly contract: bread, 12 of 25 shares. One share is enough for the reward.
 > Next for your team: *First electricity*. [Open the graph]
 
 | Rule | Value |
@@ -273,13 +242,11 @@ hidden across teams; empty chronicle; pruning.
 | Kind | Where it comes from | What others see | Demo |
 |---|---|---|---|
 | Staff | LuckPerms group `staff`, set by hand. Keycloak sync (009) waits until there are several staff | `[Staff]` before the name, `arffornia:staff` badge | Yes |
-| Specialty title | Active path and level (027): Engineer, Mage, Master Farmer, Explorer | The level name beside the name in chat and tab, in the reader's language | Yes |
+| Specialty title | Active path and level (027): Engineer, Mage, Master Farmer, Explorer | The level name beside the name in the player list and over the head, in the reader's language. Chat keeps the bare name (Mods#305) | Done |
 | Supporter | Supporter pack (027), sold as cosmetics | A small star after the name, title and kit of 027 | Not sold in the demo |
 
 This settles #135: no second system that computes titles from play, since path levels already do. One title at a
-time, nothing above heads. Titles give no bonus. Better Forge Chat Reborn formats chat and tab from LuckPerms
-text, which cannot be translated per reader. The step starts by checking whether both can work; if
-not, our formatter replaces it.
+time. Titles give no bonus. Titles stay out of the chat, so Better Forge Chat Reborn keeps formatting it.
 
 ## 6. Two events, one command each (should)
 
@@ -293,7 +260,7 @@ against player: a race between teams would break 030 D5.
 | Rule | Value |
 |---|---|
 | Length | 20 minutes, boss bar, 2 players or more |
-| Goal | 4 goods drawn from 12 basic ones, about 5 minutes of work per player online at the start, delivered at the dock |
+| Goal | 4 goods drawn from 12 basic ones, about 5 minutes of work per player online at the start, handed in at the Station (the dock it needs does not exist yet) |
 | Won | Fireworks at the Station. Lost: "87 %, next time", same badge |
 | Crash or restart | The clock keeps the time left |
 
@@ -328,60 +295,60 @@ Build it once **four teams** are active: below that, chat does it better.
 |---|---|---|---|---|
 | **Constellation** | Each team owns a star in the night sky, brighter with each stage. A spyglass shows its name. The launch streak ends there. Teams who are offline are still visible | M | One small draw per team; shaders may hide it | **First.** Cheap, ours, and it makes a small server feel inhabited |
 | **Orbital parcels** | Send up to 9 stacks from your Elevator to another team's, with one of ten ready-made notes. It lands when they are online | L | None: a saved list and the existing capsule | After the demo. Needs care against lost items |
-| **The Ring** | Each finished contract adds a segment to a ring above the Station, visible from far | M, mostly art | Static blocks | Replaces the lamps if contracts work |
+| **The Ring** | Each finished contract adds a segment to a ring above the Station, visible from far | M, mostly art | Static blocks | Once contracts work |
 
 ## Demo cut line
 
 | Must | Should, in this order | Later |
 |---|---|---|
 | Live launch | Express cargo | Barter stalls |
-| Orbital contract | Team dock | Supporter sales |
-| Paths in game | Constellation | Daily orders, team contracts (030) |
-| While you were away | Factory open day, Say welcome | Orbital parcels, the Ring, Keycloak sync |
+| Weekly contract | Constellation | Supporter sales |
+| Paths in game | Factory open day, Say welcome | Daily orders, team contracts (030), goods contracts with a dock |
+| While you were away | | Orbital parcels, the Ring, Keycloak sync |
 
 *Say welcome* (S): on a first join, others get one link that sends one ready-made greeting. No reward, so no spam.
 
 ## Build order
 
-One agent and under 100 turns each; one PR per repo. Steps 1 to 3 give something to show early.
+One agent and under 100 turns each; one PR per repo.
 
-| # | Step | Repo | Size | After | Done when |
-|---|---|---|---|---|---|
-| 1 | Reward delivery accepts website entries and skips unknown items | Mods | S | | A path kit arrives in a GameTest |
-| 2 | Launch, server: queue, countdown, chat | Mods | S | | Launch GameTests |
-| 3 | Launch, client: streak, card, sound, setting | Mods | M | 2 | Screenshots judged by `ux-evaluator` |
-| 4 | Chronicle and recap: milestones, launches, replay | Mods | M | 3 | Recap GameTests |
-| 5 | Contract, rules: files, state, activity, lifts, commands, chronicle rows | Mods | M | 4 | Contract GameTests; crate times measured |
-| 6 | Dock and board models, lamps, Station slots for them | Assets, then Mods | M | | Zone check and screenshots |
-| 7 | Contract, Station: dock, board text, capsule, lamps | Mods | M | 5, 6 | Screenshots; delivery GameTest |
-| 8 | Contract, website: state, payout, badge, card | Website | M | 5 | Feature tests |
-| 9 | Contract, mod outbox | Mods | S | 1, 5, 8 | Outage and crash GameTests |
-| 10 | Kits, quests and the core-mods rule | Website | S | Website#279 | `content:check` green |
-| 11 | Path state and path screen, tour-end choice | Mods | M | 1 | Screen checks |
-| 12 | `Criteria` accepts quests; achievements unchanged | Mods | S | | Achievement GameTests still green |
-| 13 | Quest runtime and outbox | Mods | M | 10, 11, 12 | Quest GameTests |
-| 14 | Titles and staff mark | Mods | S | 11 | Two languages on one server |
-| 15 | Staff group and chat formatter settings | Provisioning | S | 14 | Config test |
-| 16 | Rehearsal on the test slot: 3 fake players, one short week, website cut once | Playtest | M | 1 to 15 | Report with screenshots; bugs filed |
-| 17 | Express cargo | Mods | M | 7 | Event GameTests |
-| 18 | Team dock | Mods | M | 7 | Pipe and AE2 GameTests |
-| 19 | Constellation | Mods | M | 3 | Screenshots, frame time |
-| 20 | Open day: entries, visits, way home | Mods | M | 17 | Visit GameTests |
-| 21 | Open day: votes and awards | Mods | M | 20 | Vote GameTests |
+| # | Step | Repo | State on 2026-12-24 | Done when |
+|---|---|---|---|---|
+| 1 | Reward delivery accepts website entries, survives a crash | Mods | **Done** (#262, #263, #265) | |
+| 2 | Kits, quests and the content check | Website | **Done** (#279, #313, #315, #317, #324) | |
+| 3 | Quest runtime and outbox | Mods | **Done** (#303) | |
+| 4 | Path choice, "My path", titles | Mods | **Done** (#305) | |
+| 5 | Contract, website half | Website | **Done, off** (#299, #321) | |
+| 6 | Contract, mod half: count, send, show | Mods | Draft (#311) | GameTests green, then merged |
+| 7 | One contract and one path on staging, two accounts, website cut once | Playtest | To do | Report with screenshots; bugs filed |
+| 8 | Contract admin screen; the public page (#301) still speaks of crates | Website | #302 to rework, #301 to close or rework | Feature tests |
+| 9 | Chronicle and recap | Mods, Website | Website#300 in review; mod half to do | Recap GameTests |
+| 10 | Live launch, server and client | Mods | On hold, after Mods#310 | Launch GameTests; screenshots judged by `ux-evaluator` |
+| 11 | Staff mark | Provisioning | To do | Config test |
+| 12 | Express cargo, Constellation, open day | Mods | After the rehearsal | Event GameTests |
 
-If time runs out, rehearse after 9: launch, recap and contract stand without the paths.
+If time runs out, rehearse after 7: paths and the contract stand without the recap and the launch.
 
-**Outside this spec, needed for the demo:** the reward lost on a crash (N3b of the night plan), the progression
-proof (N2b), and the test slot open to more than one account.
+## Server readiness
+
+A shared evening only works on a server that is up, keeps its world and lets friends in. Before the private beta:
+
+| Need | Why it matters here |
+|---|---|
+| A restore of the world and the database, done once for real | Shares, quests and launches waiting to be sent live in the world save; the ledger lives in the database. The two are saved at different times, so after a restore a player can be paid for something the world forgot. Idempotent numbers stop a second payment |
+| An alert when a backup starts and does not finish | World saving is off while the archive is written |
+| A list of who may join, and a ban that shows its reason | The beta is private |
+| A session with several players on the whole pack | Nothing measures it today ([spec 032](032-performance-budgets.md)) |
+| A message when the server is down or restarting | The nightly restart is at 03:00; a late evening ends with a raw connection error |
 
 ## Choices for the owner
 
 | # | Question | Recommendation |
 |---|---|---|
 | Q1 | The launch in the sky: a thin quiet streak, or a wide show? | **Quiet but tall.** Two images will come with step 3 |
-| Q2 | The name: *Contrat orbital*, or another? | **Contrat orbital** |
+| Q2 | The name: *Contrat de la semaine*, or another? | **Contrat de la semaine**, the name shown today |
 | Q3 | The login streak resets after one missed day (020), which pushes people to log in. Pause it instead? | **Pause it** |
-| Q4 | You accepted daily orders and team contracts on 2026-12-16 (030 D1, D4). Hold both until after the demo? | **Yes.** The weekly contract and path quests come first |
+| Q4 | The owner accepted daily orders and team contracts on 2026-12-16 (030 D1, D4). Hold both until after the demo? | **Yes.** The weekly contract and path quests come first |
 | Q5 | Which bold idea first? | **Constellation** |
 
 ## Decisions taken
@@ -391,12 +358,12 @@ Agent, under the owner's delegation of 2026-12-21, reversible.
 | # | Decision |
 |---|---|
 | A1 | Four musts, and nothing else before the rehearsal |
-| A2 | The Orbital contract replaces 030's Orbital Directive and its caps; holding team contracts and daily orders is Q4 |
-| A3 | Five crates per active player, a third lifted a day, a third per player until Thursday, one crate for the reward |
+| A2 | The weekly contract replaces 030's Orbital Directive and its caps; holding team contracts and daily orders is Q4 |
+| A3 | Five shares per active player, a third locked in an evening, half of the goal per player, one share for the reward, one more week when unfinished (2026-12-24, replaces the crates) |
 | A4 | Specialty titles are path levels; #135's computed titles are dropped |
 | A5 | One quest catalogue for both packs; levels 1 and 2 use core mods only |
 | A6 | The delivery race is cooperative |
 | A7 | Barter stalls wait for four active teams |
 | A8 | No generative AI at runtime |
 | A9 | No real money in the demo, as today |
-| A10 | The path screen opens with `Ctrl+P`, not 027's `P` |
+| A10 | "My path" has no key of its own (2026-12-24, replaces `Ctrl+P`) |

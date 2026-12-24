@@ -1,7 +1,7 @@
 # Website
 
 **Repo:** [Arffornia_Website](https://github.com/Arffornia/Arffornia_Website) ·
-**Stack:** Laravel 12, PHP, Vite, Postgres, Sanctum
+**Stack:** Laravel 13, PHP 8.5, Vite, Postgres, Sanctum
 
 The public site (home, news, rules, profiles, shop, votes, progression graph) **and the central
 API**: the source of truth for players, progression, teams, shop and votes. It runs as one pod
@@ -16,8 +16,8 @@ with php-fpm and nginx, deployed by the `charts/arffornia-website` Helm chart th
 | Game services (mod, proxy) | `POST /api/auth/token/svc` with `client_id`/`client_secret` → Sanctum token |
 
 Authorization uses roles: `user`, `admin`, `progression_editor`, `user_editor`, `team_editor`,
-`nuvotifier_service`. The mod's service account has the three editor roles; the proxy's has
-`nuvotifier_service`.
+`reward_service`, `nuvotifier_service`. The mod's service account needs the three editor roles and
+`reward_service` (rewards, paths, wallet, problem reports); the proxy's has `nuvotifier_service`.
 
 ## API consumers
 
@@ -26,10 +26,10 @@ Authorization uses roles: `user`, `admin`, `progression_editor`, `user_editor`, 
 | Launcher | public reads: profiles, vote and point rankings, shop lists, launcher images |
 | Mod (server and clients) | public reads: profile by UUID, progression, stages, milestones, recipes; service writes: progression, teams, players, unlock capture, migration |
 | Proxy plugin | `POST /api/vote/nuvotifier` |
-| Site JavaScript | shop item, stages editor (admin) |
+| Site JavaScript | shop item, progression editor (admin) |
 
-The mod also reads the `pending_rewards` table **directly in Postgres** to deliver shop and vote
-rewards, so that table's schema is a contract between the two repos (an API is proposed).
+The mod delivers shop and vote rewards through `/api/rewards/*`; it does not read Postgres. The
+website still writes the legacy `pending_rewards.commands` column for older mod versions.
 
 ## Develop
 

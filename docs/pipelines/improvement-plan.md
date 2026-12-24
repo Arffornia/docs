@@ -17,7 +17,7 @@ inference). Gains are estimates unless a source gives a number. Builds on
 
 | # | Change | Pipelines | Effort | Gain |
 |---|---|---|---|---|
-| 1 | Alternative-recipe proofs: most exist in docs#187 (`alt_only_route`, `alt_loop`, `alt_gain_band`, `machine_forces_mod`, `machine_process_mismatch`). Remaining: every play style, no dominant route, product-class fit, generate then repair | C1, M2 | small | the core of the owner's vision becomes testable |
+| 1 | Alternative-recipe proofs: most exist in docs#216 (`alt_only_route`, `alt_loop`, `alt_gain_band`, `machine_forces_mod`, `machine_process_mismatch`). Remaining: every play style, no dominant route, product-class fit, generate then repair | C1, M2 | small | the core of the owner's vision becomes testable |
 | 2 | Spec to YES/NO checklist, code graders first | H3, V2, V3, V6, V7 | small | fewer visual rounds |
 | 3 | Owner rejection set and judge calibration gate | H3, V2, V3 | small | judges that can run overnight |
 | 4 | Monte Carlo persona sim with PathOS weights and alt economics | C2, M2 | medium | P90 stuck times and alt uptake before building |

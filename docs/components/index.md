@@ -2,7 +2,7 @@
 
 | Component | Repo | Stack | Runs on |
 |---|---|---|---|
-| [Website](website.md) | Arffornia_Website | Laravel 12, PHP 8.2, Vite | cluster (nginx + php-fpm) |
+| [Website](website.md) | Arffornia_Website | Laravel 13, PHP 8.5, Vite | cluster (nginx + php-fpm) |
 | [Launcher](launcher.md) | Arffornia_Launcher_V.5.2 | Electron, Vue 3 | players' PCs |
 | [Mod](mod.md) | Arffornia_Mods | NeoForge 1.21.1, Java 21 | game server and clients |
 | [Proxy plugin](proxy.md) | Arffornia_Proxy | Velocity, Java 17 | proxy pod |

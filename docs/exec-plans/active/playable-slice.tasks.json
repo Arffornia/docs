@@ -1,14 +1,16 @@
 {
   "plan": "playable-slice",
-  "updated": "2026-12-16T18:00:00Z",
+  "updated": "2026-12-21T22:15:00Z",
   "tasks": [
     {
       "id": "D",
-      "title": "Owner decides D1-D8 (magic mod, agriculture and tour mods, new machines, stage 2 basics, slot route, multi-mod rule, process sheets, slice threshold/module/Elevator target)",
-      "status": "todo",
+      "title": "D1-D8 decided: D1, D6 and D2's mod by the owner, the rest by an agent under the delegation of 2026-12-21, reversible (magic mod, agriculture and tour mods, new machines, stage 2 basics, slot route, multi-mod rule, process sheets, slice threshold/module/Elevator target)",
+      "status": "done",
       "verify": "test \"$(grep -c '^| 2026-12-16 (open' docs/exec-plans/active/playable-slice.md)\" -eq 0",
       "depends_on": [],
-      "evidence": [],
+      "evidence": [
+        "docs/decisions/log.md rows of 2026-12-16, 2026-12-21 and 2026-12-22"
+      ],
       "pr": null
     },
     {
@@ -106,7 +108,7 @@
     },
     {
       "id": "M5a",
-      "title": "Mods: chemistry vessel machine (multiblock, recipes, GameTests per drive, JEI, Ponder, guide en/fr)",
+      "title": "After the demo. Mods: chemistry vessel machine (multiblock, recipes, GameTests per drive, JEI, Ponder, guide en/fr)",
       "status": "todo",
       "verify": "./gradlew runGameTestServer -> vesselRunsOnFirebox and drive tests green",
       "depends_on": [
@@ -117,7 +119,7 @@
     },
     {
       "id": "M5b",
-      "title": "Mods: heavy press machine (same scope)",
+      "title": "After the demo. Mods: heavy press machine (same scope)",
       "status": "todo",
       "verify": "./gradlew runGameTestServer -> pressRunsOnFirebox and drive tests green",
       "depends_on": [
@@ -132,8 +134,6 @@
       "status": "todo",
       "verify": "./gradlew runGameTestServer -> noBaseRouteNeedsCreateRotation, alternativeNeedsDrive, autoMatchFallsBackToBase, selectedRecipeWins, alternative tests green",
       "depends_on": [
-        "M5a",
-        "M5b",
         "M3"
       ],
       "evidence": [],
@@ -153,7 +153,7 @@
     },
     {
       "id": "M5e",
-      "title": "Mods: screens of both machines in the game screens direction (A with B's glass tank gauge) and alternative hint line",
+      "title": "After the demo. Mods: screens of both machines in the game screens direction (A with B's glass tank gauge) and alternative hint line",
       "status": "todo",
       "verify": "nix develop -c make gui-lint-check; evaluator >= 7/10 on screenshots",
       "depends_on": [
