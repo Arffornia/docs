@@ -226,7 +226,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 | Date | Decision | Source |
 |---|---|---|
 | 2026-12-23 | The owner alone decides when the closed beta opens. Until then the owner is the tester, as too many problems remain. | owner, chat 2026-12-23 |
-| 2026-12-23 | Only the production world is backed up. Staging is not, other worlds are temporary, and the proposal of a kept and backed up world for the private beta evenings is refused. | owner, chat 2026-12-23 |
+| 2026-12-23 | The proposal of a kept world for the private beta evenings is refused: only the production world is kept, other worlds are temporary. | owner, chat 2026-12-23 |
 | 2026-12-23 | The archived repository of the old website stays public. | owner, chat 2026-12-23 |
 | 2026-12-23 | The macOS check may be skipped when no runner is available for it. | owner, chat 2026-12-23 |
 | 2026-12-23 | Review budget: at most 4 review agents for one change. High-risk changes get 2 or 3 finders, one verifier and one round; other changes get one reviewer; prototypes, concept pages and catalogue text get no code review. Reason: reviews used 48 % of a usage window. | agent, under the owner's delegation of 2026-12-21, reversible, after the owner asked where the quota went |
