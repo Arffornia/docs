@@ -138,6 +138,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-24 | A second lesson, "Your first line", teaches to link a Smelter to an Assembler: tar by bucket, charcoal by hopper. It ends on the machine's block list, gives no reward and goes on at home ([design](../specs/023-tutorials/first-line.md), [Mods#273](https://github.com/Arffornia/Arffornia_Mods/issues/273)). | agent, under the owner's delegation of 2026-12-21, reversible |
 | 2026-12-24 | Guide: the sheet concept, in the website and launcher art direction, very high quality with very good features. | owner, review 2026-12-24 |
 | 2026-12-23 | Help for beginners: the proposed direction is accepted, and its screens are prepared as images. No temporary version. | owner, chat 2026-12-23 |
 | 2026-12-18 | Tutorial rewards may include materials used in the tutorial, as a smoother transition. Nothing after the tutorial may require it: a player who skips it must still be able to do everything, for example the Space Elevator delivery, only with more effort. | owner, review page 2026-12-18 |
