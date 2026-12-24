@@ -1108,6 +1108,19 @@
         {
           "type": "object",
           "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "Closes the machine or container the player has open. A title does it too.",
+          "properties": {
+            "type": {
+              "const": "close_screen"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
             "type",
             "text"
           ],
