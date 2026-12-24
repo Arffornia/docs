@@ -1,7 +1,7 @@
 # Proxy plugin
 
 **Repo:** [Arffornia_Proxy](https://github.com/Arffornia/Arffornia_Proxy) ·
-**Stack:** Velocity plugin, Java 17, Gradle
+**Stack:** Velocity plugin, Java 21, Gradle
 
 Players connect to a **Velocity** proxy, which forwards them to the game server with modern
 forwarding. Routing, online mode and the forwarding secret are Velocity configuration,

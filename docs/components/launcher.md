@@ -5,7 +5,7 @@
 
 The desktop app players install. It signs the player in with Microsoft, installs a Java 21
 runtime, the NeoForge installer and the modpack, then starts Minecraft 1.21.1. It also shows
-shop, ranking and server-status data and lets players browse and install shaders.
+shop, ranking and server-status data, the progression graph, and lets players browse and install shaders.
 
 ```mermaid
 flowchart LR
@@ -24,9 +24,11 @@ flowchart LR
 
 | What | Where | Notes |
 |---|---|---|
-| Website API (read-only) | `arffornia.com/api/…` profile, rankings, shop, launcher images | no auth |
+| Website API, reads | `arffornia.com/api/…` profile, rankings, shop, launcher images | no auth |
+| Website API, crash reports | `POST /api/crash-reports` | sent when the player accepts |
 | Mod list and files | `Arffornia_Provisioning` `config/launcher/` on GitHub `main` | synced by `nexus_mods` |
-| Mods | CurseForge (via `api.curse.tools`), Modrinth, GitHub releases | |
+| Which pack to install | `config/packs.json` in Provisioning, one entry per environment | read by `main`; not by 0.1.19, the last release |
+| Mods | CurseForge, Modrinth, GitHub releases | addresses come from `modList.lock.json`; only what the lock lacks is resolved live |
 | Java runtime | Azul API and CDN, via `nexus_java` | |
 | Minecraft | Mojang, NeoForge Maven, Microsoft / Xbox login (msmc) | |
 | Updates | GitHub Releases of the launcher (electron-updater) | |
@@ -42,7 +44,7 @@ make check       # lint + format check + architecture guards + tests + build
 Game data lives in a per-user folder: `%LOCALAPPDATA%\Arffornia`,
 `~/Library/Application Support/Arffornia` or `~/.local/share/arffornia` (`src/main/dataDir.js`).
 
-## Known gaps (October 2026 audit)
+## Hardening
 
-Electron hardening (sandbox, IPC validation, CSP), secure token storage, unsigned updates,
-missing hash checks on downloads. All tracked as issues in milestone M1/M2.
+The renderer runs in a sandbox with context isolation and a content security policy. The main process validates IPC
+calls. Session tokens are stored with Electron's `safeStorage`. Installers are not signed yet.

@@ -24,7 +24,7 @@ kustomize build --enable-helm --load-restrictor=LoadRestrictionsNone \
 noodle discover k8s arcane.yaml -o architecture/arffornia/discovered/k8s-arcane.yaml
 ```
 
-## Known gaps (October 2026 audit)
+## Open work
 
-Website debug mode in production, no per-namespace secret isolation, no NetworkPolicies,
-unpinned images, on-site-only backups, no PR validation of manifests. Tracked as issues.
+Pull requests validate the manifests (`validate-manifests.yml`). Remaining hardening and off-site backups are tracked as
+issues in the infra repo.
