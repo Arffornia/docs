@@ -73,6 +73,10 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-24 | Ports placed before a port had a mouth keep every side open, also when their machine is taken apart and formed again. A block property `every_side`, true by default, tells them apart. | agent, under the owner's delegation of 2026-12-21, reversible ([Mods#322](https://github.com/Arffornia/Arffornia_Mods/pull/322)) |
+| 2026-12-24 | On the Smelter and the Assembler, a port's mouth goes where the model draws it when the machine forms, even if the player turned it otherwise. | agent, under the owner's delegation of 2026-12-21, reversible ([Mods#322](https://github.com/Arffornia/Arffornia_Mods/pull/322)) |
+| 2026-12-24 | By hand (bucket, fuel, gas container) a port works from every side. | agent, under the owner's delegation of 2026-12-21, reversible ([Mods#322](https://github.com/Arffornia/Arffornia_Mods/pull/322)) |
+| 2026-12-24 | The Wrench used on the hopper, pipe or belt against a closed side of a port opens that side. | agent, under the owner's delegation of 2026-12-21, reversible ([Mods#322](https://github.com/Arffornia/Arffornia_Mods/pull/322)) |
 | 2026-12-24 | A machine input works by its front face only, or the player turns it. A belt or pipe on its side does nothing. Outputs are checked for the same rule. Supersedes 2026-12-22 "a port works from the same sides as before". | owner, in-game visit 2026-12-24 |
 | 2026-12-24 | Solar mirror: the seven-plate concept, with a richer foot and mount. After the private beta. | owner, choices of 2026-12-24 ([docs#228](https://github.com/Arffornia/docs/pull/228)) |
 | 2026-12-24 | Solar tower: the player builds the tower from blocks, at the height they want. The machine is only the boiler set on top. Its look is technical and modern, never medieval, and is drawn again. After the private beta. | owner, choices of 2026-12-24 ([docs#228](https://github.com/Arffornia/docs/pull/228)) |
@@ -163,7 +167,10 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
-| 2026-12-24 | A second lesson, "Your first line", teaches to link a Smelter to an Assembler: tar by bucket, charcoal by hopper. It ends on the machine's block list, gives no reward and goes on at home ([design](../specs/023-tutorials/first-line.md), [Mods#273](https://github.com/Arffornia/Arffornia_Mods/issues/273)). | agent, under the owner's delegation of 2026-12-21, reversible |
+| 2026-12-24 | "Your first line" teaches the Wrench click on the hopper instead of opening that port side in advance. The step waits for the Wrench: a bare-hand click is not enough. The charcoal then falls for 5 s. | agent, under the owner's delegation of 2026-12-21, reversible ([Mods#322](https://github.com/Arffornia/Arffornia_Mods/pull/322)) |
+| 2026-12-24 | The first completion of "Your first line" gives one magma block, once per player, kept aside while the inventory is full. Supersedes the "gives no reward" part of the row on this lesson below. | agent, under the owner's delegation of 2026-12-21, reversible |
+| 2026-12-24 | "Your first line" ends on a 2 s step after its last card, because the engine refuses a reward on a step completed by a client report. | agent, under the owner's delegation of 2026-12-21, reversible |
+| 2026-12-24 | A second lesson, "Your first line", teaches to link a Smelter to an Assembler: tar by bucket, charcoal by hopper. It ends on the machine's block list, gives no reward (superseded 2026-12-24: one magma block) and goes on at home ([design](../specs/023-tutorials/first-line.md), [Mods#273](https://github.com/Arffornia/Arffornia_Mods/issues/273)). | agent, under the owner's delegation of 2026-12-21, reversible |
 | 2026-12-24 | Guide: the sheet concept, in the website and launcher art direction, very high quality with very good features. | owner, review 2026-12-24 |
 | 2026-12-24 | Building sheet: every machine uses the new one. A slider replaces the button per layer, the "Blocks" tab and "Guide article" go away, and recipes and unlocks look like JEI. | owner, chat 2026-12-24 ([Mods#313](https://github.com/Arffornia/Arffornia_Mods/pull/313)) |
 | 2026-12-24 | A long click or repeated clicks on a machine controller place the blocks of the inventory one by one, following the plan. | owner, chat 2026-12-24 ([Mods#313](https://github.com/Arffornia/Arffornia_Mods/pull/313)) |
