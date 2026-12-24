@@ -548,6 +548,16 @@
             "pos": {
               "$ref": "#/$defs/position",
               "description": "Only in an instanced tutorial, with block: where that block may be put, for the whole tutorial. The block is an id, not a tag."
+            },
+            "facing": {
+              "enum": [
+                "north",
+                "east",
+                "south",
+                "west",
+                "down"
+              ],
+              "description": "Where the placed block must point, a hopper's spout included."
             }
           }
         },
@@ -599,6 +609,34 @@
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger",
+            "item"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
+              "const": "item_held"
+            },
+            "item": {
+              "$ref": "#/$defs/resourceId"
+            },
+            "count": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3600
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          },
+          "description": "The player has at least count of the item, however it came."
         },
         {
           "type": "object",
@@ -1366,6 +1404,16 @@
             },
             "block": {
               "$ref": "#/$defs/resourceId"
+            },
+            "facing": {
+              "enum": [
+                "north",
+                "east",
+                "south",
+                "west",
+                "down"
+              ],
+              "description": "Where the placed block must point, a hopper's spout included."
             }
           }
         },
