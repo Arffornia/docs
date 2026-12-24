@@ -9,7 +9,7 @@
 | **Inputs** | Burst 2026-12-16 research in the ops repo: `machine-inventory.md`, `progression-sota.md`, `slice-candidates.md`; item dump `ops/dumps/2026-12-16/nopack` (every item id below was checked against it) |
 
 > **Two cards replaced on 2026-12-24.** M4 Forge Press and M5 Reaction Vat, and their products, recipes and costs, are
-> replaced by spec 036, Bell Vat and Great Wheel Press (branch `docs/bell-and-wheel`). Spec 036 wins where this page
+> replaced by spec 038, Bell Vat and Great Wheel Press (branch `docs/bell-and-wheel`). Spec 038 wins where this page
 > differs. The rest of the catalogue stays proposed.
 
 ## Summary
