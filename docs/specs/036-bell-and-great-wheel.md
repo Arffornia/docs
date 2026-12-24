@@ -22,6 +22,7 @@ This page wins for the role, products, recipes and structure of these two machin
 
 - One craft unit is 200 ticks and 2,000 FE, like every Smelter and Assembler recipe. One coal burns 1,600 ticks, so it pays 8 units.
 - Every drive runs at the same speed. Each machine runs on its firebox alone, so no base recipe needs another mod's power.
+- Their energy port is **Low** voltage ([034](034-voltage-tiers.md)), as on the Assembler: every recipe here draws 10 FE per tick.
 - Every product has a consumer that works without an optional mod, or it does not ship.
 - The controllers are always craftable. Their stage 1 parts are the gate, and neither machine has a milestone of its own.
 
