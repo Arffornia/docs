@@ -18,5 +18,4 @@ have done, not only read.
 | [Contributor](contributor.md) | A human who changes code, content, art or docs | Where do I commit, and how do I test? |
 | [Agent](agent.md) | An AI agent with a ticket in one repo | Which rules apply, and what proves I am done? |
 
-A **Playable slice** page (Create, AE2, Ars Nouveau and Farmer's Delight) joins this section with
-the playable-slice plan. It is planned and not written yet.
+The private demo, with Create, AE2 and Ars Nouveau, has its own [demo journey](../game-design/demo/index.md).
