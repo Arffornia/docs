@@ -161,6 +161,7 @@ nav:
           - 021 Unified guide: specs/021-unified-guide.md
           - 022 Spectacular multiblocks: specs/022-spectacular-multiblocks.md
           - 023 Tutorials: specs/023-tutorials.md
+          - "023 Tutorials: the first line": specs/023-tutorials/first-line.md
           - 024 Achievements and badges: specs/024-achievements-and-badges.md
           - 025 Space Elevator and Builder redesign: specs/025-space-elevator-and-builder.md
           - 026 Noyau modules, stage 1: specs/026-noyau-stage-1.md
