@@ -42,7 +42,8 @@ as a crafting table.
 ## Machines
 
 Smelter, Assembler, Alloy Furnace, Tunnel Kiln, Settling Tank, Particle Injector, Spectrometer, Calorimeter,
-Quantum Trap and Void Analyser.
+Quantum Trap and Void Analyser. Recipes ship for the first three, and the Settling Tank works without one. The others
+can be built, but no recipe runs in them yet. The guide lists only the machines that have something to do in the pack.
 
 - **Machine sheet.** JEI's uses key, `U` by default, on the machine's controller item. It shows the structure in 3D
   and layer by layer, the materials to gather, the recipes and what to connect. The list can be pinned to the HUD.

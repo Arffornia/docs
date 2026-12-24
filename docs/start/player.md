@@ -22,7 +22,7 @@ Arffornia is a modded Minecraft server (NeoForge 1.21.1). This path gets you fro
 | 4 | Craft the Space Elevator kit, place it, build its first phase, deliver, launch | *First steps* tutorial |
 | 5 | Pick a path: Workshop, Arcane, Grower or Frontier. It gives a kit and quests | Pause menu, "My path". You can change once a day |
 | 6 | Build a first production line: a Smelter that feeds an Assembler | *First line* tutorial, about 6 minutes |
-| 7 | Play as a team: share the goal, the Elevator and the progression | FTB Teams, in the inventory |
+| 7 | Play as a team: share the goal, the Elevator and the progression | Type `/tutorial`, click "Join a friend" and pick them in the list. They click "Accept" |
 
 ## Building a machine
 

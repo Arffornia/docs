@@ -9,7 +9,7 @@ are answered, its tasks become `agent-ready` issues.
 | [001](001-recipes-datapack.md) | Machine recipes as a datapack, with stage gating | M3 | Implemented | D3a, D3b, D7 keep their default |
 | [002](002-machine-framework.md) | Machine framework and multiblocks | M3 | Implemented | D2–D9, art direction research ([#17](https://github.com/Arffornia/Arffornia_Mods/issues/17)) |
 | [003](003-machine-tier-plan.md) | Machine tier plan (Satisfactory-inspired) | M3 | Proposal, tiers and mod placement superseded by 017 | machines and parts still a reference |
-| [007](007-loading-and-title-screen.md) | Loading screen and title screen (animated factory, previews) | M3 | Implemented | new title menu in review |
+| [007](007-loading-and-title-screen.md) | Loading screen and title screen (animated factory, previews) | M3 | Implemented | — |
 | [008](008-economy-and-rewards.md) | Economy, shop and rewards | M3 | Draft: needs decisions | D1–D7 (starting money default 500) |
 | [009](009-ranks-roles-permissions.md) | Ranks, roles, cosmetics and permissions | M3 | Draft: needs decisions | D1–D6 |
 | [010](010-vote-sites.md) | Vote sites | M3 | Draft: needs decisions | D1–D5 |
@@ -24,7 +24,7 @@ are answered, its tasks become `agent-ready` issues.
 | [019](019-progression-editor-and-stats.md) | Progression editor, player view and statistics | M3 | Implemented | — |
 | [020](020-crates-and-keys.md) | Crates and keys: streak calendar, shop crates at spawn | M3 | Implemented | — |
 | [021](021-unified-guide.md) | Unified guide: one source for the in-game book and the website wiki | M3 | Implemented | — |
-| [022](022-spectacular-multiblocks.md) | Spectacular multiblocks: Particle Accelerator, Alloy Furnace and variable-size test machines | M3 | Implemented | — |
+| [022](022-spectacular-multiblocks.md) | Spectacular multiblocks: Particle Accelerator, Alloy Furnace and variable-size test machines | M3 | Partly implemented | recipes for the kiln, the injector and its detectors |
 | [023](023-tutorials.md) | Tutorials: optional welcome tour, field guide, generic tutorial engine | M3 | Implemented | — (follow-up: [025](025-space-elevator-and-builder.md)) |
 | [024](024-achievements-and-badges.md) | Achievements and badges: data-driven catalogue, in-game toast, website badge wall | M3 | Implemented | — |
 | [025](025-space-elevator-and-builder.md) | Space Elevator and Builder redesign: cheap pad, capsule and Noyau port, growing mast, the Fabricator | M3 | Implemented as a rocket | — |
