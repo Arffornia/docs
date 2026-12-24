@@ -67,6 +67,8 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-24 | Voltage too high: as in Immersive Engineering, it breaks the smaller cable or the connector, never the machine, and the loss for the player stays light. Not coded before the private beta. Replaces the "refuse and explain" advice of the first draft of [spec 034](../specs/034-voltage-tiers.md). | owner, chat 2026-12-24 |
+| 2026-12-24 | Spec 034 details: a 10 second warning, one part at most per fault, a burnt cable or coil is lost and a transformer drops whole, and nothing breaks without a player nearby who may edit every block concerned. | agent, under the owner's delegation of 2026-12-21, reversible ([spec 034](../specs/034-voltage-tiers.md)) |
 | 2026-12-24 | Electric voltages follow Immersive Engineering: machines ask for a higher or lower voltage, with transformers. | owner, review 2026-12-24 |
 | 2026-12-24 | Gas port: if Minecraft mods share a universal gas standard, as they share RF for energy, use it and code the port. If not, the block is placed in game without a function and says it is in development when placed and on right click. | owner, review 2026-12-24 |
 | 2026-12-23 | Machine lineages follow the stages: a later machine descends from an earlier one. Never upgrade cards. The proposed lineage tree is not decided. | owner, chat 2026-12-23 |
