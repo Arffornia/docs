@@ -548,9 +548,9 @@ the first of them; 9–10 last.
 The drawn factory of the rounds above is replaced by the real Smelter and Assembler models. The scene lives in
 Arffornia_Assets `scenes/assembly-line/` and `tools/scenes/assembly-line/`; `build.sh` makes the files of every place.
 
-- **What it shows.** Iron ingots and charcoal go into the Smelter, steel goes into the Assembler, gears leave in
-  crates. Both recipes exist in the game (`smelter/blister_steel`, `assembler/steel_gear`). The Assembler takes three
-  ingots and a cogwheel in the game, one ingot in the picture.
+- **What it shows.** Iron ingots go into the Smelter, steel goes into the Assembler, gears leave in crates. Both
+  recipes exist in the game (`smelter/blister_steel`, `assembler/steel_gear`). The picture simplifies them: the
+  charcoal stays in its bin, and the Assembler takes one ingot instead of three and a cogwheel.
 - **Launcher splash.** A video and its still replace the canvas engine; the still is shown under reduced motion.
   The line runs from the first moment: the start "at rest" of the player experience above is dropped.
 - **Early window and title screen.** A loop of baked pictures, 10 per second, replaces the sprites on paths: only the

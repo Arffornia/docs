@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/profile_*.py", "scripts/ecosystem.py"]
+    paths: ["scripts/profile_*.py", "scripts/ecosystem.py", "profile/line.*.webp"]
 permissions: {contents: write}
 concurrency: {group: profile, cancel-in-progress: true}
 jobs:

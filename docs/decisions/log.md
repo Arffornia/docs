@@ -251,6 +251,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-24 | Assembly line animation: the ordinary resource it makes is the steel gear (iron, steel, gears, crates). Completes the 2026-12-24 row under "Website and launcher"; see [spec 007](../specs/007-loading-and-title-screen.md), round 5. | agent, under the owner's delegation of 2026-12-21, reversible |
 | 2026-12-24 | Machine brick texture: the current one is too simple. It needs more detail and relief. Amends 2026-12-23 "brick reference". | owner, review 2026-12-24 |
 | 2026-12-24 | Floating labels: the plate concept, showing the remaining blocks per type or another really useful number. | owner, review 2026-12-24 |
 | 2026-12-24 | Ports and controllers: the display window version of the controller. The Assembler piston is in 3D. The energy socket takes a size between the old and new ones, with no lightning on the sides of the front face and no arrows on the other sides. Valve and gauge are good concepts that need more detail. | owner, review 2026-12-24 |
@@ -259,7 +260,6 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 | 2026-12-23 | All machines share a kit of common parts (inputs, outputs, chimneys, bricks), each part validated once. Machine inputs and outputs use the art direction of the hand-placed blocks. A few variants are kept for diversity. | owner, chat 2026-12-23 |
 | 2026-12-23 | Brick reference for all machines: the Assembler chimney brick, several colours, not too detailed, no black dots or noise. A black brick is black on every face. | owner, chat 2026-12-23 |
 | 2026-12-23 | The team star effect is set aside: almost frightening and with no clear use. The rocket leaving far away is enough. | owner, chat 2026-12-23 |
-| 2026-12-24 | The ordinary resource is the steel gear (iron, steel, gears, crates). | agent, under the owner's delegation of 2026-12-21, reversible |
 | 2026-12-22 | Hand-placed machine blocks (casings, ports, controllers): direction A, the metal frame, is the base, rated 5 to 6 out of 10, not to be merged as is. Corrections asked: no big arrows; what a block does and which way must be easy to read, for example blue for an input and orange for an output; structure blocks more metallic; less uniform, richer and prettier textures and models. | owner, voice message (via orchestrator) |
 | 2026-12-22 | The round 3 look of the ten hand-placed machine blocks (casing, item, fluid, energy and rotation ports, firebox, Smelter and Assembler controllers) is accepted and goes in the mod: "ça a l'air plutôt bien, je te laisse mettre in-game". Look: Arffornia_Assets#38. Blue is an input, orange an output. | owner, evening (via orchestrator) |
 | 2026-12-22 | On these blocks, flames, rollers and drip stand still while the machine is idle, and on a block that is not part of a machine. The front of a port is only its look: a port works from the same sides as before and a structure accepts it turned any way. | orchestrator, under the owner's delegation of 2026-12-21, reversible |
