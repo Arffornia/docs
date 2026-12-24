@@ -2,12 +2,15 @@
 
 | | |
 |---|---|
-| **Status** | Implemented: items 2-10 are merged. A newer title menu, not one of the previews below, replaced theirs on 2026-12-24 ([Mods#319](https://github.com/Arffornia/Arffornia_Mods/pull/319)) |
+| **Status** | Implemented: items 2-10 are merged. A newer title menu, not one of the previews below, replaced theirs on 2026-12-24 ([Mods#319](https://github.com/Arffornia/Arffornia_Mods/pull/319)), and the loading window shows that menu's place since the same day ([round 6](#round-6-2026-12-24-the-loading-window-shows-the-menus-place)) |
 | **Milestone** | M3 · Gameplay foundations (client polish; no gameplay dependency) |
 | **Repos** | Arffornia_Mods (early-window jar, title screen, test hooks), Arffornia_Launcher (splash and handoff), Arffornia_Provisioning (`fml.toml`, mod list) |
 | **Related** | [002](002-machine-framework.md) (machines), [003](003-machine-tier-plan.md) (tiers, palette), research specs in [docs#1](https://github.com/Arffornia/docs/pull/1): [004 in-game testing](https://github.com/Arffornia/docs/blob/docs/tooling-research/docs/specs/004-in-game-e2e-testing.md), [005 3D models](https://github.com/Arffornia/docs/blob/docs/tooling-research/docs/specs/005-3d-model-pipeline.md), [018 UI framework](018-ui-framework.md) |
 
 ## Summary
+
+**The loading window and the title screen no longer show the factory described here: see
+[round 6](#round-6-2026-12-24-the-loading-window-shows-the-menus-place).** The text below is the original plan.
 
 From the moment the player presses **Play** in the launcher to the moment the title screen
 is usable, show one continuous, animated isometric assembly line made of Arffornia's own
@@ -553,7 +556,30 @@ Arffornia_Assets `scenes/assembly-line/` and `tools/scenes/assembly-line/`; `bui
   charcoal stays in its bin, and the Assembler takes one ingot instead of three and a cogwheel.
 - **Launcher splash.** A video and its still replace the canvas engine; the still is shown under reduced motion.
   The line runs from the first moment: the start "at rest" of the player experience above is dropped.
-- **Early window and title screen.** A loop of baked pictures, 10 per second, replaces the sprites on paths: only the
-  tiles that change are stored.
+- **Early window and title screen.** Replaced the same day by round 6. The line had been planned here as a loop of baked
+  pictures, 10 per second.
 - **Check.** `check.mjs` follows every item over the whole loop and fails when one appears, disappears or jumps in
   plain view, join included.
+
+## Round 6 (2026-12-24): the loading window shows the menu's place
+
+[Mods#329](https://github.com/Arffornia/Arffornia_Mods/pull/329) replaces the factory line of the early window. Going from
+loading to the menu now feels like one place.
+
+- **What it shows.** The place saved by the title menu, with the menu's wordmark and line of the day, at the same pixels.
+  Smoke, embers and belts move. Progress and stage sit on one block plate, where the menu puts its place switch.
+  When the menu is ready, the plate says so and slides out.
+- **Settings.** It follows the language, the still panorama and the hidden splash options. Without its pictures it shows a
+  plain night background, the name and the progress.
+- **One source.** `TitlePen` and `TitleScenery` draw both. `earlywindow/build.gradle` copies them, the pictures and the
+  fonts into the early window jar at build time. The old factory scene is deleted.
+- **Fade.** NeoForge's overlay drew a black quad over the window during its fade; `LoadingOverlayFadeMixin` fixes it.
+- **Still the assembly line.** The launcher splash, the website and the GitHub banner keep round 5.
+
+| Measure, 1 machine | Before | After |
+|---|---|---|
+| Launch to menu, median of 8 starts, before the review fixes | 17.56 s | 17.50 s |
+| GPU memory at the menu | 273 MB | 237 MB |
+| Early window jar | 1.43 MB | 3.65 MB |
+
+Not verified: the full pack, a weak GPU, Windows and macOS.
