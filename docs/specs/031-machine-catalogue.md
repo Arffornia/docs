@@ -8,6 +8,10 @@
 | **Related** | [002](002-machine-framework.md) framework · [003](003-machine-tier-plan.md) (its machine list is superseded here) · spec 029 ([docs#185](https://github.com/Arffornia/docs/pull/185)): owns the rules X1-X13, M1-M4, K1-K3, the recipe fields and the `alt_*` lints this page follows · [017](017-progression-model/spec.md), [design rules](017-progression-model/design-rules.md), [personas](017-progression-model/personas-and-playthroughs.md), [`mod-tags.json`](017-progression-model/mod-tags.json) · [022](022-spectacular-multiblocks.md) · [026](026-noyau-stage-1.md) · [028](028-first-arffornia-materials.md) · [decision log](../decisions/log.md) |
 | **Inputs** | Burst 2026-12-16 research in the ops repo: `machine-inventory.md`, `progression-sota.md`, `slice-candidates.md`; item dump `ops/dumps/2026-12-16/nopack` (every item id below was checked against it) |
 
+> **Two cards replaced on 2026-12-24.** M4 Forge Press and M5 Reaction Vat, and their products, recipes and costs, are
+> replaced by spec 036, Bell Vat and Great Wheel Press (branch `docs/bell-and-wheel`). Spec 036 wins where this page
+> differs. The rest of the catalogue stays proposed.
+
 ## Summary
 
 Brian's vision of 2026-12-16: a **few shared Arffornia machines**, each doing one real physical
