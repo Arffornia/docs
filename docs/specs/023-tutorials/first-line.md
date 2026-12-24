@@ -21,8 +21,9 @@ and wood tar, and an Assembler that joins tar and planks. Nothing taught that. T
 | A hopper **points** where you click | A hopper that points elsewhere is refused, with the reason |
 | Fluids travel by **bucket or pipe** | The lesson uses a bucket: it needs no other mod and no unlock |
 | Take the **result** | The Assembler's screen outlines it |
+| Where a machine's **block list** is | The player opens it once in the room, before they need it at home |
 
-## The lesson, `first_line`: about 6 minutes, 9 short steps
+## The lesson, `first_line`: about 6 minutes, 10 short steps
 
 1. Place the Fluid Output Port in the gap.
 2. Wrench on the Smelter.
@@ -32,7 +33,8 @@ and wood tar, and an Assembler that joins tar and planks. Nothing taught that. T
 6. Wrench on the Assembler. The charcoal now runs it.
 7. Fill a bucket at the tar port.
 8. Pour the tar, add planks, take the first Tarred Plank.
-9. A look at the running line, then home.
+9. See the blocks a Smelter is made of: JEI's "uses" key on its controller.
+10. Confirm, then home.
 
 No camera move. No reward: the parts of the next goal are the reward. Items are given, and the player's own inventory waits at home.
 
@@ -47,6 +49,7 @@ bucket work on the first evening, in every pack. The last text says that pipes, 
   reason and is not lost. Order is free where it can be: tar or planks first, coal by hand or by hopper.
 - **Tar cannot be spilled** in the room. A bucket used too early says how much the tank holds, in the room and at home.
 - **At home only the result counts**: the Smelter made something, then the Assembler made something. Any fuel, pipe or layout passes.
+- If only the tar is missing, the Assembler's screen says so. In a machine left open after its step, the panel says to go back outside.
 - A step can be skipped, and Previous step rebuilds the room, as in every tutorial.
 
 ## How they take it home

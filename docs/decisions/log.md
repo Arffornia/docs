@@ -67,6 +67,11 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-24 | A machine input works by its front face only, or the player turns it. A belt or pipe on its side does nothing. Outputs are checked for the same rule. Supersedes 2026-12-22 "a port works from the same sides as before". | owner, in-game visit 2026-12-24 |
+| 2026-12-24 | Solar mirror: the seven-plate concept, with a richer foot and mount. After the private beta. | owner, choices of 2026-12-24 ([docs#228](https://github.com/Arffornia/docs/pull/228)) |
+| 2026-12-24 | Solar tower: the player builds the tower from blocks, at the height they want. The machine is only the boiler set on top. Its look is technical and modern, never medieval, and is drawn again. After the private beta. | owner, choices of 2026-12-24 ([docs#228](https://github.com/Arffornia/docs/pull/228)) |
+| 2026-12-24 | Accelerator detector: none of the three concepts. It must be denser and suit Minecraft, so not round. To design again after the private beta. | owner, choices of 2026-12-24 ([docs#228](https://github.com/Arffornia/docs/pull/228)) |
+| 2026-12-24 | Alloy Furnace without the wheel and the mixer: the metal pours into a cauldron, cools, and the ingot drops. In the game after the private beta. | owner, choices of 2026-12-24 |
 | 2026-12-24 | Voltage too high: as in Immersive Engineering, it breaks the smaller cable or the connector, never the machine, and the loss for the player stays light. Not coded before the private beta. Replaces the "refuse and explain" advice of the first draft of [spec 034](../specs/034-voltage-tiers.md). | owner, chat 2026-12-24 |
 | 2026-12-24 | Spec 034 details: a 10 second warning, one part at most per fault, a burnt cable or coil is lost and a transformer drops whole, and nothing breaks without a player nearby who may edit every block concerned. | agent, under the owner's delegation of 2026-12-21, reversible ([spec 034](../specs/034-voltage-tiers.md)) |
 | 2026-12-24 | No beam ever breaks a block, the accelerator's included. At most it hurts a player who stands in it. Supersedes 2026-11-29 "misaligned beam breaks the first nearby block". | owner, review 2026-12-24, [spec 037](../specs/037-light-energy.md) |
@@ -113,6 +118,16 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-24 | Rocket fuel: without enough fuel or power, the rocket waits. It never leaves smaller instead. | owner, choices of 2026-12-24 ([docs#226](https://github.com/Arffornia/docs/pull/226)) |
+| 2026-12-24 | Rocket shape: none of the four concepts. Two boosters and a central body stay, and it is not a space shuttle. The next round shows more varied shapes, with a more Minecraft texture. | owner, choices of 2026-12-24 |
+| 2026-12-24 | Rocket rules for every shape: real rockets inspire the features, never the shape. A little cubic, with our orange. No rounded booster tops. No fairing: everything is reused and there is a cargo door. Much larger grid fins. Never the "Arffo" lettering nor the star. Personalisation stays. | owner, chat 2026-12-24 |
+| 2026-12-24 | Rocket: the current height, the animations and the booster sizes per level are good. | owner, chat 2026-12-24 |
+| 2026-12-24 | Launch site: the feet of the earlier version come back, with no gap between the foot and the ground. | owner, choices of 2026-12-24 and chat |
+| 2026-12-24 | Launch site: its zones come little by little with the upgrades, or each one clearly says what it is for. The direction is modules that the player places and links, instead of one huge block. | owner, chat 2026-12-24 ([docs#226](https://github.com/Arffornia/docs/pull/226)) |
+| 2026-12-24 | Launch: once everything is loaded, a button in the console starts it. Nearby players see "Ctrl + K to watch". Loading starts by itself when everything is there. This extra step is wanted. | owner, chat 2026-12-24, liked in the in-game visit |
+| 2026-12-24 | Launch site: one control post only, the normal one. No lamp post in a passage; blocks of the pack are preferred for decoration. The water deluge starts with the first resources, not on an empty site. The rocket on its pad is solid. | owner, chat 2026-12-24 |
+| 2026-12-24 | Elevator console: closer to the Assembler and Smelter screens, with the Minecraft font and slot borders of one thickness, as in the vanilla inventory. | owner, chat 2026-12-24 ([Mods#312](https://github.com/Arffornia/Arffornia_Mods/pull/312)) |
+| 2026-12-24 | Return of the rocket: do not show the booster turning over. Show the grid fins opening once it is upright. The descent is slightly faster. | owner, chat 2026-12-24 |
 | 2026-12-24 | Rocket return and reassembly: the booster manoeuvre must look physically believable, without odd spinning, and the whole reassembly is visible with no jump, including the boosters joining the body. | owner, review 2026-12-24 |
 | 2026-12-24 | The current rocket sounds will do for now. Real, more immersive sounds come later. | owner, review 2026-12-24 |
 | 2026-12-23 | The Space Elevator becomes a reusable rocket: fill, ignition, lift-off, boosters and ship coming back, then the next cycle, with lights and personalisation. It replaces the tower look. Supersedes 2026-12-08 "Look picked: r8 A3" and 2026-12-08 "a very tall pylon". The rocket's shape and the pad base stay open. | owner, chat 2026-12-23 |
@@ -142,7 +157,10 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-24 | A second lesson, "Your first line", teaches to link a Smelter to an Assembler: tar by bucket, charcoal by hopper. It ends on the machine's block list, gives no reward and goes on at home ([design](../specs/023-tutorials/first-line.md), [Mods#273](https://github.com/Arffornia/Arffornia_Mods/issues/273)). | agent, under the owner's delegation of 2026-12-21, reversible |
 | 2026-12-24 | Guide: the sheet concept, in the website and launcher art direction, very high quality with very good features. | owner, review 2026-12-24 |
+| 2026-12-24 | Building sheet: every machine uses the new one. A slider replaces the button per layer, the "Blocks" tab and "Guide article" go away, and recipes and unlocks look like JEI. | owner, chat 2026-12-24 ([Mods#313](https://github.com/Arffornia/Arffornia_Mods/pull/313)) |
+| 2026-12-24 | A long click or repeated clicks on a machine controller place the blocks of the inventory one by one, following the plan. | owner, chat 2026-12-24 ([Mods#313](https://github.com/Arffornia/Arffornia_Mods/pull/313)) |
 | 2026-12-23 | Help for beginners: the proposed direction is accepted, and its screens are prepared as images. No temporary version. | owner, chat 2026-12-23 |
 | 2026-12-18 | Tutorial rewards may include materials used in the tutorial, as a smoother transition. Nothing after the tutorial may require it: a player who skips it must still be able to do everything, for example the Space Elevator delivery, only with more effort. | owner, review page 2026-12-18 |
 | 2026-12-15 | A6: keep the tutorial lock on the Create hand crank. | owner, chat |
@@ -207,8 +225,13 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
-| 2026-12-24 | Title menu: the hexagon tiles of today's menu stay, redone in the website and launcher art direction with much higher quality. The five other concepts are rejected. The version is not picked yet. | owner, review 2026-12-24 |
-| 2026-12-24 | The new assembly line animation makes an ordinary resource, not rocket parts, and replaces the old one everywhere: mod loading screen, GitHub page, launcher, website and documentation (asked on 2026-12-23). | owner, review 2026-12-24 |
+| 2026-12-24 | Light mode: the redone version is accepted for the website and the launcher. | owner, choices of 2026-12-24 |
+| 2026-12-24 | Login page: accepted, in the website and launcher art direction. Its French text uses "tu". | owner, choices of 2026-12-24 |
+| 2026-12-24 | Title menu: version 2 is accepted. Players get skins, the hexagons lose their bolts or look more like Minecraft, and all is slightly smaller. Small structures stay on their hexagon plate, scenes change with a button, and nothing defies Minecraft physics. Completes the 2026-12-24 row "Title menu". | owner, choices of 2026-12-24 and chat |
+| 2026-12-24 | Website and launcher: the new assembly line is one more scene in the carousel, and the old scenes stay. Amends 2026-12-24 "replaces the old one everywhere". | owner, chat 2026-12-24 |
+| 2026-12-24 | The GitHub banner and the workshop decor are accepted. | owner, chat 2026-12-24 |
+| 2026-12-24 | Title menu: the hexagon tiles of today's menu stay, redone in the website and launcher art direction with much higher quality. The five other concepts are rejected. The version was picked later the same day. | owner, review 2026-12-24 |
+| 2026-12-24 | The new assembly line animation makes an ordinary resource, not rocket parts, and replaces the old one everywhere (amended 2026-12-24 for the website and launcher carousel): mod loading screen, GitHub page, launcher, website and documentation (asked on 2026-12-23). | owner, review 2026-12-24 |
 | 2026-12-23 | No Discord video of the rocket until it can be filmed in Minecraft, to show the real thing. | owner, chat 2026-12-23 |
 | 2026-12-18 | Progression page: no rework. [Website#285](https://github.com/Arffornia/Arffornia_Website/issues/285) is put on hold and the current graph is kept. The owner only wants to see the Arffornia machines in the graph, meaning which machine is needed at which stage, if feasible. A list of candidate additions is on the status page for him to pick from. | owner, review page 2026-12-18 round 2 |
 | 2026-12-18 | The Winter Lights 2026 event is not run. No launch date is set; the official launch is possibly February 2027. Quality over speed: no deadline pressure, no events to fill the gap. | owner, chat |
@@ -232,6 +255,10 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-24 | Everything goes to staging for now. Production may stay off. Which server hosts the beta stays open. | owner, choices of 2026-12-24 |
+| 2026-12-24 | Accounts that already progressed start again at zero before the private beta. Accounts, ranks, roles and purchases stay. The owner runs it, after a checked backup. | owner, choices of 2026-12-24; what stays: orchestrator brief ([Website#337](https://github.com/Arffornia/Arffornia_Website/pull/337)) |
+| 2026-12-24 | Old crash reports are erased. | owner, chat 2026-12-24 ([Website#325](https://github.com/Arffornia/Arffornia_Website/pull/325)) |
+| 2026-12-24 | Demos given to the owner start with operator rights and creative mode. | owner, chat 2026-12-24 |
 | 2026-12-23 | The owner alone decides when the closed beta opens. Until then the owner is the tester, as too many problems remain. | owner, chat 2026-12-23 |
 | 2026-12-23 | The proposal of a kept world for the private beta evenings is refused: only the production world is kept, other worlds are temporary. | owner, chat 2026-12-23 |
 | 2026-12-23 | The archived repository of the old website stays public. | owner, chat 2026-12-23 |
@@ -258,6 +285,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-24 | Machine brick: mix 3. The base is option 1, with a few more light bricks against the orange ones and some nearly black. Answers 2026-12-24 "current one is too simple". | owner, choices of 2026-12-24 |
 | 2026-12-24 | Assembly line animation: the ordinary resource it makes is the steel gear (iron, steel, gears, crates). Completes the 2026-12-24 row under "Website and launcher"; see [spec 007](../specs/007-loading-and-title-screen.md), round 5. | agent, under the owner's delegation of 2026-12-21, reversible |
 | 2026-12-24 | Machine brick texture: the current one is too simple. It needs more detail and relief. Amends 2026-12-23 "brick reference". | owner, review 2026-12-24 |
 | 2026-12-24 | Floating labels: the plate concept, showing the remaining blocks per type or another really useful number. | owner, review 2026-12-24 |
@@ -269,7 +297,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 | 2026-12-23 | The team star effect is set aside: almost frightening and with no clear use. The rocket leaving far away is enough. | owner, chat 2026-12-23 |
 | 2026-12-22 | Hand-placed machine blocks (casings, ports, controllers): direction A, the metal frame, is the base, rated 5 to 6 out of 10, not to be merged as is. Corrections asked: no big arrows; what a block does and which way must be easy to read, for example blue for an input and orange for an output; structure blocks more metallic; less uniform, richer and prettier textures and models. | owner, voice message (via orchestrator) |
 | 2026-12-22 | The round 3 look of the ten hand-placed machine blocks (casing, item, fluid, energy and rotation ports, firebox, Smelter and Assembler controllers) is accepted and goes in the mod: "ça a l'air plutôt bien, je te laisse mettre in-game". Look: Arffornia_Assets#38. Blue is an input, orange an output. | owner, evening (via orchestrator) |
-| 2026-12-22 | On these blocks, flames, rollers and drip stand still while the machine is idle, and on a block that is not part of a machine. The front of a port is only its look: a port works from the same sides as before and a structure accepts it turned any way. | orchestrator, under the owner's delegation of 2026-12-21, reversible |
+| 2026-12-22 | On these blocks, flames, rollers and drip stand still while the machine is idle, and on a block that is not part of a machine. The front of a port is only its look: a port works from the same sides as before (superseded 2026-12-24) and a structure accepts it turned any way. | orchestrator, under the owner's delegation of 2026-12-21, reversible |
 | 2026-12-19 | Smelter GUI arrival, after the owner's in-game test: shorten to about 0.6 s, draw the GUI frame earlier during the dive, and the machine in the world must never disappear during the animation. Amends the 0.85 s arrival ([Mods#250](https://github.com/Arffornia/Arffornia_Mods/issues/250)). | owner, in-game test 2026-12-19 |
 | 2026-12-19 | Smelter GUI arrival animation (dive from the player's view, then ignition, 0.85 s) is accepted as is ([Mods#250](https://github.com/Arffornia/Arffornia_Mods/issues/250)). | owner, review page 2026-12-19 round 3 |
 | 2026-12-19 | Smelter screen card layout (mockup A) is a good base. The owner will test it in game before final sign-off ([Mods#250](https://github.com/Arffornia/Arffornia_Mods/issues/250)). | owner, review page 2026-12-19 round 3 |
