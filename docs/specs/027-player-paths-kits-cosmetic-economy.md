@@ -59,8 +59,8 @@ Brian's decisions of 2026-12-08 replace the team-tier ranks of 009 and the "earn
 
 ## Player experience
 
-1. **First join.** The first-join kit: Station Compass, food, torches. No Space Elevator.
-2. **End of the tour** (spec 023, step 6). A card offers the four paths, each with its level names
+1. **First join.** The first-join kit: the Station Compass and 16 cooked beef. No Space Elevator.
+2. **End of the tour** (spec 023, step 9). A card offers the four paths, each with its level names
    and its first kit shown. The player picks one, or "Later". They get the Wrench, a daily crate key,
    the Station Graduate badge and **100 XP** in the chosen path, half of level 2. "Later" keeps the
    100 XP until the first pick.
@@ -117,155 +117,78 @@ Milestones give no path XP: the team progression stays separate from the persona
 ### Quests
 
 A quest is a catalogue entry with the **trigger format of 023 and 024**: one trigger, criteria,
-optional `count` and `conditions`. The mod evaluates it with the same `TriggerBus` and `Criteria` as
-achievements. Existing triggers cover nearly all quests: `item_crafted`, `item_obtained`,
-`place_block`, `interact_block`, `entity_killed`, `biomes_explored`, `multiblock_formed`,
+optional `count` and `conditions`. The mod is to evaluate it with the same `TriggerBus` and `Criteria`
+as achievements. As of 2026-12-24 this is not on the mod's `main`: it shows the paths and sends the
+choice, but reads no quest and reports no quest or tour XP. Existing triggers cover nearly all
+quests: `item_crafted`, `item_obtained`, `place_block`, `interact_block`, `entity_killed`, `biomes_explored`, `multiblock_formed`,
 `machine_output`, `milestone_delivered`, `advancement_earned`. Two are new: `structure_entered` and
 `market_delivered` (the market bin below).
 
 A quest whose target is gated by a milestone carries the condition `team_has` (or
-`stage_at_least`), so it appears only once the team unlocked it. The "gate" column below uses the
-29 Nov generator proposal (744 unlocks); the live graph may differ, and the CI check of the
-catalogue uses the live graph.
+`stage_at_least`), so it appears only once the team unlocked it. The CI check of the catalogue uses
+the live graph.
 
-Bands: **early** quests lead from level 1 to 2, **mid** from 2 to 4, **late** from 4 to 5. Ids were
-checked against the item models of the pack's 333 client jars (29,446 ids). **Unverified** marks an
-id or advancement not found there.
+Bands: **early** quests lead from level 1 to 2, **mid** from 2 to 4, **late** from 4 to 5.
 
-#### Workshop (tech)
-
-| Band | Quest | Trigger and target | Gate |
-|---|---|---|---|
-| early | Turning wheels | `place_block` `create:water_wheel` | stage 1 |
-| early | Right tools | `item_crafted` `create:wrench` and `create:goggles` | free |
-| early | First Smelter | `multiblock_formed` Arffornia Smelter | free |
-| early | Alloy run | `item_crafted` `create:andesite_alloy`, count 64 | free |
-| early | Plumbing | `place_block` `pipez:item_pipe`, count 16 | free |
-| mid | Steel age | `item_crafted` `mekanism:steel_casing` | stage 1 |
-| mid | Press the circuits | `place_block` `ae2:inscriber` | stage 1 |
-| mid | Coke and fire | `advancement_earned` Immersive Engineering coke oven (**unverified** id) | free |
-| mid | Line runner | `machine_output` any Arffornia machine, count 1,000 | free |
-| mid | Pocket brain | `item_crafted` `computercraft:pocket_computer_normal` | free |
-| late | Mechanical hands | `place_block` `create:mechanical_crafter`, count 8 | stage 4 |
-| late | Orb of power | `place_block` `powah:energizing_orb` | stage 5 |
-| late | Deep miner | `place_block` `mekanism:digital_miner` | stage 5 |
-| late | Team player | `milestone_delivered`, count 3 | free |
-| late | Rail baron | `place_block` `create:track`, count 500 | free |
-
-#### Arcane (magic)
-
-| Band | Quest | Trigger and target | Gate |
-|---|---|---|---|
-| early | First grimoire | `item_crafted` `ars_nouveau:novice_spell_book` | free |
-| early | Berry picker | `item_obtained` `ars_nouveau:sourceberry_bush`, count 16 | free |
-| early | Spirit lexicon | `item_crafted` `occultism:dictionary_of_spirits` | free |
-| early | Dream flower | `item_obtained` `occultism:datura`, count 8 | free |
-| early | Copper tome | `item_crafted` `irons_spellbooks:copper_spell_book` | free |
-| mid | Scribe | `place_block` `ars_nouveau:scribes_table` | stage 2 |
-| mid | Little helper | `item_crafted` `ars_nouveau:starbuncle_charm` | free |
-| mid | Attuned | `item_crafted` `occultism:spirit_attuned_gem` | free |
-| mid | Cauldron | `place_block` `irons_spellbooks:alchemist_cauldron` | stage 2 |
-| mid | Calcination | `item_obtained` `theurgy:alchemical_sulfur_iron` | stage 2 (oven) |
-| late | Ritualist | `place_block` `ars_nouveau:ritual_brazier` | free |
-| late | Forge of Hephaestus | `place_block` `forbidden_arcanus:hephaestus_forge_tier_1` | free |
-| late | Familiar | `item_crafted` `occultism:familiar_ring` | stage 4 (golden bowl) |
-| late | Archmage's book | `item_crafted` `ars_nouveau:archmage_spell_book` | free |
-| late | Spirit storage | `place_block` `occultism:storage_controller` | free |
-
-#### Grower (farming and cooking)
-
-| Band | Quest | Trigger and target | Gate |
-|---|---|---|---|
-| early | Tomato season | `item_obtained` `farmersdelight:tomato`, count 32 | free |
-| early | Straw | `item_obtained` `farmersdelight:straw`, count 16 | free |
-| early | First salad | `item_crafted` `farmersdelight:mixed_salad` | free |
-| early | Orchard | `place_block` `productivetrees:alder_sapling`, `almond_sapling`, `allspice_sapling`, `coconut_sapling` | free |
-| early | Sap | `place_block` `treetap:tap` | free |
-| mid | Stew pot | `item_crafted` `farmersdelight:beef_stew` | stage 2 (pot) |
-| mid | Kitchen | `place_block` `cookingforblockheads:cooking_table`, `fridge`, `sink`, `oven` | free |
-| mid | Essence | `item_obtained` `mysticalagriculture:inferium_essence`, count 64 | free |
-| mid | Sushi chef | `item_crafted` `sushigocrafting:salmon_nigiri` | free |
-| mid | Altar | `place_block` `mysticalagriculture:infusion_altar` | stage 1 |
-| late | Prudentium | `item_obtained` `mysticalagriculture:prudentium_essence`, count 256 | stage 3 |
-| late | Feast | `place_block` `farmersdelight:shepherds_pie_block` | free |
-| late | Soul jar | `item_crafted` `mysticalagriculture:soul_jar` | free |
-| late | Arboretum | `item_obtained` 10 different `productivetrees:*_sapling` (criteria by tag, **unverified** tag) | free |
-| late | Feed the Station | `market_delivered` (new), count 1,000 | free |
-
-#### Frontier (exploration)
-
-| Band | Quest | Trigger and target | Gate |
-|---|---|---|---|
-| early | Wanderer | `biomes_explored`, 10 | free |
-| early | Waypoint | `interact_block` `waystones:waystone` | free |
-| early | Looter | `interact_block` `lootr:lootr_chest`, count 10 | free |
-| early | North is that way | `item_crafted` `naturescompass:naturescompass` | free |
-| early | Camping | `interact_block` any `comforts:sleeping_bag_*`, 200 blocks from home (condition) | free |
-| mid | Into the twilight | `advancement_earned` Twilight Forest entry (**unverified** id) | free |
-| mid | Naga | `item_obtained` `twilightforest:naga_trophy` | free |
-| mid | Globetrotter | `biomes_explored`, 30 | free |
-| mid | Ruin seeker | `item_crafted` `structurecompass:structure_compass` | free |
-| mid | Three ruins | `structure_entered` (new), 3 different structures | free |
-| late | The Lich | `item_obtained` `twilightforest:lich_trophy` | free |
-| late | Firebrand | `item_obtained` `cataclysm:ignitium_ingot` | free |
-| late | Cartographer of worlds | `biomes_explored`, 60 | free |
-| late | Lift-off | `item_crafted` `stellaris:rocket` | free |
-| late | Network of stones | `place_block` `waystones:waystone`, 5 in different biomes (condition) | free |
+The quest catalogue is `resources/paths/quests.json` in Arffornia_Website (`published`, `draft` or
+`retired`). It replaces the tables first proposed here.
 
 ### What a level gives
 
 Each level gives **a kit, a cosmetic and an achievement** (024, one badge ladder per path). Level 5
-also gives a statue of the player and the path's title cosmetic. Status: `pack` means the id exists in
-the pack jars and is not gated in the 29 Nov proposal; `vanilla`; `arffornia` exists in Arffornia_Mods
+also gives the path's title cosmetic. Status: `pack` means the id exists in the pack jars and is not gated in the 29 Nov proposal; `vanilla`; `arffornia` exists in Arffornia_Mods
 main; `PLACEHOLDER` is a future item.
+
+Level kits are `resources/kits/<path>_<level>.json` in Arffornia_Website. Cosmetics are in
+`resources/paths/paths.json` there.
 
 #### Workshop kits
 
-| Level | Items | Cosmetic |
-|---|---|---|
-| 1 Tinkerer | `create:wrench` 1, `create:goggles` 1, `pipez:item_pipe` 16, `pipez:energy_pipe` 16, `powah:energy_cable_starter` 16 | title "Tinkerer" |
-| 2 Mechanic | `mekanism:configurator` 1, `pipez:wrench` 1, `pipez:fluid_pipe` 16, `measurements:tape_measure` 1, `create:clipboard` 1 | hat: Flip Welding Mask |
-| 3 Engineer | `laserio:laser_wrench` 1, `ae2:network_tool` 1, `rftoolsbase:smartwrench` 1, `functionalstorage:oak_1` 4 | back: Gear Drum |
-| 4 Chief Engineer | `computercraft:pocket_computer_normal` 1, `sophisticatedstorage:barrel` 4, `trashcans:item_trash_can` 1, `create:schematic_and_quill` 1, `create:empty_schematic` 4 | emote slot reserved; trail: Slag Sparks |
-| 5 Orbital Architect | `statues:player_statue` 1, `arffornia:path_plaque` 1 (PLACEHOLDER) | hat: Satellite Ring, title |
+| Level | Cosmetic |
+|---|---|
+| 1 Tinkerer | title "Tinkerer" |
+| 2 Mechanic | hat: Flip Welding Mask |
+| 3 Engineer | back: Gear Drum |
+| 4 Chief Engineer | emote slot reserved; trail: Slag Sparks |
+| 5 Orbital Architect | hat: Satellite Ring, title |
 
 Kept out on purpose: `mekanism:basic_universal_cable` and `basic_mechanical_pipe` (gated stage 2),
 `immersiveengineering:wirecoil_copper` (stage 2), `ironjetpacks:jetpack` (stage 5), gadgets.
 
 #### Arcane kits
 
-| Level | Items | Cosmetic |
-|---|---|---|
-| 1 Apprentice Mage | `ars_nouveau:worn_notebook` 1, `ars_nouveau:novice_spell_book` 1, `occultism:dictionary_of_spirits` 1, `ars_nouveau:source_gem` 8 | title "Apprentice Mage" |
-| 2 Mage | `occultism:chalk_white_impure` 1, `occultism:datura_seeds` 8, `ars_nouveau:dowsing_rod` 1, `minecraft:lapis_lazuli` 32, `minecraft:amethyst_shard` 16 | hat: Hex Halo |
-| 3 Thaumaturge | `modonomicon:modonomicon` set to Theurgy's book (component **unverified**), `theurgy:mercury_shard` 16, `theurgy:sal_ammoniac_crystal` 8, `occultism:divination_rod` 1, `forbidden_arcanus:arcane_crystal` 4 | back: rune satchel |
-| 4 Archmage | `ars_nouveau:source_jar` 2, `ars_elemental:caster_bag` 1, `irons_spellbooks:common_ink` 8, `forbidden_arcanus:mundabitur_dust` 8, `irons_spellbooks:arcane_essence` 8 | trail: Hex Footprints |
-| 5 Astral Eminence | `statues:player_statue` 1, `arffornia:path_plaque` 1 (PLACEHOLDER) | pet style: Gyro Owl, title |
+| Level | Cosmetic |
+|---|---|
+| 1 Apprentice Mage | title "Apprentice Mage" |
+| 2 Mage | hat: Hex Halo |
+| 3 Thaumaturge | back: rune satchel |
+| 4 Archmage | trail: Hex Footprints |
+| 5 Astral Eminence | pet style: Gyro Owl, title |
 
 Kept out: `ars_nouveau:scribes_table`, `imbuement_chamber` (stage 2), `enchanting_apparatus` (stage 3),
 `occultism:sacrificial_bowl` (stage 4).
 
 #### Grower kits
 
-| Level | Items | Cosmetic |
-|---|---|---|
-| 1 Gardener | `farmersdelight:flint_knife` 1, `farmersdelight:tomato_seeds` 8, `farmersdelight:cabbage_seeds` 8, `farmersdelight:rice` 8, `minecraft:bone_meal` 32 | title "Gardener" |
-| 2 Grower | `mysticalagriculture:watering_can` 1, `farmersdelight:rich_soil` 16, `farmersdelight:organic_compost` 8, `treetap:tap` 2, `farmersdelight:basket` 1 | hat: straw hat |
-| 3 Master Farmer | `farmersdelight:skillet` 1, `farmingforblockheads:green_fertilizer` 16, `sushigocrafting:rice_seeds` 8, `sushigocrafting:cucumber_seeds` 8, `productivetrees:coconut_sapling` 2 | back: seed basket |
-| 4 Chef | `cookingforblockheads:recipe_book` 1, `farmersdelight:iron_knife` 1, `farmingforblockheads:feeding_trough` 2, `sushigocrafting:avocado_sapling` 2 | outfit: chef apron |
-| 5 Harvest Warden | `statues:player_statue` 1, `arffornia:path_plaque` 1 (PLACEHOLDER) | pet style: harvest rabbit, title |
+| Level | Cosmetic |
+|---|---|
+| 1 Gardener | title "Gardener" |
+| 2 Grower | hat: straw hat |
+| 3 Master Farmer | back: seed basket |
+| 4 Chef | outfit: chef apron |
+| 5 Harvest Warden | pet style: harvest rabbit, title |
 
 Kept out: `farmersdelight:cooking_pot`, `cutting_board` (stage 2), `canvas` (stage 4).
 
 #### Frontier kits
 
-| Level | Items | Cosmetic |
-|---|---|---|
-| 1 Scout | `naturescompass:naturescompass` 1, `minecraft:spyglass` 1, `comforts:sleeping_bag_orange` 1, `minecraft:torch` 32, `waystones:return_scroll` 2 | title "Scout" |
-| 2 Explorer | `structurecompass:structure_compass` 1, `sophisticatedbackpacks:backpack` 1, `waystones:warp_scroll` 2, `comforts:hammock_orange` 1, `minecraft:map` 4 | hat: explorer cap |
-| 3 Cartographer | `twilightforest:magic_map_focus` 2, `waystones:bound_scroll` 2, `sophisticatedbackpacks:iron_backpack` 1 | back: Cargo Frame |
-| 4 Ranger | `sophisticatedbackpacks:pickup_upgrade` 1, `waystones:waystone` 1, `waystones:warp_scroll` 4, `minecraft:golden_carrot` 16 | trail: dust of the road |
-| 5 Frontier Pioneer | `statues:player_statue` 1, `arffornia:path_plaque` 1 (PLACEHOLDER) | pet style: Bip, the cargo drone, title |
+| Level | Cosmetic |
+|---|---|
+| 1 Scout | title "Scout" |
+| 2 Explorer | hat: explorer cap |
+| 3 Cartographer | back: Cargo Frame |
+| 4 Ranger | trail: dust of the road |
+| 5 Frontier Pioneer | pet style: Bip, the cargo drone, title |
 
 Kept out: `waystones:warp_stone` (stage 2).
 
@@ -273,7 +196,7 @@ Kept out: `waystones:warp_stone` (stage 2).
 
 | Kit | When | Contents | Delivery |
 |---|---|---|---|
-| First join | First login, once per account | `arffornia:station_compass` 1, `minecraft:cooked_beef` 16, `minecraft:torch` 16, `comforts:sleeping_bag_orange` 1 | Mod config `station.starterKit`, as today (works offline) |
+| First join | First login, once per account | `arffornia:station_compass` 1, `minecraft:cooked_beef` 16 | Mod config `station.starterKit`, as today (works offline) |
 | End of the tour | Tour completed, once | `arffornia:wrench` 1, a daily `arffornia:crate_key` 1, Station Graduate badge, 100 path XP. **Never the Space Elevator** | Reward ledger, after the player left the plot (the plot restores the inventory) |
 | Supporter | Supporter pack bought, or granted at an event | `statues:player_statue` 1, `minecraft:firework_rocket` 32, `minecraft:cake` 1, `handcrafted:fancy_painting` 1, `arffornia:supporter_banner` 1 (PLACEHOLDER). Cosmetics below | Reward ledger |
 | Event | Event window | Set per event, same rules | Reward ledger |
@@ -309,11 +232,11 @@ tamed in the world.
 
 ### Kit and quest validation
 
-A tool, `check-content`, runs in CI only:
+`php artisan content:check` (also run by `make test`):
 
 | Check | Fails when |
 |---|---|
-| Item exists | An id is not in the pack item index (built from the modpack lockfile jars, spec 014) |
+| Item exists | An id is not in the committed pack facts (`resources/content-facts`, built from a recipe dump and a progression model) |
 | Not gated | An id is the result of a milestone unlock in the live graph export, unless the entry carries the same `team_has` condition (quests only; kits never) |
 | Not a pace-changer | An id is in `denylist.json` (jetpacks, gadgets, flight, magnets) |
 | No Space Elevator | Any kit names `arffornia:space_elevator` |
@@ -321,8 +244,8 @@ A tool, `check-content`, runs in CI only:
 | Fits | A kit needs more than 36 slots (`RewardCatalog::MAX_SLOTS`) |
 | Texts | Name or description missing in `en` or `fr` |
 
-It runs in Website CI (kits, quests, cosmetics) and Mods CI (first-join kit, crate loot tables). At
-runtime, an unknown id in a kit is skipped with a warning; nothing is checked at boot.
+It runs in Website CI (kits, quests, cosmetics). The first-join kit and the stage crates are not
+checked yet. At runtime, an unknown id in a kit is skipped with a warning; nothing is checked at boot.
 
 ### Cosmetic economy
 
@@ -679,7 +602,7 @@ types it does not know.
 |---|---|---|
 | `GET /api/paths` | public | Paths, levels, names, kit previews |
 | `GET /api/paths/quests?since=<version>` | game server | Quest catalogue, cached on disk by the mod |
-| `GET /api/players/{uuid}/paths` | game server, owner, public if the profile is public | Active path, XP and levels |
+| `GET /api/players/{uuid}/paths` | game server, owner, admin; public if the player appears in rankings (`show_in_rankings`) | Active path, XP and levels |
 | `POST /api/players/{uuid}/paths/active` | game server, owner | Switch; `409` with `retry_after` during the cooldown |
 | `POST /api/players/{uuid}/paths/xp` | game server | `{path, quest, idempotency_key}`; XP and Arffs come from the catalogue, not the caller |
 | `POST /api/players/{uuid}/wallet/earn` | game server | Market bin and login; bounded per source |
