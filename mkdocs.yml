@@ -161,6 +161,7 @@ nav:
           - 021 Unified guide: specs/021-unified-guide.md
           - 022 Spectacular multiblocks: specs/022-spectacular-multiblocks.md
           - 023 Tutorials: specs/023-tutorials.md
+          - "023 Tutorials: the first line": specs/023-tutorials/first-line.md
           - 024 Achievements and badges: specs/024-achievements-and-badges.md
           - 025 Space Elevator and Builder redesign: specs/025-space-elevator-and-builder.md
           - 026 Noyau modules, stage 1: specs/026-noyau-stage-1.md
@@ -168,7 +169,10 @@ nav:
           - 028 First Arffornia materials and the Assembler: specs/028-first-arffornia-materials.md
           - 029 Cross-mod alternatives and multi-mod machines: specs/029-cross-mod-alternatives.md
           - 030 Daily orders and live events: specs/030-daily-orders-and-live-events.md
+          - 034 Voltage tiers and transformers: specs/034-voltage-tiers.md
+          - 035 Gas port: specs/035-gas-port.md
           - 036 Modular launch site: specs/036-modular-launch-site.md
+          - 038 Bell Vat and Great Wheel Press: specs/038-bell-and-great-wheel.md
       - Research:
           - specs/research.md
           - 004 In-game E2E testing: specs/004-in-game-e2e-testing.md
