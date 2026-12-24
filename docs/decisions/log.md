@@ -69,6 +69,10 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 |---|---|---|
 | 2026-12-24 | Voltage too high: as in Immersive Engineering, it breaks the smaller cable or the connector, never the machine, and the loss for the player stays light. Not coded before the private beta. Replaces the "refuse and explain" advice of the first draft of [spec 034](../specs/034-voltage-tiers.md). | owner, chat 2026-12-24 |
 | 2026-12-24 | Spec 034 details: a 10 second warning, one part at most per fault, a burnt cable or coil is lost and a transformer drops whole, and nothing breaks without a player nearby who may edit every block concerned. | agent, under the owner's delegation of 2026-12-21, reversible ([spec 034](../specs/034-voltage-tiers.md)) |
+| 2026-12-24 | No beam ever breaks a block, the accelerator's included. At most it hurts a player who stands in it. Supersedes 2026-11-29 "misaligned beam breaks the first nearby block". | owner, review 2026-12-24, [spec 037](../specs/037-light-energy.md) |
+| 2026-12-24 | Solar light becomes an Arffornia energy, carried by beams, mirrors, prisms and fibres. Mirrors turn by fixed 15° steps on click, with the angle shown. A small loss per mirror, none per distance. | owner, review 2026-12-24, [spec 037](../specs/037-light-energy.md) |
+| 2026-12-24 | Light converts two ways: a solar field into a light circuit, or a boiler, then steam, then power. A few machines take light as an extra input, never forced. | owner, review 2026-12-24, [spec 037](../specs/037-light-energy.md) |
+| 2026-12-24 | Endgame light: lithography like ASML's machines, chips, then quantum. The accelerator rings are right. Its detectors are ugly: they get a new look and a real use. | owner, review 2026-12-24, [spec 037](../specs/037-light-energy.md) |
 | 2026-12-24 | Electric voltages follow Immersive Engineering: machines ask for a higher or lower voltage, with transformers. | owner, review 2026-12-24 |
 | 2026-12-24 | Gas port: if Minecraft mods share a universal gas standard, as they share RF for energy, use it and code the port. If not, the block is placed in game without a function and says it is in development when placed and on right click. | owner, review 2026-12-24 |
 | 2026-12-23 | Machine lineages follow the stages: a later machine descends from an earlier one. Never upgrade cards. The proposed lineage tree is not decided. | owner, chat 2026-12-23 |
@@ -98,7 +102,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 | 2026-12-08 | Build 3-4 early machines first to test how the graph reads and to ground the tutorial. | owner, chat |
 | 2026-11-29 | Accelerator (spec 022): Oritech's modular accelerator is a vague reference. Combining kilns enables alloys and more output, not speed. | owner, chat |
 | 2026-11-29 | Accelerator rings up to 8x8 chunks, robust to unloaded chunks and block breaks. About 10-12 detectors scaling with the ring. | owner, chat |
-| 2026-11-29 | A misaligned beam breaks the first nearby block, within a bounded range. Several accelerators are allowed. | owner, chat |
+| 2026-11-29 | A misaligned beam breaks the first nearby block, within a bounded range (superseded 2026-12-24). Several accelerators are allowed. | owner, chat |
 | 2026-11-29 | Heliostat field yes, with weather effects and a cap per receiver. | owner, chat |
 | 2026-11-29 | Every scalable multiblock has caps, so it never gets broken. | owner, chat |
 | 2026-11-08 | Wrench multiblocks, fixed and variable, with hologram plus guide. | owner, chat |

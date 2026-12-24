@@ -170,6 +170,7 @@ nav:
           - 030 Daily orders and live events: specs/030-daily-orders-and-live-events.md
           - 034 Voltage tiers and transformers: specs/034-voltage-tiers.md
           - 035 Gas port: specs/035-gas-port.md
+          - 037 Light energy: specs/037-light-energy.md
       - Research:
           - specs/research.md
           - 004 In-game E2E testing: specs/004-in-game-e2e-testing.md
