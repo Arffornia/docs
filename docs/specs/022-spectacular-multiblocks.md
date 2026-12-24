@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (owner answers, 29 Nov 2026), no question open |
+| **Status** | Partly implemented as of 2026-12-24: the machines can be built; no recipe ships for the kiln, the injector and its detectors. Accepted (owner answers, 29 Nov 2026), no question open |
 | **Milestone** | M3 · Gameplay foundations (test machines); accelerator after the stage 7 content |
 | **Repos** | Arffornia_Mods (framework, machines), Arffornia_Assets (models), docs |
 | **Related** | Initiative [#30](https://github.com/Arffornia/docs/issues/30) · [002](002-machine-framework.md) (framework) · [003](003-machine-tier-plan.md) (machines) · [017](017-progression-model/spec.md) (stages) · Mods [#103](https://github.com/Arffornia/Arffornia_Mods/pull/103) (variable-size cuboids), [#106](https://github.com/Arffornia/Arffornia_Mods/pull/106) (Alloy Furnace), [#110](https://github.com/Arffornia/Arffornia_Mods/pull/110) (kiln rule) · Research: [large multiblocks](../research/multiblock-state-of-the-art.md) |

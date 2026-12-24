@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted with open points (Chantier 0 answers, 31 Oct 2026) |
+| **Status** | Implemented as of 2026-12-24: recipe type, stage lock and the website's datapack are on main. Accepted with open points (Chantier 0 answers, 31 Oct 2026) |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods, Arffornia_Website, Arffornia_Provisioning |
 | **Related** | [ADR-0006](../decisions/0006-recipes-as-datapack.md) · issues Mods [#14](https://github.com/Arffornia/Arffornia_Mods/issues/14), [#16](https://github.com/Arffornia/Arffornia_Mods/issues/16), [#18](https://github.com/Arffornia/Arffornia_Mods/issues/18), [#27](https://github.com/Arffornia/Arffornia_Mods/issues/27), [#28](https://github.com/Arffornia/Arffornia_Mods/issues/28), [#29](https://github.com/Arffornia/Arffornia_Mods/issues/29) · [002](002-machine-framework.md), [003](003-machine-tier-plan.md) |

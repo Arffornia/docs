@@ -3,7 +3,7 @@ type: explanation
 status: draft
 audience: [admin, contributor]
 owner: docs-agent
-reviewed: 2026-12-22
+reviewed: 2026-12-24
 ---
 
 # The demo journey: one game out of Create, AE2 and Ars Nouveau
@@ -296,14 +296,14 @@ Without its machines the three mods would only share a chest.
 
 | When | Arffornia block | What it does for the journey | State |
 |---|---|---|---|
-| Evening 1 | **Space Elevator**, capsule port | The one customer. Every milestone leaves from it, in public | Works |
+| Evening 1 | **Space Elevator**, quay ports | The one customer. Every milestone leaves from it, in public | Works |
 | Evening 1 | **Smelter** | Logs become tar and charcoal: the first process the player has not seen elsewhere | Works |
 | Evening 1 or 2 | **Assembler** | Makes the machine-made parts of stages 2 and 3. The cores and the control parts are joined by hand. Fire at first, then a shaft, then electricity, then AE2 orders | Works |
 | Evening 3 | **Alloy Furnace** | Gunmetal, for frames and detectors | Works |
-| Evening 3 | **Noyau port** | Takes the module and opens the stage | Works (Mods#269) |
+| Evening 3 | **Quay ports**, for the stage module | Take the module and open the stage | Works |
 | Evening 4 | A second Assembler on the river | The first time a team scales on purpose: 75 min become 38 | Works |
 | Stage 3 | Four Assemblers, one bay each | AE2 commands them, Create turns them, Ars feeds them. **The room where the three mods meet** | Works, bay not played |
-| Stage 4 | Capsule port that refuses surplus, launch by redstone | Closes the hands-off loop | The port works (Mods#269). Redstone launch to do |
+| Stage 4 | Quay port that refuses surplus, launch by redstone | Closes the hands-off loop | The port works. Redstone launch to do |
 | Every week | **Station**: contract dock, sky launch, titles | Others exist | Website half built, game half to do |
 | After the demo | Heavy press and chemistry vessel (D3 and D7 of the [slice plan](../../exec-plans/active/playable-slice.md)), Manifest Dock | New rooms, once these ones are proven. The base recipes of this order do not need them | Concepts |
 
@@ -313,7 +313,8 @@ graph, and the team still launches. Without the Assembler, nothing launches afte
 ## Tasks
 
 One list. It replaces the order of the three path pages, whose own numbers stay in brackets. S is under a night of
-agent work, M one night, L two or three. **State** was read on 2026-12-22.
+agent work, M one night, L two or three. **State** was read on 2026-12-24. The Elevator is now a rocket: read "capsule port" and "Noyau port" below as its
+quay ports.
 
 ### Already there
 
@@ -333,11 +334,11 @@ command. The sky launch and the contract come in cut 2: until then the others se
 | 2 | Noyau port takes the module and opens the stage (AE2 T0) | Mods | M | | GameTest: 32 Seed Cores by hopper, stage 2 opens once | **Done**, Mods#269 |
 | 3 | Corrected checker on main, on a fresh dump | docs | S | 1 | `make check` green on main | Done in [docs#216](https://github.com/Arffornia/docs/pull/216) |
 | 4 | Pin this order: stage, delivery, requirements, unlocks, thresholds, modules (Create T3, AE2 T6, Ars T1 and T2) | docs | M | 3 | The generator run twice gives the same 43 milestones | **Done**, [docs#212](https://github.com/Arffornia/docs/issues/212), `slice-2026-12.json` |
-| 5 | Names and one-line texts, EN and FR, and publish the graph on staging (Ars T3 and T11) | docs, Website | S | 4 | Screenshots of the four stages, both languages | To do, [docs#213](https://github.com/Arffornia/docs/issues/213) |
-| 6 | Milestone gifts: compass after *First automation*, lit burner after *Copper Veins* (AE2 T1) | Mods, Website | S | | GameTest: given once per team | To do, [Mods#272](https://github.com/Arffornia/Arffornia_Mods/issues/272) |
-| 7 | First production line taught: Smelter with its fluid port, then Assembler | Mods | M | | Robot playthrough, then an independent UX verdict | To do, [Mods#273](https://github.com/Arffornia/Arffornia_Mods/issues/273) |
-| 8 | Path choice, kit, four early quests, title | Mods | L | Website#279 | [Mods#268](https://github.com/Arffornia/Arffornia_Mods/issues/268) acceptance | To do in the mod. The content is merged |
-| 9 | Kit and quest corrections: jar quest to the middle band, no magebloom seeds (Ars T10) | Website | S | | `content:check` green | To do, [Website#309](https://github.com/Arffornia/Arffornia_Website/issues/309) |
+| 5 | Names and one-line texts, EN and FR, and publish the graph on staging (Ars T3 and T11) | docs, Website | S | 4 | Screenshots of the four stages, both languages | **Done**, [docs#213](https://github.com/Arffornia/docs/issues/213) |
+| 6 | Milestone gifts: compass after *First automation*, lit burner after *Copper Veins* (AE2 T1) | Mods, Website | S | | GameTest: given once per team | **Done**, Mods#289 |
+| 7 | First production line taught: Smelter with its fluid port, then Assembler | Mods | M | | Robot playthrough, then an independent UX verdict | **Done**, Mods#316 |
+| 8 | Path choice, kit, four early quests, title | Mods | L | Website#279 | [Mods#268](https://github.com/Arffornia/Arffornia_Mods/issues/268) acceptance | Merged in the mod, issue still open |
+| 9 | Kit and quest corrections: jar quest to the middle band, no magebloom seeds (Ars T10) | Website | S | | `content:check` green | **Done**, [Website#309](https://github.com/Arffornia/Arffornia_Website/issues/309) |
 | 10 | Test server open to more than one account | infra, owner | S | | Two accounts online | To do, ops#25 |
 | 11 | **Playtest 1**: evenings 1 to 3, a team and a solo | Playtest | M | 1, 2, 4 to 7, 10 | Times against this page, screenshots, bug list | To do, [docs#214](https://github.com/Arffornia/docs/issues/214) |
 
@@ -349,13 +350,13 @@ Done when a team opens stage 3 and a player who missed three days knows what to 
 
 | # | Task | Repo | Size | After | Proof expected | State |
 |---|---|---|---|---|---|---|
-| 12 | Live launch, server then client | Mods | M | 2 | GameTests, screenshots by day, night, Nether | Drafted, server review open |
+| 12 | Live launch, server then client | Mods | M | 2 | GameTests, screenshots by day, night, Nether | **Done**, Mods#310. Screenshots not checked here |
 | 13 | Guide pages for stage 2, with the team rule and the "good for a return" marks: Create 1 to 3, AE2 1 and 2, Ars 1 to 3, EN and FR (Create T4, AE2 T7, Ars T5) | Mods | M | 4, 11 | A fresh reader builds from the page alone | To do |
 | 14 | Ghost schematics for Create chapters 1 to 5 | Provisioning, Playtest | S | 1 | Each one built in survival, and it turns | To do |
 | 15 | Spell, helper and claim settings, ritual tablets only from their milestone (Ars T9) | Provisioning | S | 1 | Each case tried on a claim that is not yours | To do |
 | 16 | Recap after an absence, with a next step on the player's path | Website, Mods | M | 12 | GameTests of spec 033 | Website in review |
 | 17 | Weekly contract, game half: dock, board, outbox | Mods | L | 16 | One short week on the test server | Website in review |
-| 18 | Capsule port accepts only what the goal needs (AE2 T2) | Mods | S | 2 | GameTest with an export bus, a belt, a packager (Create T5) | Port done, Mods#269. The three tests to do |
+| 18 | Capsule port accepts only what the goal needs (AE2 T2) | Mods | S | 2 | GameTest with an export bus, a belt, a packager (Create T5) | Export bus and belt tested. Packager to do |
 | 19 | Bridges 2 to 5 as recipes, 2 and 4 with new amounts (Create T7, AE2 T12, Ars T4) | Mods | S | spec 029 fields | `alternatives.py` with 0 error, one GameTest each | To do |
 | 20 | **Playtest 2**: stage 2, both modules, first brass, one player away for three days | Playtest | M | 12 to 19 | Rates marked estimate are replaced by measures; the door test passes | To do |
 

@@ -11,12 +11,12 @@ that one is a batch of PRs that Brian approves at once. An initiative holds many
 |---|---|---|
 | [Game design: Arffornia as the progression mod](https://github.com/Arffornia/docs/issues/27) | The mod becomes the hub of the pack: stages of milestones per mod graph, Noyau modules built by Arffornia chains that consume several mods | direction decided, [personas and playthroughs](specs/017-progression-model/personas-and-playthroughs.md) drafted, [Noyau stage 1](specs/026-noyau-stage-1.md) accepted |
 | [Progression graph tooling](https://github.com/Arffornia/docs/issues/28) | Extract every recipe, generate the graph, prove each milestone is reachable, AI skill on top of static checks | in progress: recipe dump merged, [completability check](specs/017-progression-model/completability.md), [fix batch for Brian](specs/017-progression-model/fix-batch-2026-11.md), [graph generator](specs/017-progression-model/generator.md) (deterministic part) |
-| [Gating engine](https://github.com/Arffornia/docs/issues/29) | Synced stages, machines bound to a progression, recipes as a datapack with hot reload | decisions taken |
+| [Gating engine](https://github.com/Arffornia/docs/issues/29) | Synced stages, machines bound to a progression, recipes as a datapack with hot reload | implemented |
 | [Machines and multiblocks](https://github.com/Arffornia/docs/issues/30) | Machine framework, fixed and variable multiblocks with hologram, 3D pipeline, first Smelter | 3D pipeline running, [Space Elevator and Builder redesign](specs/025-space-elevator-and-builder.md) accepted |
-| [Unified guide and wiki](https://github.com/Arffornia/docs/issues/31) | One source for the in-game book and the website wiki, multiblocks layer by layer | spec 021 written, prototype in review |
+| [Unified guide and wiki](https://github.com/Arffornia/docs/issues/31) | One source for the in-game book and the website wiki, multiblocks layer by layer | implemented: in-game guide and `/wiki` |
 | [UI framework and shared identity](https://github.com/Arffornia/docs/issues/32) | Premium-grade in-game UIs, graph editor and viewer rework with tests, same look on site and launcher | tokens shipped, D2 decided (web for content screens) |
-| [Rewards and engagement](https://github.com/Arffornia/docs/issues/33) | Typed rewards over an API, kits, ranks, lucky boxes, daily streaks; daily orders and live events ([spec 030](specs/030-daily-orders-and-live-events.md)) | decisions taken |
-| [Cosmetics and pets](https://github.com/Arffornia/docs/issues/34) | Own hats, clothes and pets from a 3D pipeline | not started |
+| [Rewards and engagement](https://github.com/Arffornia/docs/issues/33) | Typed rewards over an API, kits, ranks, lucky boxes, daily streaks; daily orders and live events ([spec 030](specs/030-daily-orders-and-live-events.md)) | rewards API, kits, crates and streaks work; daily orders not started |
+| [Cosmetics and pets](https://github.com/Arffornia/docs/issues/34) | Own hats, clothes and pets from a 3D pipeline | catalogue on the website; nothing shown in game yet |
 | [Platform and ops](https://github.com/Arffornia/docs/issues/35) | Prod release, observability, security fixes, test environments | in progress |
 
 ## Order of work (decided 2026-11-08)

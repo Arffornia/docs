@@ -11,12 +11,46 @@ as a crafting table.
 
 | Feature | What it does |
 |---|---|
-| Progression graph | screen on `G`, target milestone in the HUD |
-| Space Elevator | 19x19 tower, 55 blocks high, raised in three phases; deliver the items, launch, complete the milestone |
-| Milestone lock | `arffornia:staged` wraps an original crafting recipe with a milestone gate; recipe banning removes originals for machine-mode unlocks |
+| Progression graph | Screen on `G`, target milestone in the HUD |
+| Space Elevator | A rocket on its pad, one per team. See [below](#space-elevator) |
+| Machines | Ten multiblocks with one shared framework. See [below](#machines) |
+| Milestone lock | `arffornia:staged` wraps an original crafting recipe with a milestone gate |
 | Shop rewards | `/arffornia shop claim_reward` delivers purchases from the website |
 | Teams | FTB Teams membership synced to the website |
 | JEI | Locked recipes shown with a padlock and the milestone to reach |
+| Paths and quests | Four paths: Workshop, Arcane, Grower, Frontier. Each has a kit, quests and a title. Quests come from the website |
+| Milestone gifts | Given once per team, for example a meteorite compass after *First automation* |
+| Tutorials | `new_player` (tour), `first_steps`, `first_line` (a Smelter feeds an Assembler), `field_guide`. `Ctrl + U` opens the menu, `F8` says what to do now |
+| Guide | In-game book in English and French, also rendered by the website at `/wiki` |
+| Problem reports | `/bug <sentence>` or "Report a problem" in the pause menu. The server sends it to the website |
+
+!!! note "On `main`, not released"
+    The last mod release is v1.0.34 of 2026-12-08. The rocket, the machine sheet, guided building, gas ports and
+    the first line tutorial were merged after it.
+
+## Space Elevator
+
+| | |
+|---|---|
+| Start | Craft the kit and place it. It becomes the **launch post**. The quay is on the player's side, the rocket and its tower behind |
+| Build | Three phases of stone and metal: quay and pad, tower, rocket. Deliveries open after the first one. The Noyau module opens after the last one |
+| Deliver | By hand, or by pipe, hopper or belt through the open front of a **quay port**. A port takes only what the goal, the next build phase or the stage module still needs |
+| Launch | The button in the post's screen. The milestone counts at that moment. One goal per flight |
+| Flight | Players within 200 blocks are offered the camera; `Ctrl + K` watches or leaves. The boosters and the ship come back and refuel. The next goal's items can wait on the quay meanwhile |
+| Growth | Four levels that follow the team's stage. The site only grows upwards, and only where the space is free. Boosters come with stage 3 |
+
+## Machines
+
+Smelter, Assembler, Alloy Furnace, Tunnel Kiln, Settling Tank, Particle Injector, Spectrometer, Calorimeter,
+Quantum Trap and Void Analyser. Recipes ship for the first three, and the Settling Tank works without one. The others
+can be built, but no recipe runs in them yet. The guide lists only the machines that have something to do in the pack.
+
+- **Machine sheet.** JEI's uses key, `U` by default, on the machine's controller item. It shows the structure in 3D
+  and layer by layer, the materials to gather, the recipes and what to connect. The list can be pinned to the HUD.
+- **Guided build.** Place the controller, then hold right click on it with an empty hand or a block of its plan. The
+  blocks of the inventory go in one by one, lowest layer first.
+- **Ports.** Items, fluids and energy, plus a firebox. Rotation needs Create. Gas needs Mekanism, and no recipe uses
+  a gas yet ([spec 035](../specs/035-gas-port.md)).
 
 ## Talks to
 
@@ -31,13 +65,12 @@ as a crafting table.
 ```bash
 ./gradlew build                 # ~8 min the first time
 ./gradlew runClient             # dev client
-./gradlew runGameTestServer     # headless tests (suite being added)
+./gradlew runGameTestServer     # headless GameTests, also run in CI
 make check
 ```
 
 ## Direction
 
-- Recipes as a generated datapack with a real recipe type ([ADR-0006](../decisions/0006-recipes-as-datapack.md)).
-- A machine framework (slot layouts, side config, recipe processor) so new machines are data
-  plus a model, then Immersive-Engineering-style multiblocks with a futuristic look.
-- English and French lang files for every string.
+- More machines on the framework of [spec 002](../specs/002-machine-framework.md). The next two are the Bell Vat and
+  the Great Wheel Press of [spec 038](../specs/038-bell-and-great-wheel.md).
+- A launch site made of modules the player places: [spec 036](../specs/036-modular-launch-site.md), proposed.

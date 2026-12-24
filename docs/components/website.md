@@ -23,13 +23,25 @@ Authorization uses roles: `user`, `admin`, `progression_editor`, `user_editor`, 
 
 | Caller | Endpoints |
 |---|---|
-| Launcher | public reads: profiles, vote and point rankings, shop lists, launcher images |
-| Mod (server and clients) | public reads: profile by UUID, progression, stages, milestones, recipes; service writes: progression, teams, players, unlock capture, migration |
+| Launcher | public reads: profiles, vote and point rankings, shop lists, launcher images; `POST /api/crash-reports` |
+| Mod (server and clients) | public reads: profile by UUID, progression, stages, milestones, recipes; service writes: progression, teams, players, unlock capture, migration, paths and quests, problem reports |
 | Proxy plugin | `POST /api/vote/nuvotifier` |
 | Site JavaScript | shop item, progression editor (admin) |
 
 The mod delivers shop and vote rewards through `/api/rewards/*`; it does not read Postgres. The
 website still writes the legacy `pending_rewards.commands` column for older mod versions.
+
+## Pages for players
+
+| Page | What it holds |
+|---|---|
+| `/play` | How to ask for an invite, install and join |
+| `/wiki` | The in-game guide, from the same Markdown files |
+| `/progression` | The published graph |
+| `/profile` | Path, level and open quests |
+| `/reports` | "My reports": problem and crash reports of the signed-in player, with a status and the team's answer. Deleted after 90 days |
+
+`/play` and `/reports` are on `main`. The deployed version, v0.4.6, does not have them yet.
 
 ## Develop
 

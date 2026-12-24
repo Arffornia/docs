@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted. Brian answered all open questions on 2026-12-08 (see Decisions) |
+| **Status** | Partly implemented as of 2026-12-24: paths, kits, quests and titles work in game. Cosmetics and pets are not shown in game yet. Accepted. Brian answered all open questions on 2026-12-08 (see Decisions) |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Website (paths, wallet, cosmetics, shop, payments), Arffornia_Mods (quests, path state, kits, cosmetics sync, pets), Arffornia_Provisioning (retire FTB Essentials kits) |
 | **Related** | Initiatives rewards [#33](https://github.com/Arffornia/docs/issues/33) and cosmetics [#34](https://github.com/Arffornia/docs/issues/34) · [008](008-economy-and-rewards.md) (currency, typed rewards) · [009](009-ranks-roles-permissions.md) (ranks) · [012](012-legal-compliance.md) (legal) · [020](020-crates-and-keys.md) (crates) · [023](023-tutorials.md) (tour end) · [024](024-achievements-and-badges.md) (trigger engine, catalogue pattern) · [ADR 0018](../decisions/0018-sell-cosmetic-currency-only.md) · research [B monetization](../research/opportunity-landscape-2026-12/B-monetization.md), [D roles, kits, cosmetics, shop](../research/opportunity-landscape-2026-12/D-roles-kits-cosmetics-shop.md) |

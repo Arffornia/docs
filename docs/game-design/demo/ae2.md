@@ -287,7 +287,7 @@ the thin cable.
 ### Chapter 8 · The base that ships (stage 4, the endgame)
 
 **The moment.** You stand at an outpost in another dimension. You choose a goal on the graph. At home the monitors
-wake up, the Assemblers turn, the capsule fills. When you walk in, one lever is left.
+wake up, the Assemblers turn, the quay fills. When you walk in, one button is left.
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
@@ -326,22 +326,22 @@ What the network can do with the Space Elevator, read in Mods `main`:
 
 | Step | Today | Needed |
 |---|---|---|
-| Load the capsule | **Works.** The capsule port accepts items from any side | |
-| Stop when full | **Works** since Mods#269: the port accepts only what the goal and the next build phase of the Elevator still need. Not tried with an export bus and a crafting card | T2: the GameTest |
+| Load the rocket | **Works.** A quay port accepts items through its open front only | |
+| Stop when full | **Works**: the port accepts only what the goal and the next build phase of the Elevator still need. Tested with an export bus, not with a crafting card | T2: the crafting card |
 | Ask for what is missing | By hand: a filter per goal | T4: the Manifest Dock |
 | Launch | A player's button only | T3: redstone launch, as spec 025 says |
-| Feed the Noyau module | **Works** since Mods#269: the Noyau port takes what the module lacks, from a hand, a hopper, a pipe or a bus, and the stage opens | |
+| Feed the Noyau module | **Works**: the same quay ports take what the module lacks, from a hand, a hopper, a pipe or a bus, and the stage opens | |
 
-**With what exists, the network should ship by itself.** Not tried yet: T2 is that test. An export bus with an `ae2:crafting_card` on the capsule port asks
+**With what exists, the network should ship by itself.** Not tried yet: T2 is that test. An export bus with an `ae2:crafting_card` on a quay port asks
 for the goal's items, and the port refuses the first one too many. The player only sets the filter. It is slow
 without speed cards: one item per job, one job at a time per filter. Four cards and several CPUs are part of the build.
 
-**Manifest Dock**, `arffornia:manifest_dock`, **new**. Removes the filter. One block against the capsule port, one
+**Manifest Dock**, `arffornia:manifest_dock`, **new**. Removes the filter. One block against a quay port, one
 channel.
 
 | Rule | Value |
 |---|---|
-| Reads | The team's current goal and what the capsule still misses |
+| Reads | The team's current goal and what the flight still misses |
 | Does | Exports what is in stock, orders the whole missing amount as one job per item when it has a pattern, shows the rest in amber as "no pattern" |
 | Never | Chooses a goal, launches, or touches items under the *keep* number set by the team |
 | Modes | Off, Stock only, Stock and craft. Default: Stock only, so that nobody's reserves vanish by surprise |
@@ -408,8 +408,8 @@ The order to build them in, with the other two paths, is in the [demo journey](i
 | # | Task | Repo | Size | After | Need |
 |---|---|---|---|---|---|
 | T0 | Noyau port accepts the module, spec 025 | Mods | M | | **Done**, Mods#269 |
-| T1 | Give one `ae2:meteorite_compass` as the reward of `tutorial/first_automation`, with a line saying what it is for | Mods or Website | S | | **Must** |
-| T2 | Capsule port accepts only what the goal and the next build phase still miss: **done**, Mods#269. Left: a GameTest with a real export bus and crafting card | Mods | S | | **Must** |
+| T1 | Give one `ae2:meteorite_compass` as the reward of `tutorial/first_automation`, with a line saying what it is for | Mods or Website | S | | **Done**, Mods#289 |
+| T2 | Capsule port accepts only what the goal and the next build phase still miss: **done**, Mods#269. The export bus has its GameTest. Left: a crafting card | Mods | S | | **Must** |
 | T3 | Launch by redstone pulse, for the team's current goal, one launch per pulse | Mods | S | T2 | Should |
 | T4 | Manifest Dock: block, AE2 node, screen, guide page, GameTests. Loaded only with AE2 | Mods | L | T2 | After the demo |
 | T5 | Model and texture of the dock, by the concept round | Assets | M | Owner's pick | After the demo |
@@ -482,7 +482,7 @@ Two things had to be added to get there:
 
 **What a green result does not say.** The checker reads recipes. It does not know that a network needs power, that
 channels exist, that a port can jam, how long anything takes, or that autocrafting ignores locks.
-Apart from the Noyau port, nothing on this page was played in game. T14 is that proof.
+Apart from the module delivery, nothing on this page was played in game. T14 is that proof.
 
 ??? note "The ten milestones, to replay the check"
 
@@ -532,4 +532,4 @@ Not made here. This page edits no generator, checker or shared spec.
 |---|---|---|
 | Q1 | AE2 autocrafting makes locked items, by your decision G1 of 2026-12-08. You said you would think again. With chapter 4 at stage 3 it matters: one pattern opens any AE2 lock of stage 4 | **Keep G1 for machines, but refuse to *encode* a pattern whose milestone is not done.** A player is there at that moment, so the game knows the team. The Water Wheel case that led to G1 still works. Accepted by the owner on 2026-12-23 |
 | Q2 | Channels: AE2's normal rules, or doubled? | **Normal**, with the help above, then look at the first playtest. Taken by the agent, under the owner's delegation of 2026-12-21, reversible |
-| Q3 | The Manifest Dock: in the demo, or after? | **After.** The capsule port as it is should already give a network that ships by itself, with a filter set by hand. Taken by the agent, same delegation, reversible |
+| Q3 | The Manifest Dock: in the demo, or after? | **After.** The quay port as it is should already give a network that ships by itself, with a filter set by hand. Taken by the agent, same delegation, reversible |

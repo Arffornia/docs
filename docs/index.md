@@ -3,7 +3,7 @@ type: explanation
 status: current
 audience: [player, admin, contributor, agent]
 owner: docs-agent
-reviewed: 2026-12-16
+reviewed: 2026-12-24
 ---
 
 # Arffornia
@@ -85,13 +85,14 @@ the ecosystem picture of every project ([light](assets/ecosystem.light.svg), [da
 | Add a mod | [Spec 011](specs/011-mod-intake.md), [content delivery](architecture/content-delivery.md) |
 | Deploy or roll back | [Runbooks](runbooks/index.md), [ADR-0016](decisions/0016-playtest-slots.md) for test slots |
 | Find out why something is the way it is | [Records](records/index.md) |
-| Report a bug | the issue tracker of the [repository](architecture/repositories.md) concerned |
+| Report a bug as a player | [Player path, Help](start/player.md#help) |
+| Report a bug as a contributor | the issue tracker of the [repository](architecture/repositories.md) concerned |
 
 ## At a glance
 
 | | |
 |---|---|
-| Game | Minecraft 1.21.1, NeoForge 21.1.172, Java 21, 327 server mods <!-- Provisioning config/server/modList.json; infra k8s/config/arffornia/server/base/config.yaml:25 (NeoForge), values.yaml:9 (Java 21 image) --> |
+| Game | Minecraft 1.21.1, NeoForge 21.1.172, Java 21, 327 server mods; a small pack of 38 is prepared for the private beta <!-- Provisioning config/server/modList.json; infra k8s/config/arffornia/server/base/config.yaml:25 (NeoForge), values.yaml:9 (Java 21 image) --> |
 | Website | Laravel 13, PHP 8.5, Postgres 17 <!-- Arffornia_Website composer.json; infra k8s/config/postgres/postgres-cluster.yaml --> |
 | Launcher | Electron 45, Vue 3 <!-- Arffornia_Launcher_V.5.2 package.json --> |
 | Platform | Kubernetes, Argo CD, Vault, Envoy Gateway, Longhorn, Garage S3, Prometheus <!-- infra k8s/apps --> |

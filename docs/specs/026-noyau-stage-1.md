@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted. The owner answered all six questions on 2026-12-05 (see Decisions at the end) |
+| **Status** | Implemented as of 2026-12-24. The module is delivered through the quay ports: there is no separate Noyau port block. Accepted. The owner answered all six questions on 2026-12-05 (see Decisions at the end) |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods (machine recipes for the parts), docs (generator, basics file, tutorial file), Arffornia_Website (none: module events exist) |
 | **Related** | Planning item [docs#70](https://github.com/Arffornia/docs/issues/70) · Initiative [#27](https://github.com/Arffornia/docs/issues/27) · [017](017-progression-model/spec.md) (stages, rules 6 and 8, D4) · [generator](017-progression-model/generator.md) · [stage 1 tutorial file](017-progression-model/stage1-tutorial.json) · [Noyau draft](017-progression-model/personas-and-playthroughs.md#noyau-modules-and-components-for-stages-1-to-3) · [fix batch Q4, Q5, Q7](017-progression-model/fix-batch-2026-11.md) · [design rules](017-progression-model/design-rules.md) · Mods [#107](https://github.com/Arffornia/Arffornia_Mods/pull/107) (the 16 components) · Space Elevator redesign, spec 025 ([docs#104](https://github.com/Arffornia/docs/pull/104)) |

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (decisions by Brian, 29 Nov 2026), no question open |
+| **Status** | Implemented as of 2026-12-24. Accepted (decisions by Brian, 29 Nov 2026), no question open |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods (engine, triggers, toast, achievements screen, commands), Arffornia_Website (catalogue, unlocks, badge wall, admin, web triggers, backfill), docs |
 | **Related** | [023](023-tutorials.md) (tutorial engine and its typed triggers, D4 badge) · [008](008-economy-and-rewards.md) (typed rewards) · [009](009-ranks-roles-permissions.md) (permissions, cosmetics) · [012](012-legal-compliance.md) (privacy page) · [017](017-progression-model/spec.md) (milestones, stages, teams) · [018](018-ui-framework.md) (toast and screens) · [019](019-progression-editor-and-stats.md) (profile privacy, stats) · [020](020-crates-and-keys.md) (crate keys, streak) · [022](022-spectacular-multiblocks.md) (multiblocks) · [ADR 0012](../decisions/0012-keep-laravel-add-outbox-events.md) (outbox) · [ADR 0014](../decisions/0014-localize-per-player.md) (per-player language) · [research note](../research/achievements.md) |
