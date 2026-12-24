@@ -271,14 +271,14 @@ milestone does not ask for it.
 |---|---|
 | **Milestone** | `ars_nouveau/ritual_flight`, *The Works Take Off*. **New key** |
 | **Requires** | `ars_nouveau/archmage_spell_book` |
-| **Deliver** | 8 `arffornia:living_core`, 64 `ars_nouveau:source_gem_block`, 32 `ars_nouveau:magebloom`, 16 `ars_nouveau:manipulation_essence` |
-| **Why these counts** | One of each thing the path taught: gems, flowers, essences, parts. 168,000 Source, or 100 rolls. We first asked 256 gem blocks alone: the review called it a tax, and a pickaxe in a geode paid it |
+| **Deliver** | 8 `arffornia:living_core`, 16 `ars_nouveau:source_gem_block`, 32 `ars_nouveau:magebloom`, 16 `ars_nouveau:manipulation_essence` |
+| **Why these counts** | One of each thing the path taught: gems, flowers, essences, parts. 72,000 Source, or 43 rolls. We first asked 256 gem blocks alone: the review called it a tax, and a pickaxe in a geode paid it. 64 blocks were still most of the evening, so 16 since 2026-12-24 |
 | **Unlocks** | `ars_nouveau:ritual_flight`. Accepted by the owner, 2026-12-23 |
 | **Time** | Solo 3 h, team 1 h 30 |
 
 | Part | One chamber | Where it comes from |
 |---|---|---|
-| 64 gem blocks | 11 min | Geode shell, 256 shards, or 256 lapis |
+| 16 gem blocks | 3 min | Geode shell, 64 shards, or 64 lapis |
 | 16 essences | 4 min, their gems included | A clock, a button and redstone on three pedestals |
 | 32 magebloom | | The field of chapter 5, now cut by the brazier |
 

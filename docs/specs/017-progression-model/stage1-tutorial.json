@@ -112,8 +112,8 @@
     "fr": "Doubler ses minerais"
    },
    "teaches": {
-    "en": "Two ingots per ore: the Mekanism enrichment chamber.",
-    "fr": "Deux lingots par minerai : la chambre d'enrichissement de Mekanism."
+    "en": "The Enrichment Chamber: 4 ingots from 3 raw ores, 2 from an ore block mined with Silk Touch.",
+    "fr": "La chambre d'enrichissement : 4 lingots pour 3 minerais bruts, 2 par bloc pris avec Toucher de soie."
    },
    "unlocks": [
     "mekanism:enrichment_chamber"

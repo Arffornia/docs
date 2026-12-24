@@ -268,15 +268,15 @@ Each gauge is a workshop. Reading the wall is reading the factory.
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
-| The Great Regulator | `create/flywheel`, **new** | 48 `arffornia:pressure_frame`, 32 `arffornia:machine_core_pack`, 128 `create:precision_mechanism` | See the table below. Three products from three workshops | `create:flywheel`. Accepted by the owner, 2026-12-23 |
+| The Great Regulator | `create/flywheel`, **new** | 48 `arffornia:pressure_frame`, 32 `arffornia:machine_core_pack`, 32 `create:precision_mechanism` | See the table below. Three products from three workshops | `create:flywheel`. Accepted by the owner, 2026-12-23 |
 
 | Part | Work behind it | One line | Three lines |
 |---|---|---|---|
-| Mechanisms | 160 tries, 160 gold, 800 cogwheels of each size | 32 min | 11 min |
+| Mechanisms | 40 tries, 40 gold, 200 cogwheels of each size | 8 min | 3 min |
 | Frames and packs, Assembler | 240 crafts | 40 min | 14 min |
 | Frames and packs, Smelter | 192 crafts | 32 min | 11 min |
 
-**It can be cheated, and that is fine.** The delivery is 208 items: four stacks. One player can carry them from the
+**It can be cheated, and that is fine.** The delivery is 112 items: three stacks. One player can carry them from the
 workshops to the capsule. The milestone rewards the workshops. The network is rewarded by *Hands off*, task T8.
 
 The flywheel does nothing but turn. It is a trophy: large, brass, and seen from far away. The real rewards are the
@@ -369,7 +369,7 @@ page and are not repeated. The order to build them in is in the [demo journey](i
 | 32 brass casings by hand | 32 clicks | One time only, and the milestone opens the machine that ends it |
 | The blaze trip | A beginner with a wooden sword dies in a fortress | *Copper Veins* gives the first lit burner, so the trip is a choice. The guide says when, with what and how many |
 | Precision Mechanisms | 1 in 5 fails and jams the belt | The guide shows the filter first. Salvage is normal, not a mistake |
-| 128 mechanisms in chapter 8 | 800 cogwheels of each size: about 600 logs and 400 alloy | The forester and a cogwheel deployer line. By hand it is awful, on purpose, and the page says so |
+| 32 mechanisms in chapter 8 | 200 cogwheels of each size: about 150 logs and 100 alloy | The forester and a cogwheel deployer line. By hand it is awful, on purpose, and the page says so |
 | Cardboard | 512 bamboo | The harvester arm of chapter 3 |
 | Boiler water | A boiler that dies for lack of water looks broken | Guide box: three limits, read the lowest with goggles |
 | Trains | The hardest thing in Create to learn alone: glue, seat, driver, schedule | A guide page with one build to copy. First line has one train and no signal |
