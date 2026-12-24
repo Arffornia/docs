@@ -27,11 +27,11 @@
           java = with pkgs; [ jdk21 ];
 
           # Keep in line with composer.json `config.platform.php` in Arffornia_Website.
-          php = pkgs.php83.buildEnv {
+          php = pkgs.php85.buildEnv {
             extensions = { enabled, all }: enabled ++ (with all; [ pdo_pgsql pgsql zip intl ]);
             extraConfig = "memory_limit = 1G";
           };
-          website = [ php pkgs.php83Packages.composer ] ++ node;
+          website = [ php pkgs.php85Packages.composer ] ++ node;
 
           # mkdocs comes from requirements.txt (pip, pinned like CI); Noodle from `go install`.
           # draw.io desktop is Linux-only in nixpkgs: on macOS, `brew install --cask drawio`.

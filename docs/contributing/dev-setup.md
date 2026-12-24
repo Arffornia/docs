@@ -9,7 +9,7 @@ commands (`make check`, `make test`, `make build`; see each repo's `AGENTS.md`).
 |---|---|---|
 | Launcher, Nexus_Java/Logger/Saver/Mods, Provisioning, keycloak theme | Node.js 22 | `node` |
 | Arffornia_Mods, Arffornia_Proxy | JDK 21 (Gradle comes from `./gradlew`) | `java` |
-| Arffornia_Website | PHP 8.3 + Composer, Node.js 22, Docker for the full stack | `php` |
+| Arffornia_Website | PHP 8.5 + Composer, Node.js 22, Docker for the full stack | `php` |
 | docs (this site) | Python 3.13 (`pip install -r requirements.txt`), Go (Noodle), draw.io desktop | `docs` |
 | infra | kubectl, kustomize, helm, kubeconform | `infra` |
 
@@ -31,13 +31,13 @@ binaries: run the launcher inside its `electron_env.nix` (`nix-shell electron_en
 ## Option B: Homebrew (macOS)
 
 ```bash
-brew install node@22 openjdk@21 php@8.3 composer python@3.13 go \
+brew install node@22 openjdk@21 php@8.5 composer python@3.13 go \
   kubectl kustomize helm kubeconform shellcheck actionlint
 brew install --cask drawio            # for `make diagrams` in the docs repo
 brew install --cask orbstack          # or Docker Desktop, for the website's docker compose
 ```
 
-Follow the `brew info` hints to put `node@22`, `openjdk@21` and `php@8.3` on your `PATH`.
+Follow the `brew info` hints to put `node@22`, `openjdk@21` and `php@8.5` on your `PATH`.
 Noodle: `go install github.com/TheGostsniperfr/Noodle/cmd/noodle@main`.
 
 ## Develop on macOS

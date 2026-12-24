@@ -18,8 +18,8 @@ The maintainer's workflow (adopted 2026-10-31; generic version in
 5. **Anything that needs a human goes to the review stack**: decisions, high-risk points,
    manual tests with a guide. Reports stay high level; evidence stays in the PRs.
 6. **The maintainer validates the chantier** ([operating model](operating-model.md)).
-7. **Agents merge and deploy** it, in order, through the orchestrator's merge plan. They never
-   merge anything outside an approved chantier.
+7. **Agents merge** after green CI and the review stamp ([decision log](../decisions/log.md), 2026-12-08). They
+   never merge infra.
 
 No paid services: free tiers, open source and self-hosted tools only.
 
@@ -27,7 +27,7 @@ No paid services: free tiers, open source and self-hosted tools only.
 
 | May | May not |
 |---|---|
-| Open issues, branches and pull requests | Merge, tag, release, delete branches (only the orchestrator, after approval) |
+| Open issues, branches and pull requests; merge their own after green CI and the review stamp | Tag, release, change production, merge infra |
 | Open chantiers and add `chantier: review` | Add `chantier: approved` to their own work |
 | Run builds and tests, install dev dependencies | Read or write secrets, change repo settings |
 | Propose ideas as `proposal` issues | Implement `needs-decision` issues |

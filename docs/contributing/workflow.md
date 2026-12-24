@@ -6,11 +6,10 @@ flowchart LR
   R -->|yes| B[Branch + PR]
   R -->|needs-decision| M[Maintainer answers in the issue] --> R
   B --> C[CI: make check]
-  C --> H[Chantier: PRs grouped,<br/>summary page]
-  H --> V[Maintainer validates the chantier]
+  C --> V[In-session review, stamp]
   V -->|changes| B
-  V -->|approve| G[Orchestrator merges in order]
-  G --> P[Release / deploy]
+  V -->|clean| G[Agent merges]
+  G --> P[Maintainer releases / deploys]
 ```
 
 ## Issues
@@ -27,8 +26,8 @@ flowchart LR
 
 Milestones: **M1 · Foundation & security**, **M2 · Tests & CI**, **M3 · Gameplay foundations**.
 
-All issues show up on the org board **Arffornia Roadmap**, in lanes computed from these labels.
-How work flows through it, and how chantiers are reviewed and merged: [operating model](operating-model.md).
+The plan is GitHub project 4, [Arffornia Planning](https://github.com/orgs/Arffornia/projects/4).
+How chantiers are reviewed and merged: [operating model](operating-model.md).
 
 ## Branches and commits
 
@@ -39,9 +38,9 @@ How work flows through it, and how chantiers are reviewed and merged: [operating
 ## Pull requests
 
 The template asks for **What**, **Why**, **How it was tested** and **Risk & revert**.
-CI must be green. PRs are reviewed as part of a [chantier](operating-model.md); after the
-maintainer approves it, an orchestrator merges its PRs in order with merge commits. Agents never
-merge on their own.
+CI must be green. An agent may merge its own PR after green CI and an `/arffornia:review` stamp
+([decision log](../decisions/log.md), 2026-12-08). Tags, releases, production changes and every infra
+merge stay with the maintainer. Large groups of PRs can still go through a [chantier](operating-model.md).
 
 ## Releases
 
