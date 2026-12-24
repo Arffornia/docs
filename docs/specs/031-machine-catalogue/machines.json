@@ -1,0 +1,992 @@
+{
+ "format": "arffornia.machine-catalogue-plan/1",
+ "about": "Planned Arffornia production machines and the component families they make (spec 031). Not read by the checker: shipped machines are in docs/specs/017-progression-model/machines.json (format arffornia.machine-catalogue/1), which is the truth for them; an entry moves there when its machine ships. Shipped machines below repeat that file's drives; drives this spec adds are under planned_drives. Drive keys follow spec 029: firebox, fe, rotation, source (built after the slice, 029 D5), plus steam (stage 3, direction). scope 'specified' = stage 2 slice, full recipes in recipes.jsonl; scope 'direction' = later stages, not specified. Gain follows spec 029: R_base / R_alt, raw cost per output; target bands 1.15-1.5 for one extra currency, 1.5-2.0 for two or more, cap 2.0, skip_step 1.0-1.5. Gains here are design targets, not computed; scripts/alternatives.py (docs#187) computes the real values. 'consumers' are first values; the generator derives 'serves'. Mod keys separated by '|' mean any one of them. Uses the tag 'transport' (spec 029 display categories).",
+ "drives": [
+  {
+   "key": "firebox",
+   "block": "arffornia:firebox",
+   "cost_per_craft": "vanilla burn rate (1 coal = 8 crafts of 200 t)",
+   "stages": "1-3, extension past stage 1 is Q8"
+  },
+  {
+   "key": "fe",
+   "block": "arffornia:energy_input_port",
+   "cost_per_craft": "2000 FE (10 FE/t for 200 t)"
+  },
+  {
+   "key": "rotation",
+   "block": "arffornia:kinetic_input_port",
+   "cost_per_craft": "32 RPM minimum; load 4 SU per RPM (128 SU at 32 RPM)"
+  },
+  {
+   "key": "steam",
+   "block": "arffornia:steam_inlet",
+   "cost_per_craft": "2000 mB c:steam (10 mB/t)",
+   "stage": 3,
+   "scope": "direction"
+  },
+  {
+   "key": "source",
+   "block": "arffornia:source_coupling",
+   "cost_per_craft": "200 Source",
+   "stage": "after the slice (029 D5 A, item b4)",
+   "mods": [
+    "ars_nouveau"
+   ],
+   "scope": "direction"
+  }
+ ],
+ "machines": [
+  {
+   "key": "smelter",
+   "name": "Smelter",
+   "process": "kiln heat: pyrolysis, cementation, crucible melts",
+   "stage": 1,
+   "status": "shipped",
+   "drives": [
+    "firebox",
+    "rotation"
+   ],
+   "io": {
+    "inputs": "3 items",
+    "outputs": "1 item + 1 fluid"
+   },
+   "products": [
+    "wood_tar",
+    "blister_steel_ingot",
+    "crucible_steel_ingot",
+    "galena_crystal",
+    "iron_ingot (from mill_scale)",
+    "C14"
+   ],
+   "upgrades": [
+    {
+     "stage": 3,
+     "name": "lodestone coil",
+     "adds": [
+      "C14"
+     ]
+    }
+   ],
+   "scope": "shipped"
+  },
+  {
+   "key": "alloy_furnace",
+   "name": "Alloy Furnace",
+   "process": "linked kilns joined by molten channels",
+   "stage": 1,
+   "status": "shipped",
+   "drives": [
+    "firebox",
+    "fe",
+    "rotation"
+   ],
+   "io": {
+    "inputs": "1 metal per kiln",
+    "outputs": "1 alloy"
+   },
+   "products": [
+    "gunmetal",
+    "C16"
+   ],
+   "upgrades": [
+    {
+     "stage": 7,
+     "name": "induction kiln",
+     "adds": [
+      "superalloys"
+     ]
+    }
+   ],
+   "scope": "shipped"
+  },
+  {
+   "key": "assembler",
+   "name": "Assembler",
+   "process": "walking beam: hearth, tilt hammer, lever press, tar and wax pots",
+   "stage": 1,
+   "status": "shipped",
+   "drives": [
+    "firebox",
+    "fe",
+    "rotation"
+   ],
+   "io": {
+    "inputs": "4 items + 1 fluid",
+    "outputs": "1 item + 1 byproduct"
+   },
+   "products": [
+    "steel_gear",
+    "waxed_wire",
+    "gramme_dynamo",
+    "voltaic_pile",
+    "polymer_plate",
+    "energy_lattice",
+    "C10",
+    "C11",
+    "C14",
+    "C15"
+   ],
+   "upgrades": [
+    {
+     "stage": 3,
+     "name": "riveting station",
+     "adds": [
+      "C9",
+      "C10"
+     ],
+     "scope": "direction"
+    },
+    {
+     "stage": 4,
+     "name": "winding jig",
+     "adds": [
+      "enamelled and HV coils"
+     ],
+     "scope": "direction"
+    }
+   ],
+   "scope": "shipped",
+   "planned_drives": [
+    "source"
+   ]
+  },
+  {
+   "key": "forge_press",
+   "name": "Forge Press",
+   "process": "hot forging, ring rolling and press-fitting",
+   "stage": 2,
+   "status": "new",
+   "drives": [
+    "firebox",
+    "fe",
+    "rotation",
+    "steam"
+   ],
+   "io": {
+    "inputs": "3 items + 1 fluid (water)",
+    "outputs": "1 item + 1 byproduct (mill_scale, voidable)"
+   },
+   "products": [
+    "forged_axle",
+    "soft_iron_ring",
+    "machine_core_pack",
+    "C2",
+    "C9",
+    "C10",
+    "C11"
+   ],
+   "upgrades": [
+    {
+     "stage": 4,
+     "name": "closed-die set",
+     "adds": [
+      "precision forgings"
+     ]
+    },
+    {
+     "stage": 6,
+     "name": "steam hammer head",
+     "adds": [
+      "large forgings"
+     ]
+    }
+   ],
+   "scope": "specified",
+   "stations": [
+    "hearth",
+    "rolls",
+    "press",
+    "quench"
+   ],
+   "build": {
+    "crucible_steel_ingot": 8,
+    "steel_gear": 2,
+    "bushed_hub": 2,
+    "crusher_jaw": 1,
+    "minecraft:bricks": 24,
+    "arffornia:firebox": 1
+   }
+  },
+  {
+   "key": "reaction_vat",
+   "name": "Reaction Vat",
+   "process": "digester, fermenting tub, pot still, filter pan",
+   "stage": 2,
+   "status": "new",
+   "drives": [
+    "firebox",
+    "fe",
+    "rotation",
+    "steam",
+    "source"
+   ],
+   "io": {
+    "inputs": "3 items + 1 fluid (water)",
+    "outputs": "1 item + 1 fluid"
+   },
+   "products": [
+    "vinegar",
+    "brine",
+    "nutrient_jar",
+    "distilled_tincture",
+    "growth_matrix",
+    "C5",
+    "C6",
+    "C7",
+    "C15",
+    "C16",
+    "C18"
+   ],
+   "upgrades": [
+    {
+     "stage": 4,
+     "name": "autoclave lid",
+     "adds": [
+      "C15"
+     ]
+    },
+    {
+     "stage": 5,
+     "name": "photoresist line",
+     "adds": [
+      "C18"
+     ]
+    }
+   ],
+   "scope": "specified",
+   "stations": [
+    "hopper",
+    "digester",
+    "tub",
+    "still",
+    "filter"
+   ],
+   "build": {
+    "minecraft:copper_ingot": 16,
+    "gunmetal_ingot": 4,
+    "bushed_hub": 2,
+    "thermopile": 1,
+    "minecraft:glass": 4,
+    "minecraft:bricks": 16,
+    "arffornia:firebox": 1
+   }
+  },
+  {
+   "key": "engraving_bench",
+   "name": "Engraving Bench",
+   "process": "lapping, pantograph engraving, etching",
+   "stage": 3,
+   "status": "new",
+   "drives": [
+    "firebox",
+    "fe",
+    "rotation",
+    "source"
+   ],
+   "io": {
+    "inputs": "2 items + 1 template + 1 fluid",
+    "outputs": "1 item"
+   },
+   "products": [
+    "C3",
+    "C11",
+    "C19",
+    "C20"
+   ],
+   "upgrades": [
+    {
+     "stage": 5,
+     "name": "photo-etching frame",
+     "adds": [
+      "printed boards"
+     ]
+    }
+   ],
+   "scope": "direction"
+  },
+  {
+   "key": "tunnel_kiln",
+   "name": "Tunnel Kiln",
+   "process": "continuous firing on kiln cars",
+   "stage": 3,
+   "status": "shipped-test",
+   "drives": [
+    "fe"
+   ],
+   "io": {
+    "inputs": "1 item per lot",
+    "outputs": "1 item"
+   },
+   "products": [
+    "C19",
+    "C21"
+   ],
+   "upgrades": [
+    {
+     "stage": 5,
+     "name": "sintering segment",
+     "adds": [
+      "carbides"
+     ]
+    }
+   ],
+   "scope": "direction",
+   "planned_drives": [
+    "firebox"
+   ]
+  },
+  {
+   "key": "settling_tank",
+   "name": "Settling Tank",
+   "process": "gravity separation",
+   "stage": 3,
+   "status": "shipped-test",
+   "drives": [],
+   "io": {
+    "inputs": "1 fluid",
+    "outputs": "1 fluid + sediment"
+   },
+   "products": [
+    "slag",
+    "salt_cake"
+   ],
+   "upgrades": [],
+   "scope": "direction"
+  },
+  {
+   "key": "particle_accelerator",
+   "name": "Particle Accelerator",
+   "process": "beam ring with detectors",
+   "stage": 8,
+   "status": "shipped-mechanics",
+   "drives": [
+    "fe"
+   ],
+   "io": {
+    "inputs": "per detector",
+    "outputs": "per detector"
+   },
+   "products": [
+    "C22"
+   ],
+   "upgrades": [],
+   "scope": "direction"
+  }
+ ],
+ "components": [
+  {
+   "key": "C1",
+   "name": "Forged axle",
+   "machines": [
+    "forge_press"
+   ],
+   "stage": 2,
+   "base": "2 crucible_steel_ingot on the Forge Press",
+   "alternates": [
+    {
+     "id": "forge_press/forged_axle_mod_steel",
+     "mods": [
+      "mekanism|immersiveengineering|oritech|railcraft"
+     ],
+     "replaces": "crucible_steel_ingot",
+     "with": "#c:ingots/steel",
+     "gain": 1.5
+    }
+   ],
+   "consumers": [
+    "power",
+    "transport",
+    "tech"
+   ],
+   "scope": "specified"
+  },
+  {
+   "key": "C2",
+   "name": "Steel gear",
+   "machines": [
+    "assembler",
+    "forge_press"
+   ],
+   "stage": 2,
+   "base": "shipped 028 steel_gear: 3 blister_steel_ingot + create:cogwheel on the Assembler",
+   "alternates": [
+    {
+     "id": "assembler/steel_gear_forged_blank",
+     "mods": [],
+     "machine": "forge_press",
+     "replaces": "blister_steel_ingot",
+     "with": "forged gear blank from the Forge Press",
+     "gain": 1.5,
+     "scope": "direction"
+    }
+   ],
+   "consumers": [
+    "tech",
+    "automation",
+    "tools",
+    "processing"
+   ],
+   "scope": "specified"
+  },
+  {
+   "key": "C3",
+   "name": "Etched signal plate",
+   "machines": [
+    "engraving_bench"
+   ],
+   "stage": 3,
+   "base": "galena + gunmetal plate",
+   "alternates": [
+    {
+     "mods": [
+      "ae2"
+     ],
+     "gain": 1.5
+    },
+    {
+     "mods": [
+      "projectred_core"
+     ],
+     "gain": 1.5
+    }
+   ],
+   "consumers": [
+    "storage",
+    "logistics",
+    "automation"
+   ],
+   "scope": "direction"
+  },
+  {
+   "key": "C4",
+   "name": "Gramme dynamo",
+   "machines": [
+    "forge_press",
+    "assembler"
+   ],
+   "stage": 2,
+   "base": "soft_iron_ring (Forge Press) + 4 waxed_wire + gunmetal_ingot, wound on the base Assembler",
+   "alternates": [],
+   "consumers": [
+    "power",
+    "tech"
+   ],
+   "scope": "specified"
+  },
+  {
+   "key": "C5",
+   "name": "Animal glue",
+   "machines": [
+    "reaction_vat"
+   ],
+   "stage": 3,
+   "base": "bones + water",
+   "alternates": [
+    {
+     "mods": [
+      "farmersdelight"
+     ],
+     "with": "farmersdelight:ham",
+     "gain": 1.5
+    }
+   ],
+   "consumers": [
+    "tech",
+    "building"
+   ],
+   "scope": "direction"
+  },
+  {
+   "key": "C6",
+   "name": "Tannin",
+   "machines": [
+    "reaction_vat"
+   ],
+   "stage": 3,
+   "base": "log bark",
+   "alternates": [
+    {
+     "mods": [
+      "farmersdelight|arsdelight"
+     ],
+     "gain": 1.5
+    }
+   ],
+   "consumers": [
+    "farming",
+    "logistics"
+   ],
+   "scope": "direction"
+  },
+  {
+   "key": "C7",
+   "name": "Varnish",
+   "machines": [
+    "reaction_vat"
+   ],
+   "stage": 3,
+   "base": "wood tar + fermented sugar alcohol",
+   "alternates": [
+    {
+     "mods": [
+      "immersiveengineering"
+     ],
+     "with": "immersiveengineering:creosote",
+     "gain": 1.5
+    }
+   ],
+   "consumers": [
+    "tech",
+    "decoration"
+   ],
+   "scope": "direction"
+  },
+  {
+   "key": "C8",
+   "name": "Pile electrolyte and voltaic pile",
+   "machines": [
+    "reaction_vat",
+    "assembler"
+   ],
+   "stage": 2,
+   "base": "vinegar (Reaction Vat: sugar + water) + 2 copper + 1 zinc + 2 paper on the Assembler",
+   "alternates": [
+    {
+     "id": "reaction_vat/brine",
+     "mods": [
+      "mekanism"
+     ],
+     "replaces": "vinegar",
+     "with": "mekanism:salt",
+     "gain": 1.25
+    },
+    {
+     "id": "assembler/voltaic_pile_canvas",
+     "mods": [
+      "farmersdelight"
+     ],
+     "replaces": "minecraft:paper",
+     "with": "farmersdelight:canvas",
+     "gain": 1.5
+    }
+   ],
+   "consumers": [
+    "power",
+    "storage"
+   ],
+   "scope": "specified"
+  },
+  {
+   "key": "C9",
+   "name": "Pressure plate and riveted shell",
+   "machines": [
+    "forge_press",
+    "assembler"
+   ],
+   "stage": 3,
+   "base": "crucible steel plate",
+   "alternates": [
+    {
+     "mods": [
+      "mekanism|immersiveengineering|pneumaticcraft"
+     ],
+     "gain": 1.5
+    }
+   ],
+   "consumers": [
+    "power",
+    "tech",
+    "exploration",
+    "combat",
+    "transport",
+    "processing"
+   ],
+   "scope": "direction"
+  },
+  {
+   "key": "C10",
+   "name": "Structural frame",
+   "machines": [
+    "forge_press",
+    "assembler"
+   ],
+   "stage": 3,
+   "base": "forged steel angle + rivets",
+   "alternates": [
+    {
+     "mods": [
+      "mekanism|immersiveengineering|oritech|railcraft"
+     ],
+     "with": "#c:ingots/steel angle",
+     "gain": 1.5
+    }
+   ],
+   "consumers": [
+    "storage",
+    "tech",
+    "logistics"
+   ],
+   "scope": "direction"
+  },
+  {
+   "key": "C11",
+   "name": "Spring and escapement",
+   "machines": [
+    "forge_press",
+    "engraving_bench"
+   ],
+   "stage": 3,
+   "base": "spring steel + gunmetal wheel",
+   "alternates": [
+    {
+     "mods": [
+      "create"
+     ],
+     "gain": 1.5
+    }
+   ],
+   "consumers": [
+    "automation",
+    "tools",
+    "mobility"
+   ],
+   "scope": "direction"
+  },
+  {
+   "key": "C12",
+   "name": "Nutrient solution (jar)",
+   "machines": [
+    "reaction_vat"
+   ],
+   "stage": 2,
+   "base": "2 bone_meal + rotten_flesh + 2 glass_bottle + water",
+   "alternates": [
+    {
+     "id": "reaction_vat/nutrient_jar_compost",
+     "mods": [
+      "farmersdelight"
+     ],
+     "replaces": "bone_meal + rotten_flesh",
+     "with": "farmersdelight:organic_compost",
+     "gain": 1.5
+    },
+    {
+     "id": "reaction_vat/nutrient_jar_essence",
+     "mods": [
+      "mysticalagriculture"
+     ],
+     "replaces": "bone_meal",
+     "with": "mysticalagriculture:fertilized_essence",
+     "gain": 1.5
+    }
+   ],
+   "consumers": [
+    "farming",
+    "food"
+   ],
+   "scope": "specified"
+  },
+  {
+   "key": "C13",
+   "name": "Distilled tincture",
+   "machines": [
+    "reaction_vat"
+   ],
+   "stage": 2,
+   "base": "4 #minecraft:small_flowers + 2 glass_bottle + water",
+   "alternates": [
+    {
+     "id": "reaction_vat/tincture_sourceberry",
+     "mods": [
+      "ars_nouveau"
+     ],
+     "replaces": "#minecraft:small_flowers",
+     "with": "ars_nouveau:sourceberry_bush",
+     "gain": 1.5
+    },
+    {
+     "id": "reaction_vat/tincture_essence",
+     "mods": [
+      "ars_nouveau"
+     ],
+     "replaces": "#minecraft:small_flowers",
+     "with": "any ars_nouveau:*_essence",
+     "gain": 1.5
+    },
+    {
+     "mods": [
+      "theurgy|occultism"
+     ],
+     "gain": 1.5,
+     "scope": "direction"
+    }
+   ],
+   "consumers": [
+    "magic",
+    "combat"
+   ],
+   "scope": "specified"
+  },
+  {
+   "key": "C14",
+   "name": "Magnetised needle and core",
+   "machines": [
+    "smelter",
+    "assembler"
+   ],
+   "stage": 3,
+   "base": "iron + lodestone",
+   "alternates": [
+    {
+     "mods": [
+      "create"
+     ],
+     "gain": 1.25
+    }
+   ],
+   "consumers": [
+    "exploration",
+    "mobility",
+    "tech"
+   ],
+   "scope": "direction"
+  },
+  {
+   "key": "C15",
+   "name": "Rubber seal and gasket",
+   "machines": [
+    "reaction_vat",
+    "assembler"
+   ],
+   "stage": 4,
+   "base": "vulcanised plant latex (tar seal at stage 1)",
+   "alternates": [
+    {
+     "mods": [
+      "industrialforegoing|treetap|productivetrees"
+     ],
+     "gain": 1.5
+    }
+   ],
+   "consumers": [
+    "logistics",
+    "transport",
+    "exploration"
+   ],
+   "scope": "direction"
+  },
+  {
+   "key": "C16",
+   "name": "Propellant charge and casing",
+   "machines": [
+    "reaction_vat",
+    "alloy_furnace"
+   ],
+   "stage": 4,
+   "base": "charcoal + gunpowder, gunmetal casing",
+   "alternates": [
+    {
+     "mods": [
+      "mekanism|theurgy"
+     ],
+     "gain": 1.5
+    }
+   ],
+   "consumers": [
+    "combat",
+    "exploration"
+   ],
+   "scope": "direction"
+  },
+  {
+   "key": "C17",
+   "name": "Polymer plate (paper phenolic sheet)",
+   "machines": [
+    "assembler"
+   ],
+   "stage": 2,
+   "base": "spec 029 E7: 3 paper + 100 mB wood_tar on the Assembler lever press",
+   "alternates": [
+    {
+     "id": "assembler/polymer_plate_canvas",
+     "defined_in": "spec 029 E7 A",
+     "mods": [
+      "farmersdelight"
+     ],
+     "replaces": "minecraft:paper",
+     "with": "farmersdelight:canvas",
+     "gain": 1.17
+    },
+    {
+     "id": "assembler/polymer_plate_plastic",
+     "defined_in": "spec 029 E7 B, on hold until 029 a3b",
+     "mods": [
+      "industrialforegoing"
+     ],
+     "with": "industrialforegoing:plastic",
+     "gain": null
+    }
+   ],
+   "consumers": [
+    "tech",
+    "logistics",
+    "automation"
+   ],
+   "scope": "specified"
+  },
+  {
+   "key": "C18",
+   "name": "Photoresist",
+   "machines": [
+    "reaction_vat"
+   ],
+   "stage": 5,
+   "base": "varnish + #c:ingots/silver salts (any mod's silver ore)",
+   "alternates": [
+    {
+     "mods": [
+      "immersiveengineering|oritech"
+     ],
+     "gain": 1.25
+    }
+   ],
+   "consumers": [
+    "tech"
+   ],
+   "scope": "direction"
+  },
+  {
+   "key": "C19",
+   "name": "Ground lens",
+   "machines": [
+    "tunnel_kiln",
+    "engraving_bench"
+   ],
+   "stage": 3,
+   "base": "glass blank, lapped",
+   "alternates": [
+    {
+     "mods": [
+      "ae2"
+     ],
+     "with": "ae2:certus_quartz_crystal",
+     "gain": 1.5
+    },
+    {
+     "mods": [
+      "ars_nouveau"
+     ],
+     "with": "ars_nouveau:source_gem",
+     "gain": 1.5
+    },
+    {
+     "mods": [
+      "mysticalagriculture"
+     ],
+     "with": "mysticalagriculture:prosperity_shard",
+     "gain": 1.5
+    }
+   ],
+   "consumers": [
+    "tech",
+    "power",
+    "exploration",
+    "magic",
+    "processing"
+   ],
+   "scope": "direction"
+  },
+  {
+   "key": "C20",
+   "name": "Cut gem facet",
+   "machines": [
+    "engraving_bench"
+   ],
+   "stage": 3,
+   "base": "diamond or emerald",
+   "alternates": [
+    {
+     "mods": [
+      "ars_nouveau|forbidden_arcanus"
+     ],
+     "gain": 1.5
+    }
+   ],
+   "consumers": [
+    "magic",
+    "tools"
+   ],
+   "scope": "direction"
+  },
+  {
+   "key": "C21",
+   "name": "Ceramic insulator",
+   "machines": [
+    "tunnel_kiln"
+   ],
+   "stage": 3,
+   "base": "clay + quartz",
+   "alternates": [
+    {
+     "mods": [
+      "immersiveengineering"
+     ],
+     "gain": 1.5
+    }
+   ],
+   "consumers": [
+    "power",
+    "tech",
+    "processing"
+   ],
+   "scope": "direction"
+  },
+  {
+   "key": "C22",
+   "name": "Exotic products",
+   "machines": [
+    "particle_accelerator"
+   ],
+   "stage": 8,
+   "base": "per spec 022",
+   "alternates": [],
+   "consumers": [
+    "tech",
+    "power",
+    "storage",
+    "logistics",
+    "automation",
+    "magic",
+    "farming",
+    "exploration",
+    "combat"
+   ],
+   "scope": "direction"
+  }
+ ],
+ "neutral_inputs": {
+  "about": "Inputs a base route may use without counting as a forced mod. Spec 029 checks base inputs against open mods and its decided_inputs (base_forces_mod, warning); which of these become decided inputs is spec 029 D11",
+  "tags": [
+   "c:ingots/tin",
+   "c:ingots/zinc",
+   "c:ingots/lead",
+   "c:ingots/silver"
+  ],
+  "items": [
+   "create:zinc_ingot",
+   "create:shaft",
+   "create:cogwheel"
+  ],
+  "flagship_ingredients": {
+   "relay_core": "create:crushed_raw_osmium",
+   "matrix_core": "mekanism:clump_osmium"
+  }
+ },
+ "basics": {
+  "arffornia:polymer_plate": "assembler: 3 minecraft:paper + 100 mB wood_tar (spec 029 E7)",
+  "arffornia:energy_lattice": "assembler: 2 voltaic_pile + 2 osmium_lattice",
+  "arffornia:machine_core_pack": "forge_press (press-fit): 1 gramme_dynamo + 1 steel_gear + 2 drive_core",
+  "arffornia:growth_matrix": "reaction_vat (steep): 2 nutrient_jar + 2 crops (same list as today) + 1 charged_lens"
+ }
+}
