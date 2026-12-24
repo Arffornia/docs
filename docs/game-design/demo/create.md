@@ -303,10 +303,10 @@ the exception on 2026-12-23.
 | `arffornia:drive_core` | The mixer makes it cheaper than hands do | Works |
 | `arffornia:steel_gear` | Needs a `create:cogwheel`. Every Machine Core Pack holds one | Works |
 | Forge Press and Reaction Vat of spec 031 | A natural customer for steam hall rotation | Planned, not used by any milestone here |
-| Capsule port of the Space Elevator | Accepts from belts, funnels and packagers what the goal and the next build phase still need (Mods#269). A gauge can read what is inside | Limit tested on the item handler. Hopper, belt, packager and gauge not tested |
-| Same port, when the goal is full | Refuses the surplus, so a belt should stop | Refusal tested (Mods#269), belt not |
+| Quay port of the Space Elevator | Accepts through its open front, from belts and funnels, what the goal and the next build phase still need. A gauge can read what is inside | Hopper, funnel and belt tested. Packager and gauge not tested |
+| Same port, when the goal is full | Refuses the surplus, so a belt should stop | Refusal tested with an AE2 export bus. A belt that stops is not |
 | Launch by redstone | Closes the hands-off loop | **Missing**, T3 of the AE2 page |
-| Noyau port | Takes the module by hand, hopper or pipe, and opens the stage | Works (Mods#269) |
+| Same ports, for the stage module | Take the module by hand, hopper or pipe, and open the stage | Works |
 
 ## Bridges to AE2 and Ars Nouveau
 
@@ -329,7 +329,7 @@ stage 4.** Spec 029 wants 10 to 40 %.
 ## Signature builds
 
 **1. The Elevator terminal.** A freight station at the foot of the Space Elevator. The train brings boxes,
-`create:package_frogport` lifts them onto a chain, a packager opens them against the capsule port, and a
+`create:package_frogport` lifts them onto a chain, a packager opens them against a quay port, and a
 `create:display_board` shows the counts, read from a gauge by a `create:display_link`. The station hall is planned with
 a `create:schematicannon`, which has no lock, so a team can share the plan. The screenshot has the rails, the smoke and the Elevator in one frame. No
 other server has the Elevator.
@@ -353,7 +353,7 @@ page and are not repeated. The order to build them in is in the [demo journey](i
 | T2 | Elevator: Noyau port and refusal of surplus, **done** (Mods#269). Redstone launch | Mods | | AE2 T3 | Should |
 | T3 | The 12 milestones of this page in the tree, FR and EN | docs, Website | M | docs#205 | **Must** |
 | T4 | Eight guide pages FR and EN: one picture, one build to copy, one "if it does not turn" box. Chapters 1 to 5 first. They must cover: the wheel recipe, glue and slime, gear doublings, catching a blaze, the train's driver, box addresses. Chapters 1 to 5 ship their build as a schematic | Mods | M | T3 | **Must** |
-| T5 | GameTest: hopper, belt, funnel, packager and gauge against the capsule port | Mods | S | AE2 T2 | **Must** before chapter 8 |
+| T5 | GameTest: hopper, belt, funnel, packager and gauge against a quay port. Hopper, funnel and belt are done | Mods | S | AE2 T2 | **Must** before chapter 8 |
 | T6 | Chunk loading for mines, farms and stations. Trains themselves run in unloaded land, their cargo stops do not. FTB Chunks is set to 25 force-loaded chunks, and loading while offline needs a permission | Provisioning, Playtest | S | | **Must** before chapter 6 |
 | T7 | Recipes C2 to C5, C2 and C5 with the new amounts of the demo journey | Mods | S | 029 items a4 and a5 | Should |
 | T8 | Achievements *On time* and *Hands off*, and a Create title at the Station, FR and EN | Mods, Website | S | T5 | Should |

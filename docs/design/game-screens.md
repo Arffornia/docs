@@ -11,6 +11,10 @@
 Code references: `Arffornia_Mods` `origin/main` at `a7a8513` unless marked "PR #240"
 (branch `feat/238-machine-schematic-screens`). Paths are relative to `src/main/java/fr/thegostsniperfr/arffornia/`.
 
+!!! note "Space Elevator screen"
+    The "Portrait" concept below was drawn for the old tower. The Elevator is now a rocket, and its screen is the launch
+    post's. The machine screens are not concerned.
+
 ## Why
 
 The owner rated the machine screens of 2026-12 at 2 to 5 out of 10 ("cheap, not modern, not impressive") and on
