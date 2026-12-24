@@ -318,6 +318,7 @@ with a test.
 | `has_delivery` | milestone: the party holds, or put in the Space Elevator, what it takes | | |
 | `permission` | node | `set_block`, `power_on` | change the plot, light a group of machines |
 | | | `launch_tower` | play the launch of the plot's Space Elevator |
+| | | `close_screen` | close the machine or container the player has open, without a word. `title` does it too, or the screen would hide the text |
 | | | `camera_path` | client camera along points, skipped with `Space` |
 | | | `camera_tour` | captioned preview: 1-8 shots of 1-12 s, 40 s in all |
 | | | `sound`, `particles`, `teleport` | feedback, move inside the plot or home. `particles` with an `item` shows crumbs of that item |
