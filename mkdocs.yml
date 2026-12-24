@@ -168,6 +168,7 @@ nav:
           - 028 First Arffornia materials and the Assembler: specs/028-first-arffornia-materials.md
           - 029 Cross-mod alternatives and multi-mod machines: specs/029-cross-mod-alternatives.md
           - 030 Daily orders and live events: specs/030-daily-orders-and-live-events.md
+          - 036 Modular launch site: specs/036-modular-launch-site.md
       - Research:
           - specs/research.md
           - 004 In-game E2E testing: specs/004-in-game-e2e-testing.md
