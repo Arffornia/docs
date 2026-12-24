@@ -86,9 +86,9 @@ count.
 
 | Machine (tier) | Footprint (W×D×H) | Base rate example | Notes |
 |---|---|---|---|
-| Smelter (0) | 2×2×3 | 30 ingots/min | first machine, hand-built from casings |
+| Smelter (0) | 3×3×3 | 30 ingots/min | first machine, hand-built from casings |
 | Constructor (0) | 2×3×3 | 20 plates/min | a row of them is the first "factory" |
-| Assembler (2) | 3×5×3 | 5 reinforced plates/min | two inputs, item ports on the long sides |
+| Assembler (2) | 5×2×3 | 5 reinforced plates/min | up to four inputs and one fluid, item ports on the long sides |
 | Foundry (3) | 5×5×5 | 10 steel/min | first flagship multiblock (D2) |
 | Refinery (5) | 5×7×7 | fluids, 30 plastic/min | pipes in/out on opposite faces |
 | Manufacturer (6) | 7×9×6 | 1 heavy frame/min | four inputs |
@@ -134,8 +134,8 @@ the same Blockbench sources:
 
 | Example machine | Why it is a good test |
 |---|---|
-| Smelter (2×2×3) | small; shows how the style reads at block scale |
-| Assembler (3×5×3) | item ports and moving arms |
+| Smelter (3×3×3) | small; shows how the style reads at block scale |
+| Assembler (5×2×3) | item ports and moving arms |
 | Foundry (5×5×5) | heat shown by smoke and flames, no glow (decision log 2026-12-16), the first "wow" |
 | Particle Accelerator (ring) | huge, the endgame showpiece (no light trails, decision log 2026-12-16) |
 | Space Elevator (existing) | the pack's identity object; must match the others |

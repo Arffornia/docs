@@ -114,25 +114,29 @@ empty Space Elevator pad. The player crafts the Elevator and places it on the pa
 powers one more part of the factory. At the end the line runs and the Elevator the player crafted
 launches a capsule with their name.
 
-| # | Step | The player does | Taught, in plain words | Target |
-|---|---|---|---|---|
-| 0 | Arrival | Camera glides over the sleeping factory. `Space` (shown on screen) skips | Where this is going | 10 s |
-| 1 | Craft the Space Elevator | Takes the ingredients from the crate, opens the crafting table next to the empty pad, crafts the Elevator (the tracker shows the 3 x 3 pattern, `[R]` in JEI shows it too), places it on the pad. Its lights turn on | The Space Elevator is a normal recipe. Every team needs one. The ingredients come from the current recipe, which the Space Elevator redesign will change (D9) | 40 s |
-| 2 | Pick a goal | Presses `[G]` (key shown in the line), clicks the glowing card **First power**, presses **Target** | A milestone is a goal. The HUD now shows it | 30 s |
-| 3 | Deliver | Takes the items from the crate, puts them in the Space Elevator, presses **Launch**. Toast: "Water wheel unlocked". The stage band moves to `1 / 6` | Delivering is the only way to finish a goal. Goals unlock recipes. Enough goals open the next stage | 45 s |
-| 4 | Use the unlock | The Crafter now shows a recipe it refused before. The player selects it and takes the output; a generator next to it lights up | A locked recipe says which goal unlocks it. Machines need power, like redstone but stored | 45 s |
-| 5 | Build a machine from blocks | Ghost blocks show the two missing Smelter blocks. The player places them; the Smelter forms and melts ore | Some machines are built from several blocks; the ghost shows where. Hold `[W]` on an item for an animated explanation | 45 s |
-| 6 | Launch | Presses **Launch** on the full factory. Capsule, beam, fanfare, the **Liftoff!** achievement toast (024) and a crate key, portal home | Reward | 20 s |
+| # | Step | The player does |
+|---|---|---|
+| 1 | craft_elevator | Crafts a Space Elevator and places it on the pad |
+| 2 | pick_goal | Presses `[G]` and targets First power |
+| 3 | deliver | Delivers what the Space Elevator shows, then launches |
+| 4 | use_unlock | Crafts a Create hand crank at the crafting table |
+| 5 | build_smelter | Places the missing Item Output Port |
+| 6 | form_smelter | Uses the Wrench on the Smelter controller |
+| 7 | use_smelter | Opens the Smelter and makes a first steel |
+| 8 | launch | Launches the capsule from the Space Elevator |
+| 9 | liftoff | Watches the tower take off; crate key and Wrench |
 
-Total: about 4 minutes (the targets add up to 235 s), as the welcome card promises. Every step is
-a checkpoint.
+The tour file announces 5 minutes.
+
+As of 2026-12-24 the camera flight over the factory is a preview played from the menu only, and the
+"about 4 minutes" elsewhere in this spec is the first target.
 
 - The tracker shows the objective **and** its hint from the start, so a slow reader is never
   "stuck" by a timer. `[H]` toggles a compact one-line mode for those who want less.
 - **Skip step** is always available (`[H]` held, the pause screen, `/tutorial skip`). A step
   never waits on a timer to be skippable.
-- If no progress happens for 30 s, the highlight pulses and the camera turns gently toward it.
-  It never auto-completes the step.
+- If no progress happens for 30 s, the highlight pulses; it never auto-completes the step. The
+  camera never moves by itself.
 - The tour uses the real first milestone (**First power**, `first_power` in
   [stage1-tutorial.json](017-progression-model/stage1-tutorial.json)), so the player meets the
   same card in their world.
