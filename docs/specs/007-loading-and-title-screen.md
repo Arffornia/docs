@@ -542,3 +542,18 @@ Differences from the design above, on purpose:
 
 Order: 1 now; 2–5 (loading) and 6–7 (title) in parallel once D1–D3 are answered; 8 with
 the first of them; 9–10 last.
+
+## Round 5 (2026-12-24): one assembly line everywhere
+
+The drawn factory of the rounds above is replaced by the real Smelter and Assembler models. The scene lives in
+Arffornia_Assets `scenes/assembly-line/` and `tools/scenes/assembly-line/`; `build.sh` makes the files of every place.
+
+- **What it shows.** Iron ingots go into the Smelter, steel goes into the Assembler, gears leave in crates. Both
+  recipes exist in the game (`smelter/blister_steel`, `assembler/steel_gear`). The picture simplifies them: the
+  charcoal stays in its bin, and the Assembler takes one ingot instead of three and a cogwheel.
+- **Launcher splash.** A video and its still replace the canvas engine; the still is shown under reduced motion.
+  The line runs from the first moment: the start "at rest" of the player experience above is dropped.
+- **Early window and title screen.** A loop of baked pictures, 10 per second, replaces the sprites on paths: only the
+  tiles that change are stored.
+- **Check.** `check.mjs` follows every item over the whole loop and fails when one appears, disappears or jumps in
+  plain view, join included.

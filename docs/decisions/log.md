@@ -253,6 +253,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-24 | Assembly line animation: the ordinary resource it makes is the steel gear (iron, steel, gears, crates). Completes the 2026-12-24 row under "Website and launcher"; see [spec 007](../specs/007-loading-and-title-screen.md), round 5. | agent, under the owner's delegation of 2026-12-21, reversible |
 | 2026-12-24 | Machine brick texture: the current one is too simple. It needs more detail and relief. Amends 2026-12-23 "brick reference". | owner, review 2026-12-24 |
 | 2026-12-24 | Floating labels: the plate concept, showing the remaining blocks per type or another really useful number. | owner, review 2026-12-24 |
 | 2026-12-24 | Ports and controllers: the display window version of the controller. The Assembler piston is in 3D. The energy socket takes a size between the old and new ones, with no lightning on the sides of the front face and no arrows on the other sides. Valve and gauge are good concepts that need more detail. | owner, review 2026-12-24 |
