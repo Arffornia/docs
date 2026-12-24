@@ -428,6 +428,11 @@ Answered by the owner on 29 Nov 2026.
 | D12 | Alloy Furnace size | 4 kilns at most; more output means a second Alloy Furnace |
 | D13 | Detectors per ring length | 1 per 40 ring blocks, 12 at most; exact numbers tuned in playtests |
 
+!!! note "Superseded on 2026-12-24"
+    The owner decided that no beam ever breaks a block. D5 and D9 no longer apply to blocks: a lost beam stops at the
+    first block and leaves it whole. The shipped `BeamLoss` still breaks one until lot 0 of
+    [spec 037](037-light-energy.md) merges.
+
 ## Work breakdown
 
 | # | Title | Repo | Acceptance criteria | Effort |

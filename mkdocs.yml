@@ -172,6 +172,7 @@ nav:
           - 034 Voltage tiers and transformers: specs/034-voltage-tiers.md
           - 035 Gas port: specs/035-gas-port.md
           - 036 Modular launch site: specs/036-modular-launch-site.md
+          - 037 Light energy: specs/037-light-energy.md
           - 038 Bell Vat and Great Wheel Press: specs/038-bell-and-great-wheel.md
       - Research:
           - specs/research.md

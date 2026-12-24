@@ -36,6 +36,7 @@ are answered, its tasks become `agent-ready` issues.
 | [034](034-voltage-tiers.md) | Voltage tiers and transformers: Low, Medium, High ports; too high breaks the cable or connector, never the machine | M3 | Accepted direction, after the private beta | — |
 | [035](035-gas-port.md) | Gas port on Mekanism's chemical interface | M3 | Ports implemented, recipes to do | — |
 | [036](036-modular-launch-site.md) | Modular launch site: a pad that never gets wider, and quay, return, fuel and power modules the player places. Without enough fuel the rocket waits | M3 | Proposed | Q2 |
+| [037](037-light-energy.md) | Light energy: beams, mirrors, colours, solar boiler on a tower the player builds, lithography, detector in layers | Later | Proposed | Looks of the mirror's foot, the boiler and the detector |
 | [038](038-bell-and-great-wheel.md) | Bell Vat and Great Wheel Press: glue, tannin and salt, soft iron ring and Gramme dynamo, structures, numbers and tests | M3 | Accepted | — |
 
 Specs 004–006 are in an open PR ([#1](https://github.com/Arffornia/docs/pull/1)).
