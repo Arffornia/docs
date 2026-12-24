@@ -67,6 +67,9 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-24 | Electric voltages follow Immersive Engineering: machines ask for a higher or lower voltage, with transformers. | owner, review 2026-12-24 |
+| 2026-12-24 | Gas port: if Minecraft mods share a universal gas standard, as they share RF for energy, use it and code the port. If not, the block is placed in game without a function and says it is in development when placed and on right click. | owner, review 2026-12-24 |
+| 2026-12-23 | Machine lineages follow the stages: a later machine descends from an earlier one. Never upgrade cards. The proposed lineage tree is not decided. | owner, chat 2026-12-23 |
 | 2026-12-21 | Spec 029 D2, D3, D5 to D13 follow their written recommendation: gain bands 1.15 to 1.5 for one extra mod and 1.5 to 2.0 for two or more, capped at 2.0 in raw cost per output; no speed or energy discount; chain gain error above 4.0; breadth saving 10 to 40 %; base recipes may take inputs from mods open at their stage; recipe mode Auto by default; machine badges, a Routes panel and 11 display categories on the graph; Ars Nouveau Source drive only after the slice; the spec is split in 029a (slice) and 029b. | agent, under the owner's delegation of 2026-12-21 (decide at about 80% confidence), reversible ([spec 029](../specs/029-cross-mod-alternatives.md)) |
 | 2026-12-21 | Playable slice D3, new machines: two, a chemistry vessel and a heavy press. No Ars Nouveau Source drive for now. | agent, under the owner's delegation of 2026-12-21, reversible ([playable-slice](../exec-plans/active/playable-slice.md)) |
 | 2026-12-21 | Playable slice D7, processes: the chemistry vessel is a closed steam digester with an open-pan mode; the heavy press is a horizontal toggle press. The look of both stays open and is picked on images by the owner. | agent, under the owner's delegation of 2026-12-21, reversible ([playable-slice](../exec-plans/active/playable-slice.md)) |
@@ -103,6 +106,12 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-24 | Rocket return and reassembly: the booster manoeuvre must look physically believable, without odd spinning, and the whole reassembly is visible with no jump, including the boosters joining the body. | owner, review 2026-12-24 |
+| 2026-12-24 | The current rocket sounds will do for now. Real, more immersive sounds come later. | owner, review 2026-12-24 |
+| 2026-12-23 | The Space Elevator becomes a reusable rocket: fill, ignition, lift-off, boosters and ship coming back, then the next cycle, with lights and personalisation. It replaces the tower look. Supersedes 2026-12-08 "Look picked: r8 A3" and 2026-12-08 "a very tall pylon". The rocket's shape and the pad base stay open. | owner, chat 2026-12-23 |
+| 2026-12-23 | Launch rule: the launch plays in the world for the team and the players nearby, never for the whole server, with a short chat message and the achievements. The harder goals and real stage openings get a bigger show. The animated camera can be skipped, left or rejoined at any time while the launch goes on. A bigger rocket and other animations come with progression. | owner, chat 2026-12-23 |
+| 2026-12-23 | Rocket flight: a tower arm catches the ship and the boosters in flight and puts them back, engines relight higher and earlier, boosters refuel only after the body is back, a timeline replaces the large texts at the top of the screen, and the pit washing and gas venting are cut or strongly shortened because they are too long. | owner, chat 2026-12-23 |
+| 2026-12-23 | Elevator screen, redone from scratch: a mix of the dock and scale model concepts, happening in the world as much as possible, with the real world behind and the website and launcher style. It shows what a goal unlocks and the items already delivered, and the old stock screen is no longer shown. Upgrading the rocket adds installations left and right with new inputs, and the inputs on the dock are the real ports for pipes. Supersedes 2026-12-17 "Space Elevator screen: concept 1 Portrait", rejected as not in the art direction and not impressive. | owner, chat 2026-12-23 |
 | 2026-12-19 | Elevator console: the smooth launch lever swing (22.5 to -25 degrees in 0.5 s, 0.5 s hold, eased return) is validated as is ([Assets#34](https://github.com/Arffornia/Arffornia_Assets/issues/34), [Mods#239](https://github.com/Arffornia/Arffornia_Mods/issues/239)). | owner, review page 2026-12-19 round 4 |
 | 2026-12-19 | Elevator console: c3 is validated as the model. The lever base is dark grey. At launch the lever animation is a smooth swing, done through a dedicated renderer ([Assets#34](https://github.com/Arffornia/Arffornia_Assets/issues/34), [Mods#239](https://github.com/Arffornia/Arffornia_Mods/issues/239)). | owner, review page 2026-12-19 round 3 |
 | 2026-12-18 | Elevator console: option 2, the c3 concept exactly, including the orange pad. This overrides the ~15% orange guideline for this block. The lever is tilted as in the earlier desk version ([Assets#34](https://github.com/Arffornia/Arffornia_Assets/issues/34), [Mods#239](https://github.com/Arffornia/Arffornia_Mods/issues/239)). Supersedes 2026-12-18 "option 3, the c3 lectern". | owner, review page 2026-12-18 round 2 |
@@ -112,9 +121,9 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 | 2026-12-15 | Idea, not decided: upgrading the Space Elevator at later tiers could be a quest or milestone with higher costs. Manual or automatic on tier unlock is open ([docs#160](https://github.com/Arffornia/docs/issues/160)). | owner, chat |
 | 2026-12-09 | Model pass: the mast is about a third taller. The current ring count is kept, spread over the new length. Accent rings at regular intervals mark the larger sections so the mast is not ultra-regular. Then textures. Small details come later. | owner, chat |
 | 2026-12-09 | If the Blockbench model's P2 shape (from the r8 A3 look) fails its last allowed review loop, the orchestrator picks the option the evaluator scored best and continues. The other options go on the status page so the owner can switch. | owner, chat |
-| 2026-12-08 | Look picked: r8 A3 (white and graphite lattice mast, purple rings, 3-leg tripod, purple injection bay) for stage 1. Later stages add floating illuminated rings. Rings light bottom to top. Launch animation. Supersedes 2026-12-08 stone and metal look (r6 rejected). | owner, chat |
+| 2026-12-08 | (superseded) Look picked: r8 A3 (white and graphite lattice mast, purple rings, 3-leg tripod, purple injection bay) for stage 1. Later stages add floating illuminated rings. Rings light bottom to top. Launch animation. Supersedes 2026-12-08 stone and metal look (r6 rejected). | owner, chat |
 | 2026-12-08 | Deliveries open after the foundation (G2 = A). | owner, chat |
-| 2026-12-08 | The look follows the machines' art direction (futuristic, Satisfactory-like): a very tall pylon with a medium-wide 3-leg base, items injected at the base and sent up on launch, beautiful animations. | owner, chat |
+| 2026-12-08 | (superseded) The look follows the machines' art direction (futuristic, Satisfactory-like): a very tall pylon with a medium-wide 3-leg base, items injected at the base and sent up on launch, beautiful animations. | owner, chat |
 | 2026-12-08 | Cost is about 1-2 h of early farming and mining, with no time target. Proportional to its size. Careful with diamonds, which alone can take about 1 h. | owner, chat |
 | 2026-12-08 | A very big, very tall Satisfactory-like machine visible from far. One of the first blocks, needed as soon as you plan the next stage. Placement preview shows the footprint. Supersedes 025 compact 3x3. | owner, chat |
 | 2026-12-08 | The tutorial never gifts the Space Elevator. | owner, chat |
@@ -126,6 +135,8 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-24 | Guide: the sheet concept, in the website and launcher art direction, very high quality with very good features. | owner, review 2026-12-24 |
+| 2026-12-23 | Help for beginners: the proposed direction is accepted, and its screens are prepared as images. No temporary version. | owner, chat 2026-12-23 |
 | 2026-12-18 | Tutorial rewards may include materials used in the tutorial, as a smoother transition. Nothing after the tutorial may require it: a player who skips it must still be able to do everything, for example the Space Elevator delivery, only with more effort. | owner, review page 2026-12-18 |
 | 2026-12-15 | A6: keep the tutorial lock on the Create hand crank. | owner, chat |
 | 2026-12-15 | In-game UI: welcome direction A. No full-caps small labels, no glow or lighting effects on in-game UI panels, and one "Revoir l'accueil" entry point (Mods#223). | owner, chat |
@@ -145,6 +156,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-23 | Login streak: it is not paused, it keeps resetting. | owner, chat 2026-12-23 |
 | 2026-12-22 | Private demo: no fighting between players inside claimed land. | agent, per owner delegation of 2026-12-21, reversible ([demo journey](../game-design/demo/index.md)) |
 | 2026-12-16 | Daily orders (spec 030 D1): 3 a day, 2 from the active path and 1 open; missed orders are kept up to one week (21); 1 reroll a day; no streak ([spec 030](../specs/030-daily-orders-and-live-events.md)). | owner, chat (via orchestrator, "pour les quêtes, ça me va, je suis tes recommandations", 2026-12-16 ~23:30) |
 | 2026-12-16 | Level 5 pacing (spec 030 D2): keep 3,000 path XP for level 5; daily orders fill the gap. Add one late quest to the Grower path ([spec 030](../specs/030-daily-orders-and-live-events.md)). | owner, chat (via orchestrator, "pour les quêtes, ça me va, je suis tes recommandations", 2026-12-16 ~23:30) |
@@ -188,6 +200,9 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-24 | Title menu: the hexagon tiles of today's menu stay, redone in the website and launcher art direction with much higher quality. The five other concepts are rejected. The version is not picked yet. | owner, review 2026-12-24 |
+| 2026-12-24 | The new assembly line animation makes an ordinary resource, not rocket parts, and replaces the old one everywhere: mod loading screen, GitHub page, launcher, website and documentation (asked on 2026-12-23). | owner, review 2026-12-24 |
+| 2026-12-23 | No Discord video of the rocket until it can be filmed in Minecraft, to show the real thing. | owner, chat 2026-12-23 |
 | 2026-12-18 | Progression page: no rework. [Website#285](https://github.com/Arffornia/Arffornia_Website/issues/285) is put on hold and the current graph is kept. The owner only wants to see the Arffornia machines in the graph, meaning which machine is needed at which stage, if feasible. A list of candidate additions is on the status page for him to pick from. | owner, review page 2026-12-18 round 2 |
 | 2026-12-18 | The Winter Lights 2026 event is not run. No launch date is set; the official launch is possibly February 2027. Quality over speed: no deadline pressure, no events to fill the gap. | owner, chat |
 | 2026-12-16 | "Roadmap" and "Chantiers" leave the docs top menu ([docs#182](https://github.com/Arffornia/docs/pull/182), [docs#186](https://github.com/Arffornia/docs/pull/186)). | owner, chat (via orchestrator, 'all good pour tes recommandations', ~18:45) |
@@ -210,6 +225,11 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-23 | The owner alone decides when the closed beta opens. Until then the owner is the tester, as too many problems remain. | owner, chat 2026-12-23 |
+| 2026-12-23 | The proposal of a kept world for the private beta evenings is refused: only the production world is kept, other worlds are temporary. | owner, chat 2026-12-23 |
+| 2026-12-23 | The archived repository of the old website stays public. | owner, chat 2026-12-23 |
+| 2026-12-23 | The macOS check may be skipped when no runner is available for it. | owner, chat 2026-12-23 |
+| 2026-12-23 | Review budget: at most 4 review agents for one change. High-risk changes get 2 or 3 finders, one verifier and one round; other changes get one reviewer; prototypes, concept pages and catalogue text get no code review. Reason: reviews used 48 % of a usage window. | agent, under the owner's delegation of 2026-12-21, reversible, after the owner asked where the quota went |
 | 2026-12-18 | Perf spec 032 D1, rule (b): a formed machine runs while its master chunk ticks. Parts in unloaded chunks are trusted through the cached structure. Ports in unloaded chunks are paused ([docs#196](https://github.com/Arffornia/docs/pull/196)). | owner, review page 2026-12-18 |
 | 2026-12-18 | Perf spec 032 D2: performance budgets are set on a simulated mid-range PC and a simulated low-end PC. The owner's RTX 5080 is used only to catch regressions. To start, a game instance limited in CPU, GPU and RAM on the owner's workstation serves as the lab. The homelab iGPU is not set up yet. Check on other real PCs later ([docs#196](https://github.com/Arffornia/docs/pull/196)). | owner, review page 2026-12-18 |
 | 2026-12-18 | docs PRs: #183 and #175 merged as they are. #187, #185, #184 and #194 are to be reworked. Assets#31 closed. | owner, review page 2026-12-18 |
@@ -231,6 +251,14 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-24 | Machine brick texture: the current one is too simple. It needs more detail and relief. Amends 2026-12-23 "brick reference". | owner, review 2026-12-24 |
+| 2026-12-24 | Floating labels: the plate concept, showing the remaining blocks per type or another really useful number. | owner, review 2026-12-24 |
+| 2026-12-24 | Ports and controllers: the display window version of the controller. The Assembler piston is in 3D. The energy socket takes a size between the old and new ones, with no lightning on the sides of the front face and no arrows on the other sides. Valve and gauge are good concepts that need more detail. | owner, review 2026-12-24 |
+| 2026-12-23 | Chemistry vessel: the "bell" model. Heavy press: the "great wheel" model. Every energy needs a visible source, here the steam piping. Closes the look left open on 2026-12-21 (D7). | owner, chat 2026-12-23 |
+| 2026-12-23 | Smelter screen: accepted once the points from the in-game visit are fixed ([Mods#250](https://github.com/Arffornia/Arffornia_Mods/pull/250)). | owner, chat 2026-12-23 |
+| 2026-12-23 | All machines share a kit of common parts (inputs, outputs, chimneys, bricks), each part validated once. Machine inputs and outputs use the art direction of the hand-placed blocks. A few variants are kept for diversity. | owner, chat 2026-12-23 |
+| 2026-12-23 | Brick reference for all machines: the Assembler chimney brick, several colours, not too detailed, no black dots or noise. A black brick is black on every face. | owner, chat 2026-12-23 |
+| 2026-12-23 | The team star effect is set aside: almost frightening and with no clear use. The rocket leaving far away is enough. | owner, chat 2026-12-23 |
 | 2026-12-22 | Hand-placed machine blocks (casings, ports, controllers): direction A, the metal frame, is the base, rated 5 to 6 out of 10, not to be merged as is. Corrections asked: no big arrows; what a block does and which way must be easy to read, for example blue for an input and orange for an output; structure blocks more metallic; less uniform, richer and prettier textures and models. | owner, voice message (via orchestrator) |
 | 2026-12-22 | The round 3 look of the ten hand-placed machine blocks (casing, item, fluid, energy and rotation ports, firebox, Smelter and Assembler controllers) is accepted and goes in the mod: "ça a l'air plutôt bien, je te laisse mettre in-game". Look: Arffornia_Assets#38. Blue is an input, orange an output. | owner, evening (via orchestrator) |
 | 2026-12-22 | On these blocks, flames, rollers and drip stand still while the machine is idle, and on a block that is not part of a machine. The front of a port is only its look: a port works from the same sides as before and a structure accepts it turned any way. | orchestrator, under the owner's delegation of 2026-12-21, reversible |
@@ -250,7 +278,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 | 2026-12-17 | Machine screens adopt the open-machine cutaway paradigm, Smelter first; opening duration decided in game. Quote: "Yes, let's do the animated Smelter in the game, it suits me. The opening animation seems really too short: 0.3 s, you don't have time to see it; on the GIF it looks almost instant. It must be fairly fast, but find a good compromise between slow enough to be visual and stylish and fast enough to be practical. Maybe it's only the preview; we'll decide for real in game." | owner, chat |
 | 2026-12-17 | Each machine has two models: an exterior-only world model (no interior, element count kept low for lag) and a separate screen model with the interior, part locators and the opening animation, loaded only by its screen. | owner, chat |
 | 2026-12-17 | Machine screens: direction A "vanilla schematic" (drawn process window as the hero) with direction B's glass tank gauge. The letters A, B, C are those of the game screens page, not the superseded 2026-12-16 "direction C Schéma vanilla" ([docs#190](https://github.com/Arffornia/docs/pull/190), [game screens](../design/game-screens.md)). | owner, chat (via orchestrator, 2026-12-17) |
-| 2026-12-17 | Space Elevator screen: concept 1 "Portrait" (the tower full height in a sky window) with concept 2's numbered ladder of the stage's milestones, one numbered stop per milestone of the stage (6 in the mockup) ([docs#190](https://github.com/Arffornia/docs/pull/190)). | owner, chat (via orchestrator, 2026-12-17) |
+| 2026-12-17 | (superseded) Space Elevator screen: concept 1 "Portrait" (the tower full height in a sky window) with concept 2's numbered ladder of the stage's milestones, one numbered stop per milestone of the stage (6 in the mockup) ([docs#190](https://github.com/Arffornia/docs/pull/190)). | owner, chat (via orchestrator, 2026-12-17) |
 | 2026-12-16 | Machine and space elevator screens ([Mods#240](https://github.com/Arffornia/Arffornia_Mods/pull/240) and the elevator screens) are rejected as too cheap (owner rated 2-5/10). A new art direction based on a state-of-the-art review of mod GUIs is being made. Mods#240 is on hold. Supersedes 2026-12-16 "Machine screens: direction C" and "Machine GUIs: v1 was too simple" until the new direction lands; those rows are marked superseded. | owner, chat (via orchestrator, 'all good pour tes recommandations', ~18:45) |
 | 2026-12-16 | Item icons: set I1 is chosen. | owner, chat |
 | 2026-12-16 | Standing rule: no glow or lighting effects in visuals (models, textures, icons, renders). Extends the 2026-12-15 rule for in-game UI panels. | owner, chat |
