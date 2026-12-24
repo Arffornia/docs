@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Proposed. The owner fixed the rules marked "owner" on 2026-12-24 and gave full autonomy on the rest. Other choices are "agent, under the owner's delegation of 2026-12-21, reversible" |
-| **Milestone** | First slice after the private beta. It must not delay it |
+| **Status** | Proposed. The owner fixed the rules marked "owner" on 2026-12-24, picked the mirror and the tower the same day, and gave full autonomy on the rest. The detector's look is open. Other choices are "agent, under the owner's delegation of 2026-12-21, reversible" |
+| **Milestone** | Everything here comes after the private beta. It must not delay it |
 | **Repos** | Arffornia_Mods (light network, blocks, recipes, tests), Arffornia_Assets (models), docs (machine list, generator data) |
 | **Related** | [002](002-machine-framework.md) (machines, ports) · [017](017-progression-model/spec.md) (stages) · [022](022-spectacular-multiblocks.md) (Heliostat Field, Particle Accelerator; amended here) · [029](029-cross-mod-alternatives.md) (alternative recipes) · 031 machine catalogue ([docs#184](https://github.com/Arffornia/docs/pull/184)) · 032 performance budgets ([docs#196](https://github.com/Arffornia/docs/pull/196)) · [034](034-voltage-tiers.md) (voltage) |
 
@@ -13,7 +13,7 @@ Sunlight is an energy the player can see, aim and split. A mirror catches the su
 mirrors turn it. A machine that receives the beam works.
 
 - Early: one beam heats the Smelter instead of coal.
-- Middle: a field of mirrors feeds a tower. The tower gives steam or one strong beam. A prism splits it into
+- Middle: a field of mirrors feeds a boiler on top of a tower the player builds. It gives steam or one strong beam. A prism splits it into
   three colours, and each colour has its own job.
 - End: light prints chips in a lithography hall, and the particle accelerator makes the plates it prints from.
 
@@ -30,6 +30,7 @@ Light is optional. Every item needed to progress has a route without it.
 | L5 | A few machines take light as an extra input. It is a real alternative and never forced |
 | L6 | The endgame has lithography like ASML's machines: chips, then quantum |
 | L7 | The accelerator's detectors get a new look and a real use |
+| L8 | The player builds the tower, at the height they want. The machine is only the boiler set on top |
 
 L1 also applies to the accelerator. It supersedes the 2026-11-29 decision "a misaligned beam breaks the first
 nearby block" and D5 and D9 of spec 022.
@@ -162,7 +163,8 @@ sends the rest to heat. Real leaves reflect green; we keep green for growth beca
 | Light Sensor / Capteur de lumière | Gives redstone from 0 to 15 by strength | 4 |
 | Light Port / Prise de lumière | Takes light into a machine, next to its normal drive | 4 |
 | Prism / Prisme | Splits white into red, green and blue | 6 |
-| Solar Tower / Tour solaire | Takes 48 linked Sun Mirrors. Its head is a **Boiler Head** (steam) or a **Light Head** (one strong beam) | 6 |
+| Solar Boiler / Chaudière solaire | Sits on a tower the player builds. Takes 48 linked Sun Mirrors, gives steam | 6 |
+| Light Head / Tête de lumière | Same place and same rules as the boiler. Gives one strong beam instead of steam | 6 |
 | Fibre and Fibre End / Fibre et Embout de fibre | Carries light round corners and through walls | 7 |
 | Arc Lamp / Lampe à arc | Makes white light from FE, for the night | 7 |
 
@@ -180,7 +182,7 @@ Going round from FE to light and back returns less than 20 %, so there is no fre
 20 FE/t is what Mekanism's Solar Generator makes by default (50 J/t at 2.5 J per FE). Its Advanced one makes 120 FE/t.
 Both were read in the pack's jar, `MekanismGenerators-1.21.1-10.7.14.79`.
 
-The tower's useful light is `6,000 × (1 − e^(−raw / 6,000))`, the shipped formula with a new cap.
+The useful light of a boiler or Light Head is `6,000 × (1 − e^(−raw / 6,000))`, the shipped formula with a new cap.
 
 | Sun Mirrors on the tower | 8 | 16 | 24 | 48 |
 |---|---|---|---|---|
@@ -191,6 +193,54 @@ values fit under the code's maxima: `steam_per_heat` from 1 to 4 and `heat_cap` 
 four steam turbines at 200 FE/t each.
 
 **Light is never the best power source.** The tower is worth building for its strong beam. Power is a side use.
+
+### The tower: the player builds it
+
+There is no tower machine and no tower model. The player builds a tower with any blocks and sets the boiler on top.
+The Light Head follows the same rules.
+
+| Question | Rule |
+|---|---|
+| Size of the boiler | 3 x 3 x 3 blocks |
+| Height | Free, from the ground up. No minimum, and height gives no bonus |
+| Support | The 9 blocks under the boiler have a solid top face: stone, planks, casings, upper slabs. Leaves, fences and torches do not count |
+| What stands below | Not checked. Pillars, a lattice or a full building are all fine |
+| Mirrors | 48 at most, linked with the Wrench. Same limit as the shipped field |
+| Reach | The line from mirror to boiler is 48 blocks at most, like any beam. The shipped field stops at 16 |
+| Where the light lands | The middle of the nearest side face, one block above the base |
+| Line of sight | Same rule as a beam. Another Sun Mirror also stops it |
+| Water and steam | Ports on the boiler. The player runs the pipes up and down the tower |
+| Two boilers | One mirror serves one boiler |
+
+**Why build high?** To see over things. Computed on flat ground with the 48 nearest mirrors, at least 4 blocks from the
+centre. The height is the number of blocks under the boiler.
+
+| Layout | Mirrors that see the boiler |
+|---|---|
+| Boiler on the ground, one mirror every 2 blocks | 36 of 48: the front ones hide the others |
+| Boiler 1 block up or more, open ground | 48 of 48 |
+| A building 4 high at 9 blocks, mirrors behind it from 12 blocks | 0 up to height 6, 48 from height 12 |
+| Same with a building 6 high | 0 up to height 12, 48 from height 20 |
+
+**A wide platform hides the boiler.** The mirrors look up from below. With one mirror every 2 blocks:
+
+| Platform | Height 6 | Height 8 | Height 16 |
+|---|---|---|---|
+| As wide as the boiler | 48 | 48 | 48 |
+| 1 block wider on each side | 48 | 32 | 12 |
+| 2 blocks wider on each side | 12 | 0 | 0 |
+
+A walkway still works with mirrors placed further out. The player learns this from the world:
+
+- While the boiler is held, its outline is green or red and names the block that is missing under it.
+- A linked mirror that sends nothing shows a dashed line up to the block in the way, and its name.
+- The boiler's screen says "41 of 48 mirrors see the boiler" and counts each reason: blocked, no sky, too far, unloaded.
+
+**When something breaks.** If a support block goes, the boiler stops and says which one. It does not fall, drop or lose
+its links, water or steam. It starts again when the block is back.
+
+**Cost.** One mirror per boiler is checked each second, at most 50 block reads. The support is 9 reads on the same tick.
+A change beside the boiler is seen at once, a change along a line within 48 seconds.
 
 ### Which machines take light, and why
 
@@ -244,6 +294,8 @@ The Vat and the Bench are proposals of docs#184 and are not in the game yet. The
 ## Endgame
 
 ### The detector: one machine that grows
+
+This part is about what the detector does. Its look is open: see [Look](#look).
 
 Today four detectors (Spectrometer, Calorimeter, Quantum Trap, Void Analyser) are four separate 5x5x5 blocks, each
 one a gate for one recipe family. We propose **one detector that gains a layer at each stage**. The four existing
@@ -389,6 +441,8 @@ measured it.** Our only bench runs an RTX 5080 (spec 032). The slice needs one r
 | Unload and reload each part of a chain: no light from an unloaded chunk, no chunk loaded | GameTest |
 | Player damage by strength, never the last half heart, never a mob | GameTest |
 | Claim edge, allied team, another team's mirror | GameTest with FTB Chunks |
+| Boiler on nine solid blocks works, on eight it stops with its links kept, then starts again | GameTest |
+| Mirror lines: other mirrors, walkways, a wall, 48 blocks, an unloaded chunk. Same counts as the two tables above | unit, GameTest |
 | Smelter: light first, then coal, progress kept | GameTest |
 | 1,000 parts: trace, backstop and idle cost inside the budget | GameTest with a timer |
 | Beam and angle plate in French and English, day, night, with a shader pack | screenshots |
@@ -424,48 +478,44 @@ mirror a second time, or if a small PC slows down.
 | 0 | **No block broken by the accelerator beam** (L1). A small fix in `BeamLoss`, independent of the rest | nothing |
 | 1 | First slice, then the test evening | beta done |
 | 2 | Lens, Half Mirror, Shutter, Sensor, claims, damage, final models | a good test |
-| 3 | Tower with two heads on the shipped Heliostat code, new numbers | lot 2 |
+| 3 | Solar Boiler and Light Head on a tower built by the player, on the shipped Heliostat code, new numbers | lot 2, look of the boiler picked |
 | 4 | Prism, colours, light recipes of the Vat and the Bench | those machines |
 | 5 | Fibre, Arc Lamp | lot 4 |
-| 6 | Detector in layers, trace choice, Trace Plates | stage 8 content |
+| 6 | Detector in layers, trace choice, Trace Plates | stage 8 content, a new look picked by the owner |
 | 7 | Lithography Hall, chips, quantum chip | lots 4 and 6 |
 
 Lots 2 to 5 are one or two agent nights each. Lots 6 and 7 are larger and need their own process sheet.
 
 ## Migration
 
-- `heliostat_mirror` and `heliostat_receiver` keep their ids. They become the Sun Mirror and the Boiler Head.
+- `heliostat_mirror` and `heliostat_receiver` keep their ids. They become the Sun Mirror and the Solar Boiler.
+- The shipped receiver is one block and the boiler is 3 x 3 x 3. A placed receiver stops, keeps its links and asks for the
+  missing blocks. Mirrors now hide each other, so a dense field on flat ground needs its boiler one block up.
 - The four detector blocks keep their ids until lot 6, which then has to convert formed detectors.
-- Spec 022 is amended when lot 0 and lot 3 merge: beam loss, sun curve, field numbers.
+- Spec 022 is amended when lot 0 and lot 3 merge: beam loss, sun curve, field numbers, reach, mirrors that hide each other.
 
 ## Look
 
-Three concepts per object, rendered with our kit's parts and textures. They are concept models, not game assets.
-A separate judge scored them from the pictures alone, without the names or this text.
+Three concepts per object were rendered with our kit's parts and textures. The owner answered on 2026-12-24.
+**The pictures below are first-round concepts. None of them is the final model.**
 
-| Object | Concepts and first-round scores out of 10 | Kept |
+| Object | Owner's answer | Next round |
 |---|---|---|
-| Mirror | A graduated ring 7 · B seven plates 4.5 · C lantern 6.5 | **A** |
-| Tower | A brick observatory 6 · B steel mast 6.5 · C lighthouse 4 | **B** |
-| Detector | A cut layers 7 · B eight coils 7.5 · C great wheel 5 | **B** |
+| Mirror | **B, seven plates** | Same plates, with a richer foot and mount. The player must see where to push |
+| Tower | **The player builds it. Only the boiler is drawn.** B, the steel mast, was the closest without being liked | The boiler alone: technical and modern, never medieval. Shown on three towers built from ordinary blocks |
+| Detector | **None.** C not at all, A too round for Minecraft, B not dense enough | New concepts: square, dense, block by block. The four layers must still read from outside |
 
-The rejected detector of the 2026-12-23 concept page scored 3. The game itself has no detector model yet: a formed one
-still shows placeholder blocks. The three kept concepts were then corrected once on the judge's remarks: glass up to
-the ring, steam and beams that land on the tubes, a cradle and an outgoing beam.
+The next round follows the usual process: really different concepts, a separate judge, then the owner picks on images.
 
-A second, fresh judge scored the corrected versions: mirror 7, tower 7.5, detector 8, detector stages 7.5. The mirror
-still needs a crank the hand can hold. The lithography hall went from 5 to 7.5 after one correction. The judge then
-asked for the beam to leave through its port. That was done and not scored again.
+![First round, not picked: the mirror as one round plate. The seven plates replace it](037-light-energy/mirror.jpg)
 
-![The mirror: a round plate in a graduated brass ring](037-light-energy/mirror.jpg)
+![First round: the steel mast. The player now builds the tower, and only the boiler on top is redrawn](037-light-energy/tower.jpg)
 
-![The tower: a steel mast with red-hot tubes and steam](037-light-energy/tower.jpg)
+![First round, refused: the detector with eight copper coils](037-light-energy/detector.jpg)
 
-![The detector at stage 10: eight copper coils round a layered barrel](037-light-energy/detector.jpg)
+![First round, refused as a look: one layer per stage. The principle stays a proposal](037-light-energy/detector-stages.jpg)
 
-![The detector, one layer per stage: tracks, crystals, coils, outer wheel](037-light-energy/detector-stages.jpg)
-
-![The first slice: a Sun Mirror, one relay and the Smelter](037-light-energy/first-slice.jpg)
+![The first slice: a Sun Mirror, one relay and the Smelter. The mirrors are from the first round](037-light-energy/first-slice.jpg)
 
 ## Decisions
 
@@ -477,13 +527,20 @@ asked for the beam to leave through its port. That was done and not scored again
 | D4 | Night | Solar Firebox falls back to coal | agent |
 | D5 | Damage | Players only, from 400 lm, never the last half heart | agent, within L1 |
 | D6 | Power | 100 lm = 20 FE/t. Never the best source | agent |
-| D7 | Detectors | One that grows by layers, instead of four | agent, to confirm with the look |
+| D7 | Detectors | One that grows by layers, instead of four | agent. Its look is open |
 | D8 | Quantum chip only by light | Yes, as an optional item. No milestone may ask for it | agent, within L5 |
 | D9 | First slice | After the private beta, on its own branch | owner brief |
+| D10 | Mirror look | Seven plates, richer foot and mount | owner |
+| D11 | Tower | Built by the player at any height. The machine is the boiler on top | owner |
+| D12 | Detector look | None of the three. To redesign | owner |
+| D13 | Boiler rules | 3 x 3 x 3, nine solid blocks under it, no minimum height, no height bonus | agent |
+| D14 | Mirrors and boiler | 48 mirrors, 48 blocks of reach, mirrors hide each other | agent |
 
 ## Not verified
 
 - Nothing was run in the game. No Gradle run, no server, no client.
+- The tower tables come from a small script that walks the same cells as the mod's `LineOfSight`. They assume mirrors one
+  block high: to compute again if the final mirror is taller.
 - Rendering cost on a small GPU, and the Java trace cost.
 - Raw savings of the light recipes: to compute with `alternatives.py` when the items exist.
 - Whether players find it fun. The slice is there to tell.
