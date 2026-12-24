@@ -274,7 +274,7 @@ milestone does not ask for it.
 | **Deliver** | 8 `arffornia:living_core`, 16 `ars_nouveau:source_gem_block`, 32 `ars_nouveau:magebloom`, 16 `ars_nouveau:manipulation_essence` |
 | **Why these counts** | One of each thing the path taught: gems, flowers, essences, parts. 72,000 Source, or 43 rolls. We first asked 256 gem blocks alone: the review called it a tax, and a pickaxe in a geode paid it. 64 blocks were still most of the evening, so 16 since 2026-12-24 |
 | **Unlocks** | `ars_nouveau:ritual_flight`. Accepted by the owner, 2026-12-23 |
-| **Time** | Solo 3 h, team 1 h 30 |
+| **Time** | Three beginners 1 h 21, computed from the recipes on 2026-12-24 |
 
 | Part | One chamber | Where it comes from |
 |---|---|---|

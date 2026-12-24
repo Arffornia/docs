@@ -162,14 +162,14 @@ The last stage, everything is optional.
 | **Return to Sender** `create/display_board` | `create/deployer`, `create/fluid_pipe` | 24 `polymer_plate`, 128 `create:cardboard` | `create:display_board`, `create:stock_link` | 1 h 15 / 3 h |
 | **All Aboard** `create/track_station` | `create/mechanical_arm`, `create/spout` | 12 `pressure_frame`, 256 `create:track` | `create:track_station`, `create:track_signal` | 2 h 30 / 6 h |
 | **The Factory Restocks Itself** `create/factory_gauge` | `create/display_board`, `create/mechanical_arm` | 12 `machine_core_pack`, 12 `energy_lattice`, 32 `create:precision_mechanism` | `create:factory_gauge` | 1 h 15 / 3 h |
-| **The Great Regulator** `create/flywheel` | `create/factory_gauge`, `create/track_station`, `create/steam_engine` | 48 `pressure_frame`, 32 `machine_core_pack`, 32 `create:precision_mechanism` | `create:flywheel` | 4 h / 10 h |
+| **The Great Regulator** `create/flywheel` | `create/factory_gauge`, `create/track_station`, `create/steam_engine` | 48 `pressure_frame`, 32 `machine_core_pack`, 32 `create:precision_mechanism` | `create:flywheel` | 2 h 04 for three beginners |
 | **Point to Point** `ae2/me_p2p_tunnel` | `ae2/energy_acceptor` | 16 `control_frame`, 16 `ae2:fluix_smart_dense_cable` | `ae2:me_p2p_tunnel` | 30 min / 1 h |
 | **4k Components** `ae2/cell_component_4k` | `ae2/vibration_chamber` | 16 `control_frame`, 16 `ae2:cell_component_1k` | `ae2:cell_component_4k`, `ae2:4k_crafting_storage` | 30 min / 1 h 15 |
 | **Brains and Batteries** `ae2/dense_energy_cell` | `ae2/vibration_chamber` | 8 `living_core`, 16 `ae2:energy_cell` | `ae2:dense_energy_cell`, `ae2:crafting_accelerator` | 30 min / 1 h 15 |
 | **The Crystal Heist** `ae2/spatial_io_port` | `ae2/vibration_chamber` | 16 `living_core`, 16 `ae2:fluix_pearl` | `ae2:spatial_io_port` | 1 h / 2 h |
 | **Honey, I Shrunk the Items** `ae2/condenser` | `ae2/cell_component_4k`, `ae2/me_p2p_tunnel`, `mekanism/purification_chamber` | 8 `matrix_core`, 8 `ae2:cell_component_4k` | `ae2:condenser`, `ae2:quantum_ring` | 1 h 15 / 3 h |
 | **Tribute** `ars_nouveau/archmage_spell_book` | `ars_nouveau/magebloom_block`, `ars_nouveau/ritual_brazier` | 4 `control_frame`, 4 `living_core`, 1 `ars_nouveau:wilden_tribute` | `ars_nouveau:archmage_spell_book` | 1 h 30 / 3 h |
-| **The Works Take Off** `ars_nouveau/ritual_flight` | `ars_nouveau/archmage_spell_book` | 8 `living_core`, 16 `ars_nouveau:source_gem_block`, 32 `ars_nouveau:magebloom`, 16 `ars_nouveau:manipulation_essence` | `ars_nouveau:ritual_flight` | 1 h 30 / 3 h |
+| **The Works Take Off** `ars_nouveau/ritual_flight` | `ars_nouveau/archmage_spell_book` | 8 `living_core`, 16 `ars_nouveau:source_gem_block`, 32 `ars_nouveau:magebloom`, 16 `ars_nouveau:manipulation_essence` | `ars_nouveau:ritual_flight` | 1 h 21 for three beginners |
 | **Ready for Take-off** `mekanism/jetpack` | `mekanism/purification_chamber`, `tutorial/first_storage` | 4 `control_frame`, 4 `living_core`, 4 `mekanism:basic_chemical_tank` | `mekanism:jetpack` | - |
 
 **Modules.** Stage 1: 16 `seed_core`. Stage 2: 41 `relay_core`. Stage 3: 32 `matrix_core`. Stage 4 is the last one and has
