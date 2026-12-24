@@ -1,5 +1,5 @@
 ---
-status: Draft: needs decisions
+status: "Partly implemented: the launcher reads the lock file, the rest needs decisions"
 date: 2026-10-31
 ---
 

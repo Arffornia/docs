@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (decisions by Brian, 21 Nov 2026) |
+| **Status** | Implemented as of 2026-12-24. Accepted (decisions by Brian, 21 Nov 2026) |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Website (editor, player view, stats, API), Arffornia_Mods (events, in-game editing commands), docs (graph tool) |
 | **Related** | Initiatives [#28](https://github.com/Arffornia/docs/issues/28) (graph tool), [#32](https://github.com/Arffornia/docs/issues/32) (UI) · [017](017-progression-model/spec.md) (model, draft and publish) · [018](018-ui-framework.md) (one graph component, D2 web) |

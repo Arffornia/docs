@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (decisions by Brian, 29 Nov 2026), no question open · The Crafter Block is retired (owner decision 2026-12-09, [decisions log](../decisions/log.md)): its mentions below are historical |
+| **Status** | Implemented as of 2026-12-24. The launch it teaches is now the rocket's, and a first line tutorial was added. Accepted (decisions by Brian, 29 Nov 2026), no question open · The Crafter Block is retired (owner decision 2026-12-09, [decisions log](../decisions/log.md)): its mentions below are historical |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods (engine, tutorial dimension, HUD, Ponder scenes), Arffornia_Website (viewer highlight, stats), Arffornia_Provisioning (spawn gate, permissions), docs |
 | **Related** | [007](007-loading-and-title-screen.md) (the factory that powers on) · [008](008-economy-and-rewards.md) (typed rewards) · [009](009-ranks-roles-permissions.md) (permissions) · [017](017-progression-model/spec.md) (stages, milestones, [stage 1 tutorial graph](017-progression-model/stage1-tutorial.json)) · [018](018-ui-framework.md) (HUD and screens) · [019](019-progression-editor-and-stats.md) (stats) · [020](020-crates-and-keys.md) (crate keys, spawn) · [021](021-unified-guide.md) (GuideME guide) · [024](024-achievements-and-badges.md) (achievements and badges) · [ADR 0014](../decisions/0014-localize-per-player.md) · [ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) · [research note](../research/onboarding.md) |
@@ -11,7 +11,7 @@
 
 A new player joins a pack of about 330 mods and one custom mod whose rules no other pack has: a
 Space Elevator that completes milestones by delivery, stages that open at 80 %, team
-progressions, the Crafter, the Smelter and the progression viewer. Today nothing explains them.
+progressions, the Crafter, the Smelter and the progression viewer. When this was written, nothing explained them.
 
 This spec adds:
 
@@ -112,7 +112,7 @@ guide teach it. The tour never holds back something a player needs.
 The tour runs in a private plot of the tutorial dimension: a small, half-built factory around an
 empty Space Elevator pad. The player crafts the Elevator and places it on the pad, then each step
 powers one more part of the factory. At the end the line runs and the Elevator the player crafted
-launches a capsule with their name.
+launches its rocket.
 
 | # | Step | The player does |
 |---|---|---|
@@ -508,7 +508,7 @@ readable in 30 seconds, pausable by nature. The same page is in the tutorial men
 
 - **The factory wakes up.** The plot holds the machines of the loading screen (007). Each
   `power_on` lights a group: belts move, lamps turn teal, smoke rises.
-- **The launch.** The last step launches a capsule with the player's name, the beam of the title
+- **The launch.** The last step launches the rocket, the beam of the title
   screen, a short fanfare, the badge and the key dropping in.
 - **Arrival.** 10 s over the sleeping factory, skipped with `Space`, never replayed unless asked.
 - **Little reading.** Pictures, highlights and ghost blocks carry the lesson; text confirms it.

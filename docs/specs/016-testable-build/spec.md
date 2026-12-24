@@ -1,5 +1,5 @@
 ---
-status: "Draft: needs decisions"
+status: "Partly implemented: beta launcher, staging, test slots and `playtest up` exist"
 date: 2026-11-01
 ---
 

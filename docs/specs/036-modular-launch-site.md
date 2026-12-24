@@ -7,6 +7,10 @@
 | **Repos** | Arffornia_Mods (site, modules, tutorial), Arffornia_Assets (cut of the ground model), docs |
 | **Related** | [025](025-space-elevator-and-builder.md) (Elevator, build phases) · [017](017-progression-model/spec.md) (stages) · [022](022-spectacular-multiblocks.md) · [ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) · [large multiblocks research](../research/multiblock-state-of-the-art.md) (R1 to R7) · Code read: [Mods#310](https://github.com/Arffornia/Arffornia_Mods/pull/310) at `3af2df06` |
 
+!!! note "Main has moved since this was written"
+    The measures below come from an earlier version of the rocket. On `main` the site covers 24 x 30 blocks at every
+    stage and only grows upwards.
+
 ## Summary
 
 The launch site covers 34 x 38 blocks on the first day and grows by itself to 80 x 41, while players build around it.

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Implemented, in review (2026-11-23): items 2-10 in open PRs, owner test pending |
+| **Status** | Implemented: items 2-10 are merged. A new title menu is in review |
 | **Milestone** | M3 · Gameplay foundations (client polish; no gameplay dependency) |
 | **Repos** | Arffornia_Mods (early-window jar, title screen, test hooks), Arffornia_Launcher (splash and handoff), Arffornia_Provisioning (`fml.toml`, mod list) |
 | **Related** | [002](002-machine-framework.md) (machines), [003](003-machine-tier-plan.md) (tiers, palette), research specs in [docs#1](https://github.com/Arffornia/docs/pull/1): [004 in-game testing](https://github.com/Arffornia/docs/blob/docs/tooling-research/docs/specs/004-in-game-e2e-testing.md), [005 3D models](https://github.com/Arffornia/docs/blob/docs/tooling-research/docs/specs/005-3d-model-pipeline.md), [018 UI framework](018-ui-framework.md) |

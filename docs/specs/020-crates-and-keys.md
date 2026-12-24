@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Accepted (decisions by Brian, 22 Nov 2026) |
+| **Status** | Implemented as of 2026-12-24. Accepted (decisions by Brian, 22 Nov 2026) |
 | **Milestone** | M3 · Gameplay foundations |
 | **Repos** | Arffornia_Mods (key item, crate block, opening, calendar screen), Arffornia_Website (reward type, streak calendar API, profile), docs |
 | **Related** | [008](008-economy-and-rewards.md) (rewards, shop, currency) · [010](010-vote-sites.md) (vote rewards) · [018](018-ui-framework.md) (native screens vs web UI) |

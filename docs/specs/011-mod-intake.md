@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft: needs decisions |
+| **Status** | Superseded by [017](017-progression-model/spec.md) and initiative [#28](https://github.com/Arffornia/docs/issues/28) |
 | **Milestone** | M3 · Gameplay foundations (after spec 001 lands) |
 | **Repos** | Arffornia_Provisioning (mod list, KubeJS), Arffornia_Website (gates), Arffornia_Mods (patches) |
 | **Related** | Mods [#13](https://github.com/Arffornia/Arffornia_Mods/issues/13) (18 candidates) · [001](001-recipes-datapack.md) · [003](003-machine-tier-plan.md) (entry tiers) · the platform's compatibility pipeline (owned by the platform agent) |

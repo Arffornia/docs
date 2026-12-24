@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposed. Agent design under the owner's autonomy grant of 2026-12-09 ("6 or 7 out of 10 is enough: it tests the concept"), revised the same day for the owner's power and lock principle ([below](#power-and-locks-the-owner-principle-of-2026-12-09)). Brian validates it in game |
+| **Status** | Implemented as of 2026-12-24. Agent design under the owner's autonomy grant of 2026-12-09 ("6 or 7 out of 10 is enough: it tests the concept"), revised the same day for the owner's power and lock principle ([below](#power-and-locks-the-owner-principle-of-2026-12-09)). Brian validates it in game |
 | **Milestone** | M3 · Gameplay foundations; board 4, Jalon Bêta 2 |
 | **Repos** | Arffornia_Mods (items, fluid, Assembler, recipes), Arffornia_Assets (models, textures), docs (generator data) |
 | **Related** | [017](017-progression-model/spec.md) (stages, keystones) · [generator](017-progression-model/generator.md) · [026](026-noyau-stage-1.md) (stage 1 parts and module) · [025](025-space-elevator-and-builder.md) · cross-mod synergy idea [docs#152](https://github.com/Arffornia/docs/issues/152) · locked-recipes plan ([docs#149](https://github.com/Arffornia/docs/pull/149), [docs#69](https://github.com/Arffornia/docs/issues/69)) · milestone lock [Mods#180](https://github.com/Arffornia/Arffornia_Mods/pull/180) · [proof data](028-first-arffornia-materials/recipes.jsonl) |

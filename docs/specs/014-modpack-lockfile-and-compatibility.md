@@ -1,5 +1,5 @@
 ---
-status: Draft: needs decisions
+status: "Partly implemented: the lock file ships, the rest needs decisions"
 date: 2026-10-31
 ---
 
