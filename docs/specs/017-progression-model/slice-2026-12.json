@@ -5,7 +5,7 @@
  "mods": ["create", "ae2", "ars_nouveau", "farmersdelight", "mekanism", "mekanismgenerators", "mysticalagriculture"],
  "free": ["ae2:energy_acceptor", "ae2:energy_cell", "ars_nouveau:scribes_table"],
  "stages": [
-  {"threshold": 0.8, "module": {"arffornia:seed_core": 32}},
+  {"threshold": 0.8, "module": {"arffornia:seed_core": 16}},
   {"threshold": 0.4, "module": {"arffornia:relay_core": 41}},
   {"threshold": 0.4, "module": {"arffornia:matrix_core": 32}},
   {"module": {}}
@@ -43,6 +43,9 @@
    "unlocks": ["mekanism:metallurgic_infuser", "mekanism:steel_casing", "mekanism:enrichment_chamber"]},
   {"key": "tutorial/first_storage",
    "stage": 1,
+   "description": {
+    "en": "All your items in one ME terminal. The longest goal here: it can wait for stage 2.",
+    "fr": "Tous tes objets dans un terminal ME. Le plus long : tu peux le garder pour l'étape 2."},
    "requires": ["tutorial/ore_doubling"],
    "deliver": {"arffornia:osmium_lattice": 16, "arffornia:charged_lens": 16, "mekanism:dust_osmium": 64},
    "unlocks": ["ae2:charger", "ae2:inscriber", "ae2:annihilation_core", "ae2:cell_component_1k", "ae2:fluix_glass_cable", "ae2:formation_core", "ae2:drive", "ae2:item_storage_cell_1k", "ae2:terminal"]},
@@ -296,7 +299,7 @@
     "en": "Your whole factory earned it: a giant Flywheel that everybody will see turning.",
     "fr": "Toute ton usine l'a mérité : un volant d'inertie géant que tout le monde verra tourner."},
    "requires": ["create/factory_gauge", "create/track_station", "create/steam_engine"],
-   "deliver": {"arffornia:pressure_frame": 48, "arffornia:machine_core_pack": 32, "create:precision_mechanism": 128},
+   "deliver": {"arffornia:pressure_frame": 48, "arffornia:machine_core_pack": 32, "create:precision_mechanism": 32},
    "unlocks": ["create:flywheel"]},
   {"key": "ae2/me_p2p_tunnel",
    "stage": 4,
@@ -359,7 +362,7 @@
     "en": "The Flight ritual lifts everyone near the brazier: fly over the factory you built.",
     "fr": "Le rituel de vol soulève tout le monde près du brasero : survole l'usine que tu as bâtie."},
    "requires": ["ars_nouveau/archmage_spell_book"],
-   "deliver": {"arffornia:living_core": 8, "ars_nouveau:source_gem_block": 64, "ars_nouveau:magebloom": 32, "ars_nouveau:manipulation_essence": 16},
+   "deliver": {"arffornia:living_core": 8, "ars_nouveau:source_gem_block": 16, "ars_nouveau:magebloom": 32, "ars_nouveau:manipulation_essence": 16},
    "unlocks": ["ars_nouveau:ritual_flight"]},
   {"key": "mekanism/jetpack",
    "stage": 4,

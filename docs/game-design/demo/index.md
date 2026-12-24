@@ -48,7 +48,7 @@ Frontier player opens it.
 |---|---|---|---|---|
 | **1. Arrival** | The tour (4 min) and *First steps* (up to 50 min, shared). Each player picks a path, gets its kit and does two small quests: level 2 and a title the same evening. They build the Elevator foundation, deliver *First power* and start the tar line | The first launch from their own pad | Titles beside names. Another team's launch in the sky, if one opens a stage | The tar line is running and *Water power* is 16 planks away |
 | **2. The river works** | *Water power*, *First automation*. The reward is a meteorite compass. Then four jobs at once: Workshop makes plates and *First electricity*, Grower farms for *Green thumb*, Frontier leaves for the crater and a dozen Nether quartz, Arcane casts a first spell | A press that runs with nobody near it | The board at the Station: the weekly contract, and how many crates are in | The compass points somewhere, and the four presses are down there |
-| **3. One block for ten chests** | *Ore doubling*, *First storage network*. All four craft 32 Seed Cores and feed the Noyau port. **Stage 2 opens** | The chest wall fits in one block. Then their own launch | Everybody online sees that launch. "gg" in chat | Five new graphs light up, so nobody waits for a turn |
+| **3. One block for ten chests** | *Ore doubling*, *First storage network*. All four craft 16 Seed Cores and feed the Noyau port. **Stage 2 opens** | The chest wall fits in one block. Then their own launch | Everybody online sees that launch. "gg" in chat | Five new graphs light up, so nobody waits for a turn |
 | **4. Four workshops** | In parallel: crushers, dry chamber, kitchen and jar, a terminal, the cutting board. Five milestones is the bar, and each player brings at least one. The Assembler starts the parts of the 41 Relay Cores | Osmium ore falls through the crushers by the stack: 41 lumps for the module in a minute. The gem that took 50 s takes 5 | One crate each for the contract, on the way to the Station. The evening capsule lifts it | The module says 14 of 41. A second Assembler on the river would halve the rest |
 | **5. Brass** | Fan, tubes, pipes, buses that press plates alone. The last Relay Cores go in. **Stage 3 opens.** The team lights the burner it was given and pours its first brass | The first brass ingot, from a fire that came as a gift | The contract is reached, a lamp lights on the plaza, everyone who brought a crate is paid | The burner also fits under a boiler. Next evening, every shaft in the base speeds up at once |
 
@@ -65,11 +65,12 @@ the crystal heist, the flight above the works, the hands-off launch.
 | **1** | Tour, path, kit, two quests, the foundation, *First power* | A launch of their own | Tar is cooking |
 | **2** | *Water power*, *First automation* | The river works for them | The compass |
 | **3** | *First electricity*, *Ore doubling*, the crater, a small farm | Ore counts double | Four presses in the bag |
-| **4** | *First storage network*, *Green thumb*, 32 Seed Cores. **Stage 2 opens** | The server sees "a solo player launches" | Which graph first? They all fit |
+| **4** | *First storage network*, *Green thumb*, 16 Seed Cores. **Stage 2 opens** | The server sees "a solo player launches" | Which graph first? They all fit |
 | **5** | Their favourite graph: crushers, chamber or terminal. One contract crate | The first workshop that is really theirs | Next in line, and it is short |
 
 Stage 3 opens around evening 8. The goal of the slice plan, stage 2 within three sessions, is **missed by about
-one evening** in this estimate. The playtest decides: if it is true, lower the Seed Core module first.
+one evening** in this estimate. The Seed Core module went from 32 to 16 on 2026-12-24 for this reason. The playtest decides
+whether that is enough.
 
 A solo player meets every mod a little, because the modules mix them. They never have to finish a graph they dislike.
 
@@ -102,7 +103,7 @@ no page estimated it.
 
 ### Stage 1: 7 milestones
 
-6 of 7 milestones and 32 Seed Cores open stage 2.
+6 of 7 milestones and 16 Seed Cores open stage 2.
 
 | Milestone | Requires | Delivery | Opens | Team / solo |
 |---|---|---|---|---|
@@ -161,17 +162,17 @@ The last stage, everything is optional.
 | **Return to Sender** `create/display_board` | `create/deployer`, `create/fluid_pipe` | 24 `polymer_plate`, 128 `create:cardboard` | `create:display_board`, `create:stock_link` | 1 h 15 / 3 h |
 | **All Aboard** `create/track_station` | `create/mechanical_arm`, `create/spout` | 12 `pressure_frame`, 256 `create:track` | `create:track_station`, `create:track_signal` | 2 h 30 / 6 h |
 | **The Factory Restocks Itself** `create/factory_gauge` | `create/display_board`, `create/mechanical_arm` | 12 `machine_core_pack`, 12 `energy_lattice`, 32 `create:precision_mechanism` | `create:factory_gauge` | 1 h 15 / 3 h |
-| **The Great Regulator** `create/flywheel` | `create/factory_gauge`, `create/track_station`, `create/steam_engine` | 48 `pressure_frame`, 32 `machine_core_pack`, 128 `create:precision_mechanism` | `create:flywheel` | 4 h / 10 h |
+| **The Great Regulator** `create/flywheel` | `create/factory_gauge`, `create/track_station`, `create/steam_engine` | 48 `pressure_frame`, 32 `machine_core_pack`, 32 `create:precision_mechanism` | `create:flywheel` | 2 h 04 for three beginners |
 | **Point to Point** `ae2/me_p2p_tunnel` | `ae2/energy_acceptor` | 16 `control_frame`, 16 `ae2:fluix_smart_dense_cable` | `ae2:me_p2p_tunnel` | 30 min / 1 h |
 | **4k Components** `ae2/cell_component_4k` | `ae2/vibration_chamber` | 16 `control_frame`, 16 `ae2:cell_component_1k` | `ae2:cell_component_4k`, `ae2:4k_crafting_storage` | 30 min / 1 h 15 |
 | **Brains and Batteries** `ae2/dense_energy_cell` | `ae2/vibration_chamber` | 8 `living_core`, 16 `ae2:energy_cell` | `ae2:dense_energy_cell`, `ae2:crafting_accelerator` | 30 min / 1 h 15 |
 | **The Crystal Heist** `ae2/spatial_io_port` | `ae2/vibration_chamber` | 16 `living_core`, 16 `ae2:fluix_pearl` | `ae2:spatial_io_port` | 1 h / 2 h |
 | **Honey, I Shrunk the Items** `ae2/condenser` | `ae2/cell_component_4k`, `ae2/me_p2p_tunnel`, `mekanism/purification_chamber` | 8 `matrix_core`, 8 `ae2:cell_component_4k` | `ae2:condenser`, `ae2:quantum_ring` | 1 h 15 / 3 h |
 | **Tribute** `ars_nouveau/archmage_spell_book` | `ars_nouveau/magebloom_block`, `ars_nouveau/ritual_brazier` | 4 `control_frame`, 4 `living_core`, 1 `ars_nouveau:wilden_tribute` | `ars_nouveau:archmage_spell_book` | 1 h 30 / 3 h |
-| **The Works Take Off** `ars_nouveau/ritual_flight` | `ars_nouveau/archmage_spell_book` | 8 `living_core`, 64 `ars_nouveau:source_gem_block`, 32 `ars_nouveau:magebloom`, 16 `ars_nouveau:manipulation_essence` | `ars_nouveau:ritual_flight` | 1 h 30 / 3 h |
+| **The Works Take Off** `ars_nouveau/ritual_flight` | `ars_nouveau/archmage_spell_book` | 8 `living_core`, 16 `ars_nouveau:source_gem_block`, 32 `ars_nouveau:magebloom`, 16 `ars_nouveau:manipulation_essence` | `ars_nouveau:ritual_flight` | 1 h 21 for three beginners |
 | **Ready for Take-off** `mekanism/jetpack` | `mekanism/purification_chamber`, `tutorial/first_storage` | 4 `control_frame`, 4 `living_core`, 4 `mekanism:basic_chemical_tank` | `mekanism:jetpack` | - |
 
-**Modules.** Stage 1: 32 `seed_core`. Stage 2: 41 `relay_core`. Stage 3: 32 `matrix_core`. Stage 4 is the last one and has
+**Modules.** Stage 1: 16 `seed_core`. Stage 2: 41 `relay_core`. Stage 3: 32 `matrix_core`. Stage 4 is the last one and has
 no module.
 
 A delivery is one or two Arffornia parts and one thing of its own mod, the owner's rule of 2026-11-28. The one exception is in
@@ -226,7 +227,7 @@ Read in the merged order, all requirements respected:
 - **It does not let a team skip the game.** The weight is in the module, not in the threshold: at stage 2, going from
   0.6 to 0.4 saves 4 minutes of Assembler out of 83. The 41 Relay Cores still need plates, lattices, cores, crops
   and crushed osmium.
-- **Stage 1 stays at 0.8.** The 32 Seed Cores can be made without any milestone. At 0.4, three deliveries would
+- **Stage 1 stays at 0.8.** The 16 Seed Cores can be made without any milestone. At 0.4, three deliveries would
   open stage 2 before the first network, and the tour's lessons would be skipped.
 
 ## Bridges
@@ -331,7 +332,7 @@ command. The sky launch and the contract come in cut 2: until then the others se
 | # | Task | Repo | Size | After | Proof expected | State |
 |---|---|---|---|---|---|---|
 | 1 | Demo pack without the full pack's recipe scripts, for **Create and Mekanism** (Create T1) | Provisioning | M | | No recipe gives an item of an absent mod. The run below gives 43 of 43 on a fresh dump | **Done**, Provisioning#82, #83 |
-| 2 | Noyau port takes the module and opens the stage (AE2 T0) | Mods | M | | GameTest: 32 Seed Cores by hopper, stage 2 opens once | **Done**, Mods#269 |
+| 2 | Noyau port takes the module and opens the stage (AE2 T0) | Mods | M | | GameTest: the Seed Cores by hopper, stage 2 opens once | **Done**, Mods#269 |
 | 3 | Corrected checker on main, on a fresh dump | docs | S | 1 | `make check` green on main | Done in [docs#216](https://github.com/Arffornia/docs/pull/216) |
 | 4 | Pin this order: stage, delivery, requirements, unlocks, thresholds, modules (Create T3, AE2 T6, Ars T1 and T2) | docs | M | 3 | The generator run twice gives the same 43 milestones | **Done**, [docs#212](https://github.com/Arffornia/docs/issues/212), `slice-2026-12.json` |
 | 5 | Names and one-line texts, EN and FR, and publish the graph on staging (Ars T3 and T11) | docs, Website | S | 4 | Screenshots of the four stages, both languages | **Done**, [docs#213](https://github.com/Arffornia/docs/issues/213) |
