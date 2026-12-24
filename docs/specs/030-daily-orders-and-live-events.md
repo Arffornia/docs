@@ -7,6 +7,9 @@
 | **Repos** | Arffornia_Website (orders generator, events table, scheduler, admin, pages), Arffornia_Mods (order runtime, event runtime, admin commands, zones), Arffornia_Playtest (rehearsal), docs (event reviews) |
 | **Related** | Initiative rewards and engagement [#33](https://github.com/Arffornia/docs/issues/33) · [027](027-player-paths-kits-cosmetic-economy.md) (paths, XP, Arffs, quests) · [024](024-achievements-and-badges.md) (trigger engine, seasonal and event badges, `event_result`) · [023](023-tutorials.md) (trigger format) · [020](020-crates-and-keys.md) (keys) · [017](017-progression-model/spec.md) (stages) · [008](008-economy-and-rewards.md) (faucet metrics) · ideas [#116](https://github.com/Arffornia/docs/issues/116) Orbital Directive, [#121](https://github.com/Arffornia/docs/issues/121) stress events, [#178](https://github.com/Arffornia/docs/issues/178) Rival Consortium, [#179](https://github.com/Arffornia/docs/issues/179) black-box reports, [#111](https://github.com/Arffornia/docs/issues/111) Founders Monument · Website [#279](https://github.com/Arffornia/Arffornia_Website/pull/279) (`content:check`, content facts, draft generator) |
 
+!!! note "Changes proposed by [033](033-server-life.md)"
+    The weekly contract replaces the Orbital Directive (idea 9, work item 17). Daily orders and team contracts would wait until after the private demo.
+
 ## Summary
 
 Brian, 2026-12-16: "We need daily quests too. With lots of events we can run, and real pipelines to get
