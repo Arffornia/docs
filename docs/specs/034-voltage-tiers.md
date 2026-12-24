@@ -166,11 +166,12 @@ energy. A block that is not on it can never break, so a mod added later is safe 
 | Step | Time | What the server does |
 |---|---|---|
 | Contact made | 0 | Marks the contact as wrong, even with no energy in it |
-| Energy offered | countdown starts | Refuses it. 200 ticks (10 s), long enough to read one sentence and break a block |
-| Contact removed, or no energy for 1 s | any | Countdown back to zero, nothing lost |
-| End of the countdown | 10 s | Checks the conditions again, then breaks the part |
+| Energy offered while C1 to C5 are true | countdown starts | Refuses the energy. 200 ticks (10 s), long enough to read one sentence and break a block |
+| Contact removed, no energy for 1 s, or a condition no longer true | any | Countdown back to zero, nothing lost |
+| End of the countdown | 10 s | Breaks the part |
 
-The part breaks only if **all** of these are true. Otherwise the port keeps refusing.
+The countdown runs only while **all** of these are true, so a player who arrives late still gets the full 10
+seconds. Otherwise the port keeps refusing.
 
 | # | Condition | Protects against |
 |---|---|---|
@@ -193,7 +194,8 @@ The part breaks only if **all** of these are true. Otherwise the port keeps refu
 | Too low | Rings stay as they are | none | "Voltage too low: this port needs Medium. Place a Medium Transformer against it." / "Tension trop basse : ce port demande du moyen. Pose un transformateur moyen contre lui." |
 | Refused, nothing breaks | Amber | none | "The transformer gives nothing here. Turn its front to a Medium port." / "Le transformateur ne donne rien ici. Tourne son avant vers un port moyen." |
 
-- The countdown text goes to players within 16 blocks who may edit the contact. It names the block to remove, and
+- The countdown text goes to every player who makes C1 and C2 true, so nothing breaks without someone having
+  been told. It names the block to remove, and
   the cable and wire cases have their own sentence.
 - The blink and the seconds carry the meaning without colour. Sounds have subtitles. Flat colours, no glow.
 - The machine screen shows the same sentence as its status.
@@ -298,6 +300,7 @@ GameTests to write. "Watched" means a mock player who may edit stands within 32 
 | T8 | Watched transformer on a line of five Mekanism cables: exactly one is gone, no cable item, transformer in place | 4 |
 | T9 | Transformer on a chest, a machine, a battery and an `ae2:cable_bus`: nothing breaks | 4 |
 | T10 | Nobody within 32 blocks, or a spectator only: nothing breaks after 400 ticks | 4 |
+| T10b | A player who arrives after 9 s with nobody there gets the full 200 ticks | 4 |
 | T11 | The part or the port is in a claim the player may not edit: nothing breaks, both ways round | 4 |
 | T12 | Two wrong contacts on one machine: one part gone after 200 ticks, not two | 4 |
 | T13 | Save and load at 9 s: the countdown starts again from zero | 4 |
