@@ -107,7 +107,7 @@ lands.
 **Replaced on 2026-12-22.** The milestones, their order, counts, thresholds and modules are those of the [demo journey](../../game-design/demo/index.md).
 The chemistry vessel and the heavy press come after the demo. Where this plan differs, the demo journey wins. The table below is kept as history.
 
-**The two machines are specified in [036](../../specs/036-bell-and-great-wheel.md) since 2026-12-24, and that page wins.** Below, their rows, products, consumers, the
+**The two machines are specified in [038](../../specs/038-bell-and-great-wheel.md) since 2026-12-24, and that page wins.** Below, their rows, products, consumers, the
 tanned leather seal, the glued Polymer Plate (alternative A1) and the press design constraints are history too.
 
 Milestones are from the docs#168 proposal (`DUMP16`, 35,812 recipes), with the adjustments of
@@ -359,9 +359,9 @@ errors.
 **M5. Mods: machines, routes, ladder test** (Mods, Assets; L). Write one issue per item.
 Items 1 and 2 come after the demo (2026-12-22): the demo route does not wait for them.
 
-1. chemistry vessel, now the Bell Vat of [036](../../specs/036-bell-and-great-wheel.md): multiblock, recipes, GameTests per drive, JEI, Ponder, guide page en/fr
+1. chemistry vessel, now the Bell Vat of [038](../../specs/038-bell-and-great-wheel.md): multiblock, recipes, GameTests per drive, JEI, Ponder, guide page en/fr
    with "Better with other mods";
-2. heavy press, now the Great Wheel Press of [036](../../specs/036-bell-and-great-wheel.md): the same;
+2. heavy press, now the Great Wheel Press of [038](../../specs/038-bell-and-great-wheel.md): the same;
 3. recipe codec: optional `drive` constraint and `alternative_of` field on `MachineRecipe`. Selection rule:
    the player-selected recipe wins (spec 002 D3); in auto-match, the alternative wins only when all its
    inputs and its drive are present, otherwise the base runs. JEI shows both, with the alternative

@@ -1,4 +1,4 @@
-# 036 · Bell Vat and Great Wheel Press
+# 038 · Bell Vat and Great Wheel Press
 
 | | |
 |---|---|
@@ -6,7 +6,7 @@
 | **Milestone** | M3 · Gameplay foundations. **No mod code before the private beta** (decision log, 2026-12-22) |
 | **Repos** | Arffornia_Mods (machines, recipes, tests), Arffornia_Assets (exports), docs (this page, catalogue) |
 | **Related** | [028](028-first-arffornia-materials.md) Assembler and drives · [029](029-cross-mod-alternatives.md) recipe rules · [playable slice](../exec-plans/active/playable-slice.md) D3, D7 |
-| **Data** | [`recipes.jsonl`](036-bell-and-great-wheel/recipes.jsonl), [`items.jsonl`](036-bell-and-great-wheel/items.jsonl), [`machines.json`](036-bell-and-great-wheel/machines.json) |
+| **Data** | [`recipes.jsonl`](038-bell-and-great-wheel/recipes.jsonl), [`items.jsonl`](038-bell-and-great-wheel/items.jsonl), [`machines.json`](038-bell-and-great-wheel/machines.json) |
 
 ## Which text wins
 

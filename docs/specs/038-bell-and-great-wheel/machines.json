@@ -1,6 +1,6 @@
 {
  "format": "arffornia.machine-catalogue/1",
- "about": "Planned machines of spec 036. Move these two entries to 017-progression-model/machines.json in the PR that ships each machine.",
+ "about": "Planned machines of spec 038. Move these two entries to 017-progression-model/machines.json in the PR that ships each machine.",
  "machines": {
   "arffornia:bell_vat": {
    "name": {
