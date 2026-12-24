@@ -180,8 +180,19 @@ Run on 2026-12-24 with `recipes.jsonl` over the committed dumps, the seven items
 | Demo pack, pinned order | 43 of 43 | yes | 0 error, 1 warning | The same findings |
 | Full pack, generated tree | 368 of 368 (369 of 369 before) | yes | 0 error, 24 warnings | The same findings. The gain of `energy_lattice_battery` goes from 1.27 to 1.28 |
 
-On the full pack the generator also moves a few Mekanism milestones: `chemical_infuser` and `electrolytic_core` leave,
-`dynamic_tank` enters, and `atomic_disassembler` goes from stage 5 to 4. The cause was not looked into. Read that diff before step 3 ships.
+**Why Mekanism milestones move on the full pack.** The main cause is the thermopile in the vat's controller, through the salt.
+The generator keeps one route per item, the one with the fewest steps. For the thermopile that is the constantan recipe,
+which it routes through the Enrichment Chamber, the Metallurgic Infuser and the Steel Casing. The vat, `arffornia:salt`, the Energy Lattice and the Relay Core inherit
+them, and the lattice's salt adds the crystallizer route. The generator then pulls `chemical_crystallizer` (stage 5) and
+`osmium_compressor` (stage 3) to stage 2, because "the stage 2 module needs it". The rest follows:
+
+- `atomic_disassembler` waits for the compressor, so it goes from stage 5 to 4.
+- `chemical_infuser` is regrouped under the `crusher` milestone. No unlock is lost: 740 before and after.
+- `electrolytic_core` and `dynamic_tank` are one milestone whose name changes. This one also happens without the lattice's salt and
+  without the thermopile: the two scores are nearly equal, 11.24 and 11.22.
+
+No player is forced through Mekanism: with every Mekanism recipe removed, the vat, its salt and the lattice stay craftable,
+through the thermopile made with iron. But the generated tree would open the crystallizer three stages too early.
 
 Its `machine_core_pack_oritech` gain does not move, which confirms that the dynamo leaves the raw cost as it was.
 
@@ -230,5 +241,9 @@ Two things to settle on the way:
 
 ## Not decided
 
+- **The vat's controller, before step 3 ships.** With 2 copper blocks in place of the 2 gunmetal ingots and the thermopile, the
+  crystallizer, the compressor and the disassembler keep their stages, and the full pack stays completable, 369 of 369. The
+  controller then asks for no Arffornia part but blister steel. The other way is to keep the recipe and make the
+  generator prefer a route without another mod. The demo pack was not run with the copper controller.
 - Whether a team should meet both machines before its first Create delivery, or later. The beta will tell how long stage 2 feels.
 - A Farmer's Delight or Ars Nouveau alternative in the vat. None is planned here.
