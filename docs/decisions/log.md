@@ -153,9 +153,9 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-24 | Guide: the sheet concept, in the website and launcher art direction, very high quality with very good features. | owner, review 2026-12-24 |
 | 2026-12-24 | Building sheet: every machine uses the new one. A slider replaces the button per layer, the "Blocks" tab and "Guide article" go away, and recipes and unlocks look like JEI. | owner, chat 2026-12-24 ([Mods#313](https://github.com/Arffornia/Arffornia_Mods/pull/313)) |
 | 2026-12-24 | A long click or repeated clicks on a machine controller place the blocks of the inventory one by one, following the plan. | owner, chat 2026-12-24 ([Mods#313](https://github.com/Arffornia/Arffornia_Mods/pull/313)) |
-| 2026-12-24 | Guide: the sheet concept, in the website and launcher art direction, very high quality with very good features. | owner, review 2026-12-24 |
 | 2026-12-23 | Help for beginners: the proposed direction is accepted, and its screens are prepared as images. No temporary version. | owner, chat 2026-12-23 |
 | 2026-12-18 | Tutorial rewards may include materials used in the tutorial, as a smoother transition. Nothing after the tutorial may require it: a player who skips it must still be able to do everything, for example the Space Elevator delivery, only with more effort. | owner, review page 2026-12-18 |
 | 2026-12-15 | A6: keep the tutorial lock on the Create hand crank. | owner, chat |
@@ -250,7 +250,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
-| 2026-12-24 | Everything goes to staging for now. Production may stay off, as it serves nobody today. Which server hosts the beta stays open. | owner, choices of 2026-12-24 |
+| 2026-12-24 | Everything goes to staging for now. Production may stay off. Which server hosts the beta stays open. | owner, choices of 2026-12-24 |
 | 2026-12-24 | Accounts that already progressed start again at zero before the private beta. Accounts, ranks, roles and purchases stay. The owner runs it, after a checked backup. | owner, choices of 2026-12-24; what stays: orchestrator brief ([Website#337](https://github.com/Arffornia/Arffornia_Website/pull/337)) |
 | 2026-12-24 | Old crash reports are erased. | owner, chat 2026-12-24 ([Website#325](https://github.com/Arffornia/Arffornia_Website/pull/325)) |
 | 2026-12-24 | Demos given to the owner start with operator rights and creative mode. | owner, chat 2026-12-24 |
