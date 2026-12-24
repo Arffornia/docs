@@ -51,6 +51,19 @@ class TutorialSchemaTest(unittest.TestCase):
         tutorial["steps"][1]["on_enter"][0]["type"] = "explode"
         self.assertTrue(self.errors(tutorial))
 
+    def with_target(self, target):
+        tutorial = copy.deepcopy(self.example)
+        tutorial["steps"][1]["on_enter"] = [{"type": "highlight", "target": target}]
+        return self.errors(tutorial)
+
+    def test_a_highlighted_block_or_area_can_name_where_to_stand(self):
+        self.assertEqual([], self.with_target({"block": [15, 6, 12], "stand": [15, 5, 14]}))
+        self.assertEqual([], self.with_target({"area": [[15, 6, 12], [16, 6, 12]], "stand": [15, 5, 14]}))
+
+    def test_a_place_to_stand_is_refused_without_a_block_or_with_a_bad_position(self):
+        self.assertTrue(self.with_target({"viewer_card": "first_power", "stand": [15, 5, 14]}))
+        self.assertTrue(self.with_target({"block": [15, 6, 12], "stand": [15, 5]}))
+
     def test_an_unknown_condition_is_refused(self):
         tutorial = copy.deepcopy(self.example)
         tutorial["requires"] = [{"type": "moon_phase"}]
