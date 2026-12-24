@@ -278,7 +278,8 @@ previous version stays active.
 | `on_enter`, `on_complete` | Actions, run in order |
 | `complete_when` | One trigger and optional conditions. The step is done when the trigger fires and the conditions hold |
 | `steps[].skip_if` | Conditions checked when the step starts: when they hold, the step is done at once (a team that already has a Space Elevator skips crafting one) |
-| `solution` | What the test bot does to pass the step (Testing). Required on every step. Types: `target_milestone`, `deliver_milestone`, `place_block`, `break_block`, `interact_block`, `craft_item`, `obtain_item`, `insert_item`, `move_to`, `wait`, `client_report` |
+| `solution` | What the test bot does to pass the step (Testing). Required on every step. Types: `target_milestone`, `deliver_milestone`, `place_block`, `break_block`, `interact_block`, `craft_item`, `obtain_item`, `insert_item` (`slot: fuel` for the fuel slot), `move_to`, `wait`, `client_report` |
+| `preview` | Instanced only: the `shots` of a captioned preview, played by the **Preview** button of the tutorial menu, inside the plot |
 | `rewards` | Typed rewards of 008 and 020, granted once per player and tutorial, whatever the version. Badges are not rewards here: the achievements engine (024) listens to `tutorial_completed` and grants the badge |
 
 ### Triggers, conditions, actions
@@ -294,6 +295,7 @@ with a test.
 | `item_held` | The player has the item, however it came (checked several times a second) |
 | `machine_output` | An Arffornia machine finished a recipe (002) |
 | `multiblock_formed` | A controller formed its structure |
+| `port_opened` | The Wrench opened one side of a port in a formed structure, with an optional port block and, in a plot, `pos` |
 | `milestone_targeted`, `milestone_delivered`, `stage_opened` | Progression events (017), on the session's progression |
 | `recipe_locked` | A machine or the crafting grid refused a locked recipe |
 | `machine_unpowered` | A machine had no power for a given time |
@@ -315,9 +317,10 @@ with a test.
 | `has_ingredients` | item: they hold what its recipe takes | | |
 | `has_delivery` | milestone: the party holds, or put in the Space Elevator, what it takes | | |
 | `permission` | node | `set_block`, `power_on` | change the plot, light a group of machines |
+| | | `launch_tower` | play the launch of the plot's Space Elevator |
 | | | `camera_path` | client camera along points, skipped with `Space` |
-| | | `camera_tour` | captioned preview: 1-8 shots of 1-12 s, 40 s in all, replayed by the Preview button |
-| | | `sound`, `particles`, `teleport` | feedback, move inside the plot or home |
+| | | `camera_tour` | captioned preview: 1-8 shots of 1-12 s, 40 s in all |
+| | | `sound`, `particles`, `teleport` | feedback, move inside the plot or home. `particles` with an `item` shows crumbs of that item |
 
 ### State per player
 
