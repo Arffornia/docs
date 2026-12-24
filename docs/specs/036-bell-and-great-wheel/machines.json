@@ -1,0 +1,42 @@
+{
+ "format": "arffornia.machine-catalogue/1",
+ "about": "Planned machines of spec 036. Move these two entries to 017-progression-model/machines.json in the PR that ships each machine.",
+ "machines": {
+  "arffornia:bell_vat": {
+   "name": {
+    "en": "Bell Vat",
+    "fr": "Cuve à cloche"
+   },
+   "controller": "arffornia:bell_vat_controller",
+   "processes": [
+    "digestion",
+    "evaporation",
+    "tanning"
+   ],
+   "stage": 2,
+   "drives": [
+    "firebox",
+    "fe"
+   ],
+   "status": "planned"
+  },
+  "arffornia:great_wheel_press": {
+   "name": {
+    "en": "Great Wheel Press",
+    "fr": "Presse à grande roue"
+   },
+   "controller": "arffornia:great_wheel_press_controller",
+   "processes": [
+    "forging",
+    "press_fitting"
+   ],
+   "stage": 2,
+   "drives": [
+    "firebox",
+    "fe",
+    "rotation"
+   ],
+   "status": "planned"
+  }
+ }
+}
