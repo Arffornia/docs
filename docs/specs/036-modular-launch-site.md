@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposed. Direction from the owner's review of 2026-12-24 (points D1 to D4). Choices below: agent, under the owner's delegation of 2026-12-21, reversible. One question for the owner: [Q1](#question-for-the-owner) |
+| **Status** | Proposed. Direction from the owner's review of 2026-12-24 (points D1 to D4). The owner also decided that a rocket without enough fuel waits, and accepted the feet of the site. Other choices: agent, under the owner's delegation of 2026-12-21, reversible. One question for the owner: [Q2](#question-for-the-owner) |
 | **Milestone** | M3 · Gameplay foundations. Step 1 is made for the private beta |
 | **Repos** | Arffornia_Mods (site, modules, tutorial), Arffornia_Assets (cut of the ground model), docs |
 | **Related** | [025](025-space-elevator-and-builder.md) (Elevator, build phases) · [017](017-progression-model/spec.md) (stages) · [022](022-spectacular-multiblocks.md) · [ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) · [large multiblocks research](../research/multiblock-state-of-the-art.md) (R1 to R7) · Code read: [Mods#310](https://github.com/Arffornia/Arffornia_Mods/pull/310) at `3af2df06` |
@@ -19,7 +19,8 @@ This spec replaces it with **a launch pad that never gets wider, and small modul
 3. A module stands anywhere up to 48 blocks from the rocket. It **links by itself**: a team has one pad, so there is
    nothing to choose. The player's pipes, belts and cables plug into the module.
 4. At most **one new kind of module per stage**. The first site is the pad and one quay.
-5. **A missing module never blocks a goal.** The rocket keeps its smaller form.
+5. **Without enough fuel or energy for the flight, the rocket does not take off. It waits.** Only flights with boosters
+   ask for the team's own fuel. Every other flight uses starter fuel that comes with the pad and refills by itself.
 
 ## The problem, measured
 
@@ -65,7 +66,7 @@ No example here grows sideways by itself.
 | Building freedom | Worst. 3,280 blocks of ground kept from the start | **Best** | Good. Only the pad is imposed | Medium. The ring round the pad must stay free |
 | Mod updates | Worst. A bigger idea breaks the promise of the zone | Good | **Good.** A new idea is a new module, the pad does not move | Medium. The sides run out |
 | Code kept | **Nearly all** | About half. Quays, crane and flight assume fixed places | **Most.** Flight, queue, screen, land checks, quay intake, preview | Most |
-| Cost, estimate | 1 night, and the problem stays | 7 to 9 nights | **5 nights**, the first one useful alone | 5 nights |
+| Cost, estimate | 1 night, and the problem stays | 7 to 9 nights | **5.5 nights**, the first one useful alone | 5.5 nights |
 | Performance | Worst. All of it drawn all the time | Unknown. Many block entities | **Better.** Modules are culled one by one | Better |
 | Claims | One big check, and a growth that can enter a neighbour's land | One check per block | **One check per item, always with a player there** | One check per item |
 | Break and move | All or nothing | Piece by piece | **A module moves in ten seconds** | A module moves, round the pad only |
@@ -83,7 +84,7 @@ that players lose their modules.
 
 The example base is only there for scale. Every module can stand elsewhere.
 
-| Tier, opened with | Rocket | Tower | New module | Needed for this rocket |
+| Tier, opened with | Rocket | Tower | New module | Needed for this rocket, and for its flights with boosters |
 |---|---|---|---|---|
 | 1, stage 1 | short, one engine | 64 blocks | **Quay**, one given | pad and one quay |
 | 2, stage 2 | longer, three engines | 72 | **Return quay**, optional | nothing more: it grows by itself |
@@ -108,7 +109,7 @@ Ground used at tier 4 with two quays: 788 columns, against 2,265 today. At tier 
 |---|---|---|
 | Quay | piles slide out, the board counts `32 / 64` | board shows the next item wanted. No goal: "Choose a goal at the launch post" |
 | Return quay | items come out from behind the curtain | curtain closed, board empty |
-| Fuel tank | the outside gauge climbs with the real amount | gauge low. Looking at it: `Fuel tank · 12 / 16 buckets · linked` |
+| Fuel tank | the outside gauge climbs with the real amount | gauge low. Looking at it: `Fuel tank · 12 / 16 buckets for the next flight · linked` |
 | Power unit | three columns light up row by row with the real charge | needle at rest |
 | Any of them | a small lamp on its foot is lit | lamp off, and the reason when looked at |
 
@@ -137,46 +138,106 @@ not loaded, the quay refuses and pipes back up. No item can be lost or doubled i
 - **The crane** always picks goods up at the same hatch, inside the pad's box, front left. Goods go down at the quay and
   come up there. Today it reaches out to each quay, which only works with fixed quays.
 
-### When something is missing
+### Which flights need fuel
 
-| Case | What happens |
+One rule for the player: **the boosters burn your fuel.** The mod already sizes each flight, in `sizeOf` of Mods#310.
+
+| Flight | Boosters | Fuel and energy |
+|---|---|---|
+| Any flight at stages 1 and 2 | no, the rocket has none | starter fuel, always there |
+| Ordinary goal, from stage 3 | no, they stay on the tower | starter fuel, always there |
+| Big goal, from stage 3: three kinds of item or more, or two goals or more depend on it | yes | 16 buckets. From stage 4: 32 buckets and 200,000 FE |
+| Goal that opens a stage, from stage 3 | yes | same as a big goal |
+| First flight after a module delivery opened a stage | yes, if the rocket has them | what its goal asks for, nothing more. The bigger show is a gift |
+
+- In the tree of the private demo, 10 of the 12 goals of stage 3 are big, and 5 of the 12 of stage 4. The fuel tank is
+  therefore the first thing to build at stage 3. That is what "it waits" means for the game, and [Q2](#question-for-the-owner)
+  asks for it plainly.
+- **The need follows the goal and the open stage, never the rocket's form.** Taking the tank down does not avoid the fuel.
+- The goal list shows the need before the team picks a goal: "Boosters: 16 buckets".
+
+### When the rocket waits
+
+The goal's items stay aboard and the **Launch** button stays off. There is one button, and no way to leave without the
+fuel. When the need is met, the button lights up and the team gets one message. The rocket never leaves by itself.
+
+| Case | What the post says (EN / FR) |
 |---|---|
-| No module of the tier yet | The rocket keeps its smaller form. The launch post lists what the next form needs |
-| Tank or power below what a big flight takes | The post offers two buttons: **Launch without the boosters** and **Wait for the fuel**. The short flight exists today: boosters already stay on the tower for an ordinary delivery |
-| Ordinary delivery | Takes no fuel and no energy, ever |
-| The flight that opens a stage | Always the big one for the rocket the team has. It uses what is in the tank and never asks for more |
-| No quay left | Goods can still be put in by hand from the launch post's screen |
-| Module in a chunk that is not loaded | Unknown, not missing (rule R3). The rocket keeps its form. The post says "Fuel tank not in sight: go near it or keep its chunk loaded", and the flight offered is the short one |
+| No fuel tank | "The rocket waits for its fuel. Craft a fuel tank and place it within 48 blocks." / « La fusée attend son carburant. Fabrique un réservoir et pose-le à moins de 48 blocs. » |
+| Not enough fuel | "The rocket waits: fuel 12 / 16 buckets. Pour water into the tank." / « La fusée attend : carburant 12 / 16 seaux. Verse de l'eau dans le réservoir. » |
+| No power unit | "The rocket waits for energy. Craft a power unit and place it within 48 blocks." / « La fusée attend de l'énergie. Fabrique un groupe électrique et pose-le à moins de 48 blocs. » |
+| Not enough energy | "The rocket waits: energy 140,000 / 200,000 FE. Burn coal in the power unit, or plug in a cable." / « La fusée attend : énergie 140 000 / 200 000 FE. Brûle du charbon dans le groupe électrique, ou branche un câble. » |
+| Module in a chunk that is not loaded | "Fuel tank not in sight. Go near it." / « Réservoir hors de vue. Approche-toi. » It is unknown, not missing (rule R3) |
+| Under each of these, when such a goal is open | "Meanwhile, a goal without boosters can leave." / « En attendant, un objectif sans boosters peut partir. » |
+| Ready | "Fuel 16 / 16. Ready to launch." / « Carburant 16 / 16. Prête à partir. » |
 
-The goal counts at the click in every case (ADR 0017). No milestone and no stage module ever depends on fuel, power or a
-second quay, so the completability proofs do not change.
+- **Both needs missing:** two lines, one per need.
+- **The goal counts at the click** (ADR 0017), and the click needs the fuel. So a waiting rocket is a goal not yet done.
+- **Fuel is taken at the click**, on the server, in the same tick as the goal's items, and only once the goal is
+  accepted. A refused goal costs nothing. One flight at a time, so no flight ever waits in the air for fuel.
+- **Changing goal while waiting is free.** The items already given stay in the storage, or leave by the return quay if there
+  is one.
+- **Items go in as usual** while the rocket waits, so the wait is never lost time.
+- **No quay left:** goods can still be put in by hand from the launch post's screen.
+
+### Nobody is stuck for good
+
+| Way to get stuck | Why it cannot happen |
+|---|---|
+| No tank or no power unit | Both are crafted at a crafting table as soon as their stage is open. No goal unlocks them, and no goal asks for them |
+| Their recipe needs something behind a big goal | Forbidden. They use machine casings, ports and a firebox only. In the demo pack's recipes, all of these can be made in a fresh world with no goal done (checked with `recipe_graph.py`) |
+| No pipe, no cable, no other mod | Water goes in by hand: 16 or 32 buckets. The firebox burns furnace fuel by hand: at 20 FE a tick, one flight takes 6.25 coal and 8 min 20 s |
+| Module lost, in lava for example | It is crafted again, as many times as needed. "One per team" counts placed modules |
+| Starter fuel empty | It is not an amount to manage. The flight cycle already refuels the rocket before the post opens again, so it is full whenever the rocket stands ready. It runs on the world clock, also with nobody there |
+| Module out of a loaded chunk | It is within 48 blocks. A player who walks to it loads it |
+| Fuel taken, then a crash | Fuel, items and goal change in the same server tick. The recovery that keeps the goal's items safe today must cover the fuel too |
+| A stage opened by a module delivery | Its gift flight asks for nothing more than its goal |
+| A world that reached stage 3 before the tank existed | It receives a full tank, see [Migration](#migration) |
+
+**Release rule:** a need ships in the same version as the module that meets it. Before step 3 no flight asks for fuel, before
+step 5 none asks for energy. The amounts are data, and 0 turns a need off if a server gets into trouble.
+
+### Proof that the tree can be completed
+
+Some goals now depend on fuel and energy, so the completability check must include them. Step 3 adds to
+`recipe_graph.py check`, run in CI by `progression-proof` and `slice-proof`:
+
+| Check | Fails when |
+|---|---|
+| Every tree: the fuel tank with stage 3 open and **no goal done** | its item or a water bucket cannot be made |
+| Same for the power unit with stage 4 open | its item or one furnace fuel cannot be made |
+| Both, with the alternative recipes left out | the base route is missing |
+| Every goal that flies with boosters | it is counted as completable without the module and its input |
+| Every goal and every stage module | it asks for a fuel tank or a power unit, or unlocks one |
+
+The size rule moves to one place that the mod and the check both read, or the two will drift. Steps 1 and 2 change
+nothing in the proofs.
 
 ### Fuel and energy
 
-| | Tier 3, one big flight | Tier 4, one big flight | The module holds |
+| | One flight with boosters, stage 3 | One flight with boosters, stage 4 and later | The module holds |
 |---|---|---|---|
 | Fuel | 16 buckets | 32 buckets | 64 buckets |
 | Energy | none | 200,000 FE | 400,000 FE |
 
 - Starting values, to tune in playtests. A big flight and its loading take about 6 minutes, so 200,000 FE is about 27 FE
   a tick and 32 buckets about 90 mB a second if the team launches without a pause.
+- **What a module holds is at least one flight of the highest need.** A unit test checks it, or a rocket would wait for ever.
 - **Fuel is water.** The tank splits it, says its guide page. Water needs no other mod, as the owner's rule on energies asks
   (2026-12-09). Other fuels can be added to the fluid tag later.
 - **The power unit accepts several sources** at the same port position, like our machines: energy cable, Create rotation,
   or a firebox with furnace fuel. No mod is forced.
-- The amount is taken at the click, on the server, together with the launch. A flight that waits behind another takes its
-  share when it leaves, and flies without boosters if there is not enough.
 
 ### What is given at the start, and how it is said
 
 The two tall tanks behind the tower and the ground pipes go away. The pad keeps one visible fluid system: the two hoses on
 the tower that fill the rocket. It is part of the pad, always full, and the post says so once, when the pad is finished:
 
-> **Starter fuel, given with the pad.** It refills by itself and is enough for this rocket. You will build your own tank at stage 3.
+> **Starter fuel, given with the pad.** It refills by itself and is enough for every flight without boosters. Boosters come at stage 3, with a tank of your own.
 
 The first quay is given with build step 1. The return quay, the tank, the power unit and the extra quays are crafted at a
 crafting table once their stage is open. Each recipe uses machine casings and the port the module carries, so the item
-already tells what it does. Amounts are set with step 3, in line with the costs of spec 025.
+already tells what it does. No goal unlocks these recipes. Amounts are set with step 3, in line with the costs of spec 025.
 
 ### What becomes decoration
 
@@ -195,6 +256,7 @@ already tells what it does. Amounts are set with step 3, in line with the costs 
   code path, guarded, so it drops once (rule R6). Pistons and contraptions cannot move it (R7).
 - Moving is break and place. It is allowed at any time, even during a flight: the flight's size is frozen at the click.
 - A tier that lost its module goes back to the smaller rocket when the rocket is at rest, and returns with the module.
+  Flights with boosters wait until then.
 - Only the owning team and operators can break a module.
 - Breaking the launch post takes the pad down and refunds it, as today. The modules stay, unlit. A new pad in range links
   them again.
@@ -211,6 +273,7 @@ already tells what it does. Amounts are set with step 3, in line with the costs 
 2. **A new function is a new module.** The pad does not change.
 3. **A released module keeps its footprint.** A bigger one is a new item, and the old one keeps working.
 4. **The needs of a tier are data.** A raised need applies to rockets not yet reached, never to one a team already has.
+   It never goes above what the module holds.
 
 ### Performance
 
@@ -230,6 +293,7 @@ already tells what it does. Amounts are set with step 3, in line with the costs 
 | `ElevatorLayout` | Pad only. Tiers differ in height |
 | `ElevatorSite`, `ElevatorPreview`, `SiteLand`, `SiteClaims`, `ElevatorClearance` | Kept, called with a module's cells too |
 | `SpaceElevatorBlockEntity.grow` | Upwards only |
+| `LaunchState`, `launchState`, `handIn` | Two more reasons to wait, fuel and energy, after `MISSING`. The same check on both sides. `handIn` takes the fuel with the goal's items |
 | `QuayIntake`, `QuayHand`, `Want` | Kept. Called by the quay module, which finds its pad |
 | `PlacedElevators` | A sister list, `SiteModules`: team, kind, position. The pad reads it, and never scans the world |
 | `NoyauPort` | Kept. Reached through the quay |
@@ -247,8 +311,9 @@ rocket needs.
 - Layout number 3. Only the production world is kept (owner, 2026-12-23), and it may hold sites of any earlier number.
 - **A tower from before the rocket:** taken down and refunded, as Mods#310 already does.
 - **A site of layout 2:** on load, cells outside the pad's box are cleared, by the same path that repairs a site today. Its
-  quays become quay modules in the same place, so pipes keep working. A site at stage 3 or more gets a fuel tank item, at
-  stage 4 a power unit item, at the launch post. Its rocket keeps its form until they are taken out.
+  quays become quay modules in the same place, so pipes keep working. A site at stage 3 or more gets a full fuel tank
+  item, at stage 4 a full power unit item, at the launch post. Full means 64 buckets and 400,000 FE, two flights at
+  stage 4. The first goal with boosters says where the item is.
 - Storage, build phase, flight and goal are untouched.
 - `level` on `RocketPad` stays in the save. It now means the rocket's form.
 
@@ -261,8 +326,16 @@ rocket needs.
 | Placing: too far, blocked, foreign claim, second tank | GameTest, one per refusal |
 | Quay with the pad's chunk unloaded refuses and loses nothing | GameTest |
 | Break, explosion and `/setblock` drop one item with its contents | GameTest |
-| Goal completes with an empty tank, no tank, no quay | GameTest |
-| Fuel is taken once for a flight, also for one that waited | Unit test on `RocketPad` |
+| Goal without boosters launches at stages 1 to 4 with no tank, an empty tank and no quay, twenty times in a row | GameTest |
+| Goal with boosters: no tank, one bucket short, then full. The first two refuse and take no item and no fuel, the last launches | GameTest at stages 3 and 4, and the same for energy |
+| Tank taken down, tank not loaded: the flight waits and the text says which | GameTest |
+| Fuel is taken once, at the click, also with the crane still loading. A goal the server refuses takes nothing | GameTest |
+| Water by bucket and coal by hand are enough for a flight at stage 4 | GameTest |
+| A stage opened by a module delivery: the next ordinary goal needs no fuel | GameTest |
+| Changing goal while waiting loses nothing | GameTest |
+| A module holds at least the highest need | Unit test on the data |
+| The tree is completable with fuel and energy | `make progression-proof slice-proof`, with a fixture that must fail: a tank behind a big goal |
+| Every waiting text fits, French and English | `mc-ui-check` |
 | Layout 2 to 3 keeps items and quays | GameTest |
 | A newcomer says where goods go and what comes next, from pictures only | `ux-evaluator`, French and English |
 
@@ -274,15 +347,17 @@ One night is one night of agent work. These are estimates, not measures.
 |---|---|---|---|
 | 1 | **Small site.** `bake.py` leaves out the wheel, tanks, depot, power hall, lamps, paths, fences, plots and the two side quays. The two front quays stay where they are. One launch post. The site only grows upwards | The site covers 24 x 30 at every stage. Existing tests pass. The demo walk is replayed with new pictures | 1 |
 | 2 | **Quay as a module.** Item, preview, range, automatic link, buried line, fixed pick-up point for the crane, tutorial step, layout 3 | A quay 40 blocks away feeds a launch. First site: pad and one quay | 1.5 |
-| 3 | **Fuel tank.** Rocket form follows the modules, two launch buttons, Site page | A team reaches tier 3 with water only | 1 |
+| 3 | **Fuel tank.** Rocket form follows the modules, waiting states, Site page, fuel in the completability check | A team goes from stage 3 to stage 4 with water poured by hand. The proof is green | 1.5 |
 | 4 | **Return quay** | Surplus leaves by a hopper | 0.5 |
-| 5 | **Power unit and great wheel** | Tier 4 with each of the three sources | 1 |
+| 5 | **Power unit and great wheel** | A flight at tier 4 with each of the three sources, coal by hand included. The proof has energy | 1 |
 
 **Private beta:** step 1 alone answers "too big", "too many zones" and "it grows on my base", without any new rule to
-learn. Steps 2 and 3 are wanted before a team reaches stage 3. Until step 3, the boosters come with stage 3 by themselves.
+learn. Steps 2 and 3 are wanted before a team reaches stage 3. Until step 3, the boosters come with stage 3 by
+themselves and no flight asks for fuel.
 
-The rocket's shape and the feet are being redone in parallel. They fit this spec as long as nothing solid leaves the
-24 x 26 box: 12 blocks to each side of the rocket, 14 behind, 12 in front.
+**The rocket's shape is open.** None of the four shapes shown on 2026-12-24 was chosen, and a new round is under way. It keeps a
+core and two boosters, which is all this spec needs. The feet of the site are accepted. Both fit as long as nothing
+solid leaves the 24 x 26 box: 12 blocks to each side of the rocket, 14 behind, 12 in front.
 
 ## Decisions
 
@@ -294,21 +369,29 @@ The rocket's shape and the feet are being redone in parallel. They fit this spec
 | D4 | No rotation module | The power unit accepts rotation. The wheel was the zone nobody understood | agent, same |
 | D5 | Water as the fuel | Never force another mod | agent, same |
 | D6 | No lamp or path of our own | The pack has them, and the owner asked for them | agent, same |
+| D7 | Without enough fuel or energy for the flight, the rocket does not take off. It waits | "If there is not enough fuel, well, it does not take off" | **owner**, 2026-12-24 (was Q1) |
+| D8 | Feet of the site accepted. Two boosters and a core stay | Owner's choice on images | **owner**, 2026-12-24 |
+| D9 | Starter fuel covers every flight without boosters, at every stage | A new team must never wait for something it cannot build yet | agent, delegation of 2026-12-21, reversible |
+| D10 | Tank and power unit need no goal, only their stage | Otherwise fuel could lock itself | agent, same |
+| D11 | The rocket never leaves by itself when the fuel arrives | The owner wants the launch to be a button | agent, same |
 
 ### Question for the owner
 
-**Q1. When the fuel or the power for a big flight is missing, may the rocket still leave?**
+**Q2. Which flights ask for the team's own fuel?** It waits in every case (D7). This only sets how often.
 
-- **A. Yes, without its boosters (recommended).** Nobody is ever stuck, and modules earn a bigger rocket. The tradeoff:
-  a team can ignore the tank and only lose the show.
-- **B. No, it waits for the fuel.** The tank and the power unit become real factory goals, as in Satisfactory. A dry pipe
-  then stops the team's progression, and the completability proofs must include fuel and energy.
+- **A. Every flight with boosters (recommended).** In the demo, 10 of 12 goals at stage 3 and 5 of 12 at stage 4. The rule is seen
+  on the rocket itself, and the tank becomes a real factory goal. The tradeoff: a team builds the tank before most of stage 3.
+- **B. Only the flight that opens a stage.** Once or twice in the whole demo. The tank is almost decoration.
+- **C. Every flight from stage 3.** The purest reading, but even a small delivery then waits for water.
 
-Steps 1 and 2 are the same with both answers.
+The spec is written for A. The three differ by one line of data, so playtests can change it.
 
 ## Not verified
 
 - Nothing here was built or tried in the game. Sizes come from the model of Mods#310.
 - The fuel tank and power unit overhang their footprint by 0.2 block in today's model: a small trim is needed.
 - Frame cost of the split mesh.
+- Fuel, energy and firebox rates are starting values. Nobody has played them.
+- The count of big goals comes from the pinned demo tree and the size rule of Mods#310, computed, not seen in the game.
+- The completability check does not read fuel or energy yet. It comes with step 3, as the two items do not exist.
 - The pictures are plans and diagrams, not screenshots.
