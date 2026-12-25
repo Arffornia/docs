@@ -73,6 +73,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-25 | Casting line, sheet proposed: three single blocks (tap, quench trough, knock-out hammer) on Create's belts, fed by the Smelter, never faster than the Assembler and never required. Water for the crusher jaw, oil or tar for the steel gear, air for the pressure frame. The owner has not approved it yet. No code before the private beta. | agent, under the owner's delegation of 2026-12-21, reversible ([spec 040](../specs/040-casting-line.md)) |
 | 2026-12-25 | Solar mirror: concept A of the second round. Boiler on top of the tower: concept B of the second round. After the private beta. | owner, chat 2026-12-25 |
 | 2026-12-25 | Accelerator detector: the next version keeps the shape and idea of concept B, with more depth and detail. A spec of the whole accelerator comes first: what each module is for, why its products are made there, what is left out, how it grows. One or two modules are enough to start. | owner, chat 2026-12-25 |
 | 2026-12-25 | No rocket fuel in the first tiers. From the boosters on, a fuel factory is fine if it is logical and the same fuel is used elsewhere; otherwise there is no fuel rule. | owner, chat 2026-12-25 ([docs#226](https://github.com/Arffornia/docs/pull/226)) |

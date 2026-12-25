@@ -175,6 +175,7 @@ nav:
           - 037 Light energy: specs/037-light-energy.md
           - 038 Bell Vat and Great Wheel Press: specs/038-bell-and-great-wheel.md
           - 039 Particle Accelerator: specs/039-particle-accelerator.md
+          - 040 Casting line: specs/040-casting-line.md
       - Research:
           - specs/research.md
           - 004 In-game E2E testing: specs/004-in-game-e2e-testing.md

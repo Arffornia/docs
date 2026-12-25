@@ -39,6 +39,7 @@ are answered, its tasks become `agent-ready` issues.
 | [037](037-light-energy.md) | Light energy: beams, mirrors, colours, solar boiler on a tower the player builds, lithography, detector in layers | Later | Proposed | Looks of the mirror's foot, the boiler and the detector |
 | [038](038-bell-and-great-wheel.md) | Bell Vat and Great Wheel Press: glue, tannin and salt, soft iron ring and Gramme dynamo, structures, numbers and tests | M3 | Accepted | — |
 | [039](039-particle-accelerator.md) | Particle Accelerator: atoms inside silicon for transistors and chips, one detector that grows, a target station, modules, art brief | Later | Proposed | Q1, Q2, Q3 |
+| [040](040-casting-line.md) | Casting line: molten steel poured into moulds on a Create belt, cooled in water, oil or air, three blocks and three first recipes | M3 | Proposed | Q1, Q2, Q3 |
 
 [004](004-in-game-e2e-testing.md) and [005](005-3d-model-pipeline.md) are research pages.
 
