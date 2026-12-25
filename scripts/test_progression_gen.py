@@ -411,6 +411,17 @@ class RulesOf28NovTest(unittest.TestCase):
         # Assert
         self.assertEqual(2, min(m["stage"] for m in model["milestones"] if m["graph"] == "beta"))
 
+    def test_a_graph_reads_as_players_know_the_mod_and_falls_back_to_its_id(self):
+        model, _, _ = pg.generate(TWO_MODS, pg.Params(stage_weights=(1, 1), mod_names={"beta": "Beta's Delight 2"}))
+        names = {g["mod_id"]: g["name"]["en"] for g in model["graphs"] if g.get("mod_id")}
+        self.assertEqual({"alpha": "Alpha", "beta": "Beta's Delight 2"}, names)
+
+    def test_every_tagged_mod_has_a_name(self):
+        path = pathlib.Path(__file__).resolve().parent.parent / "docs/specs/017-progression-model/mod-tags.json"
+        tags = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(list(tags["mods"]), list(tags["names"]))
+        self.assertEqual("Applied Energistics 2", tags["names"]["ae2"])
+
     def test_each_graph_carries_the_tags_of_its_mod(self):
         # Act
         model, _, _ = pg.generate(TWO_MODS, pg.Params(stage_weights=(1, 1), tags={"beta": ("storage", "tech")}))
