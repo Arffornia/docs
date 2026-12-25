@@ -286,7 +286,7 @@ the unlocked items: the viewer shows them with their display names.
 |---|---|---|
 | `--stage-weights` | 12,24,28,28,26,24,20,16,12,10,8 | Relative share of keystones per stage; their count is the number of stages |
 | `--tutorial` | none | Stage 1 tutorial file (`arffornia.progression-tutorial/1`); without it stage 1 is cut by power like the others |
-| `--tags` | none | Mod tags file (`arffornia.progression-mod-tags/1`) |
+| `--tags` | none | Mod tags file (`arffornia.progression-mod-tags/1`); its `names` give each graph the name players read, a mod missing there gets its id in title case |
 | `--no-spine` | off | Do not chain the milestones of a graph within a stage |
 | `--magic-from` | 2 | First stage of a magic graph |
 | `--max-unlocks` | 4 | Keystones per milestone outside the tutorial (the hand tree averages 3.6) |

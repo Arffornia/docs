@@ -102,6 +102,7 @@ class Params:
     tutorial_module: tuple[dict, ...] = ()
     exclude: frozenset[str] = frozenset()
     tags: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    mod_names: dict[str, str] = field(default_factory=dict)
     names: dict[str, dict] = field(default_factory=dict)
     # Spec 029: display categories and machine catalogue, written only with `emit_029` (readers first, step b3).
     categories: dict = field(default_factory=dict)
@@ -933,7 +934,7 @@ class Generator:
         """graphs: key -> (mod, icon item); the tutorial has no mod."""
         rows = []
         for graph, (mod, icon) in sorted(graphs.items()):
-            name = "Tutorial" if graph == TUTORIAL else mod.replace("_", " ").title()
+            name = "Tutorial" if graph == TUTORIAL else self.params.mod_names.get(mod, mod.replace("_", " ").title())
             tags = list(self.tags.get(mod, ())) if mod else []
             branch = "neutral" if graph == TUTORIAL else "magic" if "magic" in tags else "tech"
             rows.append({"key": graph, "name": {"en": name}, "mod_id": mod, "branch": branch, "tags": tags,
@@ -1950,7 +1951,8 @@ def main(argv: list[str]) -> int:
     params = Params(stage_weights=tuple(float(w) for w in args.stage_weights.split(",")), tutorial=tuple(tutorial),
                     spine=not args.no_spine, magic_from=args.magic_from, max_unlocks=args.max_unlocks,
                     shared_min=args.shared_min, max_per_mod=args.max_per_mod, max_per_big_mod=args.max_per_big_mod,
-                    big_mod=args.big_mod, tags={mod: tuple(t) for mod, t in tags.items()}, weight_tier=args.weight_tier,
+                    big_mod=args.big_mod, tags={mod: tuple(t) for mod, t in tags.items()},
+                    mod_names=mod_tags.get("names", {}), weight_tier=args.weight_tier,
                     weight_reach=args.weight_reach, load_base=args.load_base, load_growth=args.load_growth,
                     module_share=args.module_share, basics_per_milestone=args.basics_per_milestone,
                     basics=basics, flagships=flagships, tutorial_module=tuple(tutorial_module), names=names,
