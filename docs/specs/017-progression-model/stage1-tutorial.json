@@ -59,8 +59,8 @@
     "fr": "Première automatisation"
    },
    "teaches": {
-    "en": "Machines that work for you: Create's press and mixer on a basin.",
-    "fr": "Des machines qui travaillent à ta place : la presse et le mixeur de Create sur un bassin."
+    "en": "Create's press and mixer. Throw the items into the basin, or point a hopper at it.",
+    "fr": "La presse et le mixeur de Create. Jette les objets dans le bassin, ou pose un entonnoir."
    },
    "unlocks": [
     "create:mechanical_press",
