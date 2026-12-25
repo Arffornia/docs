@@ -842,6 +842,25 @@
           "additionalProperties": false,
           "properties": {
             "trigger": {
+              "const": "night"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/condition"
+              }
+            }
+          },
+          "description": "From dusk until morning, again and again, for a survival player in the overworld."
+        },
+        {
+          "type": "object",
+          "required": [
+            "trigger"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": {
               "const": "milestone_delivered"
             },
             "milestone": {
