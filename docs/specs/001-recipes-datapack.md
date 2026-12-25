@@ -341,8 +341,8 @@ Chantier 0 answers (31 Oct 2026). "Answered" rows are settled; "Needs decision" 
 | D1 | How does the datapack reach servers? | **Both**: website "Publish" triggers the server pull + `/reload` for fast apply; a Provisioning snapshot PR keeps git history and drives the next boot | Answered (datapack agreed; fast apply + easy editing required) |
 | D2 | Gating unit | Per milestone, keyed by a stable slug with the tier prefix | Default kept, not challenged |
 | D3 | Progression scope | **Keep today's model** (personal progression, team progression while in a party, back on leave); the mod keys stages by FTB team id with the personal team mapped to `solo_progression_id` | Answered after the challenge above |
-| D3a | New party's starting progression | (a) copy the creator's personal progression; (b) blank stage 1 (today) | Needs decision, default **(a)** |
-| D3b | Leaving a party | (a) back to the frozen personal progression (today); (b) personal progression takes the max of both | Needs decision, default **(a)**: (b) lets players farm unlocks by hopping teams |
+| D3a | New party's starting progression | (a) copy the creator's personal progression; (b) blank stage 1 | **The party takes over the creator's progression itself** and the creator keeps a copy (2026-12-25): machines are tied to the progression's id, so a copy would lock them out |
+| D3b | Leaving a party | (a) back to the frozen personal progression; (b) personal progression takes the max of both | **(a)** (2026-12-25), and a creator who leaves last takes the party's progression back: (b) lets players farm unlocks by hopping teams |
 | D4 | Gating mode | Per recipe: machine-only for industrial items, stage-locked for basics; ownerless automated crafters are denied | Answered (agree). The last clause is replaced by D8 |
 | D5 | Export endpoint public? | Public, read-only, rate-limited | Default kept |
 | D6 | Stage display names | Literal `en`/`fr` in the stage JSON | Default kept |

@@ -105,7 +105,7 @@ about 10 minutes after the Elevator.
 
 Each next milestone asks a bit more and unlocks the machine that makes the next part faster. The
 press and mixer turn andesite alloy and iron sheets into Drive Cores in a basin. The heat generator
-powers the metallurgic infuser, which fuses osmium with redstone into lattices. The inscriber presses
+powers the metallurgic infuser, which fuses osmium dust with redstone into lattices. The inscriber presses
 lenses. By milestone 5 the player has three small lines, one per part, the first moment where
 Create, Mekanism and AE2 meet on a belt.
 
@@ -168,7 +168,7 @@ flowchart LR
 | Part | Hand recipe (shipped) | Machine recipe (new) | Machine, and the milestone that opens it | Pack items, hand / machine | Mods |
 |---|---|---|---|---|---|
 | Drive Core | 2 andesite alloy + 1 iron plate | `create:mixing`: 3 andesite alloy + 2 iron sheets → 2 Drive Core | Create mixer on a basin, milestone 2 | 3 / 2.5 | Create, IE (hammer plates), vanilla |
-| Osmium Lattice | 2 osmium ingots + 1 redstone + 1 iron plate | `mekanism:metallurgic_infusing`: 2 osmium ingots + 10 mB redstone infusion (one dust) → 1 | Metallurgic infuser, milestone 4, powered by the heat generator of milestone 3 | 4 / 3 | Mekanism, vanilla |
+| Osmium Lattice | 2 osmium ingots + 1 redstone + 1 iron plate | `mekanism:metallurgic_infusing`: 2 osmium dusts + 10 mB redstone infusion (one dust) → 1; ingots until 2026-12-25, which Mekanism turns into basic control circuits | Metallurgic infuser, milestone 4, powered by the heat generator of milestone 3 | 4 / 3 | Mekanism, vanilla |
 | Charged Lens | 1 certus + 1 redstone + 2 glass | `ae2:inscriber`, press mode: certus on top, glass in the middle, redstone at the bottom → 1 | Inscriber, milestone 5 | 4 / 3 | AE2 or Mystical Agriculture, vanilla |
 | **Seed Core** | 2 Drive Core + 2 Osmium Lattice + 1 Charged Lens | the same, as a Fabricator recipe | crafting table, or the Fabricator (spec 025) | 18 / 14 | all of the above |
 
