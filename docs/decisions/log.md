@@ -73,7 +73,12 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
-| 2026-12-25 | The Osmium Lattice of the metallurgic infuser takes carbon instead of redstone: osmium with redstone also makes Mekanism's basic control circuit, and the infuser keeps the one it made last. The crafting table recipe is unchanged. | agent, under the owner's delegation of 2026-12-21, reversible ([Mods#350](https://github.com/Arffornia/Arffornia_Mods/pull/350)) |
+| 2026-12-25 | Solar mirror: concept A of the second round. Boiler on top of the tower: concept B of the second round. After the private beta. | owner, chat 2026-12-25 |
+| 2026-12-25 | Accelerator detector: the next version keeps the shape and idea of concept B, with more depth and detail. A spec of the whole accelerator comes first: what each module is for, why its products are made there, what is left out, how it grows. One or two modules are enough to start. | owner, chat 2026-12-25 |
+| 2026-12-25 | No rocket fuel in the first tiers. From the boosters on, a fuel factory is fine if it is logical and the same fuel is used elsewhere; otherwise there is no fuel rule. | owner, chat 2026-12-25 ([docs#226](https://github.com/Arffornia/docs/pull/226)) |
+| 2026-12-25 | The Osmium Lattice of the metallurgic infuser takes osmium dust instead of ingots: osmium ingots with redstone also make Mekanism's basic control circuit, and the infuser keeps the one it made last. Dust with redstone was played in game: 64 dusts, 32 lattices, no circuit. Chosen over carbon, which needs the infuser's gauge emptied first. The crafting table recipe is unchanged. | agent, under the owner's delegation of 2026-12-21, reversible ([Mods#353](https://github.com/Arffornia/Arffornia_Mods/pull/353)) |
+| 2026-12-25 | A new team takes over its creator's progression, the same one and not a copy, because the game ties each placed machine to its id. The creator keeps a copy as it was that day and finds it again if they leave friends behind; if they leave last, they take the team's progression back. Refines D3a and D3b of [001](../specs/001-recipes-datapack.md). | agent, under the owner's delegation of 2026-12-21, reversible ([Website#356](https://github.com/Arffornia/Arffornia_Website/pull/356), [Mods#355](https://github.com/Arffornia/Arffornia_Mods/pull/355)) |
+| 2026-12-25 | A team picks its rocket's colour in the launch post, among eight. The colour of FTB Teams is not read. A new site takes the colour worn by the fewest teams. | agent, under the owner's delegation of 2026-12-21, reversible ([Mods#354](https://github.com/Arffornia/Arffornia_Mods/pull/354)) |
 | 2026-12-25 | A machine that picks its recipe by itself moves to a recipe with more ingredients as soon as they are all in, even in the middle of a craft: a player fills the slots one by one. Nothing is lost, since inputs are taken at the end. No recipe to choose and no start delay. | agent, under the owner's delegation of 2026-12-21, reversible ([Mods#349](https://github.com/Arffornia/Arffornia_Mods/pull/349)) |
 | 2026-12-25 | A hopper that leads into a Firebox takes only fuel from the output port above it. The steel of a Smelter stays in the Smelter. | agent, under the owner's delegation of 2026-12-21, reversible ([Mods#348](https://github.com/Arffornia/Arffornia_Mods/pull/348)) |
 | 2026-12-24 | Ports placed before a port had a mouth keep every side open, also when their machine is taken apart and formed again. A block property `every_side`, true by default, tells them apart. | agent, under the owner's delegation of 2026-12-21, reversible ([Mods#322](https://github.com/Arffornia/Arffornia_Mods/pull/322)) |
@@ -131,6 +136,9 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-25 | The rocket has nose 1, the short cone, with larger flaps at its foot. The final rocket in the game is accepted ([Mods#323](https://github.com/Arffornia/Arffornia_Mods/pull/323)). | owner, chat 2026-12-25 |
+| 2026-12-25 | The team shows its colour on the rocket by paint and by a banner together. | owner, chat 2026-12-25 |
+| 2026-12-25 | Rocket fuel is hydrogen, made from water: 16 buckets per flight with boosters at stage 3, 32 from stage 4. After the private beta, demo pack first. The full pack asks for none until its tree opens the separator by stage 3. Whether the rocket may need Mekanism is still open (Q3). | agent, under the owner's delegation of 2026-12-21, reversible ([spec 036](../specs/036-modular-launch-site.md#rocket-fuel)) |
 | 2026-12-24 | Rocket fuel: without enough fuel or power, the rocket waits. It never leaves smaller instead. | owner, choices of 2026-12-24 ([docs#226](https://github.com/Arffornia/docs/pull/226)) |
 | 2026-12-24 | Rocket shape: none of the four concepts. Two boosters and a central body stay, and it is not a space shuttle. The next round shows more varied shapes, with a more Minecraft texture. | owner, choices of 2026-12-24 |
 | 2026-12-24 | Rocket rules for every shape: real rockets inspire the features, never the shape. A little cubic, with our orange. No rounded booster tops. No fairing: everything is reused and there is a cargo door. Much larger grid fins. Never the "Arffo" lettering nor the star. Personalisation stays. | owner, chat 2026-12-24 |
@@ -272,6 +280,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-25 | The private beta is played on staging, with the small pack and a new world. Production is switched off meanwhile. The owner alone says when it opens. | owner, chat 2026-12-25 |
 | 2026-12-24 | Everything goes to staging for now. Production may stay off. Which server hosts the beta stays open. | owner, choices of 2026-12-24 |
 | 2026-12-24 | Accounts that already progressed start again at zero before the private beta. Accounts, ranks, roles and purchases stay. The owner runs it, after a checked backup. | owner, choices of 2026-12-24; what stays: orchestrator brief ([Website#337](https://github.com/Arffornia/Arffornia_Website/pull/337)) |
 | 2026-12-24 | Old crash reports are erased. | owner, chat 2026-12-24 ([Website#325](https://github.com/Arffornia/Arffornia_Website/pull/325)) |
@@ -302,6 +311,8 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-25 | Agents stop designing spawn buildings and terrain. The owner picks an existing spawn, and the crates, the tutorial gate and the signs move into it. No pipeline for generated buildings for now. | owner, chat 2026-12-25 |
+| 2026-12-25 | The synthesised sounds stay for now. Better ones come later, after a feedback session with the owner. | owner, chat 2026-12-25 |
 | 2026-12-24 | Machine brick: mix 3. The base is option 1, with a few more light bricks against the orange ones and some nearly black. Answers 2026-12-24 "current one is too simple". | owner, choices of 2026-12-24 |
 | 2026-12-24 | Assembly line animation: the ordinary resource it makes is the steel gear (iron, steel, gears, crates). Completes the 2026-12-24 row under "Website and launcher"; see [spec 007](../specs/007-loading-and-title-screen.md), round 5. | agent, under the owner's delegation of 2026-12-21, reversible |
 | 2026-12-24 | Machine brick texture: the current one is too simple. It needs more detail and relief. Amends 2026-12-23 "brick reference". | owner, review 2026-12-24 |
