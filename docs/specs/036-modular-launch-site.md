@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | Proposed. Direction from the owner's review of 2026-12-24 (points D1 to D4). The owner also decided that a rocket without enough fuel waits, and accepted the feet of the site. Other choices: agent, under the owner's delegation of 2026-12-21, reversible. One question for the owner: [Q2](#question-for-the-owner) |
+| **Status** | Proposed. Direction from the owner's review of 2026-12-24 (points D1 to D4). The owner also decided that a rocket without enough fuel waits, and accepted the feet of the site, and answered Q2 on 2026-12-25: fuel from the boosters on, if it is logical and useful elsewhere ([Rocket fuel](#rocket-fuel)). Other choices: agent, under the owner's delegation of 2026-12-21, reversible. One question for the owner: [Q3](#question-for-the-owner) |
 | **Milestone** | M3 · Gameplay foundations. Step 1 is made for the private beta |
 | **Repos** | Arffornia_Mods (site, modules, tutorial), Arffornia_Assets (cut of the ground model), docs |
-| **Related** | [025](025-space-elevator-and-builder.md) (Elevator, build phases) · [017](017-progression-model/spec.md) (stages) · [022](022-spectacular-multiblocks.md) · [ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) · [large multiblocks research](../research/multiblock-state-of-the-art.md) (R1 to R7) · Code read: [Mods#310](https://github.com/Arffornia/Arffornia_Mods/pull/310) at `3af2df06` |
+| **Related** | [025](025-space-elevator-and-builder.md) (Elevator, build phases) · [017](017-progression-model/spec.md) (stages) · [022](022-spectacular-multiblocks.md) · [035](035-gas-port.md) (gas port) · [ADR 0017](../decisions/0017-milestones-complete-in-the-space-elevator.md) · [large multiblocks research](../research/multiblock-state-of-the-art.md) (R1 to R7) · Code read: [Mods#310](https://github.com/Arffornia/Arffornia_Mods/pull/310) at `3af2df06` |
 
 !!! note "Main has moved since this was written"
     The measures below come from an earlier version of the rocket. On `main` the site covers 24 x 30 blocks at every
@@ -106,7 +106,7 @@ Ground used at tier 4 with two quays: 788 columns, against 2,265 today. At tier 
 | Launch pad (Pas de tir) | "The rocket leaves from here." | 24 x 26 x 64 to 96 | 1 per team | nothing |
 | Quay (Quai) | "Goods for the rocket go in here." | 6 x 4 x 4 | 1 to 4 | hand, hopper, belt, pipe, AE2 bus into its blue item port |
 | Return quay (Quai retour) | "What the rocket does not need comes out here." | 6 x 4 x 4 | 0 or 1 | hopper, belt or pipe on its orange item port |
-| Fuel tank (Réservoir) | "Water in, fuel for the big flights." | 6 x 6 x 13 | 0 or 1 | a fluid pipe or a bucket, on its fluid port |
+| Fuel tank (Réservoir) | "Hydrogen in, fuel for the big flights." | 6 x 6 x 13 | 0 or 1 | a gas pipe or a gas tank held in hand, on its gas port |
 | Power unit (Groupe électrique) | "Energy for the biggest rocket." | 8 x 7 x 8 | 0 or 1 | energy cable, Create shaft, or furnace fuel |
 
 | Module | What it shows when working | Resting or in trouble |
@@ -168,7 +168,7 @@ fuel. When the need is met, the button lights up and the team gets one message. 
 | Case | What the post says (EN / FR) |
 |---|---|
 | No fuel tank | "The rocket waits for its fuel. Craft a fuel tank and place it within 48 blocks." / « La fusée attend son carburant. Fabrique un réservoir et pose-le à moins de 48 blocs. » |
-| Not enough fuel | "The rocket waits: fuel 12 / 16 buckets. Pour water into the tank." / « La fusée attend : carburant 12 / 16 seaux. Verse de l'eau dans le réservoir. » |
+| Not enough fuel | "The rocket waits: fuel 12 / 16 buckets. Bring hydrogen to the tank: an Electrolytic Separator makes it from water." / « La fusée attend : carburant 12 / 16 seaux. Apporte de l'hydrogène au réservoir : un séparateur électrolytique en tire de l'eau. » |
 | No power unit | "The rocket waits for energy. Craft a power unit and place it within 48 blocks." / « La fusée attend de l'énergie. Fabrique un groupe électrique et pose-le à moins de 48 blocs. » |
 | Not enough energy | "The rocket waits: energy 140,000 / 200,000 FE. Burn coal in the power unit, or plug in a cable." / « La fusée attend : énergie 140 000 / 200 000 FE. Brûle du charbon dans le groupe électrique, ou branche un câble. » |
 | Module in a chunk that is not loaded | "Fuel tank not in sight. Go near it." / « Réservoir hors de vue. Approche-toi. » It is unknown, not missing (rule R3) |
@@ -189,8 +189,9 @@ fuel. When the need is met, the button lights up and the team gets one message. 
 | Way to get stuck | Why it cannot happen |
 |---|---|
 | No tank or no power unit | Both are crafted at a crafting table as soon as their stage is open. No goal unlocks them, and no goal asks for them |
-| Their recipe needs something behind a big goal | Forbidden. They use machine casings, ports and a firebox only. In the demo pack's recipes, all of these can be made in a fresh world with no goal done (checked with `recipe_graph.py`) |
-| No pipe, no cable, no other mod | Water goes in by hand: 16 or 32 buckets. The firebox burns furnace fuel by hand: at 20 FE a tick, one flight takes 6.25 coal and 8 min 20 s |
+| Their recipe needs something behind a big goal | Forbidden. They use machine casings, ports and a firebox only. In the demo pack, the fuel tank's gas port needs the ore doubling goal, which every team has done by stage 2. All the rest can be made in a fresh world with no goal done (checked with `recipe_graph.py`) |
+| No pipe, no cable | Hydrogen travels by hand: one Basic Chemical Tank carries 64 buckets, two to four flights. The separator takes its water from buckets. For the power unit, the firebox burns furnace fuel by hand: at 20 FE a tick, one flight takes 6.25 coal and 8 min 20 s |
+| No way to make hydrogen yet | Proven for the demo pack, blocked today in the full tree. See [Nobody stays stuck](#nobody-stays-stuck) |
 | Module lost, in lava for example | It is crafted again, as many times as needed. "One per team" counts placed modules |
 | Starter fuel empty | It is not an amount to manage. The flight cycle already refuels the rocket before the post opens again, so it is full whenever the rocket stands ready. It runs on the world clock, also with nobody there |
 | Module out of a loaded chunk | It is within 48 blocks. A player who walks to it loads it |
@@ -208,7 +209,7 @@ Some goals now depend on fuel and energy, so the completability check must inclu
 
 | Check | Fails when |
 |---|---|
-| Every tree: the fuel tank with stage 3 open and **no goal done** | its item or a water bucket cannot be made |
+| Every tree: the fuel tank and hydrogen with stage 3 open, for **every legal way to get there** and no goal of stage 3 done | the tank's item, the separator, hydrogen, a chemical tank or a wind generator cannot be made |
 | Same for the power unit with stage 4 open | its item or one furnace fuel cannot be made |
 | Both, with the alternative recipes left out | the base route is missing |
 | Every goal that flies with boosters | it is counted as completable without the module and its input |
@@ -227,8 +228,8 @@ nothing in the proofs.
 - Starting values, to tune in playtests. A big flight and its loading take about 6 minutes, so 200,000 FE is about 27 FE
   a tick and 32 buckets about 90 mB a second if the team launches without a pause.
 - **What a module holds is at least one flight of the highest need.** A unit test checks it, or a rocket would wait for ever.
-- **Fuel is water.** The tank splits it, says its guide page. Water needs no other mod, as the owner's rule on energies asks
-  (2026-12-09). Other fuels can be added to the fluid tag later.
+- **Fuel is hydrogen**, made from water by Mekanism's Electrolytic Separator. The tank accepts nothing else. The reasons, the
+  numbers and the proof are in [Rocket fuel](#rocket-fuel). This replaces "fuel is water" of the first version.
 - **The power unit accepts several sources** at the same port position, like our machines: energy cable, Create rotation,
   or a firebox with furnace fuel. No mod is forced.
 
@@ -302,6 +303,110 @@ already tells what it does. No goal unlocks these recipes. Amounts are set with 
 | `PlacedElevators` | A sister list, `SiteModules`: team, kind, position. The pad reads it, and never scans the world |
 | `NoyauPort` | Kept. Reached through the quay |
 
+## Rocket fuel
+
+Added on 2026-12-25 after the owner's answer to Q2. Numbers come from the recipe dumps of 2026-12-22, and from the code and
+the settings of Mekanism 10.7.14.79, the version of both packs. One bucket is 1,000 mB. Mekanism counts in joules: 2.5 J are 1 FE.
+
+### When
+
+The boosters come with stage 3, at tier 3 of the site. **Before that no flight ever asks for fuel.** The post says
+"Starter fuel: full. It refills by itself." / « Carburant de départ : plein. Il se remplit tout seul. »
+
+When stage 3 opens, the post adds one line: "Boosters burn hydrogen. Build a fuel tank for the big goals." /
+« Les boosters brûlent de l'hydrogène. Construis un réservoir pour les gros objectifs. »
+
+What a team of three owns by then, in the demo pack:
+
+| Sure, whatever it skipped | Likely |
+|---|---|
+| Smelter, Assembler, Create press and mixer, heat generator, metallurgic infuser, enrichment chamber | ME storage, Create fluid pipe, crushing wheels, farm |
+| Fluids: water, lava, wood tar | |
+
+Ore doubling is sure because stage 2 asks for 6 goals of 7, and First storage network cannot be done without it.
+
+### Which fuel
+
+| | **Hydrogen from water** | Wood tar | Biodiesel from crops |
+|---|---|---|---|
+| Sense to a curious player | Strong: real rockets burn it | Weak: tar is glue here | Good for a truck |
+| New machines | 1 separator, 1 or 2 generators | none, the Smelter makes it | squeezer, fermenter, refinery |
+| What it teaches | electricity, gas, two products to use | nothing new since stage 1 | farming, three large machines |
+| In both packs | **yes** | yes | no, full pack only |
+| 16 buckets cost | 16 buckets of water, 3.2 MJ | 256 logs, 64 Smelter runs | about 100 sugar cane and 100 wheat seeds, 3.4 MJ, and a saltpeter catalyst |
+| Used elsewhere | ore, power, jetpack | three Assembler parts, never burnt | generators, full pack only |
+| Automated in one evening | yes, estimate | yes | doubtful |
+
+**Hydrogen wins.** Tar has a real use, but it is always the same one, an ingredient, and one flight would take the tar of 160
+polymer plates. Oil needs PneumaticCraft or Oritech, which the demo pack does not have.
+
+### What else it is good for
+
+The separator turns 2 mB of water into 2 mB of hydrogen and 1 mB of oxygen. Both have a use:
+
+| Use | Numbers | When, demo pack |
+|---|---|---|
+| **Oxygen: more metal from ore** | The Purification Chamber gives 2 ingots per raw ore, against 4 for 3 in the Enrichment Chamber. It takes about 200 mB per raw ore. The oxygen left by one flight treats 40 raw ores: 80 ingots instead of 53 | stage 3, goal *Ore, Tripled* |
+| **Oxygen: the module of stage 3** | Each Matrix Core needs one osmium clump, and only that chamber starts the clump chain. 32 cores take 16 raw osmium and 3.2 buckets of oxygen. Without a separator, that is 320 flint | stage 3, for every team |
+| **Hydrogen: power** | 100 mB with 2 bio fuel give 100 mB of ethene, worth 2.82 MJ in the Gas-Burning Generator. The same 2 bio fuel give 0.14 MJ in a Bio-Generator: **20 times less** | from stage 2 |
+| **Hydrogen: the jetpack** | 1 mB per tick of thrust. A full jetpack holds 24 buckets, 20 minutes | stage 4, goal *Ready for Take-off* |
+
+Not counted: hydrogen burnt directly gives back exactly what it cost, 200 J per mB. That is a battery, not a source of power.
+
+In the full tree the purification chamber and the jetpack also open at stage 3, but the chamber that makes ethene only at stage 6.
+
+### Amounts
+
+| Flight | Fuel | One separator at full speed, 400 J a tick | One wind generator at height 100, about 170 J a tick |
+|---|---|---|---|
+| Every flight at stages 1 and 2, ordinary goals later | 0 | | |
+| Boosters, stage 3 | 16 buckets | 6 min 40 | about 16 min |
+| Boosters, stage 4 and later | 32 buckets | 13 min 20 | about 31 min |
+
+- **The tank holds 64 buckets:** four flights of stage 3 or two of stage 4. That is also one Basic Chemical Tank.
+- **Two wind generators at height 150** run a separator at full speed. They burn nothing, which matters: early energy is hard
+  for beginners. On charcoal alone one flight would take about 3,600 pieces, from what the robot player measured (8 give
+  about 7,000 J).
+- A flight with boosters and its loading take about 6 minutes, so one small factory keeps up with stage 3.
+- **Opening stage 4** in the demo takes 5 goals of 12. Two have no boosters, so at least three flights burn fuel: 48 buckets, 20
+  minutes of one separator. It runs while the team makes the parts.
+
+### Nobody stays stuck
+
+Checked with the code of `recipe_graph.py`, base recipes only. "Fuel in reach" means the separator, hydrogen, a chemical tank, a
+wind generator, a cable, a gas pipe and a machine casing can all be made. Amounts and time are not part of this check.
+
+| Tree | Question | Result |
+|---|---|---|
+| Demo | Every legal way to open stage 3: 6 or 7 goals of stage 1, then any 5 of stage 2 | 322 ways, fuel in reach in **all** |
+| Demo | The 10 goals of stage 3 with boosters, on their own prerequisites | **10 of 10** |
+| Demo, must fail | Without the ore doubling goal | fails, as it should |
+| **Full tree today** | Stage 3 open, all earlier goals done | **not in reach.** The separator opens at stage 5, its core at stage 4 |
+| Full tree, six items never locked | The 46 goals of stage 3 | 46 of 46, and all 369 goals still pass |
+
+- The six items are the Electrolytic Separator, its core, the Basic Chemical Tank, the Energy Tablet, the Basic Universal Cable
+  and the Basic Pressurized Tube, which the gas port is made from.
+- **In the full tree every goal of stage 3 asks for three kinds of item, so all 46 count as big.** Nothing could leave without
+  fuel. The size rule needs another threshold there before the need is turned on.
+- Until both are done, the need stays at 0 in the full pack (D14).
+
+### What to build, and when
+
+**After the private beta.** Its three evenings end when stage 2 opens, so no beginner would see the fuel, and the
+beta must not grow. A faster team that reaches stage 3 sees boosters that ask for nothing, as the release rule says.
+
+| Order | Work | Nights |
+|---|---|---|
+| 1 | Quay as a module, step 2 of [Steps](#steps). It brings the placing, the range and the link that the tank reuses | 1.5 |
+| 2 | Fuel tank with a gas port, the need at the launch, the texts, the check in CI, demo pack only. The gas port exists since Mods#297 | 2 |
+| 3 | Full tree: six items never locked, another size rule, then turn the need on | 0.5 |
+
+**Later, only if players ask:** the power unit of stage 4, step 5 of [Steps](#steps). Making hydrogen already costs energy, so the
+second need may add nothing.
+
+**Never:** fuel before the boosters, liquid oxygen as a second need, a fuel machine of our own, several fuels of different
+quality, fuel that leaks or explodes, fuel sold in the shop.
+
 ## Player experience
 
 ![What the player sees and does](036-modular-launch-site/strip.en.svg)
@@ -334,7 +439,8 @@ rocket needs.
 | Goal with boosters: no tank, one bucket short, then full. The first two refuse and take no item and no fuel, the last launches | GameTest at stages 3 and 4, and the same for energy |
 | Tank taken down, tank not loaded: the flight waits and the text says which | GameTest |
 | Fuel is taken once, at the click, also with the crane still loading. A goal the server refuses takes nothing | GameTest |
-| Water by bucket and coal by hand are enough for a flight at stage 4 | GameTest |
+| Hydrogen carried in a chemical tank and coal by hand are enough for a flight at stage 4 | GameTest |
+| Without Mekanism no flight asks for fuel, and the server starts | CI start without Mekanism, as for the gas port |
 | A stage opened by a module delivery: the next ordinary goal needs no fuel | GameTest |
 | Changing goal while waiting loses nothing | GameTest |
 | A module holds at least the highest need | Unit test on the data |
@@ -351,7 +457,7 @@ One night is one night of agent work. These are estimates, not measures.
 |---|---|---|---|
 | 1 | **Small site.** `bake.py` leaves out the wheel, tanks, depot, power hall, lamps, paths, fences, plots and the two side quays. The two front quays stay where they are. One launch post. The site only grows upwards | The site covers 24 x 30 at every stage. Existing tests pass. The demo walk is replayed with new pictures | 1 |
 | 2 | **Quay as a module.** Item, preview, range, automatic link, buried line, fixed pick-up point for the crane, tutorial step, layout 3 | A quay 40 blocks away feeds a launch. First site: pad and one quay | 1.5 |
-| 3 | **Fuel tank.** Rocket form follows the modules, waiting states, Site page, fuel in the completability check | A team goes from stage 3 to stage 4 with water poured by hand. The proof is green | 1.5 |
+| 3 | **Fuel tank.** Rocket form follows the modules, waiting states, Site page, fuel in the completability check | A team goes from stage 3 to stage 4 with hydrogen carried by hand. The proof is green for the demo pack | 2 |
 | 4 | **Return quay** | Surplus leaves by a hopper | 0.5 |
 | 5 | **Power unit and great wheel** | A flight at tier 4 with each of the three sources, coal by hand included. The proof has energy | 1 |
 
@@ -371,24 +477,28 @@ solid leaves the 24 x 26 box: 12 blocks to each side of the rocket, 14 behind, 1
 | D2 | Automatic link, no tool | One pad per team leaves nothing to choose | agent, same |
 | D3 | Range 48 blocks | Three chunks | agent, same |
 | D4 | No rotation module | The power unit accepts rotation. The wheel was the zone nobody understood | agent, same |
-| D5 | Water as the fuel | Never force another mod | agent, same |
+| D5 | (superseded by D13) Water as the fuel | Never force another mod | agent, same |
 | D6 | No lamp or path of our own | The pack has them, and the owner asked for them | agent, same |
 | D7 | Without enough fuel or energy for the flight, the rocket does not take off. It waits | "If there is not enough fuel, well, it does not take off" | **owner**, 2026-12-24 (was Q1) |
 | D8 | Feet of the site accepted. Two boosters and a core stay | Owner's choice on images | **owner**, 2026-12-24 |
 | D9 | Starter fuel covers every flight without boosters, at every stage | A new team must never wait for something it cannot build yet | agent, delegation of 2026-12-21, reversible |
 | D10 | Tank and power unit need no goal, only their stage | Otherwise fuel could lock itself | agent, same |
 | D11 | The rocket never leaves by itself when the fuel arrives | The owner wants the launch to be a button | agent, same |
+| D12 | Only flights with boosters ask for the team's fuel, so never before stage 3. The fuel must be logical and useful elsewhere | "If it is only from the boosters on, yes, why not ask players to build a fuel factory, if it is logical and if that fuel is used elsewhere too" | **owner**, 2026-12-25 (was Q2) |
+| D13 | The fuel is hydrogen from water | The only chain of both packs with strong uses elsewhere, and the module of stage 3 already needs the oxygen made with it | agent, delegation of 2026-12-21, reversible, [Q3](#question-for-the-owner) open |
+| D14 | The need is 0 in the full tree until its fuel chain opens by stage 3 | Today the separator opens at stage 5: every goal of stage 3 would wait for ever | agent, same |
 
 ### Question for the owner
 
-**Q2. Which flights ask for the team's own fuel?** It waits in every case (D7). This only sets how often.
+**Q3. May the rocket need Mekanism from stage 3 on?** Your rule of 2026-12-09 says that a machine never forces another mod's
+energy. Hydrogen comes from Mekanism only.
 
-- **A. Every flight with boosters (recommended).** In the demo, 10 of 12 goals at stage 3 and 5 of 12 at stage 4. The rule is seen
-  on the rocket itself, and the tank becomes a real factory goal. The tradeoff: a team builds the tank before most of stage 3.
-- **B. Only the flight that opens a stage.** Once or twice in the whole demo. The tank is almost decoration.
-- **C. Every flight from stage 3.** The purest reading, but even a small delivery then waits for water.
+- **Yes (recommended).** The team already uses it: ore doubling cannot be skipped at stage 1, and the module of stage 3 asks for
+  a Mekanism part made with oxygen. The fuel adds one machine to what they own.
+- **No.** Then no fuel at all. Water poured in a tank, the first version, has no use elsewhere and teaches nothing.
 
-The spec is written for A. The three differ by one line of data, so playtests can change it.
+**Q2, answered on 2026-12-25 (D12).** Which flights ask for the team's own fuel? Every flight with boosters, which was option A.
+The other options were only the flight that opens a stage, and every flight from stage 3.
 
 ## Not verified
 
@@ -397,5 +507,7 @@ The spec is written for A. The three differ by one line of data, so playtests ca
 - Frame cost of the split mesh.
 - Fuel, energy and firebox rates are starting values. Nobody has played them.
 - The count of big goals comes from the pinned demo tree and the size rule of Mods#310, computed, not seen in the game.
-- The completability check does not read fuel or energy yet. It comes with step 3, as the two items do not exist.
+- The completability check in CI does not read fuel or energy yet. The fuel results above come from a one-off run of its code.
+- Hydrogen times come from Mekanism's code and default settings. Nobody has built this factory in the game, and "one evening" is
+  an estimate.
 - The pictures are plans and diagrams, not screenshots.

@@ -128,6 +128,8 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-25 | Rocket fuel: never in the first tiers, where the player has little to make it with. From the boosters on, a fuel factory is fine if it is logical and if the fuel is used elsewhere too. Otherwise there is little point. | owner, chat 2026-12-25 ([spec 036](../specs/036-modular-launch-site.md#rocket-fuel)) |
+| 2026-12-25 | Rocket fuel is hydrogen, made from water: 16 buckets per flight with boosters at stage 3, 32 from stage 4. After the private beta, demo pack first. The full pack asks for none until its tree opens the separator by stage 3. Whether the rocket may need Mekanism is still open (Q3). | agent, under the owner's delegation of 2026-12-21, reversible ([spec 036](../specs/036-modular-launch-site.md#rocket-fuel)) |
 | 2026-12-24 | Rocket fuel: without enough fuel or power, the rocket waits. It never leaves smaller instead. | owner, choices of 2026-12-24 ([docs#226](https://github.com/Arffornia/docs/pull/226)) |
 | 2026-12-24 | Rocket shape: none of the four concepts. Two boosters and a central body stay, and it is not a space shuttle. The next round shows more varied shapes, with a more Minecraft texture. | owner, choices of 2026-12-24 |
 | 2026-12-24 | Rocket rules for every shape: real rockets inspire the features, never the shape. A little cubic, with our orange. No rounded booster tops. No fairing: everything is reused and there is a cargo door. Much larger grid fins. Never the "Arffo" lettering nor the star. Personalisation stays. | owner, chat 2026-12-24 |
