@@ -38,6 +38,7 @@ are answered, its tasks become `agent-ready` issues.
 | [036](036-modular-launch-site.md) | Modular launch site: a pad that never gets wider, and quay, return, fuel and power modules the player places. Flights with boosters burn hydrogen; without enough of it the rocket waits | M3 | Proposed | Q3 |
 | [037](037-light-energy.md) | Light energy: beams, mirrors, colours, solar boiler on a tower the player builds, lithography, detector in layers | Later | Proposed | Looks of the mirror's foot, the boiler and the detector |
 | [038](038-bell-and-great-wheel.md) | Bell Vat and Great Wheel Press: glue, tannin and salt, soft iron ring and Gramme dynamo, structures, numbers and tests | M3 | Accepted | — |
+| [039](039-particle-accelerator.md) | Particle Accelerator: atoms inside silicon for transistors and chips, one detector that grows, a target station, modules, art brief | Later | Proposed | Q1, Q2, Q3 |
 
 [004](004-in-game-e2e-testing.md) and [005](005-3d-model-pipeline.md) are research pages.
 
