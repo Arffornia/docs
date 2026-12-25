@@ -44,8 +44,8 @@
   {"key": "tutorial/first_storage",
    "stage": 1,
    "description": {
-    "en": "All your items in one ME terminal. The longest goal here: it can wait for stage 2.",
-    "fr": "Tous tes objets dans un terminal ME. Le plus long : tu peux le garder pour l'étape 2."},
+    "en": "The longest goal: it can wait for stage 2. Building your ME network takes a Nether trip.",
+    "fr": "Le plus long : tu peux le garder pour l'étape 2. Bâtir ton réseau ME passe par le Nether."},
    "requires": ["tutorial/ore_doubling"],
    "deliver": {"arffornia:osmium_lattice": 16, "arffornia:charged_lens": 16, "mekanism:dust_osmium": 64},
    "unlocks": ["ae2:charger", "ae2:inscriber", "ae2:annihilation_core", "ae2:cell_component_1k", "ae2:fluix_glass_cable", "ae2:formation_core", "ae2:drive", "ae2:item_storage_cell_1k", "ae2:terminal"]},
