@@ -159,14 +159,14 @@ The jaw is the die and comes from the Assembler, its parent machine. No tanned l
 
 ## Cost for a team at stage 2
 
-The module asks 41 Relay Cores, so 82 Energy Lattices and 82 Machine Core Packs. Milestone deliveries come on top.
+The module asks 24 Relay Cores, so 48 Energy Lattices and 48 Machine Core Packs. Milestone deliveries come on top.
 
 | Machine | Work for the module | One machine | Fuel |
 |---|---|---|---|
-| Bell Vat | 82 salt, 164 kelp | 27 min | 21 coal |
-| Great Wheel Press | 82 rings, 82 dynamos | 27 min | 21 coal |
+| Bell Vat | 48 salt, 96 kelp | 16 min | 13 coal |
+| Great Wheel Press | 48 rings, 48 dynamos | 16 min | 13 coal |
 
-Both run beside the Assembler, which needs 75 min for the same module ([demo journey](../game-design/demo/index.md)).
+Both run beside the Assembler, which needs 44 min for the same module ([demo journey](../game-design/demo/index.md)).
 
 **Consequence to know.** *Crush It, Polish It* asks a lattice and a pack, so a team builds both machines before its first Create
 delivery of stage 2. With Mekanism salt, only the press is needed.

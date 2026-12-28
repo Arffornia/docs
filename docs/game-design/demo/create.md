@@ -123,7 +123,7 @@ three large water wheels. They turn at 4 RPM, so 64 needs four doublings of larg
 
 **Why it is worth it.** Not for raw iron: crushed and washed it gives one ingot, like a furnace. **Ore blocks** give
 1.75, so Silk Touch pays. The rest is what no furnace gives: redstone three times in four from iron, quartz one time
-in two from gold. And the stage 2 module needs 41 `create:crushed_raw_osmium`, which only this kind of machine makes
+in two from gold. And the stage 2 module needs 24 `create:crushed_raw_osmium`, which only this kind of machine makes
 in bulk.
 
 | Time | Solo | Team of 4 |
@@ -153,7 +153,7 @@ rides on the arm. The same arm with `create:mechanical_harvester` cuts sugar can
 | Tube Amp | 1 h | 30 min |
 | Copper Veins | 1 h 30 | 30 min |
 
-**Unlocks next: the stage 2 module**, 41 `arffornia:relay_core`. That is 75 min of one Assembler. A second Assembler
+**Unlocks next: the stage 2 module**, 24 `arffornia:relay_core`. That is 44 min of one Assembler. A second Assembler
 on the water wheels, through an `arffornia:kinetic_input_port`, halves it for 128 SU.
 
 ### Chapter 4 · Fire (stage 3)
@@ -374,7 +374,7 @@ page and are not repeated. The order to build them in is in the [demo journey](i
 | Boiler water | A boiler that dies for lack of water looks broken | Guide box: three limits, read the lowest with goggles |
 | Trains | The hardest thing in Create to learn alone: glue, seat, driver, schedule | A guide page with one build to copy. First line has one train and no signal |
 | Slime | Glue and frogports need it and nobody says where it comes from | Dough and lime dye, on the guide page |
-| 41 Relay Cores | 75 min of one Assembler | A second Assembler on the shaft. If the playtest finds it long, lower the module before anything else |
+| 24 Relay Cores | 44 min of one Assembler | A second Assembler on the shaft. If the playtest finds it long, lower the module before anything else |
 | Lost iron | 64 crushed iron go up in the capsule | 64, not more |
 
 **What stays hard.** Chapter 6 is a wall for a beginner, and it can be skipped. A solo player who stops at chapter 5 has still built a

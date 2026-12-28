@@ -49,7 +49,7 @@ Frontier player opens it.
 | **1. Arrival** | The tour (4 min) and *First steps* (up to 50 min, shared). Each player picks a path, gets its kit and does two small quests: level 2 and a title the same evening. They build the Elevator foundation, deliver *First power* and start the tar line | The first launch from their own pad | Titles beside names. Another team's launch in the sky, if one opens a stage | The tar line is running and *Water power* is 16 planks away |
 | **2. The river works** | *Water power*, *First automation*. The reward is a meteorite compass. Then four jobs at once: Workshop makes plates and *First electricity*, Grower farms for *Green thumb*, Frontier leaves for the crater and a dozen Nether quartz, Arcane casts a first spell | A press that runs with nobody near it | The board at the Station: the weekly contract, and how many crates are in | The compass points somewhere, and the four presses are down there |
 | **3. One block for ten chests** | *Ore doubling*, *First storage network*. All four craft 16 Seed Cores and feed the Noyau port. **Stage 2 opens** | The chest wall fits in one block. Then their own launch | Everybody online sees that launch. "gg" in chat | Five new graphs light up, so nobody waits for a turn |
-| **4. Four workshops** | In parallel: crushers, dry chamber, kitchen and jar, a terminal, the cutting board. Five milestones is the bar, and each player brings at least one. The Assembler starts the parts of the 41 Relay Cores | Osmium ore falls through the crushers by the stack: 41 lumps for the module in a minute. The gem that took 50 s takes 5 | One crate each for the contract, on the way to the Station. The evening capsule lifts it | The module says 14 of 41. A second Assembler on the river would halve the rest |
+| **4. Four workshops** | In parallel: crushers, dry chamber, kitchen and jar, a terminal, the cutting board. Five milestones is the bar, and each player brings at least one. The Assembler starts the parts of the 24 Relay Cores | Osmium ore falls through the crushers by the stack: 24 lumps for the module in a minute. The gem that took 50 s takes 5 | One crate each for the contract, on the way to the Station. The evening capsule lifts it | The module says 8 of 24. A second Assembler on the river would halve the rest |
 | **5. Brass** | Fan, tubes, pipes, buses that press plates alone. The last Relay Cores go in. **Stage 3 opens.** The team lights the burner it was given and pours its first brass | The first brass ingot, from a fire that came as a gift | The contract is reached, a lamp lights on the plaza, everyone who brought a crate is paid | The burner also fits under a boiler. Next evening, every shaft in the base speeds up at once |
 
 **One rule for the team, written in the guide:** the last core of a module goes in on an evening everybody agreed on. A fast
@@ -117,7 +117,7 @@ no page estimated it.
 
 ### Stage 2: 12 milestones
 
-5 of 12 and 41 Relay Cores open stage 3.
+5 of 12 and 24 Relay Cores open stage 3.
 
 | Milestone | Requires | Delivery | Opens | Team / solo |
 |---|---|---|---|---|
@@ -172,7 +172,7 @@ The last stage, everything is optional.
 | **The Works Take Off** `ars_nouveau/ritual_flight` | `ars_nouveau/archmage_spell_book` | 8 `living_core`, 16 `ars_nouveau:source_gem_block`, 32 `ars_nouveau:magebloom`, 16 `ars_nouveau:manipulation_essence` | `ars_nouveau:ritual_flight` | 1 h 21 for three beginners |
 | **Ready for Take-off** `mekanism/jetpack` | `mekanism/purification_chamber`, `tutorial/first_storage` | 4 `control_frame`, 4 `living_core`, 4 `mekanism:basic_chemical_tank` | `mekanism:jetpack` | - |
 
-**Modules.** Stage 1: 16 `seed_core`. Stage 2: 41 `relay_core`. Stage 3: 32 `matrix_core`. Stage 4 is the last one and has
+**Modules.** Stage 1: 16 `seed_core`. Stage 2: 24 `relay_core`. Stage 3: 32 `matrix_core`. Stage 4 is the last one and has
 no module.
 
 A delivery is one or two Arffornia parts and one thing of its own mod, the owner's rule of 2026-11-28. The one exception is in
@@ -219,13 +219,13 @@ Read in the merged order, all requirements respected:
 | Biggest single graph | Create, 4 | Create and Ars, 4 each |
 | Left when a team skips Create, AE2 or Ars | 9 with the forced crusher, 10, 9 | 8, 9, 8 |
 | Milestones the module itself forces | *Crush It, Polish It* | *Ore, Tripled* |
-| Assembler time: module, and the cheapest 5 / 8 / all 12 milestones | 75 min, and 4 / 8 / 13 | 43 min, and 11 / 19 / 48 |
+| Assembler time: module, and the cheapest 5 / 8 / all 12 milestones | 44 min, and 4 / 8 / 13 | 43 min, and 11 / 19 / 48 |
 
 - **It forces no disliked mod.** At 0.6 a team that skips Ars has exactly 8 milestones left at stage 3 and must do
   every one. At 0.4 it has 8 and picks 5. A little Create and AE2 stays needed by all, because
   the modules mix them: a crusher, an energy cell, some silicon and fluix. Nothing in a module comes from Ars.
 - **It does not let a team skip the game.** The weight is in the module, not in the threshold: at stage 2, going from
-  0.6 to 0.4 saves 4 minutes of Assembler out of 83. The 41 Relay Cores still need plates, lattices, cores, crops
+  0.6 to 0.4 saves 4 minutes of Assembler out of 52. The 24 Relay Cores still need plates, lattices, cores, crops
   and crushed osmium.
 - **Stage 1 stays at 0.8.** The 16 Seed Cores can be made without any milestone. At 0.4, three deliveries would
   open stage 2 before the first network, and the tour's lessons would be skipped.
@@ -302,7 +302,7 @@ Without its machines the three mods would only share a chest.
 | Evening 1 or 2 | **Assembler** | Makes the machine-made parts of stages 2 and 3. The cores and the control parts are joined by hand. Fire at first, then a shaft, then electricity, then AE2 orders | Works |
 | Evening 3 | **Alloy Furnace** | Gunmetal, for frames and detectors | Works |
 | Evening 3 | **Quay ports**, for the stage module | Take the module and open the stage | Works |
-| Evening 4 | A second Assembler on the river | The first time a team scales on purpose: 75 min become 38 | Works |
+| Evening 4 | A second Assembler on the river | The first time a team scales on purpose: 44 min become 22 | Works |
 | Stage 3 | Four Assemblers, one bay each | AE2 commands them, Create turns them, Ars feeds them. **The room where the three mods meet** | Works, bay not played |
 | Stage 4 | Quay port that refuses surplus, launch by redstone | Closes the hands-off loop | The port works. Redstone launch to do |
 | Every week | **Station**: contract dock, sky launch, titles | Others exist | Website half built, game half to do |

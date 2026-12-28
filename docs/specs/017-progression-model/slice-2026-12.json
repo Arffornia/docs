@@ -6,7 +6,7 @@
  "free": ["ae2:energy_acceptor", "ae2:energy_cell", "ars_nouveau:scribes_table"],
  "stages": [
   {"threshold": 0.8, "module": {"arffornia:seed_core": 16}},
-  {"threshold": 0.4, "module": {"arffornia:relay_core": 41}},
+  {"threshold": 0.4, "module": {"arffornia:relay_core": 24}},
   {"threshold": 0.4, "module": {"arffornia:matrix_core": 32}},
   {"module": {}}
  ],

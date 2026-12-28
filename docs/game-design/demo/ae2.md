@@ -143,8 +143,8 @@ it comes back.
 | Craft From the Couch | 45 min | 20 min |
 | The Network Has Hands | 1 h | 30 min |
 
-**Unlocks next.** The 82 Polymer Plates of the stage 2 module, 41 Relay Cores, press themselves in 14 min. The other
-61 min of Assembler for that module stay fed by hand or by belts: a good place for the Create page.
+**Unlocks next.** The 48 Polymer Plates of the stage 2 module, 24 Relay Cores, press themselves in 8 min. The other
+36 min of Assembler for that module stay fed by hand or by belts: a good place for the Create page.
 
 ### Chapter 3 · Thirty-two lanes (stage 3)
 
