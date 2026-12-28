@@ -338,7 +338,7 @@ A shared evening only works on a server that is up, keeps its world and lets fri
 | A restore of the world and the database, done once for real | Shares, quests and launches waiting to be sent live in the world save; the ledger lives in the database. The two are saved at different times, so after a restore a player can be paid for something the world forgot. Idempotent numbers stop a second payment |
 | An alert when a backup starts and does not finish | World saving is off while the archive is written |
 | A list of who may join, and a ban that shows its reason | The beta is private |
-| A session with several players on the whole pack | Nothing measures it today ([spec 032](032-performance-budgets.md)) |
+| A session with several players on the whole pack | Nothing measures it today ([spec 032](https://github.com/Arffornia/docs/pull/196)) |
 | A message when the server is down or restarting | The nightly restart is at 03:00; a late evening ends with a raw connection error |
 
 ## Choices for the owner
