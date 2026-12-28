@@ -283,6 +283,9 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-28 | The goal of Arffornia is a server where the owner's friends play every week, and a lab for techniques nobody else has. **No revenue goal**: nothing is sold, payments stay closed. | owner, chat 2026-12-28 |
+| 2026-12-28 | Changes are reviewed by batch, not one by one, while nobody plays. Only high-risk changes (accounts, packets, secrets) are reviewed on their own. | owner, chat 2026-12-28 |
+| 2026-12-28 | Private beta comfort: one sleeper skips the night, no phantoms, creepers break no block, factories run while their team is offline, three homes, `/rtp` within 3,000 blocks of the centre. | agent, under the owner's delegation of 2026-12-28, reversible |
 | 2026-12-25 | The private beta is played on staging, with the small pack and a new world. Production is switched off meanwhile. The owner alone says when it opens. | owner, chat 2026-12-25 |
 | 2026-12-24 | Everything goes to staging for now. Production may stay off. Which server hosts the beta stays open. | owner, choices of 2026-12-24 |
 | 2026-12-24 | Accounts that already progressed start again at zero before the private beta. Accounts, ranks, roles and purchases stay. The owner runs it, after a checked backup. | owner, choices of 2026-12-24; what stays: orchestrator brief ([Website#337](https://github.com/Arffornia/Arffornia_Website/pull/337)) |
@@ -314,6 +317,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-28 | No spawn area for now: players start in the wild, next to the tutorial gate and two crates. The spawn will be a village in a beautiful setting, after the owner has explored the map. Supersedes 2026-12-25 "agents stop designing spawn buildings" only for the place of the crates and the gate. | owner, chat 2026-12-28 |
 | 2026-12-25 | Agents stop designing spawn buildings and terrain. The owner picks an existing spawn, and the crates, the tutorial gate and the signs move into it. No pipeline for generated buildings for now. | owner, chat 2026-12-25 |
 | 2026-12-25 | The synthesised sounds stay for now. Better ones come later, after a feedback session with the owner. | owner, chat 2026-12-25 |
 | 2026-12-24 | Machine brick: mix 3. The base is option 1, with a few more light bricks against the orange ones and some nearly black. Answers 2026-12-24 "current one is too simple". | owner, choices of 2026-12-24 |
@@ -358,7 +362,7 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 | Question | Context |
 |---|---|
 | Resolved 2026-12-09: place the current station on the playtest slot (ADR 0016, test.arffornia.com:25566) so stage crates can be tested? | On 2026-12-09 the owner said yes to placing it on arcane, but the agent's question called arcane a test server; arcane is production and the 2026-12-08 row keeps the station off prod, so that yes is withdrawn. The playtest slot is the test server to use. Resolved: the owner decided the Station is tested on the playtest slot, not on production (D1). |
-| Which spawn to use? | The owner is searching. |
+| Which place for the spawn village? | Decided on 2026-12-28: a village in a beautiful setting, no spawn until then. The owner explores the map later. |
 | Machine screens: add direction B's nameplate, and C's "ready" stamp on the elevator? | Open after the 2026-12-17 pick; recommendation in [game screens](../design/game-screens.md): no nameplate on machine screens, possible for the elevator stock and goal titles; no stamp, the full green bars, the green Launch frame and the ready caption already say it. |
 | Machine screens: does the "open machine" (2026-12-17) replace the A + B pick of the same day, or keep its slots and tank widget around the cut-open model? | Both rows are dated 2026-12-17; [game screens](../design/game-screens.md) had dropped rendering a model in the GUI. Mods#240 builds A + B; Mods#244 is the open-machine cost spike. |
 | Show previews of the custom in-game screens in the website and launcher art direction? | Owner ask, 2026-12-17. Open: which screens, and where (website guide pages, launcher news). See [game screens](../design/game-screens.md). |
