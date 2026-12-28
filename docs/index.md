@@ -3,7 +3,7 @@ type: explanation
 status: current
 audience: [player, admin, contributor, agent]
 owner: docs-agent
-reviewed: 2026-12-24
+reviewed: 2026-12-29
 ---
 
 # Arffornia
@@ -70,6 +70,8 @@ the ecosystem picture of every project ([light](assets/ecosystem.light.svg), [da
 | | |
 |---|---|
 | Current milestone | Beta 1 |
+| Goal | Friends who play every week, and a tech lab. No revenue expected |
+| Running today | Private beta on staging: [test.arffornia.com:25566](https://github.com/TheGostsniperfr/infra/blob/main/docs/runbooks/arffornia-staging-beta.md), small pack, 43 goals. Production is off |
 | Plan | [GitHub project 4 "Arffornia Planning"](https://github.com/orgs/Arffornia/projects/4) |
 | Owner decisions | [Decision log](decisions/log.md) |
 | Releases | [mod](https://github.com/Arffornia/Arffornia_Mods/releases), [launcher](https://github.com/Arffornia/Arffornia_Launcher_V.5.2/releases), [modpack](https://github.com/Arffornia/Arffornia_Provisioning) |
@@ -92,9 +94,9 @@ the ecosystem picture of every project ([light](assets/ecosystem.light.svg), [da
 
 | | |
 |---|---|
-| Game | Minecraft 1.21.1, NeoForge 21.1.172, Java 21, 327 server mods; a small pack of 38 is prepared for the private beta <!-- Provisioning config/server/modList.json; infra k8s/config/arffornia/server/base/config.yaml:25 (NeoForge), values.yaml:9 (Java 21 image) --> |
+| Game | Minecraft 1.21.1, NeoForge 21.1.172, Java 21, 327 server mods; the private beta runs a small pack of 38 <!-- Provisioning config/server/modList.json; infra k8s/config/arffornia/server/base/config.yaml:25 (NeoForge), values.yaml:9 (Java 21 image) --> |
 | Website | Laravel 13, PHP 8.5, Postgres 17 <!-- Arffornia_Website composer.json; infra k8s/config/postgres/postgres-cluster.yaml --> |
 | Launcher | Electron 45, Vue 3 <!-- Arffornia_Launcher_V.5.2 package.json --> |
 | Platform | Kubernetes, Argo CD, Vault, Envoy Gateway, Longhorn, Garage S3, Prometheus <!-- infra k8s/apps --> |
-| Environments | production, staging, a test slot and three playtest slots <!-- infra k8s/apps/arffornia/staging.yaml, playtest/ --> |
+| Environments | staging (runs the private beta), playtest slots, production (off); the beta holds the test slot <!-- infra k8s/apps/arffornia/staging.yaml, playtest/ --> |
 | Players | French and English |

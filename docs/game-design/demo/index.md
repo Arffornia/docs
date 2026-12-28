@@ -16,6 +16,11 @@ reviewed: 2026-12-24
 | **Rests on** | [017](../../specs/017-progression-model/spec.md) progression, [025](../../specs/025-space-elevator-and-builder.md) Elevator, [027](../../specs/027-player-paths-kits-cosmetic-economy.md) paths, [028](../../specs/028-first-arffornia-materials.md) Assembler, [029](../../specs/029-cross-mod-alternatives.md) bridges, 033 server life ([docs#204](https://github.com/Arffornia/docs/pull/204)), [playable slice plan](../../exec-plans/active/playable-slice.md) |
 | **Proof** | Paper only: recipes were checked by script, nothing was played. Every duration is an estimate for a first-time player |
 
+!!! note "What the private beta has today (2026-12-28)"
+    It runs on staging with the small pack and 43 goals. The world has **no Station and no spawn building**: players
+    start next to the tutorial gate and two crates, and a village comes later ([decision log](../../decisions/log.md),
+    2026-12-28). Every mention of the Station or the plaza below is a plan, not something in game.
+
 ## Summary
 
 A team builds one factory with one customer, the Space Elevator. The three mods are three jobs in it:
@@ -322,7 +327,7 @@ quay ports.
 The tour and *First steps*, the graph, milestone deliveries, Smelter, Alloy Furnace, Assembler with fire, FE and rotation, base
 recipes of all parts (Mods#243), kit delivery (Mods#262), rewards that survive a crash (Mods#263), the next goal shown after
 a delivery (Mods#264), stage crate keys, achievements, the demo pack (Provisioning#82, #83), the Noyau port and a capsule port that refuses
-surplus (Mods#269). All of it needs a new release of the mod before it runs on a public server.
+surplus (Mods#269). The private beta gets it through the rolling `edge` mod; the full pack needs a release.
 
 ### Cut 1: the first playable evening
 

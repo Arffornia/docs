@@ -2,7 +2,7 @@
 
 Scope: move production from website v0.2.0 and mod v1.0.25 to main. Specs: [008](../specs/008-economy-and-rewards.md), [017](../specs/017-progression-model/spec.md), [020](../specs/020-crates-and-keys.md).
 
-Status: plan, nothing executed. Every production write is run by Brian. Agents only read.
+Status: plan, nothing executed. Stale: production is off since 2026-12-28 and the versions below are those of 2026-12; read them again before any run. Every production write is run by Brian. Agents only read.
 
 ## Where production is today
 

@@ -41,7 +41,8 @@ website still writes the legacy `pending_rewards.commands` column for older mod 
 | `/profile` | Path, level and open quests |
 | `/reports` | "My reports": problem and crash reports of the signed-in player, with a status and the team's answer. Deleted after 90 days |
 
-`/play` and `/reports` are on `main`. The deployed version, v0.4.6, does not have them yet.
+Staging runs `main` and has them: it is the website of the private beta. The production website is off and answers
+with a closed page ([infra#225](https://github.com/TheGostsniperfr/infra/pull/225)).
 
 ## Develop
 

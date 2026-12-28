@@ -14,5 +14,12 @@
    and installs Java (Azul) and NeoForge if needed.
 
 !!! warning
-    There is no release channel: a merge to `main` reaches every server and player. Mod and
-    proxy jars are pulled from their latest GitHub release.
+    There is no release channel for Provisioning: a merge to `main` reaches every server and player that reads it.
+
+| Pack | Read by | Mod jar |
+|---|---|---|
+| Full (`server`, `launcher`) | production, off today | latest GitHub release |
+| Small (`demo-server`, `demo-launcher`) | private beta server and beta launcher on staging | rolling `edge` pre-release, rebuilt on every merge to mod `main` |
+
+The proxy jar comes from its latest release. After a mod merge the beta server must restart, or players' launchers
+hold a newer mod than the server ([infra `pack-beta`](https://github.com/TheGostsniperfr/infra/blob/main/k8s/apps/arffornia/playtest/staging-beta.yaml)).

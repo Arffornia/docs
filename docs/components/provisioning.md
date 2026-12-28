@@ -22,7 +22,8 @@ config/
 - `modList.lock.json` holds the resolved download of each mod, so a start does not ask CurseForge or Modrinth again.
 - `storage/` holds files copied as-is. For the packs it is generated from `shared/` and `overlay/`: edit those, then run
   `make indexes locks`. `index.json` holds the SHA-1 of each file. A bot commit refreshes indexes and locks on `main`.
-- Every environment still points to the full pack in `packs.json`: 327 mods on the server, 331 in the launcher.
+- In `packs.json`, `staging` and `slot` install the small pack (`demo-launcher`), `production` the full one: 327 mods
+  on the server, 331 in the launcher. The private beta runs the small pack with the `edge` mod.
 - Secrets are never committed: files carry `${CFG_*}` placeholders that the server image
   fills from Kubernetes Secrets (sourced from Vault).
 
@@ -30,9 +31,8 @@ The **config-updater** image runs as an init container before each server and pr
 calls Nexus_Mods to download what is missing, replace what changed and remove what is no
 longer listed.
 
-!!! warning "`main` is production"
-    Servers resync at every start (daily, through the off-hours schedule) and launchers at
-    every launch. A merge to `main` changes what every player and server runs. There
-    is no release channel in between.
+!!! warning "`main` is live"
+    Servers resync at every start and launchers at every launch, with no release channel in between. Today a merge to
+    `main` reaches the private beta on staging, and production when it comes back.
 
 See [Content delivery](../architecture/content-delivery.md) for the full flow.
