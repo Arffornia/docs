@@ -33,6 +33,7 @@ are answered, its tasks become `agent-ready` issues.
 | [028](028-first-arffornia-materials.md) | First Arffornia materials and the Assembler: wood tar to crystal detector, Water Wheel and stage 1 keystone recipes replaced | M3 | Implemented | — |
 | [029](029-cross-mod-alternatives.md) | Cross-mod alternative recipes and multi-mod Arffornia machines: base routes, gain bands, proof, lints and display | M3 | Partly implemented | recipe fields and display |
 | [030](030-daily-orders-and-live-events.md) | Daily orders and live events: saved daily orders, team contracts, event catalogue and event pipeline | M3, Later | Accepted | — |
+| [032](032-performance-budgets.md) | Performance budgets and architecture: rules from large mods, budgets per machine and model, benchmark pipeline, chunk rule | M3, M4 | Accepted | — |
 | [034](034-voltage-tiers.md) | Voltage tiers and transformers: Low, Medium, High ports; too high breaks the cable or connector, never the machine | M3 | Accepted direction, after the private beta | — |
 | [035](035-gas-port.md) | Gas port on Mekanism's chemical interface | M3 | Ports implemented, recipes to do | — |
 | [036](036-modular-launch-site.md) | Modular launch site: a pad that never gets wider, and quay, return, fuel and power modules the player places. Flights with boosters burn hydrogen; without enough of it the rocket waits | M3 | Proposed | Q3 |
