@@ -3,7 +3,7 @@ type: howto
 status: draft
 audience: [admin, contributor, agent]
 owner: docs-agent
-reviewed: 2026-12-16
+reviewed: 2026-12-29
 ---
 
 # How-to guides
@@ -25,4 +25,4 @@ section; the rest are planned.
 | Add an alternative recipe | | planned |
 | Refresh the game data, run the completability check | [Completability](../specs/017-progression-model/completability.md) until the how-to exists | planned |
 | Release the mod, the website, the launcher | | planned |
-| Deploy to staging, open a playtest slot | [ADR-0016](../decisions/0016-playtest-slots.md) until the how-to exists | planned |
+| Deploy to staging, open a playtest slot. The beta holds the test slot today | [ADR-0016](../decisions/0016-playtest-slots.md) until the how-to exists | planned |

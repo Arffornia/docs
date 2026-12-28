@@ -3,7 +3,7 @@ type: tutorial
 status: draft
 audience: [player]
 owner: docs-agent
-reviewed: 2026-12-24
+reviewed: 2026-12-29
 ---
 
 # Player path
@@ -11,12 +11,15 @@ reviewed: 2026-12-24
 Arffornia is a modded Minecraft server (NeoForge 1.21.1). This path gets you from nothing to your first launch.
 
 !!! note "Private beta"
-    The beta is for invited players and is not open yet. This page describes the version being prepared. The mod
-    released today is older: it has no rocket, no machine sheet and no first line tutorial.
+    The beta is for invited players and is not open yet. It runs on staging, `test.arffornia.com:25566`, with a small
+    pack of 38 server mods and 43 goals. The production server and `arffornia.com` are off.
+
+    The world has no spawn building and no station: you start in the wild, next to the tutorial gate and two crates.
+    A village comes later.
 
 | # | Step | Where |
 |---|---|---|
-| 1 | Ask for an invite, install the launcher, sign in with Microsoft, join the server | [Launcher releases](https://github.com/Arffornia/Arffornia_Launcher_V.5.2/releases). The website's `/play` page will hold the steps |
+| 1 | Ask for an invite, install the beta launcher, sign in with Microsoft, join the server | [Beta launcher](https://github.com/Arffornia/Arffornia_Launcher_V.5.2/releases/tag/beta), steps on [staging.arffornia.com/play](https://staging.arffornia.com/play) |
 | 2 | Take the welcome tour, about 5 minutes. It is optional | Offered in game. `Ctrl + U` opens the tutorial menu |
 | 3 | Pick a goal on the graph | `G` in game |
 | 4 | Craft the Space Elevator kit, place it, build its first phase, deliver, launch | *First steps* tutorial |
@@ -41,10 +44,10 @@ comes back and refuels, and you can load the next goal while it is away.
 | You want to… | Do this |
 |---|---|
 | Know what to do now | Press `F8` in game |
-| Read the guide, in English or French | The guide book in game, or [arffornia.com/wiki](https://arffornia.com/wiki) |
+| Read the guide, in English or French | The guide book in game, or [staging.arffornia.com/wiki](https://staging.arffornia.com/wiki) |
 | Report a problem | Type `/bug` and a sentence, or use "Report a problem" in the pause menu |
 | Report a crash | The launcher offers to send the report: click Send |
-| Follow your reports | "My reports" on the website, signed in, once it is online. Reports are deleted after 90 days |
+| Follow your reports | "My reports" on [staging.arffornia.com](https://staging.arffornia.com/reports), signed in. Reports are deleted after 90 days |
 | Ask someone | The [Arffornia Discord](https://discord.gg/CWH6w67) |
 
 Done when: you joined the server and launched your first rocket.

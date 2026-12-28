@@ -2,7 +2,7 @@
 
 | Term | Meaning |
 |---|---|
-| **Arcane** | The live game server (Kubernetes overlay `arcane`). |
+| **Arcane** | The production game server (Kubernetes overlay `arcane`). Off since 2026-12-28; the private beta runs on staging. |
 | **Nexus** | A second server overlay, currently disabled. Also the prefix of the owner's libraries (Nexus_Mods, Nexus_Java…). |
 | **Milestone** | A node of the progression graph. Completing it unlocks items or recipes. |
 | **Stage** | A group of milestones; a tier of the progression. |
@@ -18,7 +18,7 @@
 | **Modpack / mod list** | `modList.json` in Provisioning: the mods servers and launchers install. |
 | **Small pack** | The pack prepared for the private beta: 38 mods on the server, 39 in the launcher. Cut from the full pack by `config/demo/profile.json` in Provisioning. |
 | **config-updater** | Init container that syncs mods and config into a server or proxy volume at start. |
-| **Playtest slot** | A capped test server and website for one pull request, started with `playtest up <pr>` ([ADR-0016](decisions/0016-playtest-slots.md)). It replaced the planned preview environments. |
+| **Playtest slot** | A capped test server and website for one pull request, started with `playtest up <pr>` ([ADR-0016](decisions/0016-playtest-slots.md)). It replaced the planned preview environments. During the private beta, the beta server holds the test slot on port 25566. |
 | **Service account** | Credentials a game component uses to call the website API (Sanctum token). |
 | **NuVotifier** | Protocol and plugin that receives votes from server-listing sites. |
 | **FE** | Forge Energy, the energy unit machines consume. |

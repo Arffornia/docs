@@ -3,6 +3,9 @@
 The live view is GitHub project 4, [Arffornia Planning](https://github.com/orgs/Arffornia/projects/4). This page gives the direction.
 The current large workstreams are listed in [Chantiers](chantiers.md).
 
+Today: the project aims at friends who play every week, and a tech lab, with no revenue expected. The private beta
+runs on staging; production is off.
+
 ## M1 · Foundation & security
 
 Bring every repo to a state where people and agents can work safely.
