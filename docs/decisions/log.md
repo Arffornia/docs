@@ -181,6 +181,8 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-29 | No story for the server now, and maybe never. The "Back on shift" opening (dark factory, night, a missed launch) is refused: too much of a factory after a long day. The mood stays chill. | owner, chat 2026-12-29 |
+| 2026-12-29 | Items put in the launch post cannot be taken back, as long as they are kept when the team changes goal. | owner, chat 2026-12-29 |
 | 2026-12-24 | "Your first line" teaches the Wrench click on the hopper instead of opening that port side in advance. The step waits for the Wrench: a bare-hand click is not enough. The charcoal then falls for 5 s. | agent, under the owner's delegation of 2026-12-21, reversible ([Mods#322](https://github.com/Arffornia/Arffornia_Mods/pull/322)) |
 | 2026-12-24 | The first completion of "Your first line" gives one magma block, once per player, kept aside while the inventory is full. Supersedes the "gives no reward" part of the row on this lesson below. | agent, under the owner's delegation of 2026-12-21, reversible |
 | 2026-12-24 | "Your first line" ends on a 2 s step after its last card, because the engine refuses a reward on a step completed by a client report. | agent, under the owner's delegation of 2026-12-21, reversible |
@@ -319,6 +321,8 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-29 | Orange is the only vivid colour in the launcher, the website and the game, with white and greys around it and red for errors. No blue, cyan or teal for information or for "done". The owner stays open to a second colour if contrast needs it. | owner, chat 2026-12-29 |
+| 2026-12-29 | No card with a coloured border on one side only. A very thin orange border all round instead, like the shop items. First refused on 2026-11-08; an automatic check now has to enforce it. | owner, chat 2026-12-29 |
 | 2026-12-28 | No spawn area for now: players start in the wild, next to the tutorial gate and two crates. The spawn will be a village in a beautiful setting, after the owner has explored the map. Supersedes 2026-12-25 "agents stop designing spawn buildings" only for the place of the crates and the gate. | owner, chat 2026-12-28 |
 | 2026-12-25 | Agents stop designing spawn buildings and terrain. The owner picks an existing spawn, and the crates, the tutorial gate and the signs move into it. No pipeline for generated buildings for now. | owner, chat 2026-12-25 |
 | 2026-12-25 | The synthesised sounds stay for now. Better ones come later, after a feedback session with the owner. | owner, chat 2026-12-25 |
