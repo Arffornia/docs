@@ -519,6 +519,19 @@
               "description": "A sandbox milestone key. The party holds, or put in the plot's Space Elevator, everything it takes."
             }
           }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "description": "Plots only: at least one member's share of everything the step's stock actions put out was taken.",
+          "properties": {
+            "type": {
+              "const": "stock_taken"
+            }
+          }
         }
       ]
     },
@@ -1350,6 +1363,32 @@
           "properties": {
             "type": {
               "const": "give"
+            },
+            "item": {
+              "$ref": "#/$defs/resourceId"
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2304
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "pos",
+            "item"
+          ],
+          "additionalProperties": false,
+          "description": "Plots only: one share for each member in the container at pos, one more for a friend who joins. The next step empties it.",
+          "properties": {
+            "type": {
+              "const": "stock"
+            },
+            "pos": {
+              "$ref": "#/$defs/position"
             },
             "item": {
               "$ref": "#/$defs/resourceId"
