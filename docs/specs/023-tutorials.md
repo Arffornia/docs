@@ -317,6 +317,7 @@ with a test.
 | `has_ingredients` | item: they hold what its recipe takes | | |
 | `has_delivery` | milestone: the party holds, or put in the Space Elevator, what it takes | | |
 | `permission` | node | `set_block`, `power_on` | change the plot, light a group of machines |
+| `stock_taken` | | `stock` | leave items in a container of the plot, one share for each member. `stock_taken` holds once a share of everything is out |
 | | | `launch_tower` | play the launch of the plot's Space Elevator |
 | | | `close_screen` | close the machine or container the player has open, without a word. `title` does it too, or the screen would hide the text |
 | | | `camera_path` | client camera along points, skipped with `Space` |
