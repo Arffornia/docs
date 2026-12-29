@@ -71,8 +71,8 @@ class Loop:
     """Recipes that together give back more of `item` than they take, once all but endless goods are paid back."""
     recipes: tuple[str, ...]
     leak: str
-    item: str
     ratio: float
+    text: str
 
 
 class Tree:
@@ -296,7 +296,7 @@ def solve(tree: Tree, done: frozenset[str]) -> tuple[list[float], dict[int, Rout
     world = {tree.item(i): 3600 / n for i, n in effort["cave_per_hour"].items() if (rg.ITEM, i) in index}
     world.update({tree.item(i): float(s) for i, s in effort["surface_seconds"].items() if (rg.ITEM, i) in index})
     leaks = {loop.leak for loop in gaining_loops(tree)}
-    recipes = [r for r in tree.open_recipes(done) if r.id not in leaks and not unpacks(tree, r)]
+    recipes = [r for r in tree.open_recipes(done) if not unpacks(tree, r)]
     made = {o for r in recipes for o in r.outputs}
     for i in tree.pack.world:
         # An ore is mined for its drop, which `cave_per_hour` prices, and a drowned's copper ingot is no way to get copper.
@@ -333,12 +333,18 @@ def solve(tree: Tree, done: frozenset[str]) -> tuple[list[float], dict[int, Rout
             uses[o].append(r)
         if not r.slots:
             raise SystemExit(f"balance: {r.id} takes nothing")
-    while queue:
-        _, item = heapq.heappop(queue)
-        if settled[item]:
-            continue
-        settled[item] = 1
-        for r in uses[item]:
+    # A gaining loop sets no price: its leak only serves once all the rest is settled, for what nothing else makes.
+    held = [r for r in recipes if r.id in leaks]
+    while queue or held:
+        if queue:
+            _, item = heapq.heappop(queue)
+            if settled[item]:
+                continue
+            settled[item] = 1
+            ready = [r for r in uses[item] if not held or r.id not in leaks]
+        else:
+            ready, held = held, []
+        for r in ready:
             chosen = [min((o for o in slot.options if settled[o]), key=lambda o: cost[o], default=None) for slot in r.slots]
             if None in chosen:
                 continue
@@ -622,12 +628,15 @@ def describe(tree: Tree, flows: dict[str, Flow], runs: dict[str, float], touched
     for r, n in runs.items():
         for slot in flows[r][0]:
             used[max(slot.options, key=lambda o: made[o])] += n * slot.count
-    ratio, item = max(((made[o] / used[o], tree.name(o)) for o in used if made[o] > used[o] * 1.0001), default=(0, ""))
-    if not item:
-        extra, item = max((made[o] / sum(runs.values()), tree.name(o)) for o in made if o not in used)
-        ratio = 1 + extra
     leak = min(runs, key=lambda r: (min(touched[o] for o in flows[r][1]), r))
-    return Loop(tuple(sorted(runs)), leak, item, ratio)
+    more = [(made[o] / used[o], tree.name(o)) for o in used if made[o] - used[o] > 1e-9]
+    if more:
+        ratio, item = max(more)
+        text = f"1 {item} comes back as {ratio:.4g}"
+    else:
+        extra, item = max((made[o] / runs[leak], tree.name(o)) for o in made if o not in used)
+        ratio, text = 1 + extra, f"all comes back, with {extra:.4g} {item} on top at each turn,"
+    return Loop(tuple(sorted(runs)), leak, ratio, text)
 
 
 def rule_eight(tree: Tree) -> list[Finding]:
@@ -638,7 +647,7 @@ def rule_eight(tree: Tree) -> list[Finding]:
     for loop in gaining_loops(tree):
         subject = any_wood.sub("*", loop.leak) if any_wood else loop.leak
         if subject not in found or loop.ratio > found[subject].measure:
-            found[subject] = Finding(8, subject, loop.ratio, f"1 {loop.item} comes back as {loop.ratio:.2f} through {', '.join(loop.recipes)}; "
+            found[subject] = Finding(8, subject, loop.ratio, f"{loop.text} through {', '.join(loop.recipes)}; "
                                      f"without {loop.leak} it no longer does")
     return list(found.values())
 

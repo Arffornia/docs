@@ -4,7 +4,7 @@ import unittest
 try:
     import scipy  # noqa: F401
 except ImportError:
-    scipy = None
+    raise unittest.SkipTest("scipy not installed")
 
 import balance
 from test_recipe_graph import graph, milestone, staged
@@ -165,7 +165,6 @@ class EffortTest(unittest.TestCase):
         self.assertAlmostEqual(1.0, balance.efforts(tree(recipes, goal, data=kept))["mod/gear"])
 
 
-@unittest.skipIf(scipy is None, "scipy not installed")
 class LoopTest(unittest.TestCase):
     """`mod:gold` and `mod:dust` are mined, `mod:rock` is endless, `mod:wood` grows back."""
     INFUSE = "mekanism:metallurgic_infusing"
@@ -266,6 +265,23 @@ class LoopTest(unittest.TestCase):
 
         self.assertEqual([200.0], [round(f.measure, 3) for f in self.loops(recipes)])
         self.assertEqual([], self.loops(recipes, change=per_tick))
+
+    def test_a_loop_that_only_leaves_a_by_product_says_so(self):
+        found = self.loops([(CRAFT, {"mod:gold": 1}, {"mod:plate": 1}, "press"), (CRUSH, {"mod:plate": 1}, {"mod:gold": 1, "mod:dust": 0.5}, "saw")])
+
+        self.assertEqual([1.5], [f.measure for f in found])
+        self.assertIn("0.5 mod:dust on top", found[0].text)
+
+    def test_a_very_small_gain_is_still_named(self):
+        found = self.loops([(CRAFT, {"mod:gold": 100000}, {"mod:gear": 1}, "gear"), (CRUSH, {"mod:gear": 1}, {"mod:gold": 100001}, "melt")])
+
+        self.assertEqual([1.00001], [round(f.measure, 6) for f in found])
+
+    def test_an_item_only_the_loop_makes_still_has_a_price(self):
+        recipes = [(CRAFT, ["mod:ore"], ["mod:gold"], "melt"), (CRAFT, ["mod:gold"], ["mod:gilded"], "infuse"),
+                   (CRAFT, ["mod:gilded"], ["mod:gold"], "crush")]
+
+        self.assertEqual(1.0, balance.efforts(tree(recipes, milestone("mod/gilded", 1, deliver=["mod:gilded"]), counts={"crush": 2}))["mod/gilded"])
 
     def test_a_loop_does_not_lower_the_price_of_an_ingot(self):
         recipes = [(CRAFT, ["mod:ore"], ["mod:dust"], "dust"), (CRAFT, ["mod:dust"], ["mod:gold"], "melt"), (CRAFT, ["mod:gold"], ["mod:dust"], "crush"),

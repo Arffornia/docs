@@ -43,7 +43,7 @@ It asks twice, because "less of none" needs a list of what may be spent:
 - Each loop is cut down to the fewest recipes that still gain, then named after its **leak**: the recipe whose product the
   fewest other recipes touch. The leak is taken out and the question asked again until nothing gains. The same leak in every
   kind of wood is one finding.
-- Rule 4 leaves the leaks out, so no price goes through a gaining loop, even one that an exception covers.
+- Rule 4 uses a leak only for an item nothing else makes, so a loop never lowers a price, even one that an exception covers.
 
 | Known loop, 29 Dec 2026 | Gives back | State |
 |---|---|---|
@@ -63,4 +63,6 @@ It asks twice, because "less of none" needs a list of what may be spent:
 - Rule 5 has no comfort list yet. A reward that is its own purpose goes in the exceptions once the owner agrees.
 - Rule 8 sees only what the dump holds. An item a craft gives back (an empty bucket) and a tool that only wears out read as
   spent, which can hide a loop but not invent one. A chemical upgrade in a Mekanism machine lowers its use per tick and is not counted.
+- Pass 1 takes a loop for a farm when the item in its middle is free by itself: a mob drop, a thing made of wood or stone alone,
+  a kept tool. Pass 2 still sees it if it burns nothing but rock and water.
 - Rule 4 counts a chemical used every tick for one tick.
