@@ -28,7 +28,7 @@ is fixed, or declared as an exception with a reason.
 Rule 8 asks a linear program one question: is there a mix of recipes that ends with more of an item and less of none?
 Each recipe is a column with what it takes and what it gives. A chance output counts for its expected value, a tag for the
 item that suits the mix best, and a chemical used every tick for the whole operation. If the answer is no, no loop of any
-length gains, across all mods and machines.
+length gains, across all mods and machines, within the [limits](#limits) below.
 
 It asks twice, because "less of none" needs a list of what may be spent:
 
@@ -63,6 +63,7 @@ It asks twice, because "less of none" needs a list of what may be spent:
 - Rule 5 has no comfort list yet. A reward that is its own purpose goes in the exceptions once the owner agrees.
 - Rule 8 sees only what the dump holds. An item a craft gives back (an empty bucket) and a tool that only wears out read as
   spent, which can hide a loop but not invent one. A chemical upgrade in a Mekanism machine lowers its use per tick and is not counted.
-- Pass 1 takes a loop for a farm when the item in its middle is free by itself: a mob drop, a thing made of wood or stone alone,
-  a kept tool. Pass 2 still sees it if it burns nothing but rock and water.
+- Pass 1 takes a loop for a farm when the item in its middle is free by itself. Pass 2 still sees it for a mob drop or a thing
+  made of wood, if the loop burns nothing but rock, water and lava. A loop through a thing made of stone alone or a kept tool is
+  never seen.
 - Rule 4 counts a chemical used every tick for one tick.

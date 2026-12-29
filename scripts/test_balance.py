@@ -283,6 +283,16 @@ class LoopTest(unittest.TestCase):
 
         self.assertEqual(1.0, balance.efforts(tree(recipes, milestone("mod/gilded", 1, deliver=["mod:gilded"]), counts={"crush": 2}))["mod/gilded"])
 
+    def test_a_loop_behind_another_loop_does_not_lower_a_price_either(self):
+        recipes = [(CRAFT, ["mod:ore"], ["mod:gold"], "melt"), (CRAFT, ["mod:gold"], ["mod:gilded"], "infuse"), (CRAFT, ["mod:gilded"], ["mod:gold"], "crush"),
+                   (CRAFT, ["mod:gilded"], ["mod:ring"], "ring"), (CRAFT, ["mod:ring"], ["mod:gear"], "cut"), (CRAFT, ["mod:gear"], ["mod:gilded"], "back"),
+                   (CRAFT, ["mod:gilded"], ["mod:gear"], "plain")]
+        t = tree(recipes, milestone("mod/gear", 1, deliver=["mod:gear"]), counts={"crush": 2, "ring": 4})
+        t.goals["mod/gear"]["validation"]["items"][0]["count"] = 4
+        t._loops = [balance.Loop((), leak, 2, "") for leak in ("infuse", "ring")]
+
+        self.assertEqual(4.0, balance.efforts(t)["mod/gear"])
+
     def test_a_loop_does_not_lower_the_price_of_an_ingot(self):
         recipes = [(CRAFT, ["mod:ore"], ["mod:dust"], "dust"), (CRAFT, ["mod:dust"], ["mod:gold"], "melt"), (CRAFT, ["mod:gold"], ["mod:dust"], "crush"),
                    (CRAFT, ["mod:dust"], ["mod:gilded"], "infuse"), (CRAFT, ["mod:gilded"], ["mod:gold"], "crush_gilded")]

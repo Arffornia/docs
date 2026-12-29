@@ -329,11 +329,13 @@ def solve(tree: Tree, done: frozenset[str]) -> tuple[list[float], dict[int, Rout
         offer(i, 0.001 if i in fluids else seconds, None)
     uses: dict[int, list[Recipe]] = collections.defaultdict(list)
     for r in recipes:
-        for o in {o for slot in r.slots for o in slot.options}:
-            uses[o].append(r)
+        if r.id not in leaks:
+            for o in {o for slot in r.slots for o in slot.options}:
+                uses[o].append(r)
         if not r.slots:
             raise SystemExit(f"balance: {r.id} takes nothing")
-    # A gaining loop sets no price: its leak only serves once all the rest is settled, for what nothing else makes.
+    # A gaining loop sets no price: its leak only serves once all the rest is settled, for what nothing else makes. One
+    # leak at a time, so that what it opens is priced without the others first.
     held = [r for r in recipes if r.id in leaks]
     while queue or held:
         if queue:
@@ -341,9 +343,12 @@ def solve(tree: Tree, done: frozenset[str]) -> tuple[list[float], dict[int, Rout
             if settled[item]:
                 continue
             settled[item] = 1
-            ready = [r for r in uses[item] if not held or r.id not in leaks]
+            ready = uses[item]
         else:
-            ready, held = held, []
+            ready = [r for r in held if all(any(settled[o] for o in slot.options) for slot in r.slots)][:1]
+            if not ready:
+                break
+            held.remove(ready[0])
         for r in ready:
             chosen = [min((o for o in slot.options if settled[o]), key=lambda o: cost[o], default=None) for slot in r.slots]
             if None in chosen:
