@@ -8,6 +8,16 @@
 | **Related** | Initiatives rewards [#33](https://github.com/Arffornia/docs/issues/33) and cosmetics [#34](https://github.com/Arffornia/docs/issues/34) · [008](008-economy-and-rewards.md) (currency, typed rewards) · [009](009-ranks-roles-permissions.md) (ranks) · [012](012-legal-compliance.md) (legal) · [020](020-crates-and-keys.md) (crates) · [023](023-tutorials.md) (tour end) · [024](024-achievements-and-badges.md) (trigger engine, catalogue pattern) · [ADR 0018](../decisions/0018-sell-cosmetic-currency-only.md) · research [B monetization](../research/opportunity-landscape-2026-12/B-monetization.md), [D roles, kits, cosmetics, shop](../research/opportunity-landscape-2026-12/D-roles-kits-cosmetics-shop.md) |
 | **Supersedes** | 008 D7 and its "no real money" non-goal; 009 axis 2 (ranks from the team tier) and the LuckPerms storage of cosmetics; 020 "shop keys cost in-game currency"; 023 "the Space Elevator moved to the first-join kit" |
 
+!!! note "Changed on 2026-12-29"
+    - Players read **coins**, a provisional name. This spec keeps the internal name, Arff.
+    - Nothing is sold before the game draws it. The website holds the list of slots the game draws
+      (`shop.cosmetic_slots_shown_in_game`), empty today.
+    - The shop starts with hats, pets, trails, titles, rocket paint and machine finishes. Prices are under
+      [Prices](#prices).
+    - The shop page says why coins can be bought, where the money goes and what is never sold. The figures are the
+      owner's to fill in.
+    - Payments stay switched off.
+
 ## Summary
 
 Brian's decisions of 2026-12-08 replace the team-tier ranks of 009 and the "earn-only" rule of
@@ -275,12 +285,21 @@ farmer earns up to about 800 a day.
 
 #### Prices
 
-| Tier | Example | Price (Arffs) | Free play time |
-|---|---|---|---|
-| Common | title colour, emoji pack | 1,500 | about 3 days |
-| Rare | hat, trail | 4,000 | about 9 days |
-| Epic | back item, outfit | 9,000 | about 3 weeks |
-| Legendary | pet style | 15,000 | about 5 weeks |
+Start values of 2026-12-29. The first prices (1,500 to 15,000) counted on 450 Arffs a day, but only the quests and the
+starting balance pay in game today. An early quest pays 30, a mid one 80 and a late one 150, so an hour of quests is
+**estimated** at 75. Nobody has been timed.
+
+| Example | Price (Arffs) | Quests, estimated |
+|---|---|---|
+| Title, name colour | 300 | about 4 hours |
+| Hat, trail | 600 | about 8 hours |
+| Back item, machine finish | 900 | about 12 hours |
+| Rocket paint | 1,200 | about 16 hours |
+| Pet | 1,500 | about 20 hours |
+
+A path played to its end pays 1,920 to 2,730 Arffs in the full pack, and 1,680 to 2,050 in the small one, once. With the
+500 of the start, that is at least a pet and a hat. When the daily login
+or the market bin starts to pay, these prices must be looked at again.
 
 #### Buying Arffs
 
@@ -290,9 +309,9 @@ farmer earns up to about 800 a day.
 | Medium | 10 € | 2,600 | 260 |
 | Large | 20 € | 5,600 | 280 |
 
-1 € buys about half a day of regular play: a shortcut, not a gate. Every cosmetic family can be
-earned. Spending is capped at **50 € per account per calendar month**. The purchase page shows the
-same "about N days of play" line as the shop.
+At 75 Arffs an hour, 5 € is worth about 16 hours of quests: a shortcut, not a gate. The packs were priced against the
+old prices, so check them again before payments open. Every cosmetic family can be earned. Spending is capped at **50 € per account per calendar month**. The purchase page shows the
+same "hours of quests" estimate as the shop.
 
 #### Supporter pack
 
