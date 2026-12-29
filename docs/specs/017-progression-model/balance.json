@@ -486,6 +486,11 @@
    "rule": 3,
    "subject": "create:large_water_wheel (rotation)",
    "reason": "It is crafted from a water wheel, so it comes after that goal."
+  },
+  {
+   "rule": 4,
+   "subject": "create/display_board (short)",
+   "reason": "Its 34 min did not change. The median of stage 4 went from 120 to 132 when the station left it, so the goal looks shorter. To retune with the quantities of the stage."
   }
  ],
  "effort": {

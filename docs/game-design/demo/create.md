@@ -217,7 +217,7 @@ largest place where the Create path is not pure**; see [Never forced](#never-for
 
 | Milestone | Key | Delivery | Why these | Opens |
 |---|---|---|---|---|
-| All Aboard | `create/track_station`, **new** | 12 `arffornia:pressure_frame`, 256 `create:track` | Two deployers and a press make about 40 tracks a minute: 7 min, 57 iron | `create:track_station`, `create:track_signal` |
+| All Aboard | `create/track_station`, **new** | 12 `arffornia:pressure_frame`, 128 `create:track` | Two deployers and a press make about 40 tracks a minute: 4 min, 29 iron | `create:track_station`, `create:track_signal` |
 
 **What a train needs, and nothing tells you:** bogeys placed at the station on a track, the wagons held by
 `create:super_glue`, one `create:controls`, a seat in front of it, and a **driver**: any mob on the seat, or a Blaze
@@ -427,7 +427,7 @@ need a new link there: `forbidden_arcanus/deorum_nugget` to `ae2/energy_cell`, `
     | `create/spout` | 3 | `create/fluid_pipe` |
     | `create/deployer` | 3 | `create/electron_tube`, `create/fluid_pipe` |
     | `create/mechanical_arm` | 3 | `create/deployer` |
-    | `create/track_station` | 4 | `create/mechanical_arm`, `create/spout` |
+    | `create/track_station` | 3 | `create/mechanical_arm`, `create/spout` |
     | `create/display_board` | 4 | `create/deployer`, `create/fluid_pipe` |
     | `create/factory_gauge` | 4 | `create/display_board`, `create/mechanical_arm` |
     | `create/flywheel` | 4 | `create/factory_gauge`, `create/track_station`, `create/steam_engine` |
