@@ -3,7 +3,7 @@
 
   python3 scripts/balance.py <graph.json> <model.json> [--markdown <file>] [--update-baseline]
 
-The seven rules, their thresholds, the figures no recipe gives and the exceptions stand in
+The rules, their thresholds, the figures no recipe gives and the exceptions stand in
 docs/specs/017-progression-model/balance.json. Failures known the day a rule was written stand in
 balance-baseline.json, which may only shrink: a new failure, a worse one and an entry that no longer fails all stop
 the check. --update-baseline drops and lowers entries, it never adds one."""
@@ -16,10 +16,11 @@ import heapq
 import json
 import math
 import pathlib
+import re
 import statistics
 import sys
 from dataclasses import dataclass
-from typing import Tuple
+from typing import Dict, Tuple
 
 import recipe_graph as rg
 
@@ -57,10 +58,21 @@ class Recipe:
     owner: str | None
     seconds: float
     by_hand: bool
+    # A chemical slot counts one tick of a recipe that runs this many.
+    chemical_ticks: int = 1
 
 
 # A recipe and the option taken in each slot.
 Route = Tuple[Recipe, Tuple[int, ...]]
+
+
+@dataclass(frozen=True)
+class Loop:
+    """Recipes that together give back more of `item` than they take, once all but endless goods are paid back."""
+    recipes: tuple[str, ...]
+    leak: str
+    ratio: float
+    text: str
 
 
 class Tree:
@@ -74,6 +86,7 @@ class Tree:
         self.last = max(self.stages)
         self.tags = graph.get("tags", {})
         self.recipes = self._recipes(graph)
+        self._loops: list[Loop] | None = None
         self._solved: dict[frozenset[str], tuple[list[float], dict[int, Route]]] = {}
 
     def _recipes(self, graph: dict) -> list[Recipe]:
@@ -106,7 +119,8 @@ class Tree:
             by_hand = type_ in effort["by_hand"]
             seconds = ticks / 20 if ticks else effort["machine_seconds"].get(recipe_id, effort["machine_seconds"].get(
                 type_, effort["default_machine_seconds"]))
-            found.append(Recipe(recipe_id, type_, tuple(slots), dict(made), tuple(machine), owner, 0 if by_hand else seconds, by_hand))
+            found.append(Recipe(recipe_id, type_, tuple(slots), dict(made), tuple(machine), owner,
+                                0 if by_hand else seconds, by_hand, graph.get("chemical_ticks", {}).get(recipe_id, 1)))
         return found
 
     def name(self, item: int) -> str:
@@ -281,6 +295,7 @@ def solve(tree: Tree, done: frozenset[str]) -> tuple[list[float], dict[int, Rout
     effort, index = tree.data["effort"], tree.pack.index
     world = {tree.item(i): 3600 / n for i, n in effort["cave_per_hour"].items() if (rg.ITEM, i) in index}
     world.update({tree.item(i): float(s) for i, s in effort["surface_seconds"].items() if (rg.ITEM, i) in index})
+    leaks = {loop.leak for loop in gaining_loops(tree)}
     recipes = [r for r in tree.open_recipes(done) if not unpacks(tree, r)]
     made = {o for r in recipes for o in r.outputs}
     for i in tree.pack.world:
@@ -314,16 +329,27 @@ def solve(tree: Tree, done: frozenset[str]) -> tuple[list[float], dict[int, Rout
         offer(i, 0.001 if i in fluids else seconds, None)
     uses: dict[int, list[Recipe]] = collections.defaultdict(list)
     for r in recipes:
-        for o in {o for slot in r.slots for o in slot.options}:
-            uses[o].append(r)
+        if r.id not in leaks:
+            for o in {o for slot in r.slots for o in slot.options}:
+                uses[o].append(r)
         if not r.slots:
             raise SystemExit(f"balance: {r.id} takes nothing")
-    while queue:
-        _, item = heapq.heappop(queue)
-        if settled[item]:
-            continue
-        settled[item] = 1
-        for r in uses[item]:
+    # A gaining loop sets no price: its leak only serves once all the rest is settled, for what nothing else makes. One
+    # leak at a time, so that what it opens is priced without the others first.
+    held = [r for r in recipes if r.id in leaks]
+    while queue or held:
+        if queue:
+            _, item = heapq.heappop(queue)
+            if settled[item]:
+                continue
+            settled[item] = 1
+            ready = uses[item]
+        else:
+            ready = [r for r in held if all(any(settled[o] for o in slot.options) for slot in r.slots)][:1]
+            if not ready:
+                break
+            held.remove(ready[0])
+        for r in ready:
             chosen = [min((o for o in slot.options if settled[o]), key=lambda o: cost[o], default=None) for slot in r.slots]
             if None in chosen:
                 continue
@@ -482,7 +508,156 @@ def rule_seven(tree: Tree) -> list[Finding]:
         if len(mods) > limit else []
 
 
-RULES = (rule_one, rule_two, rule_three, rule_four, rule_five, rule_six, rule_seven)
+# --- Rule 8 ----------------------------------------------------------------------------------------------------------
+
+def gaining_loops(tree: Tree) -> list[Loop]:
+    """Every loop of the pack, first with what grows back free to spend and what is mined paid back, then with only rock
+    and water free. After each one its leak is taken out, until no mix of the recipes left gains anything."""
+    if tree._loops is None:
+        data, world = tree.data["loops"], tree.pack.world
+        mined = named(tree, [*data["mined"], *tree.data["effort"]["cave_per_hour"]])
+        endless = named(tree, data["endless"])
+        recipes = sorted(tree.open_recipes(tree.up_to(tree.last)), key=lambda r: r.id)
+        touched = collections.Counter(o for r in recipes for o in {*r.outputs, *(o for s in r.slots for o in s.options)})
+        tree._loops = []
+        for free, paid in (([i for i in world if i not in mined], mined), (sorted(endless), mined | (set(world) - endless))):
+            flows = priced(tree, recipes, free, paid)
+            while mix := gaining(flows):
+                some = {r: flows[r] for r in mix}
+                # A gain too small to show in one shared run still shows in the mix, and has to be taken out of it.
+                while runs := gaining(some, shared=True) or gaining(some):
+                    # What is left may still be two loops: keep the smallest one that gains.
+                    for r in list(runs):
+                        if r in runs:
+                            runs = gaining({k: some[k] for k in runs if k != r}) or runs
+                    loop = describe(tree, some, runs, touched)
+                    tree._loops.append(loop)
+                    recipes = [r for r in recipes if r.id != loop.leak]
+                    del some[loop.leak], flows[loop.leak]
+    return tree._loops
+
+
+def named(tree: Tree, names: list[str]) -> set[int]:
+    """The items and fluids of a list of ids and `#tags`. An id the pack does not have is left out."""
+    ids = [x for n in names for x in (tree.tags.get(n[1:], []) if n.startswith("#") else [n])]
+    return {tree.pack.index[(kind, i)] for i in ids for kind in (rg.ITEM, rg.FLUID) if (kind, i) in tree.pack.index}
+
+
+# What a recipe takes from the loop, slot by slot, and what it puts back in it.
+Flow = Tuple[Tuple[Slot, ...], Dict[int, float]]
+
+
+def priced(tree: Tree, recipes: list[Recipe], sources: list[int], paid: set[int]) -> dict[str, Flow]:
+    """The recipes without the goods `sources` give for free. A recipe that takes only free goods is a farm, no loop:
+    washing gravel gives iron, and no iron went in."""
+    free, kept, grew = set(sources), kept_items(tree), True
+    chemicals = {i for (kind, _), i in tree.pack.index.items() if kind != rg.ITEM}
+    ledgers = []
+    for r in recipes:
+        taken: dict[tuple[int, ...], float] = collections.Counter()
+        for s in r.slots:
+            taken[s.options] += s.count * (r.chemical_ticks if s.options[0] in chemicals else 1)
+        given = dict(r.outputs)
+        for options in [o for o in taken if len(o) == 1 and o[0] in given]:
+            # Given back whole or in part, a catalyst: only what is lost is paid. More than was taken is a gain, kept as is.
+            if given[options[0]] <= taken[options]:
+                taken[options] -= given.pop(options[0])
+        ledgers.append((r.id, [Slot(o, n) for o, n in taken.items() if n > 1e-9], given))
+
+    def costs(slots: list[Slot]) -> tuple[Slot, ...]:
+        return tuple(s for s in slots if not any(o in free or o in kept for o in s.options))
+
+    while grew:
+        grew = False
+        for _, slots, given in ledgers:
+            new = {o for o in given if o not in free and o not in paid}
+            if new and not costs(slots):
+                free |= new
+                grew = True
+    flows = {}
+    for id_, slots, given in ledgers:
+        taken, given = costs(slots), {o: n for o, n in given.items() if o not in free}
+        if taken and given:
+            flows[id_] = (taken, given)
+    return flows
+
+
+def gaining(flows: dict[str, Flow], shared: bool = False) -> dict[str, float]:
+    """How often each recipe runs in the mix that gains most, {} when none gains: once each at most, which shows every
+    loop at once, or one run `shared` by all, which keeps to the best loop. A linear program: no item may end below
+    zero, and what is left over is the gain."""
+    from scipy.optimize import linprog  # docs dev shell and requirements.txt
+    from scipy.sparse import coo_matrix
+
+    rows: dict[int, int] = {}
+    cells, choices, columns, slots = [], [], len(flows), 0
+    for column, (taken, given) in enumerate(flows.values()):
+        cells += [(rows.setdefault(o, len(rows)), column, -n) for o, n in given.items()]
+        for slot in taken:
+            if len(slot.options) == 1:
+                cells.append((rows.setdefault(slot.options[0], len(rows)), column, slot.count))
+                continue
+            choices.append((slots, column, -slot.count))
+            for o in dict.fromkeys(slot.options):
+                cells.append((rows.setdefault(o, len(rows)), columns, 1))
+                choices.append((slots, columns, 1))
+                columns += 1
+            slots += 1
+    if not cells:
+        return {}
+
+    def matrix(entries: list, height: int):
+        y, x, value = zip(*entries)
+        return coo_matrix((value, (y, x)), shape=(height, columns)).tocsr()
+
+    net = matrix(cells, len(rows))
+    one_run = [(len(rows), column, 1) for column in range(len(flows))]
+    solved = linprog(net.sum(axis=0).A1, A_ub=matrix(cells + one_run, len(rows) + 1), b_ub=[0] * len(rows) + [1 if shared else len(flows)],
+                     A_eq=matrix(choices, slots) if slots else None, b_eq=[0] * slots if slots else None,
+                     bounds=[(0, 1)] * len(flows) + [(0, None)] * (columns - len(flows)), method="highs")
+    if solved.status != 0:
+        raise SystemExit(f"balance: the loop check did not solve: {solved.message}")
+    if -solved.fun < 1e-6:
+        return {}
+    return {r: float(n) for r, n in zip(flows, solved.x) if n > 1e-9}
+
+
+def describe(tree: Tree, flows: dict[str, Flow], runs: dict[str, float], touched: dict[int, int]) -> Loop:
+    """The item that comes back in greater number, and the leak: the recipe whose product the fewest recipes touch,
+    so the one whose loss costs the pack least."""
+    made: dict[int, float] = collections.Counter()
+    used: dict[int, float] = collections.Counter()
+    for r, n in runs.items():
+        for o, count in flows[r][1].items():
+            made[o] += n * count
+    for r, n in runs.items():
+        for slot in flows[r][0]:
+            used[max(slot.options, key=lambda o: made[o])] += n * slot.count
+    leak = min(runs, key=lambda r: (min(touched[o] for o in flows[r][1]), r))
+    more = [(made[o] / used[o], tree.name(o)) for o in used if made[o] - used[o] > 1e-9]
+    if more:
+        ratio, item = max(more)
+        text = f"1 {item} comes back as {ratio:.4g}"
+    else:
+        extra, item = max((made[o] / runs[leak], tree.name(o)) for o in made if o not in used)
+        ratio, text = 1 + extra, f"all comes back, with {extra:.4g} {item} on top at each turn,"
+    return Loop(tuple(sorted(runs)), leak, ratio, text)
+
+
+def rule_eight(tree: Tree) -> list[Finding]:
+    """One finding for each leak, whichever way round the loop closes, and one for the same leak in every kind of wood."""
+    woods = sorted((p.partition(":")[2][:-len("_planks")] for p in tree.tags.get("minecraft:planks", [])), key=len, reverse=True)
+    any_wood = re.compile(rf"(?<![a-z])(?:{'|'.join(woods)})(?![a-z])") if woods else None
+    found: dict[str, Finding] = {}
+    for loop in gaining_loops(tree):
+        subject = any_wood.sub("*", loop.leak) if any_wood else loop.leak
+        if subject not in found or loop.ratio > found[subject].measure:
+            found[subject] = Finding(8, subject, loop.ratio, f"{loop.text} through {', '.join(loop.recipes)}; "
+                                     f"without {loop.leak} it no longer does")
+    return list(found.values())
+
+
+RULES = (rule_one, rule_two, rule_three, rule_four, rule_five, rule_six, rule_seven, rule_eight)
 
 
 def judge(findings: list[Finding], exceptions: list[dict], baseline: dict[str, float]) -> list[str]:

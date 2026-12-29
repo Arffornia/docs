@@ -80,5 +80,9 @@
   "5 ars_nouveau/ritual_flight": 1.0,
   "5 mekanism/jetpack": 1.0,
   "6 ars_nouveau": 1.0,
-  "6 farmersdelight": 1.0
+  "6 farmersdelight": 1.0,
+  "8 create:cutting/runtime_generated/compat/minecraft/*_planks_to_*_door": 2.0,
+  "8 create:cutting/runtime_generated/compat/minecraft/*_planks_to_*_fence_gate": 2.0,
+  "8 create:cutting/runtime_generated/compat/minecraft/*_planks_to_*_pressure_plate": 1.5,
+  "8 create:cutting/runtime_generated/compat/minecraft/*_planks_to_*_trapdoor": 3.0
 }

@@ -7,7 +7,8 @@
   "4": "The goals of a stage ask a similar effort",
   "5": "A reward is needed within the next two stages, or is declared comfort",
   "6": "Each mod serves a goal of another mod",
-  "7": "Few mods are mandatory"
+  "7": "Few mods are mandatory",
+  "8": "No chain of recipes gives back more than it takes"
  },
  "thresholds": {
   "same_product": 1.5,
@@ -471,7 +472,17 @@
    ]
   }
  ],
+ "loops": {
+  "about": "Rule 8. `mined`, with every item of `effort.cave_per_hour`: what a loop has to pay back even when wood, crops and mob drops are free to spend. `endless`: rock and fluids, the only things free in the second pass.",
+  "mined": ["#c:ores", "#c:raw_materials", "#c:nuggets", "#c:ingots", "#c:gems", "#c:dusts", "minecraft:ancient_debris", "minecraft:nether_star", "minecraft:echo_shard", "minecraft:shulker_shell"],
+  "endless": ["minecraft:stone", "minecraft:cobblestone", "minecraft:deepslate", "minecraft:cobbled_deepslate", "minecraft:granite", "minecraft:diorite", "minecraft:andesite", "minecraft:tuff", "minecraft:netherrack", "minecraft:end_stone", "minecraft:dirt", "minecraft:sand", "minecraft:red_sand", "minecraft:gravel", "minecraft:water", "minecraft:lava"]
+ },
  "exceptions": [
+  {
+   "rule": 8,
+   "subject": "mekanism:metallurgic_infusing/blackstone_to_gilded_blackstone",
+   "reason": "Arffornia_Provisioning#100 removed the recipe from the small pack on 2026-12-29. The recipe dump is from 2026-12-22 and still has it: take this out with the next dump."
+  },
   {
    "rule": 3,
    "subject": "mekanism:basic_*_factory (machine tier)",

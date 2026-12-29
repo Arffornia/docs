@@ -1,6 +1,11 @@
 import json
 import unittest
 
+try:
+    import scipy  # noqa: F401
+except ImportError:
+    raise unittest.SkipTest("scipy not installed")
+
 import balance
 from test_recipe_graph import graph, milestone, staged
 
@@ -11,6 +16,7 @@ DATA = {
                    "reward_used_within_stages": 2, "mandatory_mods": 1},
     "mods": {"create": {"namespaces": ["create"]}, "mekanism": {"namespaces": ["mekanism"]}},
     "strengths": {}, "ores": {"mod:gem": ["c:ores/gem"]}, "needs": [], "exceptions": [],
+    "loops": {"mined": ["mod:gold", "mod:dust", "mod:diamond"], "endless": ["mod:rock"]},
     "effort": {"cave_per_hour": {"mod:ore": 60}, "surface_seconds": {}, "world_default_seconds": 12, "craft_seconds": 0,
                "craft_overhead_seconds": 0, "wander": 1, "flight_minutes": 0, "machine_seconds": {}, "default_machine_seconds": 0,
                "machines_owned": {}, "random_results": {}, "kept": [], "by_hand": [CRAFT], "first_input_only": [],
@@ -157,6 +163,143 @@ class EffortTest(unittest.TestCase):
 
         self.assertAlmostEqual(1.2, balance.efforts(tree(recipes, goal))["mod/gear"])
         self.assertAlmostEqual(1.0, balance.efforts(tree(recipes, goal, data=kept))["mod/gear"])
+
+
+class LoopTest(unittest.TestCase):
+    """`mod:gold` and `mod:dust` are mined, `mod:rock` is endless, `mod:wood` grows back."""
+    INFUSE = "mekanism:metallurgic_infusing"
+
+    def loops(self, recipes, amounts=None, change=None, data=None):
+        """recipes: (type, {input: count}, {output: count}, id)."""
+        g = graph([(type_, list(taken), list(given), id_) for type_, taken, given, id_ in recipes], tags=self.TAGS)
+        for row, (_, taken, given, _) in zip(g["recipes"], recipes):
+            for slot, count in zip(row[1], taken.values()):
+                slot[1] = count
+            for output, count in zip(row[2], given.values()):
+                output[1:] = [1, 0, count] if count < 1 else [count, 0]
+        g["sources"] = {"mod:gold", "mod:diamond", "mod:rock", "mod:wood", "mod:cobble", "mod:moss", *self.TAGS["minecraft:planks"]}
+        if change:
+            change(g)
+        t = balance.Tree(g, {"milestones": [], "stages": [{"number": 1, "threshold": 1, "module": []}]}, {**DATA, **(data or {})})
+        return balance.rule_eight(t)
+
+    TAGS = {"minecraft:planks": ["minecraft:oak_planks", "minecraft:dark_oak_planks"]}
+    GOLD = [(CRAFT, {"mod:gold": 1}, {"mod:dust": 1}, "crush"), (ENRICH, {"mod:dust": 1}, {"mod:enriched": 1}, "enrich"),
+            (CRAFT, {"mod:enriched": 1}, {"mod:gold_gas": 80}, "convert"),
+            (INFUSE, {"mod:rock": 1, "mod:gold_gas": 100}, {"mod:gilded": 1}, "infuse"),
+            (CRUSH, {"mod:gilded": 1}, {"mod:nugget": 18, "mod:rock": 0.125}, "crush_gilded"),
+            (CRAFT, {"mod:nugget": 9}, {"mod:gold": 1}, "ingot")]
+
+    def test_infused_gold_that_a_crusher_gives_back_with_interest_fails(self):
+        found = self.loops(self.GOLD)
+
+        self.assertEqual([1.6], [round(f.measure, 3) for f in found])
+        self.assertIn("infuse", found[0].text)
+
+    def test_the_gold_loop_passes_once_the_infusion_costs_what_it_gives(self):
+        fair = [(t, {**taken, "mod:gold_gas": 160} if i == "infuse" else taken, given, i) for t, taken, given, i in self.GOLD]
+
+        self.assertEqual([], self.loops(fair))
+
+    def test_moss_put_on_a_stone_and_taken_off_passes(self):
+        self.assertEqual([], self.loops([(self.INFUSE, {"mod:cobble": 1, "mod:moss": 10}, {"mod:mossy": 1}, "moss"),
+                                         (CRUSH, {"mod:mossy": 1}, {"mod:cobble": 1}, "clean")]))
+
+    def test_a_chance_output_counts_for_its_expected_value(self):
+        def melt(chance):
+            return [(CRAFT, {"mod:gold": 1}, {"mod:gear": 2}, "gear"), (CRUSH, {"mod:gear": 1}, {"mod:gold": chance}, "melt")]
+
+        self.assertEqual([], self.loops(melt(0.5)))
+        self.assertEqual([1.2], [round(f.measure, 3) for f in self.loops(melt(0.6))])
+
+    def test_two_products_that_make_the_loop_pay_together_are_added(self):
+        halves = [(CRUSH, {"mod:gold": 1}, {"mod:head": 1, "mod:tail": 1}, "split"),
+                  (CRAFT, {"mod:head": 1, "mod:tail": 1}, {"mod:gold": 2}, "join")]
+
+        self.assertEqual([2.0], [f.measure for f in self.loops(halves)])
+
+    def test_ingots_nuggets_and_blocks_turned_into_each_other_pass(self):
+        self.assertEqual([], self.loops([(CRAFT, {"mod:gold": 1}, {"mod:nugget": 9}, "a"), (CRAFT, {"mod:nugget": 9}, {"mod:gold": 1}, "b"),
+                                         (CRAFT, {"mod:gold": 9}, {"mod:block": 1}, "c"), (CRAFT, {"mod:block": 1}, {"mod:gold": 9}, "d")]))
+
+    def test_a_catalyst_given_back_and_a_kept_tool_are_no_gain(self):
+        recipes = [(CRAFT, {"mod:rock": 1, "mod:diamond": 1}, {"mod:lens": 1, "mod:diamond": 1}, "lens"),
+                   (CRAFT, {"mod:rock": 1, "mod:hammer": 1}, {"mod:dust": 1}, "hammer")]
+
+        self.assertEqual([], self.loops(recipes, data={"effort": {**DATA["effort"], "kept": ["mod:hammer"]}}))
+
+    def test_one_of_two_ingots_given_back_is_one_ingot_spent(self):
+        def pair(g):
+            g["recipes"][0][1].append(list(g["recipes"][0][1][0]))
+        recipes = [(CRAFT, {"mod:gold": 1}, {"mod:gold": 1, "mod:gear": 1}, "gear"), (CRUSH, {"mod:gear": 1}, {"mod:gold": 1}, "melt")]
+
+        self.assertEqual([], self.loops(recipes, change=pair))
+
+    def test_a_single_recipe_that_doubles_its_input_fails(self):
+        self.assertEqual([2.0], [f.measure for f in self.loops([(CRAFT, {"mod:gold": 1, "mod:rock": 1}, {"mod:gold": 2}, "double")])])
+
+    def test_a_copy_paid_in_diamonds_passes(self):
+        self.assertEqual([], self.loops([(CRAFT, {"mod:gold": 1, "mod:diamond": 7}, {"mod:gold": 2}, "copy")]))
+
+    def test_a_metal_washed_out_of_endless_rock_is_a_farm(self):
+        self.assertEqual([], self.loops([(CRUSH, {"mod:rock": 1}, {"mod:dust": 0.1}, "wash"), (CRAFT, {"mod:dust": 1}, {"mod:gold": 1}, "melt")]))
+
+    def test_a_metal_loop_that_burns_wood_fails(self):
+        burning = [(CRAFT, {"mod:gold": 1, "mod:wood": 1}, {"mod:gear": 1}, "gear"), (CRUSH, {"mod:gear": 1}, {"mod:gold": 2}, "melt")]
+
+        self.assertEqual([2.0], [f.measure for f in self.loops(burning)])
+
+    def test_the_same_loop_in_two_woods_is_one_finding(self):
+        woods = [r for w in ("oak", "dark_oak") for r in (
+            (CRAFT, {f"minecraft:{w}_planks": 1}, {f"minecraft:{w}_door": 1}, f"cut/{w}_door"),
+            (CRUSH, {f"minecraft:{w}_door": 1}, {f"minecraft:{w}_planks": 2}, f"saw/{w}"))]
+
+        self.assertEqual([("8 cut/*_door", 2.0)], [(f.key, f.measure) for f in self.loops(woods)])
+
+    def test_a_chemical_used_every_tick_is_paid_for_every_tick(self):
+        recipes = [(CRAFT, {"mod:gold": 1}, {"mod:gas": 200}, "gas"), (self.INFUSE, {"mod:rock": 1, "mod:gas": 1}, {"mod:gold": 1}, "press")]
+
+        def per_tick(g):
+            g["chemical_ticks"] = {"press": 200}
+            next(e for e in g["entries"] if e[0] == "mod:gas")[1] = 2
+
+        self.assertEqual([200.0], [round(f.measure, 3) for f in self.loops(recipes)])
+        self.assertEqual([], self.loops(recipes, change=per_tick))
+
+    def test_a_loop_that_only_leaves_a_by_product_says_so(self):
+        found = self.loops([(CRAFT, {"mod:gold": 1}, {"mod:plate": 1}, "press"), (CRUSH, {"mod:plate": 1}, {"mod:gold": 1, "mod:dust": 0.5}, "saw")])
+
+        self.assertEqual([1.5], [f.measure for f in found])
+        self.assertIn("0.5 mod:dust on top", found[0].text)
+
+    def test_a_very_small_gain_is_still_named(self):
+        found = self.loops([(CRAFT, {"mod:gold": 100000}, {"mod:gear": 1}, "gear"), (CRUSH, {"mod:gear": 1}, {"mod:gold": 100001}, "melt")])
+
+        self.assertEqual([1.00001], [round(f.measure, 6) for f in found])
+
+    def test_an_item_only_the_loop_makes_still_has_a_price(self):
+        recipes = [(CRAFT, ["mod:ore"], ["mod:gold"], "melt"), (CRAFT, ["mod:gold"], ["mod:gilded"], "infuse"),
+                   (CRAFT, ["mod:gilded"], ["mod:gold"], "crush")]
+
+        self.assertEqual(1.0, balance.efforts(tree(recipes, milestone("mod/gilded", 1, deliver=["mod:gilded"]), counts={"crush": 2}))["mod/gilded"])
+
+    def test_a_loop_behind_another_loop_does_not_lower_a_price_either(self):
+        recipes = [(CRAFT, ["mod:ore"], ["mod:gold"], "melt"), (CRAFT, ["mod:gold"], ["mod:gilded"], "infuse"), (CRAFT, ["mod:gilded"], ["mod:gold"], "crush"),
+                   (CRAFT, ["mod:gilded"], ["mod:ring"], "ring"), (CRAFT, ["mod:ring"], ["mod:gear"], "cut"), (CRAFT, ["mod:gear"], ["mod:gilded"], "back"),
+                   (CRAFT, ["mod:gilded"], ["mod:gear"], "plain")]
+        t = tree(recipes, milestone("mod/gear", 1, deliver=["mod:gear"]), counts={"crush": 2, "ring": 4})
+        t.goals["mod/gear"]["validation"]["items"][0]["count"] = 4
+        t._loops = [balance.Loop((), leak, 2, "") for leak in ("infuse", "ring")]
+
+        self.assertEqual(4.0, balance.efforts(t)["mod/gear"])
+
+    def test_a_loop_does_not_lower_the_price_of_an_ingot(self):
+        recipes = [(CRAFT, ["mod:ore"], ["mod:dust"], "dust"), (CRAFT, ["mod:dust"], ["mod:gold"], "melt"), (CRAFT, ["mod:gold"], ["mod:dust"], "crush"),
+                   (CRAFT, ["mod:dust"], ["mod:gilded"], "infuse"), (CRAFT, ["mod:gilded"], ["mod:gold"], "crush_gilded")]
+        t = tree(recipes, milestone("mod/gold", 1, deliver=["mod:gold"]), counts={"infuse": 2, "crush_gilded": 2})
+        t.goals["mod/gold"]["validation"]["items"][0]["count"] = 4
+
+        self.assertEqual(4.0, balance.efforts(t)["mod/gold"])
 
 
 class ModTest(unittest.TestCase):
