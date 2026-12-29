@@ -113,7 +113,7 @@ no page estimated it.
 | Milestone | Requires | Delivery | Opens | Team / solo |
 |---|---|---|---|---|
 | **First power** `tutorial/first_power` | nothing | 4 `drive_core`, 32 `create:andesite_alloy` | `create:hand_crank` | - |
-| **Water power** `tutorial/water_power` | `tutorial/first_power` | 16 `tarred_plank`, 4 `create:shaft` | `create:water_wheel` | - |
+| **Water power** `tutorial/water_power` | `tutorial/first_power` | 16 `tarred_plank`, 4 `create:shaft` | `create:water_wheel`, `create:windmill_bearing` | - |
 | **First automation** `tutorial/first_automation` | `tutorial/water_power` | 8 `drive_core`, 8 `osmium_lattice`, 1 `create:shaft` | `create:mechanical_press`, `create:mechanical_mixer` | 45 min for the three / 2 h for the three |
 | **First electricity** `tutorial/first_electricity` | `tutorial/first_automation` | 12 `osmium_lattice`, 12 `charged_lens`, 32 `create:iron_sheet` | `mekanismgenerators:heat_generator` | - |
 | **Green thumb** `tutorial/first_farm` | `tutorial/first_automation` | 16 `charged_lens`, 16 `drive_core`, 32 `mysticalagriculture:inferium_essence` | `mysticalagriculture:infusion_altar` | - |
@@ -127,21 +127,21 @@ no page estimated it.
 | Milestone | Requires | Delivery | Opens | Team / solo |
 |---|---|---|---|---|
 | **Crush It, Polish It** `create/crushing_wheel` | `tutorial/first_automation` | 1 `energy_lattice`, 1 `machine_core_pack`, 128 `create:andesite_alloy` | `create:crushing_wheel`, `create:sand_paper`, `create:item_drain`, `create:millstone` | 45 min / 2 h |
-| **Big Fan of This** `create/encased_fan` | `create/crushing_wheel` | 1 `machine_core_pack`, 64 `create:crushed_raw_iron` | `create:encased_fan` | 45 min / 2 h |
-| **Tube Amp** `create/electron_tube` | `create/crushing_wheel` | 4 `polymer_plate`, 1 `energy_lattice`, 12 `create:polished_rose_quartz` | `create:electron_tube`, `create:mechanical_saw`, `create:transmitter`, `create:chute` | 30 min / 1 h |
+| **Big Fan of This** `create/encased_fan` | `create/crushing_wheel` | 1 `machine_core_pack`, 64 `create:crushed_raw_iron` | `create:encased_fan`, `mekanismgenerators:wind_generator` | 45 min / 2 h |
+| **Tube Amp** `create/electron_tube` | `create/crushing_wheel` | 4 `polymer_plate`, 1 `energy_lattice`, 12 `create:polished_rose_quartz` | `create:electron_tube`, `create:mechanical_saw`, `create:transmitter`, `create:chute`, `mekanism:advanced_combining_factory`, `mekanism:advanced_compressing_factory`, `mekanism:advanced_crushing_factory`, `mekanism:advanced_enriching_factory`, `mekanism:advanced_infusing_factory`, `mekanism:advanced_sawing_factory`, `mekanism:advanced_smelting_factory`, `mekanism:advanced_tier_installer`, `mekanism:advanced_bin` | 30 min / 1 h |
 | **Copper Veins** `create/fluid_pipe` | `create/crushing_wheel` | 4 `polymer_plate`, 1 `energy_lattice`, 16 `create:copper_casing` | `create:fluid_pipe` | 30 min / 1 h 30 |
 | **Craft From the Couch** `ae2/crafting_terminal` | `tutorial/first_storage` | 7 `polymer_plate`, 2 `growth_matrix`, 32 `ae2:fluix_crystal` | `ae2:crafting_terminal` | 20 min / 45 min |
 | **The Network Has Hands** `ae2/interface` | `tutorial/first_storage` | 2 `energy_lattice`, 2 `machine_core_pack`, 16 `ae2:logic_processor` | `ae2:interface`, `ae2:storage_monitor`, `ae2:fluix_smart_cable` | 30 min / 1 h |
 | **You're a Wizard Now** `ars_nouveau/imbuement_chamber` | `tutorial/first_automation` | 7 `polymer_plate`, 1 `energy_lattice`, 8 `ars_nouveau:source_berry_roll` | `ars_nouveau:imbuement_chamber` | 25 min / 45 min |
 | **Bottled Lightning** `ars_nouveau/source_jar` | `ars_nouveau/imbuement_chamber` | 1 `machine_core_pack`, 2 `growth_matrix`, 8 `ars_nouveau:source_gem` | `ars_nouveau:source_jar` | 40 min / 1 h 15 |
 | **Point and Cast** `ars_nouveau/basic_spell_turret` | `ars_nouveau/source_jar` | 7 `polymer_plate`, 1 `energy_lattice`, 8 `ars_nouveau:source_gem_block` | `ars_nouveau:basic_spell_turret`, `ars_nouveau:spell_prism` | 35 min / 1 h |
-| **Let Him Cook** `farmersdelight/cutting_board` | nothing | 2 `growth_matrix`, 7 `polymer_plate`, 20 `farmersdelight:milk_bottle` | `farmersdelight:cutting_board`, `farmersdelight:cooking_pot`, `farmersdelight:pie_crust` | - |
+| **Let Him Cook** `farmersdelight/cutting_board` | nothing | 2 `growth_matrix`, 7 `polymer_plate`, 20 `farmersdelight:milk_bottle` | `farmersdelight:cutting_board`, `farmersdelight:cooking_pot`, `farmersdelight:pie_crust`, `mekanismgenerators:bio_generator` | - |
 | **On Canvas** `farmersdelight/canvas` | `farmersdelight/cutting_board`, `tutorial/first_automation` | 2 `growth_matrix`, 7 `polymer_plate`, 20 `farmersdelight:straw` | `farmersdelight:canvas`, `farmersdelight:safety_net` | - |
-| **Wake Up, Neo** `mysticalagriculture/awakening_altar` | `tutorial/first_automation` | 7 `polymer_plate`, 1 `energy_lattice`, 5 `mysticalagriculture:upgrade_base` | `mysticalagriculture:awakening_altar` | - |
+| **Wake Up, Neo** `mysticalagriculture/awakening_altar` | `tutorial/first_automation` | 7 `polymer_plate`, 1 `energy_lattice`, 5 `mysticalagriculture:upgrade_base` | `mysticalagriculture:awakening_altar`, `mysticalagriculture:imperium_essence`, `mysticalagriculture:supremium_essence`, `mysticalagriculture:harvester`, `mysticalagriculture:inferium_growth_accelerator`, `mysticalagriculture:prudentium_growth_accelerator`, `mysticalagriculture:tertium_growth_accelerator`, `mysticalagriculture:imperium_growth_accelerator`, `mysticalagriculture:supremium_growth_accelerator` | - |
 
-### Stage 3: 12 milestones
+### Stage 3: 13 milestones
 
-5 of 12 and 32 Matrix Cores open stage 4.
+5 of 13 and 32 Matrix Cores open stage 4.
 
 | Milestone | Requires | Delivery | Opens | Team / solo |
 |---|---|---|---|---|
@@ -149,6 +149,7 @@ no page estimated it.
 | **Give Me a Hand** `create/deployer` | `create/electron_tube`, `create/fluid_pipe` | 2 `machine_core_pack`, 32 `create:brass_casing` | `create:deployer`, `create:mechanical_crafter` | 45 min / 2 h |
 | **Full Steam Ahead** `create/steam_engine` | `create/fluid_pipe` | 6 `pressure_frame`, 16 `create:fluid_tank` | `create:steam_engine` | 1 h / 2 h |
 | **Clockwork Arms** `create/mechanical_arm` | `create/deployer` | 4 `machine_core_pack`, 4 `pressure_frame`, 16 `create:precision_mechanism` | `create:mechanical_arm`, `create:rotation_speed_controller` | 1 h 15 / 3 h |
+| **All Aboard** `create/track_station` | `create/mechanical_arm`, `create/spout` | 12 `pressure_frame`, 128 `create:track` | `create:track_station`, `create:track_signal` | - |
 | **Thirty-Two Lanes** `ae2/energy_acceptor` | `ae2/interface` | 8 `pressure_frame`, 8 `logic_module`, 8 `ae2:engineering_processor` | `ae2:controller` | 30 min / 1 h |
 | **Ask, and It Is Made** `ae2/vibration_chamber` | `ae2/energy_acceptor`, `ae2/crafting_terminal` | 4 `power_pack`, 16 `logic_module`, 16 `ae2:calculation_processor` | `ae2:pattern_provider`, `ae2:crafting_unit`, `ae2:1k_crafting_storage`, `ae2:vibration_chamber` | 40 min / 1 h 30 |
 | **Tar on Tap** `ae2/fluid_storage_cell_1k` | `ae2/vibration_chamber` | 64 `polymer_plate`, 16 `pressure_frame`, 16 `ae2:logic_processor` | `ae2:fluid_storage_cell_1k`, `ae2:portable_fluid_cell_1k`, `ae2:portable_item_cell_1k` | 1 h / 2 h 15 |
@@ -156,16 +157,15 @@ no page estimated it.
 | **Bibbidi-Bobbidi-Craft** `ars_nouveau/enchanting_apparatus` | `ars_nouveau/sourcestone` | 6 `pressure_frame`, 3 `logic_module`, 8 `ars_nouveau:earth_essence` | `ars_nouveau:enchanting_apparatus`, `ars_nouveau:relay` | 45 min / 1 h 30 |
 | **Flower Power** `ars_nouveau/magebloom_block` | `ars_nouveau/enchanting_apparatus` | 2 `power_pack`, 4 `growth_matrix`, 32 `ars_nouveau:magebloom` | `ars_nouveau:magebloom_fiber`, `ars_nouveau:apprentice_spell_book` | 1 h / 2 h |
 | **Light the Brazier** `ars_nouveau/ritual_brazier` | `ars_nouveau/enchanting_apparatus` | 2 `power_pack`, 4 `machine_core_pack`, 2 `ars_nouveau:starbuncle_charm` | `ars_nouveau:ritual_brazier` | 45 min / 1 h 30 |
-| **Ore, Tripled** `mekanism/purification_chamber` | `tutorial/ore_doubling` | 4 `pressure_frame`, 4 `mob_matrix`, 8 `mekanism:advanced_control_circuit` | `mekanism:purification_chamber` | - |
+| **Ore, Tripled** `mekanism/purification_chamber` | `tutorial/ore_doubling` | 4 `pressure_frame`, 4 `mob_matrix`, 8 `mekanism:advanced_control_circuit` | `mekanism:purification_chamber`, `mekanism:advanced_injecting_factory`, `mekanism:advanced_purifying_factory`, `mekanism:elite_combining_factory`, `mekanism:elite_compressing_factory`, `mekanism:elite_crushing_factory`, `mekanism:elite_enriching_factory`, `mekanism:elite_infusing_factory`, `mekanism:elite_injecting_factory`, `mekanism:elite_purifying_factory`, `mekanism:elite_sawing_factory`, `mekanism:elite_smelting_factory`, `mekanism:elite_tier_installer`, `mekanism:elite_bin` | - |
 
-### Stage 4: 12 milestones
+### Stage 4: 11 milestones
 
 The last stage, everything is optional.
 
 | Milestone | Requires | Delivery | Opens | Team / solo |
 |---|---|---|---|---|
 | **Return to Sender** `create/display_board` | `create/deployer`, `create/fluid_pipe` | 24 `polymer_plate`, 128 `create:cardboard` | `create:display_board`, `create:stock_link` | 1 h 15 / 3 h |
-| **All Aboard** `create/track_station` | `create/mechanical_arm`, `create/spout` | 12 `pressure_frame`, 256 `create:track` | `create:track_station`, `create:track_signal` | 2 h 30 / 6 h |
 | **The Factory Restocks Itself** `create/factory_gauge` | `create/display_board`, `create/mechanical_arm` | 12 `machine_core_pack`, 12 `energy_lattice`, 32 `create:precision_mechanism` | `create:factory_gauge` | 1 h 15 / 3 h |
 | **The Great Regulator** `create/flywheel` | `create/factory_gauge`, `create/track_station`, `create/steam_engine` | 48 `pressure_frame`, 32 `machine_core_pack`, 32 `create:precision_mechanism` | `create:flywheel` | 2 h 04 for three beginners |
 | **Point to Point** `ae2/me_p2p_tunnel` | `ae2/energy_acceptor` | 16 `control_frame`, 16 `ae2:fluix_smart_dense_cable` | `ae2:me_p2p_tunnel` | 30 min / 1 h |
@@ -175,7 +175,7 @@ The last stage, everything is optional.
 | **Honey, I Shrunk the Items** `ae2/condenser` | `ae2/cell_component_4k`, `ae2/me_p2p_tunnel`, `mekanism/purification_chamber` | 8 `matrix_core`, 8 `ae2:cell_component_4k` | `ae2:condenser`, `ae2:quantum_ring` | 1 h 15 / 3 h |
 | **Tribute** `ars_nouveau/archmage_spell_book` | `ars_nouveau/magebloom_block`, `ars_nouveau/ritual_brazier` | 4 `control_frame`, 4 `living_core`, 1 `ars_nouveau:wilden_tribute` | `ars_nouveau:archmage_spell_book` | 1 h 30 / 3 h |
 | **The Works Take Off** `ars_nouveau/ritual_flight` | `ars_nouveau/archmage_spell_book` | 8 `living_core`, 16 `ars_nouveau:source_gem_block`, 32 `ars_nouveau:magebloom`, 16 `ars_nouveau:manipulation_essence` | `ars_nouveau:ritual_flight` | 1 h 21 for three beginners |
-| **Ready for Take-off** `mekanism/jetpack` | `mekanism/purification_chamber`, `tutorial/first_storage` | 4 `control_frame`, 4 `living_core`, 4 `mekanism:basic_chemical_tank` | `mekanism:jetpack` | - |
+| **Ready for Take-off** `mekanism/jetpack` | `mekanism/purification_chamber`, `tutorial/first_storage` | 4 `control_frame`, 4 `living_core`, 4 `mekanism:basic_chemical_tank` | `mekanism:jetpack`, `mekanism:digital_miner`, `mekanism:teleporter`, `mekanism:portable_teleporter`, `mekanism:ultimate_combining_factory`, `mekanism:ultimate_compressing_factory`, `mekanism:ultimate_crushing_factory`, `mekanism:ultimate_enriching_factory`, `mekanism:ultimate_infusing_factory`, `mekanism:ultimate_injecting_factory`, `mekanism:ultimate_purifying_factory`, `mekanism:ultimate_sawing_factory`, `mekanism:ultimate_smelting_factory`, `mekanism:ultimate_tier_installer`, `mekanism:ultimate_bin` | - |
 
 **Modules.** Stage 1: 16 `seed_core`. Stage 2: 24 `relay_core`. Stage 3: 32 `matrix_core`. Stage 4 is the last one and has
 no module.
@@ -201,8 +201,8 @@ locked item once autocrafting is open.
 
 | Conflict | Settled |
 |---|---|
-| Stage 3 had 9 milestones on one page, 6 on another, 12 on the third | **12**: 4 Create, 3 AE2, 4 Ars Nouveau, 1 Mekanism |
-| Threshold 0.8, 0.6 or 0.4 | **0.4 at stages 2 and 3, 0.8 at stage 1** |
+| Stage 3 had 9 milestones on one page, 6 on another, 12 on the third | **13**: 5 Create, 3 AE2, 4 Ars Nouveau, 1 Mekanism |
+| Threshold 0.8, 0.6 or 0.4 | **0.4 at stage 2, 0.38 at stage 3 (still 5 milestones), 0.8 at stage 1** |
 | *Ore, Tripled* (Mekanism) kept the generator's delivery, 70 advanced circuits, though every team needs it | 4 Pressure Frames, 4 Mob Matrices, 8 circuits |
 | Seven Create milestones asked two Create items, *Tar on Tap* asked no AE2 item | One each |
 | *Green thumb* waited behind the first network, so stage 1 was a corridor | It follows *First automation*: the Grower works in parallel |
@@ -220,9 +220,9 @@ Read in the merged order, all requirements respected:
 
 | | Stage 2 | Stage 3 |
 |---|---|---|
-| Milestones, and needed at 0.4 / 0.6 / 0.8 | 12: **5** / 8 / 10 | 12: **5** / 8 / 10 |
-| Biggest single graph | Create, 4 | Create and Ars, 4 each |
-| Left when a team skips Create, AE2 or Ars | 9 with the forced crusher, 10, 9 | 8, 9, 8 |
+| Milestones, and needed at 0.4 / 0.6 / 0.8 | 12: **5** / 8 / 10 | 13: **5** / 8 / 11 |
+| Biggest single graph | Create, 4 | Create, 5 |
+| Left when a team skips Create, AE2 or Ars | 9 with the forced crusher, 10, 9 | 8, 10, 9 |
 | Milestones the module itself forces | *Crush It, Polish It* | *Ore, Tripled* |
 | Assembler time: module, and the cheapest 5 / 8 / all 12 milestones | 44 min, and 4 / 8 / 13 | 43 min, and 11 / 19 / 48 |
 

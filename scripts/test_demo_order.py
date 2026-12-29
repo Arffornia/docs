@@ -108,7 +108,7 @@ class DemoOrderTest(unittest.TestCase):
         return "; ".join(pg.verdict(progression_check.build(model, self.graph)))
 
     def test_the_page_lists_the_43_milestones(self):
-        self.assertEqual([7, 12, 12, 12], [sum(m["stage"] == n for m in order_of_the_page()) for n in (1, 2, 3, 4)])
+        self.assertEqual([7, 12, 13, 11], [sum(m["stage"] == n for m in order_of_the_page()) for n in (1, 2, 3, 4)])
 
     def test_the_generator_gives_exactly_the_common_order_of_the_page(self):
         self.maxDiff = None
@@ -130,7 +130,7 @@ class DemoOrderTest(unittest.TestCase):
         bars = [(math.ceil(s["threshold"] * n - 1e-9), n) for s, n in zip(self.model["stages"], sizes)]
 
         # Assert
-        self.assertEqual([0.8, 0.4, 0.4], [s["threshold"] for s in self.model["stages"][:3]])
+        self.assertEqual([0.8, 0.4, 0.38], [s["threshold"] for s in self.model["stages"][:3]])
         self.assertEqual(bars_of_the_page(), bars)
 
     def test_the_model_follows_the_snapshot_schema(self):
