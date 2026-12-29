@@ -24,9 +24,9 @@ as a crafting table.
 | Guide | In-game book in English and French, also rendered by the website at `/wiki` |
 | Problem reports | `/bug <sentence>` or "Report a problem" in the pause menu. The server sends it to the website |
 
-!!! note "On `main`, not released"
-    The last mod release is v1.0.34 of 2026-12-08. The rocket, the machine sheet, guided building, gas ports and
-    the first line tutorial were merged after it.
+!!! note "Releases"
+    The last release is [v1.1.0](https://github.com/Arffornia/Arffornia_Mods/releases/tag/v1.1.0) of 2026-12-28. The
+    private beta does not use it: it follows the rolling `edge` pre-release, rebuilt on every merge to `main`.
 
 ## Space Elevator
 

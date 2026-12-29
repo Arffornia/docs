@@ -47,7 +47,8 @@ merge stay with the maintainer. Large groups of PRs can still go through a [chan
 | Component | How it ships |
 |---|---|
 | Launcher | tag `v*` → GitHub Release → electron-updater |
-| Mod, proxy plugin | tag `v*` → GitHub Release → picked up by the modpack lists |
+| Mod | merge to `main` → rolling `edge`, used by the private beta. Tag `v*` → GitHub Release → full pack |
+| Proxy plugin | tag `v*` → GitHub Release → proxy mod list |
 | Website | image on GHCR → Argo CD in `infra` |
-| Provisioning | `main` is live: servers resync at start, launchers at launch |
+| Provisioning | `main` is live: servers resync at start, launchers at launch. Today: the private beta |
 | Nexus libraries | npm publish (tag-triggered workflow) |

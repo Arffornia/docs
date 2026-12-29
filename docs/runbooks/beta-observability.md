@@ -17,7 +17,7 @@ Route groups: `rewards`, `votes`, `progression`, `auth`, `shop`, `admin`, `api` 
 
 ## Alerts
 
-Commands use the production namespaces. Run them from a shell with a read-only kubeconfig.
+Commands use the production namespaces, which are off today: the private beta server is in `arffornia-slot` and its website in `arffornia-staging`. Run them from a shell with a read-only kubeconfig.
 
 | Alert | Severity | Means | First command |
 |---|---|---|---|

@@ -3,11 +3,15 @@ type: reference
 status: current
 audience: [contributor, admin, agent]
 owner: docs-agent
-reviewed: 2026-12-16
+reviewed: 2026-12-29
 sources: [architecture/arffornia/views/containers.yaml]
 ---
 
 # Containers
+
+!!! warning "Production is off (since 2026-12-28)"
+    The private beta is played on staging; `arffornia.com` answers with a closed page. This page describes the
+    production design ([infra#225](https://github.com/TheGostsniperfr/infra/pull/225), decided 2026-12-25).
 
 What runs in production for Arffornia, and what talks to what (C4 level 2). The level above is
 the [system context](context.md).

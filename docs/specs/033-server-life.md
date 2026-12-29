@@ -31,8 +31,8 @@ Read on `origin/main` on 2026-12-24 (Mods `8ae89a34`, Website `3e5dba2`).
 | Path kits | **Delivered**: website entries are accepted and an item missing from the pack is skipped ([Mods#262](https://github.com/Arffornia/Arffornia_Mods/pull/262)). A crash during a claim loses nothing ([#263](https://github.com/Arffornia/Arffornia_Mods/pull/263), [#265](https://github.com/Arffornia/Arffornia_Mods/pull/265)) |
 | Quest and kit content | Every path reaches level 5 with the demo pack ([Website#279](https://github.com/Arffornia/Arffornia_Website/pull/279), [#317](https://github.com/Arffornia/Arffornia_Website/pull/317)); `content:check` guards it |
 | Weekly contract | Website half on `main`, **off by default** ([Website#299](https://github.com/Arffornia/Arffornia_Website/pull/299), [#321](https://github.com/Arffornia/Arffornia_Website/pull/321)). Mod half in draft ([Mods#311](https://github.com/Arffornia/Arffornia_Mods/pull/311)) |
-| Live launch | On hold. Server and client drafts on two branches, no pull request. The rocket that becomes the Elevator ([Mods#310](https://github.com/Arffornia/Arffornia_Mods/pull/310), draft) has its own launch, seen from near |
-| While you were away | Website endpoint in review ([Website#300](https://github.com/Arffornia/Arffornia_Website/pull/300)). Nothing in the mod |
+| Live launch | The rocket has its own launch, seen from near ([Mods#310](https://github.com/Arffornia/Arffornia_Mods/pull/310)). Seen from up to 1024 blocks: in review ([Mods#384](https://github.com/Arffornia/Arffornia_Mods/pull/384)). No announcement to the whole server, no card, no spacing between launches |
+| While you were away | Website endpoint on `main`, **off by default** ([Website#300](https://github.com/Arffornia/Arffornia_Website/pull/300)). Nothing in the mod |
 | Stage opening | `Progressions.store` detects it, gives stage keys and plays the ring on the team's own Elevator. Nobody else is told |
 | Station | Safe zone, `/station`, compass, tether, crates, event stage, **10 empty stalls** (`stall_sign` slots) |
 | Orders, team contracts, event runtime (030) | Designed, not built |
@@ -63,10 +63,10 @@ Read on `origin/main` on 2026-12-24 (Mods `8ae89a34`, Website `3e5dba2`).
 
 ## 1. Live launch (must, M)
 
-**On hold since 2026-12-22**, until the rocket of [Mods#310](https://github.com/Arffornia/Arffornia_Mods/pull/310) is merged: the far view must show that rocket,
-not a second idea of a launch. On 2026-12-24 the owner asked for a button in the console that starts the launch once
-everything is loaded. The show then starts with that press, not 30 s after the stage opens; the rules below on who
-sees what, spacing and comfort still hold.
+**Partly built.** [Mods#384](https://github.com/Arffornia/Arffornia_Mods/pull/384), in review on 2026-12-29, shows the real rocket to every player of the same dimension
+within 1024 blocks, with one line that says where to look. It replaces the streak and the timing of the table below: the show starts
+when the team launches from the console, as the owner asked on 2026-12-24. The chat line, the card, the spacing between launches
+and the replay are not built; decide on them after the first evening, once we know whether players miss launches.
 
 **Story.** Léa sorts chests. A chat line says "Les Boulons launch towards stage 2 in 30 s · [Watch from the
 Station]". She keeps working. A low rumble, a line of light climbs over the hills in the direction of their
@@ -312,7 +312,7 @@ Build it once **four teams** are active: below that, chat does it better.
 
 One agent and under 100 turns each; one PR per repo.
 
-| # | Step | Repo | State on 2026-12-24 | Done when |
+| # | Step | Repo | State on 2026-12-29 | Done when |
 |---|---|---|---|---|
 | 1 | Reward delivery accepts website entries, survives a crash | Mods | **Done** (#262, #263, #265) | |
 | 2 | Kits, quests and the content check | Website | **Done** (#279, #313, #315, #317, #324) | |
@@ -321,9 +321,9 @@ One agent and under 100 turns each; one PR per repo.
 | 5 | Contract, website half | Website | **Done, off** (#299, #321) | |
 | 6 | Contract, mod half: count, send, show | Mods | Draft (#311) | GameTests green, then merged |
 | 7 | One contract and one path on staging, two accounts, website cut once | Playtest | To do | Report with screenshots; bugs filed |
-| 8 | Contract admin screen; the public page (#301) still speaks of crates | Website | #302 to rework, #301 to close or rework | Feature tests |
-| 9 | Chronicle and recap | Mods, Website | Website#300 in review; mod half to do | Recap GameTests |
-| 10 | Live launch, server and client | Mods | On hold, after Mods#310 | Launch GameTests; screenshots judged by `ux-evaluator` |
+| 8 | Contract admin screen and public page | Website | **Done, off** (#301, #302) | Feature tests |
+| 9 | Chronicle and recap | Mods, Website | Website half done, off (#300); mod half to do | Recap GameTests |
+| 10 | Live launch, server and client | Mods | Far view in review (#384); announcement and card not built | Launch GameTests; screenshots judged by `ux-evaluator` |
 | 11 | Staff mark | Provisioning | To do | Config test |
 | 12 | Express cargo, Constellation, open day | Mods | After the rehearsal | Event GameTests |
 
@@ -338,7 +338,7 @@ A shared evening only works on a server that is up, keeps its world and lets fri
 | A restore of the world and the database, done once for real | Shares, quests and launches waiting to be sent live in the world save; the ledger lives in the database. The two are saved at different times, so after a restore a player can be paid for something the world forgot. Idempotent numbers stop a second payment |
 | An alert when a backup starts and does not finish | World saving is off while the archive is written |
 | A list of who may join, and a ban that shows its reason | The beta is private |
-| A session with several players on the whole pack | Nothing measures it today ([spec 032](https://github.com/Arffornia/docs/pull/196)) |
+| A session with several players on the whole pack | Nothing measures it today ([spec 032](032-performance-budgets.md)) |
 | A message when the server is down or restarting | The nightly restart is at 03:00; a late evening ends with a raw connection error |
 
 ## Choices for the owner
