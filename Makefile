@@ -11,7 +11,7 @@ ICONS   := -icons .noodle/icons
 
 check: test-scripts progression-alt-check progression-proof slice-proof lint-diagrams build
 
-test-scripts:     ## offline tests of the board, chantier and progression scripts (Python 3.9+; schema tests need jsonschema)
+test-scripts:     ## offline tests of the board, chantier and progression scripts (Python 3.9+; schema tests need jsonschema, balance tests scipy)
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s scripts -p 'test_*.py'
 
 stack:            ## print Brian's stack of chantiers (REST; GH_TOKEN or the gh CLI)

@@ -259,6 +259,9 @@ COMPANIONS = {"powah:energizing": tuple(f"powah:energizing_rod_{tier}" for tier 
 # Recipe types whose top-level `fluid` is what they make; everywhere else it is an input.
 FLUID_RESULT_TYPES = frozenset({"immersiveengineering:squeezer", "immersiveengineering:fermenter",
                                 "irons_spellbooks:alchemist_cauldron_fill"})
+# Mekanism 10.7.14 states a `per_tick_usage` chemical for one tick: 200 ticks an operation without upgrade
+# (TileEntityAdvancedElectricMachine), 100 in the dissolution chamber (TileEntityChemicalDissolutionChamber).
+TICKS_OF_CHEMICAL = {"mekanism:dissolution": 100}
 # What a Create recipe burns, by `heat_requirement`.
 BLAZE_FUEL = {"superheated": "create:blaze_cake"}
 NEVER_WORLD = re.compile(r"creative|spawn_egg|command_block|barrier|structure_block|structure_void|jigsaw"
@@ -602,6 +605,8 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
             for k, v in node.items():
                 if skip_key.match(k):
                     continue
+                if k == "secondary_output" and isinstance(v, dict) and "secondary_chance" in node:
+                    v = {**v, "chance": node["secondary_chance"]}
                 if k in ("catalyst", "mold", "enhancer") and isinstance(v, str) and v in item_ids:
                     # A mold stays in the press: needed, never used up.
                     out["in"].append((ITEM, [add(v, ITEM)], 0 if k == "mold" else 1, None))
@@ -639,6 +644,7 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
     type_idx: dict[str, int] = {}
     recipes, skipped = [], []
     durations: dict[str, int] = {}
+    chemical_ticks: dict[str, int] = {}
     crafting_json: dict[str, dict] = {}
     staged_gates: dict[str, str] = {}
     shadowed: dict[str, dict] = {}
@@ -726,6 +732,8 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
         ticks = next((j[k] for k in DURATION_KEYS if isinstance(j.get(k), int) and j[k] > 0), None)
         if ticks:
             durations[r["id"]] = ticks
+        if j.get("per_tick_usage"):
+            chemical_ticks[r["id"]] = TICKS_OF_CHEMICAL.get(r["type"], 200)
     originals = [row for row in (encode(shadowed[i]) for i in sorted(staged) if i in shadowed) if row]
     recipes += drive_rows(add, alts, item_ids, type_idx, types,
                           {e[0] for e in entries if e[0].startswith(DRIVE_PREFIX)})
@@ -764,7 +772,9 @@ def compact(dump: pathlib.Path, overrides: pathlib.Path | None = None, equivalen
     if missing:
         raise ValueError(f"staged equivalents for recipes not in the dump: {', '.join(missing)}")
     return {"entries": entries, "alts": alts_tab, "types": type_rows, "recipes": recipes, "tags": tags,
-            "blocks": blocks, "durations": durations, "skipped_recipes": sorted(skipped),
+            "blocks": blocks, "durations": durations,
+            # The recipes whose chemical amount is for one tick, and how many ticks they run.
+            "chemical_ticks": chemical_ticks, "skipped_recipes": sorted(skipped),
             "overrides": {"replaced": sorted(set(replaced) - set(staged)),
                           "added": sorted(set(replacements) - set(replaced))},
             "crafting_json": crafting_json, "equivalents": sorted(staged),

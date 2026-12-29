@@ -1039,6 +1039,26 @@ class CompactTest(unittest.TestCase):
         # Assert
         self.assertEqual({"mekanism:enriching/x": 80}, g["durations"])
 
+    def test_the_second_output_of_a_sawmill_keeps_its_chance(self):
+        recipe = {"id": "mekanism:sawing/x", "type": "mekanism:sawing", "serializer": "mekanism:sawing", "ingredients": [],
+                  "json": {"input": {"item": "mod:log", "count": 1}, "main_output": {"id": "mod:plank", "count": 6},
+                           "secondary_output": {"id": "mod:dust", "count": 1}, "secondary_chance": 0.25}}
+
+        g = rg.compact(self.dump([recipe], ["mod:log", "mod:plank", "mod:dust"]))
+
+        self.assertEqual([[], [0.25]], [o[3:] for o in g["recipes"][0][2]])
+
+    def test_a_chemical_used_every_tick_says_for_how_many_ticks(self):
+        def recipe(type_, per_tick):
+            return {"id": f"{type_}/x", "type": type_, "serializer": type_, "ingredients": [],
+                    "json": {"item_input": {"item": "mod:ore", "count": 1}, "chemical_input": {"chemical": "mod:acid", "amount": 1},
+                             "output": {"id": "mod:dust", "count": 1}, "per_tick_usage": per_tick}}
+        rows = [recipe("mekanism:purifying", True), recipe("mekanism:dissolution", True), recipe("mekanism:metallurgic_infusing", False)]
+
+        g = rg.compact(self.dump(rows, ["mod:ore", "mod:dust"]))
+
+        self.assertEqual({"mekanism:purifying/x": 200, "mekanism:dissolution/x": 100}, g["chemical_ticks"])
+
     def test_a_recipe_with_an_ingredient_nothing_matches_never_runs(self):
         # Arrange: `mod:none` is an empty tag, `mod:gone` is not in the pack.
         saw = {"id": "mod:saw", "type": "mod:sawing", "serializer": "mod:sawing", "ingredients": [],
