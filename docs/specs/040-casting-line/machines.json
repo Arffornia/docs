@@ -1,0 +1,22 @@
+{
+ "format": "arffornia.machine-catalogue/1",
+ "about": "Planned entry of spec 040. Move it to 017-progression-model/machines.json in the PR that ships the line. needs_mod is a new field, see D1 of the spec.",
+ "machines": {
+  "arffornia:casting_line": {
+   "name": {
+    "en": "Casting line",
+    "fr": "Ligne de coulée"
+   },
+   "controller": "arffornia:quench_trough",
+   "processes": [
+    "casting"
+   ],
+   "stage": 2,
+   "drives": [
+    "rotation"
+   ],
+   "needs_mod": "create",
+   "status": "planned"
+  }
+ }
+}
