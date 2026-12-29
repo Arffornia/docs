@@ -116,8 +116,8 @@
    "stage": 2,
    "title": {"en": "Bottled Lightning", "fr": "La foudre en bocal"},
    "description": {
-    "en": "Fill a Source Jar near the Imbuement Chamber, and gems come out much faster.",
-    "fr": "Remplis un pot source près de la chambre d'imprégnation : les gemmes sortent plus vite."},
+    "en": "A full Source Jar within two blocks of the chamber: a gem in 5 seconds instead of 50.",
+    "fr": "Un pot source plein, à deux blocs de la chambre : une gemme en 5 secondes au lieu de 50."},
    "requires": ["ars_nouveau/imbuement_chamber"],
    "deliver": {"arffornia:machine_core_pack": 1, "arffornia:growth_matrix": 2, "ars_nouveau:source_gem": 8},
    "unlocks": ["ars_nouveau:source_jar"]},
@@ -125,8 +125,8 @@
    "stage": 2,
    "title": {"en": "Point and Cast", "fr": "Viser, lancer"},
    "description": {
-    "en": "The Basic Spell Turret casts your spell for you at every redstone signal.",
-    "fr": "La tourelle de sorts de base lance ton sort à ta place, à chaque signal de redstone."},
+    "en": "Click the turret with your Spell Book; redstone and a nearby Source Jar do the rest.",
+    "fr": "Clique sur la tourelle avec ton livre de sorts ; redstone et pot source font le reste."},
    "requires": ["ars_nouveau/source_jar"],
    "deliver": {"arffornia:polymer_plate": 7, "arffornia:energy_lattice": 1, "ars_nouveau:source_gem_block": 8},
    "unlocks": ["ars_nouveau:basic_spell_turret", "ars_nouveau:spell_prism"]},
@@ -152,8 +152,8 @@
    "stage": 2,
    "title": {"en": "Wake Up, Neo", "fr": "Réveille-toi, Neo"},
    "description": {
-    "en": "The Awakening Altar makes Awakened Supremium, for your strongest tools and armor.",
-    "fr": "L'autel d'éveil crée le supremium éveillé, pour tes outils et armures les plus solides."},
+    "en": "The Awakening Altar is for later: its dust drops from the Wither or the Ender Dragon.",
+    "fr": "L'autel d'éveil servira plus tard : sa poussière tombe du Wither ou de l'Ender Dragon."},
    "requires": ["tutorial/first_automation"],
    "deliver": {"arffornia:polymer_plate": 7, "arffornia:energy_lattice": 1, "mysticalagriculture:upgrade_base": 5},
    "unlocks": ["mysticalagriculture:awakening_altar"]},
@@ -162,7 +162,7 @@
    "title": {"en": "Pour It On", "fr": "Ça coule à flots"},
    "description": {
     "en": "The Spout fills buckets and bottles by itself, and makes Blaze Cakes for hotter fires.",
-    "fr": "Le bec verseur remplit tes seaux et fait des cakes pour Blaze, qui chauffent bien plus."},
+    "fr": "Le bec verseur remplit seaux et bouteilles, et fait des cakes pour Blaze, plus chauds."},
    "requires": ["create/fluid_pipe"],
    "deliver": {"arffornia:pressure_frame": 2, "create:blaze_cake_base": 32},
    "unlocks": ["create:spout"]},
@@ -260,8 +260,8 @@
    "stage": 3,
    "title": {"en": "Ore, Tripled", "fr": "Minerai triplé"},
    "description": {
-    "en": "The Purification Chamber gets more ingots from your ore, up to three per ore block.",
-    "fr": "La chambre de purification tire plus de lingots du minerai, jusqu'à trois par bloc."},
+    "en": "The Purification Chamber triples ore mined with Silk Touch. The stage's module needs it.",
+    "fr": "La chambre de purification triple le minerai pris avec Toucher de soie. Le module l'exige."},
    "requires": ["tutorial/ore_doubling"],
    "deliver": {"arffornia:pressure_frame": 4, "arffornia:mob_matrix": 4, "mekanism:advanced_control_circuit": 8},
    "unlocks": ["mekanism:purification_chamber"]},
