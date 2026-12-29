@@ -234,6 +234,10 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
+| 2026-12-29 | The currency is earned by playing, with a reasonable effort but an effort, **and** can be bought. Buying is easier and supports the server. The site says plainly that nobody gets rich: the money is reinvested in Arffornia, which costs a lot to run. Confirms [ADR 0018](0018-sell-cosmetic-currency-only.md) and refuses the research note's model "earned, never sold". No opening date: payments stay switched off. | owner, chat 2026-12-29 |
+| 2026-12-29 | The name "Arffs" goes. Until a name is chosen, players read **coins** in both languages. Internal names (`arffs` fields, routes, classes) do not change. | owner, chat 2026-12-29 |
+| 2026-12-29 | The shop is about cosmetics first: hats, pets, customisation, paid with coins. The twelve decorative items of [Website#373](https://github.com/Arffornia/Arffornia_Website/pull/373) are refused. Comfort belongs rather to ranks, as on other servers: on paper only for now, see the [supporter ranks proposal](../research/supporter-ranks-proposal.md). | owner, chat 2026-12-29 |
+| 2026-12-29 | A cosmetic is shown as "coming soon" and cannot be bought until the game draws it. Start prices, to adjust after the first evenings: 300 coins for a title or a name colour, 600 for a hat or a trail, 900 for a back item or a machine finish, 1,200 for a rocket paint, 1,500 for a pet, counting 75 coins for an hour of quests (an estimate, never timed). Replaces the cosmetic prices of [spec 027](../specs/027-player-paths-kits-cosmetic-economy.md); the euro packs do not change. | agent, under the owner's delegation of 2026-12-21, reversible |
 | 2026-12-18 | Winter Lights badges are kept as they are in prod, for later reuse (possibly a February launch) and for testing. | owner, review page 2026-12-18 |
 | 2026-12-17 | Spec 008 D3 = (a): the website migration `2026_12_08_000001_create_money_ledger` may reset every production balance to the starting amount (500) when v0.4.6 ships. Production has no real players yet, only the owner's tests. A `pg_dump` is taken first. | owner, chat (via orchestrator, ~01:00: "Pour la DB de prod, il n'y a aucun problème. De toute façon, il n'y a pas d'autre joueur que moi qui ai testé la chose... La DB de prod, il n'y a pas encore de joueurs, donc c'est pas réellement une DB de prod.") |
 | 2026-12-16 | Pets: the puff sparrow is approved after the fix (dark bar under the beak and dark eye rings removed), "ok moineau" (Assets#25). | owner, chat |
@@ -287,7 +291,11 @@ Vocabulary: **stage** (global tier), **milestone** (unlockable part), **graph** 
 
 | Date | Decision | Source |
 |---|---|---|
-| 2026-12-28 | The goal of Arffornia is a server where the owner's friends play every week, and a lab for techniques nobody else has. **No revenue goal**: nothing is sold, payments stay closed. | owner, chat 2026-12-28 |
+| 2026-12-29 | Versions may be pinned on staging for a demo. | owner, chat 2026-12-29 |
+| 2026-12-29 | First evening with friends: mid-January perhaps, with no pressure on the date. | owner, chat 2026-12-29 |
+| 2026-12-29 | The project is big on purpose, so that it can welcome more people one day. | owner, chat 2026-12-29 |
+| 2026-12-29 | The owner has no time to reread or rewrite the code. A guided tour of the code will come one day. The weekly exercise is not kept. | owner, chat 2026-12-29 |
+| 2026-12-28 | The goal of Arffornia is a server where the owner's friends play every week, and a lab for techniques nobody else has. **No revenue goal**: nothing is sold, payments stay closed. Amended 2026-12-29: coins may be sold one day to help pay for the server; payments are still closed. | owner, chat 2026-12-28 |
 | 2026-12-28 | Changes are reviewed by batch, not one by one, while nobody plays. Only high-risk changes (accounts, packets, secrets) are reviewed on their own. | owner, chat 2026-12-28 |
 | 2026-12-28 | Private beta comfort: one sleeper skips the night, no phantoms, creepers break no block, factories run while their team is offline, three homes, `/rtp` within 3,000 blocks of the centre. | agent, under the owner's delegation of 2026-12-28, reversible |
 | 2026-12-25 | The private beta is played on staging, with the small pack and a new world. Production is switched off meanwhile. The owner alone says when it opens. | owner, chat 2026-12-25 |

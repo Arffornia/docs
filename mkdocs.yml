@@ -182,6 +182,7 @@ nav:
           - 004 In-game E2E testing: specs/004-in-game-e2e-testing.md
           - 005 3D model pipeline: specs/005-3d-model-pipeline.md
           - Cosmetics and pets: research/cosmetics-and-pets.md
+          - Supporter ranks, proposal: research/supporter-ranks-proposal.md
           - Game onboarding: research/onboarding.md
           - Achievement design: research/achievements.md
           - Large multiblocks: research/multiblock-state-of-the-art.md

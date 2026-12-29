@@ -6,6 +6,13 @@ supersedes: ~
 
 # 0018 · Sell the cosmetic currency, never gameplay or chance
 
+!!! note "Confirmed by the owner on 2026-12-29"
+    The currency is earned by playing and can also be bought, and it buys cosmetics only. The site must say that the
+    money is reinvested in Arffornia. Two things changed: players read **coins** instead of Arffs until a name is chosen,
+    and nothing is sold before the game shows it. Payments stay switched off. The owner sees comfort in ranks rather than
+    in the shop. This ADR still refuses to sell ranks, so the
+    [proposal](../research/supporter-ranks-proposal.md) needs a superseding ADR if the owner accepts it.
+
 ## Context
 Spec [008](../specs/008-economy-and-rewards.md) D7 ruled out real money, and its non-goals said a
 change would need an ADR and the review of spec [012](../specs/012-legal-compliance.md). On
