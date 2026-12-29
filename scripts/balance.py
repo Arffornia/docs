@@ -12,12 +12,14 @@ from __future__ import annotations
 import argparse
 import collections
 import fnmatch
+import heapq
 import json
 import math
 import pathlib
 import statistics
 import sys
 from dataclasses import dataclass
+from typing import Tuple
 
 import recipe_graph as rg
 
@@ -57,6 +59,10 @@ class Recipe:
     by_hand: bool
 
 
+# A recipe and the option taken in each slot.
+Route = Tuple[Recipe, Tuple[int, ...]]
+
+
 class Tree:
     """The recipes with their counts, and what each goal opens. What is in reach comes from `recipe_graph.Pack`."""
 
@@ -68,7 +74,7 @@ class Tree:
         self.last = max(self.stages)
         self.tags = graph.get("tags", {})
         self.recipes = self._recipes(graph)
-        self._solved: dict[frozenset[str], tuple[list[float], dict[int, Recipe]]] = {}
+        self._solved: dict[frozenset[str], tuple[list[float], dict[int, Route]]] = {}
 
     def _recipes(self, graph: dict) -> list[Recipe]:
         effort = self.data["effort"]
@@ -201,8 +207,9 @@ def rule_one(tree: Tree) -> list[Finding]:
             (first, top), (second, next_) = sorted(by_mod.items(), key=lambda kv: -kv[1])[:2]
             allowed = limits["declared_strength"] if "ore yield" in strengths.get(first, {}).get("needs", []) else limits["same_product"]
             ratio = top / next_
-            if ratio > allowed * 1.001 and (tag not in worst or ratio > worst[tag].measure):
-                worst[tag] = Finding(1, tag, ratio, f"one {source} gives {top:.2f} {product} with {first} and {next_:.2f} with "
+            subject = f"{tag}, {first} over {second}"
+            if ratio > allowed * 1.001 and (subject not in worst or ratio > worst[subject].measure):
+                worst[subject] = Finding(1, subject, ratio, f"one {source} gives {top:.2f} {product} with {first} and {next_:.2f} with "
                                         f"{second} at stage {stage}: {ratio:.2f} times, {allowed:g} allowed")
     return list(worst.values())
 
@@ -267,7 +274,7 @@ def rule_three(tree: Tree) -> list[Finding]:
 
 # --- Rule 4 ----------------------------------------------------------------------------------------------------------
 
-def solve(tree: Tree, done: frozenset[str]) -> tuple[list[float], dict[int, Recipe]]:
+def solve(tree: Tree, done: frozenset[str]) -> tuple[list[float], dict[int, Route]]:
     """The cheapest way to each item, in seconds of work, with the recipes `done` opened and their machines standing."""
     if done in tree._solved:
         return tree._solved[done]
@@ -289,24 +296,42 @@ def solve(tree: Tree, done: frozenset[str]) -> tuple[list[float], dict[int, Reci
                     world.setdefault(i, float(effort["world_default_seconds"]))
     kept = kept_items(tree)
     fluids = {i for (kind, _), i in index.items() if kind != rg.ITEM}
+    # Cheapest first, and a settled item never moves again: a route can then not go through the item it makes, even where
+    # a loop of the pack gives back more than it takes.
     cost = [INF] * len(tree.pack.ids)
+    best: dict[int, Route] = {}
+    settled = bytearray(len(tree.pack.ids))
+    queue: list[tuple[float, int]] = []
+
+    def offer(item: int, price: float, route: Route | None) -> None:
+        if not settled[item] and price < cost[item]:
+            cost[item] = price
+            if route:
+                best[item] = route
+            heapq.heappush(queue, (price, item))
+
     for i, seconds in world.items():
-        cost[i] = 0.001 if i in fluids else seconds
-    best: dict[int, Recipe] = {}
-    changed = True
-    while changed:
-        changed = False
-        for r in recipes:
-            spent = effort["craft_seconds"] if r.by_hand else 1 + r.seconds * 0.4
-            for slot in r.slots:
-                spent += min(cost[o] for o in slot.options) * (0.02 if slot.options[0] in kept else slot.count)
-            if spent == INF:
+        offer(i, 0.001 if i in fluids else seconds, None)
+    uses: dict[int, list[Recipe]] = collections.defaultdict(list)
+    for r in recipes:
+        for o in {o for slot in r.slots for o in slot.options}:
+            uses[o].append(r)
+        if not r.slots:
+            raise SystemExit(f"balance: {r.id} takes nothing")
+    while queue:
+        _, item = heapq.heappop(queue)
+        if settled[item]:
+            continue
+        settled[item] = 1
+        for r in uses[item]:
+            chosen = [min((o for o in slot.options if settled[o]), key=lambda o: cost[o], default=None) for slot in r.slots]
+            if None in chosen:
                 continue
+            spent = effort["craft_seconds"] if r.by_hand else 1 + r.seconds * 0.4
+            spent += sum(cost[o] * (0.02 if o in kept else slot.count) for o, slot in zip(chosen, r.slots))
             for output, count in r.outputs.items():
-                if count and spent / count < cost[output] * 0.999:
-                    cost[output] = spent / count
-                    best[output] = r
-                    changed = True
+                if count:
+                    offer(output, spent / count, (r, tuple(chosen)))
     tree._solved[done] = cost, best
     return cost, best
 
@@ -335,9 +360,9 @@ def bill(tree: Tree, wanted: dict[int, float], done: frozenset[str]) -> Bill:
     kept = kept_items(tree)
     spent = Bill(collections.Counter(), collections.Counter(), 0, {})
     spare: dict[int, float] = collections.Counter()
-    todo = [(i, float(n), frozenset()) for i, n in wanted.items()]
+    todo = [(i, float(n)) for i, n in wanted.items()]
     while todo:
-        item, count, path = todo.pop()
+        item, count = todo.pop()
         used = min(spare[item], count)
         spare[item] -= used
         count -= used
@@ -345,10 +370,10 @@ def bill(tree: Tree, wanted: dict[int, float], done: frozenset[str]) -> Bill:
             continue
         if cost[item] == INF:
             raise SystemExit(f"balance: {tree.name(item)} is out of reach")
-        r = best.get(item)
-        if r is None or item in path:
+        if item not in best:
             spent.raw[item] += count
             continue
+        r, chosen = best[item]
         runs = math.ceil(count / r.outputs[item] - 1e-6)
         for output, n in r.outputs.items():
             spare[output] += n * runs
@@ -358,10 +383,7 @@ def bill(tree: Tree, wanted: dict[int, float], done: frozenset[str]) -> Bill:
             spent.crafts += runs
         else:
             spent.busy[r.type] += runs * r.seconds
-        for slot in r.slots:
-            option = min(slot.options, key=lambda o: cost[o])
-            if option not in kept:
-                todo.append((option, slot.count * runs, path | {item}))
+        todo += [(option, slot.count * runs) for option, slot in zip(chosen, r.slots) if option not in kept]
     return spent
 
 
@@ -393,7 +415,7 @@ def rule_four(tree: Tree) -> list[Finding]:
         for key, value in group.items():
             ratio = value / median
             if not limits["effort_low"] <= ratio <= limits["effort_high"]:
-                found.append(Finding(4, key, max(ratio, 1 / ratio), f"{key} takes {value:.0f} min, {ratio:.2f} times the median of stage {stage} "
+                found.append(Finding(4, f"{key} ({'long' if ratio > 1 else 'short'})", max(ratio, 1 / ratio), f"{key} takes {value:.0f} min, {ratio:.2f} times the median of stage {stage} "
                                      f"({median:.0f} min); {limits['effort_low']:g} to {limits['effort_high']:g} allowed"))
     return found
 
@@ -508,7 +530,8 @@ def main(argv: list[str]) -> int:
     findings = [f for rule in RULES for f in rule(tree)]
     baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
     if args.update_baseline:
-        baseline = shrunk(findings, baseline)
+        excused = {f"{e['rule']} {e['subject']}" for e in data["exceptions"]}
+        baseline = shrunk([f for f in findings if f.key not in excused], baseline)
         args.baseline.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
     if args.markdown:
         args.markdown.write_text(report(tree, findings), encoding="utf-8")

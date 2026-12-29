@@ -38,7 +38,7 @@ class SameProductTest(unittest.TestCase):
     def test_a_mod_that_gives_three_times_more_from_an_ore_fails(self):
         found = balance.rule_one(tree(self.RECIPES, counts={"enrich": 6, "crush": 2}))
 
-        self.assertEqual([("1 c:ores/gem", 3.0)], [(f.key, f.measure) for f in found])
+        self.assertEqual([("1 c:ores/gem, mekanism over create", 3.0)], [(f.key, f.measure) for f in found])
 
     def test_a_declared_strength_may_give_twice_as_much(self):
         strong = {"strengths": {"mekanism": {"needs": ["ore yield"]}}}
@@ -66,6 +66,21 @@ class SameProductTest(unittest.TestCase):
 
         with self.assertRaises(SystemExit):
             balance.rule_one(tree(loop, counts={"b": 2}))
+
+
+    def test_the_yield_counts_the_chance_and_what_a_recipe_takes(self):
+        graph_with_chance = graph(self.RECIPES, machines=MACHINES, tags={"c:ores/gem": ["mod:gem_ore"]})
+        enrich, crush = graph_with_chance["recipes"]
+        enrich[1][0][1], enrich[2][0][1], crush[2][0][1:] = 3, 4, [1, 0, 0.5]
+
+        t = balance.Tree(graph_with_chance, {"milestones": [], "stages": [{"number": 1, "threshold": 1, "module": []}]}, DATA)
+
+        self.assertEqual({"create": 0.5, "mekanism": 4 / 3}, balance.ore_yields(t, 1)[("c:ores/gem", "mod:gem_ore", "mod:gem")])
+
+    def test_a_recipe_with_a_second_item_is_no_yield_of_the_ore(self):
+        two = [(ENRICH, ["mod:gem_ore", "mod:ore"], ["mod:gem"], "enrich"), self.RECIPES[1]]
+
+        self.assertEqual([], balance.rule_one(tree(two, counts={"enrich": 6})))
 
 
 class MachineTest(unittest.TestCase):
@@ -114,7 +129,26 @@ class EffortTest(unittest.TestCase):
 
         found = balance.rule_four(tree([], *goals))
 
-        self.assertEqual([("4 mod/large", 2.5)], [(f.key, f.measure) for f in found])
+        self.assertEqual([("4 mod/large (long)", 2.5)], [(f.key, f.measure) for f in found])
+
+    def test_a_goal_that_turns_from_too_short_to_too_long_is_a_new_failure(self):
+        goals = [milestone(f"mod/{name}", 1, deliver=["mod:ore"]) for name in ("short", "middle", "large")]
+        for goal, count in zip(goals, (2, 10, 11)):
+            goal["validation"]["items"][0]["count"] = count
+
+        self.assertEqual([("4 mod/short (short)", 5.0)], [(f.key, f.measure) for f in balance.rule_four(tree([], *goals))])
+
+    def test_a_craft_that_gives_more_than_asked_is_paid_whole(self):
+        goal = milestone("mod/gear", 1, deliver=["mod:gear"])
+
+        self.assertEqual(1.0, balance.efforts(tree([(CRAFT, ["mod:ore"], ["mod:gear"], "gear")], goal, counts={"gear": 4}))["mod/gear"])
+
+    def test_a_loop_that_gives_back_more_than_it_takes_makes_nothing_free(self):
+        recipes = [(CRAFT, ["mod:ore"], ["mod:ingot"], "smelt"), (CRAFT, ["mod:ingot"], ["mod:dust"], "crush"),
+                   (CRAFT, ["mod:dust"], ["mod:ingot"], "back")]
+        goal = milestone("mod/ingot", 1, deliver=["mod:ingot"])
+
+        self.assertEqual(1.0, balance.efforts(tree(recipes, goal, counts={"crush": 4}))["mod/ingot"])
 
     def test_a_kept_tool_is_not_paid_at_every_craft(self):
         recipes = [(CRAFT, ["mod:ore", "mod:tool"], ["mod:gear"], "gear")]
@@ -139,6 +173,12 @@ class ModTest(unittest.TestCase):
         goals[1]["requires"] = ["other/gear"]
 
         self.assertEqual(["create"], balance.mandatory_mods(tree(used, *goals)))
+
+    def test_one_mandatory_mod_too_many_fails(self):
+        goals = [milestone("other/gear", 1, deliver=["create:cog", "mekanism:own"]), milestone("other/end", 2, deliver=["mod:ore"])]
+        used = [(CRAFT, ["create:cog", "mekanism:own", "mod:ore"], ["mod:gear"], "gear")]
+
+        self.assertEqual([2], [f.measure for f in balance.rule_seven(tree(used, *goals))])
 
     def test_a_reward_no_later_goal_needs_is_reported(self):
         recipes = [(CRAFT, ["mod:ore"], [f"mod:{x}"], x) for x in ("used", "idle")]
