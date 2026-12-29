@@ -91,7 +91,7 @@ progression-proof: ## generate the tree from the committed full-pack dump and fa
 
 SLICE         ?= $(PROGRESSION)/slice-2026-12.json
 SLICE_DUMP    ?= scripts/fixtures/demo-2026-12-22/demo.tar.xz
-slice-proof: ## playable slice (docs#183): the tree of the full pack passes with and without alternatives, and so does the pinned order of the demo on a dump of the demo pack (CI)
+slice-proof: ## playable slice (docs#183): the tree of the full pack passes with and without alternatives, and so does the pinned order of the demo on a dump of the demo pack, whose mods are then compared with each other (balance.py; CI). BALANCE_ARGS=--update-baseline drops what a change fixed, --markdown <file> writes the report
 	@set -e; D=$$(mktemp -d "$${TMPDIR:-/tmp}/arffornia-slice.XXXXXX"); trap 'rm -rf "$$D"' EXIT; \
 	run() { log="$$D/step.log"; "$$@" > "$$log" 2>&1 || { cat "$$log"; echo "slice-proof failed: $$*"; exit 1; }; }; \
 	unpack() { mkdir "$$2"; tar -xJf "$$1" -C "$$2"; (cd "$$2" && shasum -a 256 -c "$(CURDIR)/$$(dirname "$$1")/SHA256SUMS" > /dev/null) || { echo "slice-proof: checksum mismatch in $$1"; exit 1; }; }; \
@@ -104,4 +104,5 @@ slice-proof: ## playable slice (docs#183): the tree of the full pack passes with
 	report "" "$$D/graph.json" "$$D/proposal.json" "$$D/full"; report --base-only "$$D/graph.json" "$$D/proposal.json" "$$D/full-base"; \
 	report "" "$$D/demo.json" "$$D/slice-model.json" "$$D/slice"; report --base-only "$$D/demo.json" "$$D/slice-model.json" "$$D/slice-base"; \
 	failed=0; for t in full slice; do echo "$$t:"; python3 -B scripts/slice.py "$$D/$$t.json" "$$D/$$t-base.json" || { cat "$$D/$$t.md" "$$D/$$t-base.md"; failed=1; }; done; \
+	python3 -B scripts/balance.py "$$D/demo.json" "$$D/slice-model.json" $(BALANCE_ARGS) || failed=1; \
 	test $$failed = 0
