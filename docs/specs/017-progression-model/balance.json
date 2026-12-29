@@ -1,0 +1,640 @@
+{
+ "about": "Data of scripts/balance.py. Every figure here is one no recipe gives. Each has its source: the config of the beta server, or the class of the mod it was read in, on 2026-12-29. Nothing comes from memory. The effort figures are assumptions no player has confirmed.",
+ "rules": {
+  "1": "For one product at one stage, the best mod stays close to the second",
+  "2": "A machine earned later beats what was open before on one point at least",
+  "3": "A free machine far better than a locked one is locked too",
+  "4": "The goals of a stage ask a similar effort",
+  "5": "A reward is needed within the next two stages, or is declared comfort",
+  "6": "Each mod serves a goal of another mod",
+  "7": "Few mods are mandatory"
+ },
+ "thresholds": {
+  "same_product": 1.5,
+  "declared_strength": 2,
+  "free_beats_locked": 1.5,
+  "effort_low": 0.5,
+  "effort_high": 2,
+  "reward_used_within_stages": 2,
+  "mandatory_mods": 4
+ },
+ "mods": {
+  "create": {
+   "namespaces": [
+    "create"
+   ]
+  },
+  "mekanism": {
+   "namespaces": [
+    "mekanism",
+    "mekanismgenerators"
+   ]
+  },
+  "ae2": {
+   "namespaces": [
+    "ae2"
+   ]
+  },
+  "ars_nouveau": {
+   "namespaces": [
+    "ars_nouveau"
+   ]
+  },
+  "mysticalagriculture": {
+   "namespaces": [
+    "mysticalagriculture"
+   ]
+  },
+  "farmersdelight": {
+   "namespaces": [
+    "farmersdelight"
+   ]
+  }
+ },
+ "strengths": {
+  "mekanism": {
+   "needs": [
+    "ore yield"
+   ],
+   "reason": "Getting the most out of an ore is what Mekanism is for."
+  }
+ },
+ "ores": {
+  "minecraft:iron_ingot": [
+   "c:raw_materials/iron",
+   "c:ores/iron"
+  ],
+  "minecraft:copper_ingot": [
+   "c:raw_materials/copper",
+   "c:ores/copper"
+  ],
+  "minecraft:gold_ingot": [
+   "c:raw_materials/gold",
+   "c:ores/gold"
+  ],
+  "create:zinc_ingot": [
+   "c:raw_materials/zinc",
+   "c:ores/zinc"
+  ],
+  "mekanism:ingot_osmium": [
+   "c:raw_materials/osmium",
+   "c:ores/osmium"
+  ],
+  "mekanism:ingot_tin": [
+   "c:raw_materials/tin",
+   "c:ores/tin"
+  ],
+  "mekanism:ingot_lead": [
+   "c:raw_materials/lead",
+   "c:ores/lead"
+  ],
+  "mekanism:ingot_uranium": [
+   "c:raw_materials/uranium",
+   "c:ores/uranium"
+  ],
+  "minecraft:quartz": [
+   "c:ores/quartz"
+  ],
+  "minecraft:redstone": [
+   "c:ores/redstone"
+  ],
+  "minecraft:lapis_lazuli": [
+   "c:ores/lapis"
+  ],
+  "minecraft:diamond": [
+   "c:ores/diamond"
+  ],
+  "minecraft:emerald": [
+   "c:ores/emerald"
+  ],
+  "minecraft:coal": [
+   "c:ores/coal"
+  ]
+ },
+ "needs": [
+  {
+   "id": "iron per hour",
+   "unit": "iron ingots an hour of one beginner",
+   "options": [
+    {
+     "items": [
+      "minecraft:furnace"
+     ],
+     "value": 120,
+     "source": "Hand mining, `effort.cave_per_hour` below: an assumption, not a measure"
+    },
+    {
+     "items": [
+      "mekanism:enrichment_chamber"
+     ],
+     "value": 160,
+     "source": "Hand mining times 4/3, `mekanism:processing/iron/dust/from_raw_ore`",
+     "points": {
+      "yield": 1.33
+     }
+    },
+    {
+     "items": [
+      "mekanism:purification_chamber"
+     ],
+     "value": 240,
+     "source": "Hand mining times 2, `mekanism:processing/iron/clump/from_raw_ore`",
+     "points": {
+      "yield": 2
+     }
+    },
+    {
+     "items": [
+      "mekanism:digital_miner"
+     ],
+     "value": 900,
+     "source": "Mekanism 10.7.14, general.toml `ticksPerMine = 80`: one block every 4 s without upgrade; TileEntityDigitalMiner. Needs 1,000 J a tick for full speed",
+     "points": {
+      "yield": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "ore processing",
+   "unit": "raw iron a minute",
+   "options": [
+    {
+     "items": [
+      "minecraft:furnace"
+     ],
+     "value": 6,
+     "source": "200 ticks a smelt",
+     "points": {
+      "yield": 1,
+      "without_electricity": 1
+     }
+    },
+    {
+     "items": [
+      "mekanism:enrichment_chamber"
+     ],
+     "value": 6,
+     "source": "Mekanism 10.7.14, 200 ticks an operation, TileEntityEnrichmentChamber",
+     "points": {
+      "yield": 1.33
+     }
+    },
+    {
+     "items": [
+      "mekanism:purification_chamber"
+     ],
+     "value": 6,
+     "source": "Mekanism 10.7.14, 200 ticks an operation, TileEntityPurificationChamber",
+     "points": {
+      "yield": 2
+     }
+    },
+    {
+     "items": [
+      "create:crushing_wheel"
+     ],
+     "value": 170,
+     "source": "Create 6.0.6, CrushingWheelControllerBlockEntity: a stack of 64 takes (400 - 20) / (rpm / 50 x 4 / log2(64)) ticks, 445 at 64 rpm",
+     "points": {
+      "yield": 1,
+      "without_electricity": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "machine tier",
+   "unit": "operations at once",
+   "options": [
+    {
+     "items": [
+      "mekanism:enrichment_chamber"
+     ],
+     "value": 1,
+     "source": "Mekanism 10.7.14, one process, TileEntityEnrichmentChamber"
+    },
+    {
+     "items": [
+      "mekanism:basic_*_factory",
+      "mekanism:basic_tier_installer"
+     ],
+     "value": 3,
+     "source": "Mekanism 10.7.14, FactoryTier.BASIC.processes"
+    },
+    {
+     "items": [
+      "mekanism:advanced_*_factory",
+      "mekanism:advanced_tier_installer"
+     ],
+     "value": 5,
+     "source": "Mekanism 10.7.14, FactoryTier.ADVANCED.processes"
+    },
+    {
+     "items": [
+      "mekanism:elite_*_factory",
+      "mekanism:elite_tier_installer"
+     ],
+     "value": 7,
+     "source": "Mekanism 10.7.14, FactoryTier.ELITE.processes"
+    },
+    {
+     "items": [
+      "mekanism:ultimate_*_factory",
+      "mekanism:ultimate_tier_installer"
+     ],
+     "value": 9,
+     "source": "Mekanism 10.7.14, FactoryTier.ULTIMATE.processes"
+    }
+   ]
+  },
+  {
+   "id": "electricity",
+   "unit": "J a tick at the best site",
+   "options": [
+    {
+     "items": [
+      "mekanismgenerators:heat_generator"
+     ],
+     "value": 245,
+     "source": "Mekanism Generators 10.7.14, generators.toml and TileEntityHeatGenerator: steady state with fuel and lava on five sides. 114 with fuel alone",
+     "costs": {
+      "mekanismgenerators:heat_generator": 1
+     }
+    },
+    {
+     "items": [
+      "mekanismgenerators:bio_generator"
+     ],
+     "value": 350,
+     "source": "generators.toml `bioGeneration = 350`",
+     "costs": {
+      "mekanismgenerators:bio_generator": 1
+     }
+    },
+    {
+     "items": [
+      "mekanismgenerators:wind_generator"
+     ],
+     "value": 480,
+     "source": "generators.toml `max = 480` at the top of the world, 60 at y 24 and about 123 at y 64",
+     "points": {
+      "without_fuel": 1
+     },
+     "costs": {
+      "mekanismgenerators:wind_generator": 1
+     }
+    },
+    {
+     "items": [
+      "mekanismgenerators:solar_generator"
+     ],
+     "value": 50,
+     "source": "generators.toml `solarGeneration = 50`",
+     "points": {
+      "without_fuel": 1
+     }
+    },
+    {
+     "items": [
+      "mekanismgenerators:advanced_solar_generator"
+     ],
+     "value": 300,
+     "source": "generators.toml `advancedSolarGeneration = 300`",
+     "points": {
+      "without_fuel": 1
+     }
+    },
+    {
+     "items": [
+      "ae2:vibration_chamber"
+     ],
+     "value": 200,
+     "source": "AE2 19.2.10, ae2-common.toml: 40 AE a tick at most, `forgeEnergy = 0.5`, then `feConversionRate = 2.5` of Mekanism",
+     "costs": {
+      "ae2:vibration_chamber": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "rotation",
+   "unit": "stress units",
+   "options": [
+    {
+     "items": [
+      "create:hand_crank"
+     ],
+     "value": 256,
+     "source": "Create 6.0.6, create-server.toml of the beta: capacity 8 at 32 rpm, HandCrankBlock; turns while a player holds it",
+     "costs": {
+      "create:hand_crank": 1
+     }
+    },
+    {
+     "items": [
+      "create:water_wheel"
+     ],
+     "value": 256,
+     "source": "Create 6.0.6, create-server.toml of the beta: capacity 32 at 8 rpm",
+     "points": {
+      "unattended": 1
+     },
+     "costs": {
+      "create:water_wheel": 1
+     }
+    },
+    {
+     "items": [
+      "create:large_water_wheel"
+     ],
+     "value": 512,
+     "source": "Create 6.0.6, create-server.toml of the beta: capacity 128 at 4 rpm",
+     "points": {
+      "unattended": 1
+     },
+     "costs": {
+      "create:large_water_wheel": 1
+     }
+    },
+    {
+     "items": [
+      "create:windmill_bearing"
+     ],
+     "value": 4096,
+     "source": "Create 6.0.6, create-server.toml of the beta: capacity 512 at 8 rpm with 64 sails, one rpm for 8 sails up to 16",
+     "points": {
+      "unattended": 1
+     },
+     "costs": {
+      "create:windmill_bearing": 1,
+      "create:white_sail": 64
+     }
+    },
+    {
+     "items": [
+      "create:steam_engine"
+     ],
+     "value": 16384,
+     "source": "Create 6.0.6, create-server.toml of the beta: capacity 1,024 at 16 rpm for one engine at full heat",
+     "points": {
+      "unattended": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "storage of one item",
+   "unit": "items",
+   "options": [
+    {
+     "items": [
+      "mekanism:basic_bin"
+     ],
+     "value": 4096,
+     "source": "Mekanism 10.7.14, tiers.toml `basicCapacity`",
+     "points": {
+      "kinds": 1
+     }
+    },
+    {
+     "items": [
+      "mekanism:advanced_bin"
+     ],
+     "value": 8192,
+     "source": "Mekanism 10.7.14, tiers.toml `advancedCapacity`",
+     "points": {
+      "kinds": 1
+     }
+    },
+    {
+     "items": [
+      "mekanism:elite_bin"
+     ],
+     "value": 32768,
+     "source": "Mekanism 10.7.14, tiers.toml `eliteCapacity`",
+     "points": {
+      "kinds": 1
+     }
+    },
+    {
+     "items": [
+      "mekanism:ultimate_bin"
+     ],
+     "value": 262144,
+     "source": "Mekanism 10.7.14, tiers.toml `ultimateCapacity`",
+     "points": {
+      "kinds": 1
+     }
+    },
+    {
+     "items": [
+      "ae2:item_storage_cell_1k"
+     ],
+     "value": 8128,
+     "source": "AE2 19.2.10, AEItems and BasicCellInventory: (1,024 - 8) bytes x 8. A drive holds ten",
+     "points": {
+      "kinds": 63
+     }
+    },
+    {
+     "items": [
+      "ae2:cell_component_4k"
+     ],
+     "value": 32512,
+     "source": "AE2 19.2.10, AEItems and BasicCellInventory: (4,096 - 32) bytes x 8. A drive holds ten",
+     "points": {
+      "kinds": 63
+     }
+    }
+   ]
+  },
+  {
+   "id": "travel",
+   "unit": "blocks a second over 1,000 blocks",
+   "options": [
+    {
+     "items": [
+      "mekanism:teleporter",
+      "mekanism:portable_teleporter"
+     ],
+     "value": 1000,
+     "source": "Mekanism 10.7.14, TileEntityTeleporter: the trip is instant, 5 ticks between two; counted as one second"
+    },
+    {
+     "items": [
+      "create:track_station"
+     ],
+     "value": 40,
+     "source": "Create 6.0.6, create-server.toml of the beta `poweredTrainTopSpeed`"
+    }
+   ]
+  }
+ ],
+ "exceptions": [
+  {
+   "rule": 3,
+   "subject": "mekanism:basic_*_factory (machine tier)",
+   "reason": "A factory is built around the machine it extends, so it comes after that machine's goal. The first tier is stage 1's own upgrade."
+  },
+  {
+   "rule": 3,
+   "subject": "mekanism:basic_tier_installer (machine tier)",
+   "reason": "It only makes a basic factory, see above."
+  },
+  {
+   "rule": 3,
+   "subject": "create:large_water_wheel (rotation)",
+   "reason": "It is crafted from a water wheel, so it comes after that goal."
+  }
+ ],
+ "effort": {
+  "about": "One beginner, every machine of that stage standing, no search for a biome. Assumptions of the ops evening calculator, no player has confirmed them. They compare goals with each other, they do not announce a duration.",
+  "cave_per_hour": {
+   "minecraft:raw_iron": 120,
+   "minecraft:raw_copper": 200,
+   "minecraft:coal": 120,
+   "mekanism:raw_osmium": 100,
+   "create:raw_zinc": 80,
+   "mekanism:raw_tin": 100,
+   "mekanism:raw_lead": 60,
+   "mekanism:raw_uranium": 30,
+   "mekanism:fluorite_gem": 30,
+   "minecraft:redstone": 80,
+   "minecraft:raw_gold": 20,
+   "minecraft:lapis_lazuli": 40,
+   "minecraft:diamond": 4,
+   "minecraft:emerald": 2,
+   "minecraft:amethyst_shard": 30,
+   "mysticalagriculture:prosperity_shard": 60,
+   "mysticalagriculture:inferium_essence": 70,
+   "minecraft:obsidian": 30
+  },
+  "surface_seconds": {
+   "minecraft:cobblestone": 1.0,
+   "minecraft:andesite": 1.2,
+   "minecraft:oak_log": 1.6,
+   "minecraft:sand": 0.7,
+   "minecraft:gravel": 0.7,
+   "minecraft:flint": 5,
+   "minecraft:clay_ball": 0.8,
+   "minecraft:dirt": 0.6,
+   "minecraft:sugar_cane": 2,
+   "minecraft:wheat": 4,
+   "minecraft:wheat_seeds": 3,
+   "minecraft:bone": 18,
+   "minecraft:rotten_flesh": 18,
+   "minecraft:string": 18,
+   "minecraft:gunpowder": 45,
+   "minecraft:leather": 18,
+   "minecraft:feather": 12,
+   "minecraft:white_wool": 10,
+   "minecraft:poppy": 5,
+   "minecraft:slime_ball": 40,
+   "minecraft:ink_sac": 20,
+   "minecraft:egg": 30,
+   "minecraft:ender_pearl": 120,
+   "minecraft:tuff": 1.2,
+   "minecraft:netherrack": 0.5,
+   "minecraft:quartz": 6,
+   "minecraft:glowstone_dust": 6,
+   "minecraft:blaze_rod": 60,
+   "minecraft:honeycomb": 10,
+   "ae2:certus_quartz_crystal": 5,
+   "ae2:sky_stone_block": 3,
+   "minecraft:soul_sand": 0.8,
+   "ars_nouveau:sourceberry_bush": 5,
+   "minecraft:magma_block": 8,
+   "minecraft:sweet_berries": 4,
+   "minecraft:kelp": 2,
+   "minecraft:bamboo": 2,
+   "minecraft:cactus": 3,
+   "minecraft:potato": 4,
+   "minecraft:carrot": 4,
+   "farmersdelight:tomato": 5,
+   "farmersdelight:onion": 5,
+   "farmersdelight:cabbage": 5,
+   "farmersdelight:rice": 5,
+   "farmersdelight:straw": 3,
+   "minecraft:beef": 15,
+   "minecraft:porkchop": 15,
+   "minecraft:chicken": 15,
+   "minecraft:nether_wart": 5,
+   "ars_nouveau:wilden_horn": 240,
+   "ars_nouveau:wilden_spike": 240,
+   "ars_nouveau:wilden_wing": 240,
+   "ars_nouveau:starbuncle_shards": 180,
+   "ars_nouveau:wilden_tribute": 1200,
+   "minecraft:spider_eye": 25,
+   "minecraft:sugar": 3,
+   "minecraft:brown_mushroom": 8,
+   "minecraft:red_mushroom": 8,
+   "minecraft:milk_bucket": 12,
+   "minecraft:water_bucket": 12,
+   "minecraft:lava_bucket": 12,
+   "minecraft:prismarine_crystals": 12,
+   "minecraft:prismarine_shard": 12,
+   "minecraft:mutton": 12
+  },
+  "world_default_seconds": 12,
+  "craft_seconds": 0.6,
+  "craft_overhead_seconds": 10,
+  "wander": 1.5,
+  "flight_minutes": 2,
+  "machine_seconds": {
+   "create:pressing": 1.5,
+   "create:compacting": 1.5,
+   "create:mixing": 4.3,
+   "mekanism:enriching": 10,
+   "mekanism:crushing": 10,
+   "mekanism:metallurgic_infusing": 10,
+   "mekanism:purifying": 10,
+   "ae2:inscriber": 5,
+   "ae2:charger": 5,
+   "ars_nouveau:imbuement": 50,
+   "farmersdelight:cooking": 10,
+   "create:sequenced_assembly/precision_mechanism": 30,
+   "create:sequenced_assembly/track": 6,
+   "create:sequenced_assembly/sturdy_sheet": 10
+  },
+  "by_hand": [
+   "minecraft:crafting",
+   "minecraft:crafting_2x2",
+   "minecraft:stonecutting",
+   "minecraft:smithing",
+   "create:item_application",
+   "create:sandpaper_polishing",
+   "ae2:transform",
+   "mekanism:chemical_conversion",
+   "farmersdelight:cutting"
+  ],
+  "first_input_only": [
+   "ars_nouveau:imbuement"
+  ],
+  "assembly_stations": [
+   "create:deployer",
+   "create:mechanical_press",
+   "create:spout",
+   "create:mechanical_saw"
+  ],
+  "default_machine_seconds": 10,
+  "machines_owned": {
+   "minecraft:smelting": 3,
+   "minecraft:blasting": 3,
+   "ars_nouveau:imbuement": 2
+  },
+  "random_results": {
+   "create:sequenced_assembly/precision_mechanism": {
+    "chance": 0.8,
+    "reason": "120 of a total weight of 150"
+   }
+  },
+  "kept": [
+   "ae2:*_press",
+   "mysticalagriculture:infusion_crystal",
+   "mysticalagriculture:master_infusion_crystal",
+   "arffornia:wrench",
+   "create:sand_paper"
+  ]
+ }
+}
