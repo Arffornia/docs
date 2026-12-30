@@ -16,7 +16,7 @@
 | **Crafter** | The first Arffornia machine, a powered 3×3 crafter for unlocked recipes. Retired by owner decision 2026-12-09: a placed one loads as a crafting table. |
 | **Progression** | A progression record (per player or team) holding completed milestones and the current target. |
 | **Modpack / mod list** | `modList.json` in Provisioning: the mods servers and launchers install. |
-| **Small pack** | The pack prepared for the private beta: 38 mods on the server, 39 in the launcher. Cut from the full pack by `config/demo/profile.json` in Provisioning. |
+| **Small pack** | The pack prepared for the private beta: 39 mods on the server, 42 in the launcher. Cut from the full pack by `config/demo/profile.json` in Provisioning. |
 | **config-updater** | Init container that syncs mods and config into a server or proxy volume at start. |
 | **Playtest slot** | A capped test server and website for one pull request, started with `playtest up <pr>` ([ADR-0016](decisions/0016-playtest-slots.md)). It replaced the planned preview environments. During the private beta, the beta server holds the test slot on port 25566. |
 | **Service account** | Credentials a game component uses to call the website API (Sanctum token). |

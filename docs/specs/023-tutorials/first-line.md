@@ -42,7 +42,8 @@ and wood tar, and an Assembler that joins tar and planks. Nothing taught that. T
 | 12 | `done` | confirms on the last card |
 | 13 | `home` | waits 2 s, then goes back to their world |
 
-No camera move. Items are given, and the player's own inventory waits at home.
+No camera move. What a step hands out waits in the room's Workshop barrel, under a sign, and the player takes it from
+there. The player's own inventory waits at home.
 
 **Reward:** one magma block for the Smelter at home, once per player. A replay gives none. A full inventory keeps it until there is room.
 Skipping every step still gives it. The `home` step exists because a rewarded tutorial cannot end on a client report such as

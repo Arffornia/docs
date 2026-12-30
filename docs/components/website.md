@@ -39,6 +39,8 @@ website still writes the legacy `pending_rewards.commands` column for older mod 
 | `/wiki` | The in-game guide, from the same Markdown files |
 | `/progression` | The published graph |
 | `/profile` | Path, level and open quests |
+| `/shop` | Cosmetics, "coming soon" while the site lists no slot as drawn in game, and where the money goes |
+| `/wardrobe` | The signed-in player's cosmetics, one per slot; says which slots are not visible in game yet |
 | `/reports` | "My reports": problem and crash reports of the signed-in player, with a status and the team's answer. Deleted after 90 days |
 
 Staging runs `main` and has them: it is the website of the private beta. The production website is off and answers

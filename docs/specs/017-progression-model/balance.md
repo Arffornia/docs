@@ -48,7 +48,7 @@ It asks twice, because "less of none" needs a list of what may be spent:
 | Known loop, 29 Dec 2026 | Gives back | State |
 |---|---|---|
 | Blackstone infused with 100 gold, crushed by Create into 18 nuggets | 1.6 gold for 1 | Removed by Arffornia_Provisioning#100. The dump of 22 Dec still has it, hence the exception |
-| 1 plank cut by Create into a trapdoor, sawn back by Mekanism | 3 planks | Baseline, Arffornia_Provisioning#101 |
+| 1 plank cut by Create into a trapdoor, sawn back by Mekanism | 3 planks | Removed from the small pack by Arffornia_Provisioning#102. The dump of 22 Dec still has it, so it stays in the baseline |
 | The same with a door | 2 planks | Same |
 | The same with a fence gate | 2 planks and 4 sticks | Same |
 | The same with a pressure plate | 1 plank and 0.5 sawdust | Same |

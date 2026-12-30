@@ -12,7 +12,7 @@ Arffornia is a modded Minecraft server (NeoForge 1.21.1). This path gets you fro
 
 !!! note "Private beta"
     The beta is for invited players and is not open yet. It runs on staging, `test.arffornia.com:25566`, with a small
-    pack of 38 server mods and 43 goals. The production server and `arffornia.com` are off.
+    pack of 39 server mods and 43 goals. The production server and `arffornia.com` are off.
 
     The world has no spawn building and no station: you start in the wild, next to the tutorial gate and two crates.
     A village comes later.

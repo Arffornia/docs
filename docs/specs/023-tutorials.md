@@ -64,7 +64,7 @@ milestones of 017 already teach the mods.
 flowchart TD
   J([First join: food kit]) --> C{Welcome card}
   C -->|Show me around, 4 min| Q{Free tour room?}
-  Q -->|yes| T0[Tour plot: arrival, 10 s]
+  Q -->|yes| T0[Tour plot: opening film, 32 s]
   Q -->|no| W[Queue: rules page and first steps<br/>while waiting]
   W -->|room ready| T0
   C -->|Just the rules, 1 min| R[Rules page: six pictures]
@@ -123,20 +123,22 @@ launches its rocket.
 | 5 | build_smelter | Places the missing Item Output Port |
 | 6 | form_smelter | Uses the Wrench on the Smelter controller |
 | 7 | use_smelter | Opens the Smelter and makes a first steel |
-| 8 | launch | Launches the capsule from the Space Elevator |
-| 9 | liftoff | Watches the tower take off; crate key and Wrench |
+| 8 | launch | Uses the launch post to launch the rocket; the guided view follows it |
+| 9 | liftoff | Watches the rocket leave; crate key and Wrench |
 
 The tour file announces 5 minutes.
 
-As of 2026-12-24 the camera flight over the factory is a preview played from the menu only, and the
+The camera flight over the factory is the opening film: six captioned shots, about 32 s, each outlining what its caption
+names. It plays by itself once per player, on their first start, over the first step; the jump key skips it and the
+tutorial menu replays it (owner, 2026-12-29, [Mods#391](https://github.com/Arffornia/Arffornia_Mods/pull/391)). The
 "about 4 minutes" elsewhere in this spec is the first target.
 
 - The tracker shows the objective **and** its hint from the start, so a slow reader is never
   "stuck" by a timer. `[H]` toggles a compact one-line mode for those who want less.
 - **Skip step** is always available (`[H]` held, the pause screen, `/tutorial skip`). A step
   never waits on a timer to be skippable.
-- If no progress happens for 30 s, the highlight pulses; it never auto-completes the step. The
-  camera never moves by itself.
+- If no progress happens for 30 s, the highlight pulses; it never auto-completes the step. No
+  step moves the camera: only the opening film and the guided view of the launch do.
 - The tour uses the real first milestone (**First power**, `first_power` in
   [stage1-tutorial.json](017-progression-model/stage1-tutorial.json)), so the player meets the
   same card in their world.
@@ -154,10 +156,11 @@ leaves the tour, picks **Just the rules**, or closes the card. It uses the same 
 
 | # | Objective | Done when |
 |---|---|---|
-| 1 | Craft a Space Elevator. `[R]` on it shows the recipe | `item_crafted` Space Elevator, or the team already has one placed |
-| 2 | Place your Space Elevator near where you want to build | `place_block` Space Elevator, or the team already has one |
-| 3 | Press `[G]` and target **First power** | `milestone_targeted` |
-| 4 | Bring the items to your Space Elevator. Hold `[W]` on an item to see how to make it | `milestone_delivered` |
+| 1 | Craft a Space Elevator at a crafting table | `item_crafted` Space Elevator, or the player holds one, or the team has one placed |
+| 2 | Place your Space Elevator where its preview shows green | `place_block` Space Elevator, or the team already has one |
+| 3 | Build your Space Elevator's quay and launch pad | `elevator_built` phase 1, or the team already built it or delivered First power |
+| 4 | Press `[G]` and target the goal **First power** | `milestone_targeted`, or already targeted or delivered |
+| 5 | Deliver what your launch post shows, then launch | `milestone_delivered` |
 
 The tracker of step 1 lists what is still missing for the recipe (for example `2 / 2 diamonds`,
 `9 / 21 iron`), computed from the inventory, so the player always knows what to gather. It reads
@@ -279,7 +282,7 @@ previous version stays active.
 | `complete_when` | One trigger and optional conditions. The step is done when the trigger fires and the conditions hold |
 | `steps[].skip_if` | Conditions checked when the step starts: when they hold, the step is done at once (a team that already has a Space Elevator skips crafting one) |
 | `solution` | What the test bot does to pass the step (Testing). Required on every step. Types: `target_milestone`, `deliver_milestone`, `place_block`, `break_block`, `interact_block`, `craft_item`, `obtain_item`, `insert_item` (`slot: fuel` for the fuel slot), `move_to`, `wait`, `client_report` |
-| `preview` | Instanced only: the `shots` of a captioned preview, played by the **Preview** button of the tutorial menu, inside the plot |
+| `preview` | Instanced only: the `shots` of a captioned film, inside the plot. It plays by itself on a player's first start, then from the **Watch the preview** button of the tutorial menu |
 | `rewards` | Typed rewards of 008 and 020, granted once per player and tutorial, whatever the version. Badges are not rewards here: the achievements engine (024) listens to `tutorial_completed` and grants the badge |
 
 ### Triggers, conditions, actions
@@ -521,7 +524,7 @@ readable in 30 seconds, pausable by nature. The same page is in the tutorial men
   `power_on` lights a group: belts move, lamps turn teal, smoke rises.
 - **The launch.** The last step launches the rocket, the beam of the title
   screen, a short fanfare, the badge and the key dropping in.
-- **Arrival.** 10 s over the sleeping factory, skipped with `Space`, never replayed unless asked.
+- **Opening film.** About 32 s over the factory in six captioned shots, skipped with the jump key, played by itself once per player.
 - **Little reading.** Pictures, highlights and ghost blocks carry the lesson; text confirms it.
 
 ### Localisation

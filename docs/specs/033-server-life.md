@@ -31,8 +31,8 @@ Read on `origin/main` on 2026-12-24 (Mods `8ae89a34`, Website `3e5dba2`).
 | Path kits | **Delivered**: website entries are accepted and an item missing from the pack is skipped ([Mods#262](https://github.com/Arffornia/Arffornia_Mods/pull/262)). A crash during a claim loses nothing ([#263](https://github.com/Arffornia/Arffornia_Mods/pull/263), [#265](https://github.com/Arffornia/Arffornia_Mods/pull/265)) |
 | Quest and kit content | Every path reaches level 5 with the demo pack ([Website#279](https://github.com/Arffornia/Arffornia_Website/pull/279), [#317](https://github.com/Arffornia/Arffornia_Website/pull/317)); `content:check` guards it |
 | Weekly contract | Website half on `main`, **off by default** ([Website#299](https://github.com/Arffornia/Arffornia_Website/pull/299), [#321](https://github.com/Arffornia/Arffornia_Website/pull/321)). Mod half in draft ([Mods#311](https://github.com/Arffornia/Arffornia_Mods/pull/311)) |
-| Live launch | The rocket has its own launch, seen from near ([Mods#310](https://github.com/Arffornia/Arffornia_Mods/pull/310)). Seen from up to 1024 blocks: in review ([Mods#384](https://github.com/Arffornia/Arffornia_Mods/pull/384)). No announcement to the whole server, no card, no spacing between launches |
-| While you were away | Website endpoint on `main`, **off by default** ([Website#300](https://github.com/Arffornia/Arffornia_Website/pull/300)). Nothing in the mod |
+| Live launch | The rocket has its own launch, seen from near ([Mods#310](https://github.com/Arffornia/Arffornia_Mods/pull/310)) and from up to 1024 blocks ([Mods#384](https://github.com/Arffornia/Arffornia_Mods/pull/384)). No announcement to the whole server, no card, no spacing between launches |
+| While you were away | Website endpoint ([Website#300](https://github.com/Arffornia/Arffornia_Website/pull/300)) and in-game card ([Mods#386](https://github.com/Arffornia/Arffornia_Mods/pull/386)) on `main`. **Off by default**: nothing shows until the website's `LOGIN_RECAP_ENABLED` is on |
 | Stage opening | `Progressions.store` detects it, gives stage keys and plays the ring on the team's own Elevator. Nobody else is told |
 | Station | Safe zone, `/station`, compass, tether, crates, event stage, **10 empty stalls** (`stall_sign` slots) |
 | Orders, team contracts, event runtime (030) | Designed, not built |
@@ -63,7 +63,7 @@ Read on `origin/main` on 2026-12-24 (Mods `8ae89a34`, Website `3e5dba2`).
 
 ## 1. Live launch (must, M)
 
-**Partly built.** [Mods#384](https://github.com/Arffornia/Arffornia_Mods/pull/384), in review on 2026-12-29, shows the real rocket to every player of the same dimension
+**Partly built.** [Mods#384](https://github.com/Arffornia/Arffornia_Mods/pull/384), merged on 2026-12-29, shows the real rocket to every player of the same dimension
 within 1024 blocks, with one line that says where to look. It replaces the streak and the timing of the table below: the show starts
 when the team launches from the console, as the owner asked on 2026-12-24. The chat line, the card, the spacing between launches
 and the replay are not built; decide on them after the first evening, once we know whether players miss launches.
@@ -221,21 +221,20 @@ advancement; offline then replay; switch refused in the cooldown. Screens throug
 | Rule | Value |
 |---|---|
 | Shown when | 12 hours or more since the last session. After the reward lines, never in a tutorial plot |
-| Size | At most 5 lines; `/recap` shows up to 20 |
-| Order | Own team, other teams' stages, contract, event results, next step |
+| Size | In game, at most three lines, the next step included. No `/recap` command |
+| Order | Own team's milestones, contract, other teams' stages, own team's stage, then the next step |
 | Nothing happened | Only the contract and the next step |
 | Words | Facts and one next step. Never what was lost |
 
-**Data.** SavedData `arffornia_chronicle`: time, type, progression, player, key. Types: milestone, stage, contract
-opened or done, event result. 60 days, 2,000 rows. Written where these things already happen. The last session
-is `PLAYTIME_COUNTED_UNTIL`, read inside `PlaytimeTracker.onLogin` before it is overwritten; 0 means a first join
-and no recap. No website call, so it works offline.
+**Data.** As built: the website computes the facts and the mod asks `GET /api/players/{uuid}/recap` once at login, with
+a 3 s timeout. There is no `arffornia_chronicle`; with the website down, nothing is shown. Contract:
+`docs/api/recap.md` in Arffornia_Website.
 
 **Privacy.** Members of a team see each other's names. Others see the team name only; a player without a team is
-"a solo player". The website gets nothing new. An account reset removes the player's id from the rows.
+"a solo player".
 
 **Tests.** GameTests: 11 h and 13 h; order and limit; a player who changed team sees the new team only; names
-hidden across teams; empty chronicle; pruning.
+hidden across teams.
 
 ## 5. Roles and what is visible (titles must, rest should or later)
 
@@ -322,8 +321,8 @@ One agent and under 100 turns each; one PR per repo.
 | 6 | Contract, mod half: count, send, show | Mods | Draft (#311) | GameTests green, then merged |
 | 7 | One contract and one path on staging, two accounts, website cut once | Playtest | To do | Report with screenshots; bugs filed |
 | 8 | Contract admin screen and public page | Website | **Done, off** (#301, #302) | Feature tests |
-| 9 | Chronicle and recap | Mods, Website | Website half done, off (#300); mod half to do | Recap GameTests |
-| 10 | Live launch, server and client | Mods | Far view in review (#384); announcement and card not built | Launch GameTests; screenshots judged by `ux-evaluator` |
+| 9 | Chronicle and recap | Mods, Website | Recap done, off (Website#300, Mods#386); no chronicle store | Recap GameTests |
+| 10 | Live launch, server and client | Mods | Far view done (#384); announcement and card not built | Launch GameTests; screenshots judged by `ux-evaluator` |
 | 11 | Staff mark | Provisioning | To do | Config test |
 | 12 | Express cargo, Constellation, open day | Mods | After the rehearsal | Event GameTests |
 

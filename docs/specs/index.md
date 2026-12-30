@@ -29,7 +29,7 @@ are answered, its tasks become `agent-ready` issues.
 | [024](024-achievements-and-badges.md) | Achievements and badges: data-driven catalogue, in-game toast, website badge wall | M3 | Implemented | — |
 | [025](025-space-elevator-and-builder.md) | Space Elevator and Builder redesign: cheap pad, capsule and Noyau port, growing mast, the Fabricator | M3 | Implemented as a rocket | — |
 | [026](026-noyau-stage-1.md) | Noyau modules and Arffornia assembly chains, stage 1: Seed Core module, ramp, machine routes | M3 | Implemented | — |
-| [027](027-player-paths-kits-cosmetic-economy.md) | Player paths, kits and cosmetic economy: per-player paths, level kits, stage keys, Arffs shop | M3 | Partly implemented | cosmetics and pets in game |
+| [027](027-player-paths-kits-cosmetic-economy.md) | Player paths, kits and cosmetic economy: per-player paths, level kits, stage keys, Arffs shop | M3 | Partly implemented | cosmetics in game (a hat and a pet are drawn, off by default) |
 | [028](028-first-arffornia-materials.md) | First Arffornia materials and the Assembler: wood tar to crystal detector, Water Wheel and stage 1 keystone recipes replaced | M3 | Implemented | — |
 | [029](029-cross-mod-alternatives.md) | Cross-mod alternative recipes and multi-mod Arffornia machines: base routes, gain bands, proof, lints and display | M3 | Partly implemented | recipe fields and display |
 | [030](030-daily-orders-and-live-events.md) | Daily orders and live events: saved daily orders, team contracts, event catalogue and event pipeline | M3, Later | Accepted | — |

@@ -12,8 +12,8 @@ config/
   launcher/         same layout, for players' game folders
   proxy/            modList.json · storage/ · index.json, for Velocity
   demo/             profile.json: how the small pack is cut from the full one
-  demo-server/      generated: 38 mods
-  demo-launcher/    generated: 39 mods
+  demo-server/      generated: 39 mods
+  demo-launcher/    generated: 42 mods
   packs.json        which pack each environment uses
 ```
 
