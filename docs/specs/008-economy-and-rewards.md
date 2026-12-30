@@ -44,7 +44,7 @@ sources, sinks and prices. New players get a **small starting amount: 500**.
 
 | Item | Proposal |
 |---|---|
-| Name | **Arffs** (symbol ⟁ in UI), en/fr same word (D1) |
+| Name | Proposed as **Arffs** (D1). Dropped on 2026-12-29: players read **coins**, a provisional name, and the code keeps `arffs` ([027](027-player-paths-kits-cosmetic-economy.md)) |
 | Storage | `users.money` becomes `BIGINT` whole units (no `float`: rounding errors and comparisons are unsafe for money) |
 | Ledger | new `money_ledger` table: user, delta, reason (`vote`, `milestone`, `shop`, `admin`…), reference id, timestamp. The balance is the sum, cached in `users.money`; every change goes through one service in a transaction |
 | Scope | per player (not per team): the shop sells personal cosmetics; team rewards are split (below) |

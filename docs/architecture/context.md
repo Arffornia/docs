@@ -19,7 +19,7 @@ parts: the **launcher and game client** on the player's PC, and the **services**
 
 | Who or what | Why Arffornia needs it | Called by |
 |---|---|---|
-| Players, visitors | play, browse the site, vote, buy Arffs | |
+| Players, visitors | play, browse the site, vote, buy coins (nothing is on sale today) | |
 | Staff | admin pages, Argo CD, Vault; sign in with Arffornia ID (Keycloak) | |
 | Contributors and agents | change everything through GitHub | |
 | Microsoft sign-in | Microsoft account, Xbox Live, Minecraft ownership and profile | launcher, website |

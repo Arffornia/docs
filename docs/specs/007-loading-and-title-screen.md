@@ -566,15 +566,17 @@ Arffornia_Assets `scenes/assembly-line/` and `tools/scenes/assembly-line/`; `bui
 [Mods#329](https://github.com/Arffornia/Arffornia_Mods/pull/329) replaces the factory line of the early window. Going from
 loading to the menu now feels like one place.
 
-- **What it shows.** The place saved by the title menu, with the menu's wordmark and line of the day, at the same pixels.
-  Smoke, embers and belts move. Progress and stage sit on one block plate, where the menu puts its place switch.
-  When the menu is ready, the plate says so and slides out.
+- **What it shows.** The place saved by the title menu, framed closer, under the loading screen's own logo, wordmark,
+  line of the day or tagline, thin bar and texts, which keep their look from before Mods#329 (owner, 2026-12-29,
+  [Mods#389](https://github.com/Arffornia/Arffornia_Mods/pull/389)). Smoke, embers and belts move. When the menu is
+  ready, the bar says so, these leave and the place glides to the menu's framing.
 - **Settings.** It follows the language, the still panorama and the hidden splash options. Without its pictures it shows a
   plain night background, the name and the progress.
 - **One source.** `TitlePen` and `TitleScenery` draw both. `earlywindow/build.gradle` copies them, the pictures and the
   fonts into the early window jar at build time. The old factory scene is deleted.
 - **Fade.** NeoForge's overlay drew a black quad over the window during its fade; `LoadingOverlayFadeMixin` fixes it.
-- **Still the assembly line.** The launcher splash, the website and the GitHub banner keep round 5.
+- **Launcher.** The launcher splash shows this window's first picture, so the player sees one loading screen
+  ([Launcher#192](https://github.com/Arffornia/Arffornia_Launcher_V.5.2/pull/192)). The website and the GitHub banner keep round 5.
 
 | Measure, 1 machine | Before | After |
 |---|---|---|

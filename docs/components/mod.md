@@ -36,7 +36,7 @@ as a crafting table.
 | Build | Three phases of stone and metal: quay and pad, tower, rocket. Deliveries open after the first one. The Noyau module opens after the last one |
 | Deliver | By hand, or by pipe, hopper or belt through the open front of a **quay port**. A port takes only what the goal, the next build phase or the stage module still needs |
 | Launch | The button in the post's screen. The milestone counts at that moment. One goal per flight |
-| Flight | Players within 200 blocks are offered the camera; `Ctrl + K` watches or leaves. The boosters and the ship come back and refuel. The next goal's items can wait on the quay meanwhile |
+| Flight | Pressing Launch opens the guided view for that player; others within 200 blocks are offered it, and `Ctrl + K` watches or leaves. Players of the same dimension within 1024 blocks see the rocket climb from afar, with a line saying where to look. The boosters and the ship come back and refuel. The next goal's items can wait on the quay meanwhile |
 | Growth | Four levels that follow the team's stage. The site only grows upwards, and only where the space is free. Boosters come with stage 3 |
 
 ## Machines
