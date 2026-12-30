@@ -25,7 +25,7 @@ flowchart LR
 |---|---|
 | Maturity | Partly automated: script tests run in `make check`; the full-pack proof (`progression-proof`) and the slice proof are part of `make check` since [docs#216](https://github.com/Arffornia/docs/pull/216) |
 | Where it lives | Mods `/arffornia dump recipes`; docs `scripts/recipe_graph.py`, `progression_gen.py`, `progression_check.py`, `make progression-check`; Website `/admin/progression` |
-| Gates | same input gives the same bytes; completability of every milestone; design lint ([design rules](../specs/017-progression-model/design-rules.md)). Spec 029 alternative checks and `make slice-proof` (docs#216) |
+| Gates | same input gives the same bytes; completability of every milestone; design lint ([design rules](../specs/017-progression-model/design-rules.md)). Spec 029 alternative checks and `make slice-proof` (docs#216); a mod change in Provisioning names the goals, quests, kits and crates it breaks ([rule](../specs/017-progression-model/completability.md#rules)) |
 | Who decides | Tags, caps, tutorial list: **Brian**. Publishing to production: **Brian** |
 | Missing | staging and production drift; no energy or throughput model; alternatives only in PR |
 | Top improvement | Alternative-recipe proofs in CI: never forced, no exploit loop, gain band ([plan](improvement-plan.md#alternative-recipe-proofs)) |
