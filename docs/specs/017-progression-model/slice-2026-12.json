@@ -341,8 +341,8 @@
    "stage": 4,
    "title": {"en": "Honey, I Shrunk the Items", "fr": "Chérie, j'ai tassé le stock"},
    "description": {
-    "en": "With a 64k component, the Matter Condenser makes the singularity a Quantum Ring needs.",
-    "fr": "Avec un composant 64k, le condenseur fait la singularité qu'il faut à l'anneau quantique."},
+    "en": "With a 16k component, the Matter Condenser makes the singularity a Quantum Ring needs.",
+    "fr": "Avec un composant 16k, le condenseur fait la singularité qu'il faut à l'anneau quantique."},
    "requires": ["ae2/cell_component_4k", "ae2/me_p2p_tunnel", "mekanism/purification_chamber"],
    "deliver": {"arffornia:matrix_core": 8, "ae2:cell_component_4k": 8},
    "unlocks": ["ae2:condenser", "ae2:quantum_ring"]},
