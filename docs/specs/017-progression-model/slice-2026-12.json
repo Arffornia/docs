@@ -341,8 +341,8 @@
    "stage": 4,
    "title": {"en": "Honey, I Shrunk the Items", "fr": "Chérie, j'ai tassé le stock"},
    "description": {
-    "en": "Crush spare items in the Matter Condenser, then link far bases with the ME Quantum Ring.",
-    "fr": "Le condenseur de matière avale tes surplus, et l'anneau quantique ME relie tes bases."},
+    "en": "With a 16k component, the Matter Condenser makes the singularity a Quantum Ring needs.",
+    "fr": "Avec un composant 16k, le condenseur fait la singularité qu'il faut à l'anneau quantique."},
    "requires": ["ae2/cell_component_4k", "ae2/me_p2p_tunnel", "mekanism/purification_chamber"],
    "deliver": {"arffornia:matrix_core": 8, "ae2:cell_component_4k": 8},
    "unlocks": ["ae2:condenser", "ae2:quantum_ring"]},
@@ -350,8 +350,8 @@
    "stage": 4,
    "title": {"en": "Tribute", "fr": "Tribut"},
    "description": {
-    "en": "Beat the Chimera to unlock the Archmage Spell Book, home of the strongest spells.",
-    "fr": "Bats la Chimère pour débloquer le livre de sorts d'archimage et les sorts les plus forts."},
+    "en": "The Chimera drops the tribute. Summon it far from your base: it breaks blocks.",
+    "fr": "La Chimère lâche le tribut. Invoque-la loin de ta base : elle casse des blocs."},
    "requires": ["ars_nouveau/magebloom_block", "ars_nouveau/ritual_brazier"],
    "deliver": {"arffornia:control_frame": 4, "arffornia:living_core": 4, "ars_nouveau:wilden_tribute": 1},
    "unlocks": ["ars_nouveau:archmage_spell_book"]},
